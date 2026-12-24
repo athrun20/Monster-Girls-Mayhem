@@ -758,6 +758,14 @@
     flex-direction: column; gap: 10px; padding: 16px;
   }
   #pause-ov.on { display: flex; }
+  /* short screens (phones on their side): two columns so every pause button fits */
+  @media (max-height: 520px) {
+    #pause-ov.on { display: grid; grid-template-columns: repeat(2, minmax(140px, 230px));
+      align-content: center; justify-content: center; gap: 8px 12px; padding: 10px; }
+    #pause-ov h1 { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 1.5rem; }
+    #pause-ov .btn { margin: 0; min-height: 42px; padding: 8px 12px; font-size: 0.9rem; }
+    #pause-ov #btn-resume { grid-column: 1 / -1; justify-self: center; width: min(320px, 100%); }
+  }
   @keyframes spPulse { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.45); } }
 
   /* Phone portrait: tight side strips */
@@ -1072,6 +1080,7 @@
       <button class="btn secondary" type="button" id="btn-restart">RESTART</button>
       <button class="btn secondary" type="button" id="btn-gemstyle">GEMS: ICONS</button>
       <button class="btn secondary" type="button" id="btn-sound">SOUND: ON</button>
+      <button class="btn secondary" type="button" id="btn-music">MUSIC: ON</button>
       <button class="btn secondary" type="button" id="btn-quit">QUIT</button>
     </div>
   </div>
@@ -1102,6 +1111,7 @@
 </div>
 
 <script src="assets/sfx/sounds.js"></script>
+<script src="assets/music/music.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1408,6 +1418,8 @@
     if (el) el.classList.add('on');
     S.screen = name;
     if (name === 'battle') requestAnimationFrame(() => { layout(); draw(); });
+    if (name === 'vs' || name === 'battle') musicResetDanger();
+    musicUpdate();
   }
 
   function loadProg() {
@@ -2370,6 +2382,7 @@
       }
       if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
       if (!Snd.probed) { Snd.probed = true; probeSfxFiles(); }
+      musicUpdate();
     } catch (e) {}
   }
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(function (t) {
@@ -2405,6 +2418,7 @@
     if (Snd.master && Snd.ctx) Snd.master.gain.setTargetAtTime(Snd.muted ? 0 : 0.55, Snd.ctx.currentTime, 0.02);
     const b = document.getElementById('btn-sound');
     if (b) b.textContent = Snd.muted ? 'SOUND: OFF' : 'SOUND: ON';
+    musicUpdate();
   }
   // building blocks
   function tone(t, f, dur, o) {
@@ -2585,6 +2599,151 @@
     } catch (e) {}
   }
   window.__mgmSfx = { names: SFX_NAMES, play: sfx, setMuted: setMuted, state: Snd };
+  /* ---- Music ----
+     Tracks are listed by slot in assets/music/music.js (window.MGM_MUSIC_FILES):
+     menu, battle, danger, victory, defeat. Each screen picks a slot (MUSIC_FOR_SCREEN);
+     a slot with no file is silence. Changing slots crossfades. Music waits for the first
+     tap or key press, as browsers require, and is turned off on its own with the MUSIC
+     switch (saved in localStorage) or with everything else by SOUND / the M key. */
+  const MUSIC_KEY = 'mgm_music';
+  const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
+    battle: 'battle', ko: '@result', results: '@result' };
+  const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
+  const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
+  const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
+  const Mus = { on: true, cur: null, tracks: {}, timer: null, danger: false, dangerClearAt: 0, hidden: false, swapIn: false };
+  try { Mus.on = localStorage.getItem(MUSIC_KEY) !== 'off'; } catch (e) {}
+  function musicEntry(slot) {
+    const v = (window.MGM_MUSIC_FILES || {})[slot];
+    if (!v) return null;
+    if (typeof v === 'string') return { file: v, loop: !MUSIC_ONCE[slot] };
+    if (!v.file) return null;
+    return { file: v.file, loop: v.loop == null ? !MUSIC_ONCE[slot] : !!v.loop };
+  }
+  function musicVol() {
+    const v = Number(window.MGM_MUSIC_VOLUME);
+    return isFinite(v) && v >= 0 && v <= 1 ? v : 0.32;
+  }
+  function musicAudible() {
+    return Mus.on && !Snd.muted && !Mus.hidden && !(S.screen === 'battle' && S.paused);
+  }
+  function musicWanted() {
+    let slot = MUSIC_FOR_SCREEN[S.screen];
+    if (slot === '@result') slot = S.won ? 'victory' : 'defeat';
+    if (slot === 'battle' && Mus.danger && musicEntry('danger')) slot = 'danger';
+    return slot && musicEntry(slot) ? slot : null;
+  }
+  function musicTrack(slot) {
+    let t = Mus.tracks[slot];
+    if (t) return t;
+    const ent = musicEntry(slot);
+    if (!ent) return null;
+    const el = new Audio();
+    el.preload = 'auto';
+    el.loop = ent.loop;
+    el.src = 'assets/music/' + String(ent.file).replace(/^[\/.]+/, '');
+    t = Mus.tracks[slot] = { slot: slot, el: el, node: null, level: 0, target: 0, rate: 1, failed: false, done: false };
+    el.addEventListener('error', function () { t.failed = true; });
+    el.addEventListener('ended', function () { t.done = true; t.level = 0; t.target = 0; musicApply(t); });
+    // Route through Web Audio where allowed, so the volume works on iPhones too.
+    // Pages opened straight from disk, or files on another site, fall back to the element's own volume.
+    try {
+      const same = new URL(el.src, location.href).origin === location.origin;
+      if (Snd.ctx && location.protocol !== 'file:' && same && Snd.ctx.createMediaElementSource) {
+        const src = Snd.ctx.createMediaElementSource(el);
+        t.node = Snd.ctx.createGain();
+        t.node.gain.value = 0;
+        src.connect(t.node); t.node.connect(Snd.ctx.destination);
+      }
+    } catch (e) { t.node = null; }
+    musicApply(t);
+    return t;
+  }
+  function musicApply(t) {
+    const v = Math.max(0, Math.min(1, t.level)) * musicVol();
+    if (t.node) { t.node.gain.value = v; t.el.volume = 1; }
+    else t.el.volume = v;
+  }
+  function musicStep() {
+    let busy = false;
+    const dt = 0.03;
+    Object.keys(Mus.tracks).forEach(function (k) {
+      const t = Mus.tracks[k];
+      if (t.level !== t.target) {
+        const step = dt / Math.max(0.05, t.rate);
+        t.level = t.target > t.level ? Math.min(t.target, t.level + step) : Math.max(t.target, t.level - step);
+        musicApply(t);
+      }
+      if (t.level <= 0 && t.target <= 0 && !t.el.paused) t.el.pause();
+      if (t.level !== t.target) busy = true;
+    });
+    if (!busy && Mus.timer) { clearInterval(Mus.timer); Mus.timer = null; }
+  }
+  function musicKick() { if (!Mus.timer) Mus.timer = setInterval(musicStep, 30); }
+  function musicUpdate() {
+    if (!Snd.ctx) return;   // no tap yet: browsers would refuse to play
+    const want = musicWanted();
+    if (want !== Mus.cur) {
+      const prev = Mus.cur;
+      const swap = prev && want && /^(battle|danger)$/.test(prev) && /^(battle|danger)$/.test(want);
+      if (prev && Mus.tracks[prev]) {
+        const p = Mus.tracks[prev];
+        p.target = 0; p.rate = swap ? MUSIC_FADE.swap : MUSIC_FADE.out;
+      }
+      Mus.cur = want;
+      Mus.swapIn = !!swap;
+      if (want) {
+        const t = musicTrack(want);
+        // battle picks up where it left off after a danger spell; everything else starts over
+        if (t && !(swap && want === 'battle')) {
+          try { t.el.currentTime = 0; } catch (e) {}
+          t.done = false;
+          t.level = 0; musicApply(t);
+        }
+      }
+    }
+    const aud = musicAudible();
+    Object.keys(Mus.tracks).forEach(function (k) {
+      const t = Mus.tracks[k];
+      if (k === Mus.cur && aud && !t.done && !t.failed) {
+        if (t.target !== 1) {
+          t.target = 1; t.rate = Mus.swapIn ? MUSIC_FADE.swap : MUSIC_FADE.in;
+          if (!t.el.loop && t.el.currentTime < 0.05) { t.level = 1; musicApply(t); }  // one-shot stings start at full volume
+        }
+        if (t.el.paused) t.el.play().catch(function () { t.target = 0; });
+      } else if (k !== Mus.cur || !aud) {
+        if (t.target !== 0) { t.target = 0; if (k === Mus.cur) t.rate = 0.15; }
+      }
+    });
+    musicKick();
+  }
+  // called every frame of a match with whether the player's stack is in danger
+  function musicDanger(on) {
+    const now = performance.now();
+    let next = Mus.danger;
+    if (on) { next = true; Mus.dangerClearAt = 0; }
+    else if (Mus.danger) {
+      if (!Mus.dangerClearAt) Mus.dangerClearAt = now;
+      else if (now - Mus.dangerClearAt >= DANGER_HOLD) next = false;
+    }
+    if (next !== Mus.danger) { Mus.danger = next; musicUpdate(); }
+  }
+  function musicResetDanger() { Mus.danger = false; Mus.dangerClearAt = 0; }
+  // true when a recorded result track will play, so the coded win or lose sound can stay quiet
+  function musicCovers(slot) {
+    const t = Mus.tracks[slot];
+    return !!(Snd.ctx && musicEntry(slot) && Mus.on && !Snd.muted && !(t && t.failed));
+  }
+  function setMusicOn(on) {
+    Mus.on = !!on;
+    try { localStorage.setItem(MUSIC_KEY, Mus.on ? 'on' : 'off'); } catch (e) {}
+    const b = document.getElementById('btn-music');
+    if (b) b.textContent = Mus.on ? 'MUSIC: ON' : 'MUSIC: OFF';
+    musicUpdate();
+  }
+  document.addEventListener('visibilitychange', function () { Mus.hidden = document.hidden; musicUpdate(); });
+  window.__mgmMusic = { state: Mus, update: musicUpdate, setOn: setMusicOn, wanted: musicWanted };
+
   function reactHud(who) {
     const img = document.getElementById(who === 'cpu' ? 'h2img' : 'h1img');
     if (!img) return;
@@ -3437,7 +3596,7 @@ function flashCpuAct(label) {
   function endGame(won) {
     S.over = true;
     S.won = won;
-    sfx(won ? 'win' : 'lose');
+    if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
@@ -4269,6 +4428,7 @@ function flashCpuAct(label) {
       if (dtag) {
         if (topBusy && !S.pDanger) { sfx('danger'); }
         S.pDanger = topBusy;
+        musicDanger(topBusy);
         if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v !== null);
         if (S.cpu && (S.cpuPoseHold || 0) <= 0) applyPose('cpu', persistPose('cpu'));
         if (topBusy && (S.pPoseHold || 0) <= 0) setPose('p1', persistPose('p1'), 0);
@@ -4596,6 +4756,7 @@ function flashCpuAct(label) {
     S.paused = !!on;
     const ov = document.getElementById('pause-ov');
     if (ov) ov.classList.toggle('on', S.paused);
+    musicUpdate();
   }
   bind('b-pause', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
@@ -4606,6 +4767,8 @@ function flashCpuAct(label) {
   setGemStyle(gemStyle);
   document.getElementById('btn-sound').onclick = () => { setMuted(!Snd.muted); if (!Snd.muted) sfx('click'); };
   setMuted(Snd.muted);
+  document.getElementById('btn-music').onclick = () => setMusicOn(!Mus.on);
+  setMusicOn(Mus.on);
   // menu sounds for every ordinary button (the battle buttons have their own)
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest ? e.target.closest('button') : null;

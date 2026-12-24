@@ -1,0 +1,23 @@
+/* Music for Monster Girls Mayhem.
+   Put a track in this folder and list it below by its slot name, then the file name.
+   Any format the browser plays works (mp3, ogg, m4a). A slot with no file plays silence.
+
+   Slots the game uses:
+     menu     title, mode, difficulty and character screens (loops)
+     battle   during a match (loops)
+     danger   during a match while your stack is near the top (loops, falls back to battle)
+     victory  when you win a match (plays once, in place of the coded win sound)
+     defeat   when you lose a match (plays once, in place of the coded lose sound)
+
+   To change whether a track loops, write it as { file: 'name.mp3', loop: false }.
+   Music turns off with MUSIC on the pause menu; SOUND or the M key silences everything. */
+window.MGM_MUSIC_FILES = {
+  menu: 'menu.mp3',       // Puzzle Spark Junction
+  battle: 'battle.mp3',   // Combo Cascade Match
+  danger: 'danger.mp3',   // Combo Breaker Quest
+  victory: 'victory.mp3', // Victory Chime
+  // defeat: 'defeat.mp3',
+};
+
+/* Music volume, from 0 to 1. Sound effects play at about 0.55, so keep this below that. */
+window.MGM_MUSIC_VOLUME = 0.32;
