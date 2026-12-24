@@ -702,7 +702,7 @@
   .dbtn svg { width: 46%; height: 46%; fill: #ffd76a; filter: drop-shadow(0 1px 0 #5a3a00) drop-shadow(0 0 4px rgba(255,200,90,0.7)); }
   .dbtn small { font-size: 0.6rem; letter-spacing: 0.06em; color: #fff3c4; text-shadow: 0 1px 0 #000; }
   .dbtn.arrow { width: 70px; height: 50px; }
-  .dbtn.swap { width: 92px; height: 58px; }
+  .dbtn.swap { width: 112px; height: 68px; }
   .dbtn.swap .sgem {
     position: absolute; left: 50%; top: 50%; width: 40px; height: 40px;
     transform: translate(-50%,-50%) rotate(45deg); border-radius: 5px;
@@ -712,14 +712,15 @@
   }
   .dbtn.swap small { position: relative; font-size: 0.68rem; color: #fff; text-shadow: 0 1px 0 #5a0020, 0 0 6px #ff4d8d; }
   .dbtn.round { --clip: circle(50% at 50% 50%); }
-  .dbtn.special { width: 70px; height: 70px; --face: radial-gradient(circle at 50% 40%, #6d2ec4, #2a0d52 75%); }
+  .dbtn.special { width: 76px; height: 76px; --face: radial-gradient(circle at 50% 40%, #6d2ec4, #2a0d52 75%); }
   .dbtn.special svg { width: 44%; height: 44%; fill: #e9d5ff; filter: drop-shadow(0 0 6px #c084fc); }
   .dbtn.special small { font-size: 0.55rem; }
   .dbtn.special:disabled { filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65)) saturate(0.45) brightness(0.7); cursor: default; }
   .dbtn.special.on { animation: spBtn 0.9s ease-in-out infinite; --face: radial-gradient(circle at 50% 40%, #ff7ad9, #8b1fd1 60%, #2a0d52); }
   .dbtn.special.on svg { fill: #fff; }
   @keyframes spBtn { 0%,100% { filter: drop-shadow(0 0 6px rgba(255,90,220,0.6)); } 50% { filter: drop-shadow(0 0 20px rgba(255,120,230,1)) brightness(1.15); } }
-  .dbtn.rise { width: 52px; height: 52px; }
+  .dbtn.rise { width: 62px; height: 62px; }
+  .dock-row.main { gap: 26px; }
   .dbtn.rise svg { width: 38%; height: 38%; }
   .dbtn.rise small { font-size: 0.52rem; }
   .dbtn.slab { width: 90px; height: 40px; }
@@ -728,10 +729,6 @@
   .dbtn.art { background: center / contain no-repeat; filter: none; }
   .dbtn.art .shape, .dbtn.art .ic svg, .dbtn.art .sgem { display: none; }
   .dbtn.art:active, .dbtn.art.down { transform: none; }
-  #b-left { background-image: url("assets/ui/btn_left.svg"); }
-  #b-left:active, #b-left.down { background-image: url("assets/ui/btn_left_down.svg"); }
-  #b-right { background-image: url("assets/ui/btn_right.svg"); }
-  #b-right:active, #b-right.down { background-image: url("assets/ui/btn_right_down.svg"); }
   #b-swap { background-image: url("assets/ui/btn_swap.svg"); }
   #b-swap:active, #b-swap.down { background-image: url("assets/ui/btn_swap_down.svg"); }
   #b-swap:active small, #b-swap.down small { transform: translateY(2px); }
@@ -750,7 +747,7 @@
   .dbtn.special.art.on { animation: spBtn 0.9s ease-in-out infinite; }
   #dock::after {
     content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0.01; pointer-events: none;
-    background: url("assets/ui/btn_left_down.svg"), url("assets/ui/btn_right_down.svg"), url("assets/ui/btn_swap_down.svg"),
+    background: url("assets/ui/btn_swap_down.svg"),
       url("assets/ui/btn_rise_down.svg"), url("assets/ui/btn_special_ready.svg"), url("assets/ui/btn_special_ready_down.svg"), url("assets/ui/sp_ring_ready.svg");
     background-size: 1px 1px;
   }
@@ -768,10 +765,10 @@
     #s-battle { --ring: 62px; --ft-w: 46%; --ft-h: 66%; --ft-top: 16%; --ft-x: -14%; }
     #board-wrap { padding: 20px 11% 12px; }
     .dbtn.arrow { width: 62px; height: 48px; }
-    .dbtn.swap { width: 82px; height: 54px; }
-    .dbtn.special { width: 62px; height: 62px; }
-    .dbtn.rise { width: 46px; height: 46px; }
-    .dock-row.main { gap: 4px; }
+    .dbtn.swap { width: 104px; height: 64px; }
+    .dbtn.special { width: 70px; height: 70px; }
+    .dbtn.rise { width: 58px; height: 58px; }
+    .dock-row.main { gap: 20px; }
     #hud { gap: 4px; padding-left: 4px; padding-right: 4px; }
     .plate { padding: 4px 6px 5px; }
     #title-plate { --tp-w: clamp(108px, 31vw, 150px); }
@@ -782,11 +779,11 @@
     #s-battle { --ring: 96px; --ft-w: 50%; --ft-h: 78%; --ft-top: 10%; --ft-x: -12%; }
     #board-wrap { padding: 26px 25% 18px; }
     .dbtn.arrow { width: 96px; height: 62px; }
-    .dbtn.swap { width: 120px; height: 72px; }
+    .dbtn.swap { width: 150px; height: 90px; }
     .dbtn.swap .sgem { width: 50px; height: 50px; }
-    .dbtn.special { width: 92px; height: 92px; }
-    .dbtn.rise { width: 66px; height: 66px; }
-    .dock-row.main { gap: 12px; }
+    .dbtn.special { width: 100px; height: 100px; }
+    .dbtn.rise { width: 80px; height: 80px; }
+    .dock-row.main { gap: 40px; }
     .hp { height: 18px; } .hp > em { font-size: 0.8rem; }
   }
   /* Landscape (PC, tablet, phone on its side): girl | board | girl */
@@ -835,12 +832,10 @@
     .dock-row.main .dbtn { position: absolute; bottom: 0; pointer-events: auto; }
     #train-dock { position: absolute; bottom: 78px; right: 3%; width: auto; pointer-events: auto; }
     .dbtn.arrow { width: 66px; height: 48px; }
-    #b-left { left: 2%; }
-    #b-right { left: calc(2% + 74px); }
-    .dbtn.rise { width: 46px; height: 46px; left: calc(2% + 48px); bottom: 56px !important; }
-    .dbtn.swap { width: 84px; height: 54px; right: calc(2% + 70px); }
+    .dbtn.rise { width: 58px; height: 58px; left: 3%; }
+    .dbtn.swap { width: 98px; height: 60px; right: calc(3% + 74px); }
     .dbtn.swap .sgem { width: 36px; height: 36px; }
-    .dbtn.special { width: 60px; height: 60px; right: 2%; }
+    .dbtn.special { width: 66px; height: 66px; right: 3%; }
   }
   /* Reaction portrait beside each HP bar (shown on upright phones) */
   .plate .rx { display: none; }
@@ -1061,9 +1056,7 @@
     <div id="dock">
       <div class="dock-row main">
         <button class="dbtn round rise art" type="button" id="b-raise" aria-label="Rise"><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v7H9v-7H5z"/></svg><small>RISE</small></span></button>
-        <button class="dbtn hex arrow art" type="button" id="b-left" aria-label="Left"><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M15.5 4L7 12l8.5 8 2-2-6.4-6 6.4-6z"/></svg></span></button>
         <button class="dbtn hex swap art" type="button" id="b-swap" aria-label="Swap"><span class="shape"></span><span class="ic"><span class="sgem"></span><small>SWAP</small></span></button>
-        <button class="dbtn hex arrow art" type="button" id="b-right" aria-label="Right"><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M8.5 4L17 12l-8.5 8-2-2 6.4-6-6.4-6z"/></svg></span></button>
         <button class="dbtn round special art" type="button" id="b-special" aria-label="Special" disabled><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 7.8L22 12l-7.8 2.2L12 23l-2.2-8.8L2 12l7.8-3.2z"/></svg><small>SPECIAL</small></span></button>
       </div>
       <div class="dock-row" id="train-dock" style="display:none;margin-top:6px;">
@@ -1078,6 +1071,7 @@
       <button class="btn" type="button" id="btn-resume">RESUME</button>
       <button class="btn secondary" type="button" id="btn-restart">RESTART</button>
       <button class="btn secondary" type="button" id="btn-gemstyle">GEMS: ICONS</button>
+      <button class="btn secondary" type="button" id="btn-sound">SOUND: ON</button>
       <button class="btn secondary" type="button" id="btn-quit">QUIT</button>
     </div>
   </div>
@@ -1107,6 +1101,7 @@
 
 </div>
 
+<script src="assets/sfx/sounds.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1721,7 +1716,7 @@
     if (player) {
       if (!S.garbFx) S.garbFx = [];
       S.garbFx.push({ c: cells[0].c, r: cells[0].r, w: Math.max(1, cells.length), h: 1, t: 0.7, crack: true });
-      sfx('garb');
+      sfx('garb_break');
       const big = cells.length >= 4 || (massSize | 0) >= 4 || (matchN | 0) >= 4;
       if (big) startTimeStop(2.2);
     }
@@ -2221,10 +2216,10 @@
       }
     }
     if (ok) {
-      sfx('garb');
+      sfx('garb_land');
       draw();
     } else {
-      sfx('danger');
+      sfx('blocked');
     }
     return ok;
   }
@@ -2261,7 +2256,7 @@
         S.topGrace = (S.topGrace || 0) + 1;
         if (S.topGrace >= 50) endGame(false);
       } else {
-        sfx('danger');
+        sfx('blocked');
       }
       console.log('[RISE] blocked — top row occupied');
       return false;
@@ -2323,7 +2318,8 @@
           }
         }
       }
-      sfx(S.chain >= 2 ? 'chain' : (count >= 4 ? 'big' : 'match'));
+      if (S.chain >= 2) sfx('chain', S.chain);
+      else sfx(count >= 4 ? 'match_big' : 'match');
     } else {
       S.cpuChain++;
       S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
@@ -2343,24 +2339,252 @@
     return true;
   }
 
-  let actx = null;
-  function sfx(kind) {
+  /* ---- Sound effects ----
+     Every sound is synthesized with the Web Audio API, so nothing has to be downloaded.
+     To replace one with a recorded file (for example from ElevenLabs), put the file in
+     assets/sfx/ and list it in assets/sfx/sounds.js by the sound's name (see SFX_NAMES).
+     Listed files are loaded once audio starts; anything not listed, or a file that fails
+     to load, keeps its synthesized version.
+     Audio starts on the first tap or key press, as browsers require. */
+  const SFX_NAMES = ['click', 'back', 'select', 'fight', 'pause', 'move', 'swap', 'blocked', 'match', 'match_big',
+    'chain', 'mayhem', 'incoming', 'garb_land', 'garb_break', 'rise', 'attack', 'bolt', 'bolt_big', 'hit',
+    'sp_ready', 'special', 'danger', 'win', 'lose'];
+  const SOUND_KEY = 'mgm_sound';
+  const Snd = { ctx: null, master: null, muted: false, files: {}, probed: false, last: {}, noise: null };
+  try { Snd.muted = localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) {}
+  function sndUnlock() {
     try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = actx.createOscillator();
-      const g = actx.createGain();
-      o.connect(g); g.connect(actx.destination);
-      const now = actx.currentTime;
-      const map = { move: [520, 0.03], swap: [340, 0.05], match: [620, 0.07], big: [480, 0.1], chain: [880, 0.12], garb: [180, 0.14], spec: [240, 0.18], danger: [140, 0.16], atk: [420, 0.09], hit: [160, 0.11], charge: [300, 0.06] };
-      const [freq, dur] = map[kind] || [400, 0.05];
-      o.type = kind === 'garb' || kind === 'danger' ? 'sawtooth' : 'square';
-      o.frequency.setValueAtTime(freq, now);
-      if (kind === 'chain') o.frequency.exponentialRampToValueAtTime(freq * 1.6, now + dur);
-      g.gain.setValueAtTime(0.05, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.start(now); o.stop(now + dur + 0.02);
+      if (!Snd.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        Snd.ctx = new AC();
+        Snd.master = Snd.ctx.createGain();
+        Snd.master.gain.value = Snd.muted ? 0 : 0.55;
+        const comp = Snd.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.ratio.value = 4;
+        Snd.master.connect(comp); comp.connect(Snd.ctx.destination);
+        const len = Snd.ctx.sampleRate;
+        Snd.noise = Snd.ctx.createBuffer(1, len, Snd.ctx.sampleRate);
+        const d = Snd.noise.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
+      if (!Snd.probed) { Snd.probed = true; probeSfxFiles(); }
     } catch (e) {}
   }
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(function (t) {
+    window.addEventListener(t, sndUnlock, { capture: true, passive: true });
+  });
+  function probeSfxFiles() {
+    const isFile = location.protocol === 'file:';
+    const list = window.MGM_SFX_FILES || {};
+    SFX_NAMES.forEach(function (name) {
+      if (!list[name]) return;
+      const src = 'assets/sfx/' + String(list[name]).replace(/^[\/.]+/, '');
+      if (!isFile && window.fetch) {
+        // served over http: decode into Web Audio for sharp timing and pitch control
+        fetch(src).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+          .then(function (buf) {
+            return new Promise(function (ok, bad) { Snd.ctx.decodeAudioData(buf, ok, bad); });
+          })
+          .then(function (ab) { Snd.files[name] = { buf: ab }; })
+          .catch(function () {});
+      } else {
+        // opened straight from disk: an <audio> element can still read the file
+        const a = new Audio();
+        a.preload = 'auto';
+        a.addEventListener('canplaythrough', function () { if (!Snd.files[name]) Snd.files[name] = { el: a }; }, { once: true });
+        a.addEventListener('error', function () {}, { once: true });
+        a.src = src;
+      }
+    });
+  }
+  function setMuted(on) {
+    Snd.muted = !!on;
+    try { localStorage.setItem(SOUND_KEY, Snd.muted ? 'off' : 'on'); } catch (e) {}
+    if (Snd.master && Snd.ctx) Snd.master.gain.setTargetAtTime(Snd.muted ? 0 : 0.55, Snd.ctx.currentTime, 0.02);
+    const b = document.getElementById('btn-sound');
+    if (b) b.textContent = Snd.muted ? 'SOUND: OFF' : 'SOUND: ON';
+  }
+  // building blocks
+  function tone(t, f, dur, o) {
+    o = o || {};
+    const c = Snd.ctx;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + (o.slide || dur));
+    if (o.detune) osc.detune.value = o.detune;
+    const v = o.vol == null ? 0.2 : o.vol, a = o.attack || 0.004;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let out = g;
+    if (o.lp) {
+      const fl = c.createBiquadFilter();
+      fl.type = 'lowpass'; fl.frequency.value = o.lp; fl.Q.value = o.q || 0.7;
+      g.connect(fl); out = fl;
+    }
+    osc.connect(g);
+    out.connect(o.dest || Snd.master);
+    if (o.vib) {
+      const lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = o.vib; lg.gain.value = f * 0.03;
+      lfo.connect(lg); lg.connect(osc.frequency);
+      lfo.start(t); lfo.stop(t + dur + 0.05);
+    }
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function bell(t, f, dur, vol) {
+    tone(t, f, dur, { type: 'sine', vol: vol });
+    tone(t, f * 2.01, dur * 0.6, { type: 'sine', vol: vol * 0.35 });
+    tone(t, f * 3.02, dur * 0.3, { type: 'triangle', vol: vol * 0.12 });
+  }
+  function noise(t, dur, o) {
+    o = o || {};
+    const c = Snd.ctx;
+    const src = c.createBufferSource();
+    src.buffer = Snd.noise;
+    const fl = c.createBiquadFilter();
+    fl.type = o.filter || 'bandpass';
+    fl.frequency.setValueAtTime(o.f || 1200, t);
+    if (o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    fl.Q.value = o.q || 1;
+    const g = c.createGain();
+    const v = o.vol == null ? 0.2 : o.vol;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.005));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(Snd.master);
+    src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+  }
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
+  function note(base, step) { return base * Math.pow(2, PENTA[Math.max(0, Math.min(PENTA.length - 1, step))] / 12); }
+  const SYNTH = {
+    click: function (t) { tone(t, 1250, 0.05, { type: 'triangle', vol: 0.12 }); tone(t + 0.012, 1880, 0.04, { type: 'sine', vol: 0.06 }); },
+    back: function (t) { tone(t, 900, 0.06, { type: 'triangle', vol: 0.11, to: 600 }); },
+    select: function (t) { bell(t, 784, 0.18, 0.13); bell(t + 0.06, 1175, 0.22, 0.11); },
+    fight: function (t) {
+      noise(t, 0.45, { f: 300, to: 3000, q: 0.8, vol: 0.18, attack: 0.25 });
+      tone(t + 0.3, 110, 0.5, { type: 'sawtooth', vol: 0.2, to: 55, lp: 900 });
+      [523, 659, 784].forEach(function (f) { tone(t + 0.3, f, 0.5, { type: 'square', vol: 0.05, lp: 2400 }); });
+    },
+    pause: function (t) { tone(t, 660, 0.08, { type: 'triangle', vol: 0.1 }); tone(t + 0.07, 440, 0.1, { type: 'triangle', vol: 0.1 }); },
+    move: function (t) { tone(t, 1500, 0.025, { type: 'sine', vol: 0.05 }); },
+    swap: function (t) {
+      noise(t, 0.07, { f: 2500, to: 5000, q: 1.5, vol: 0.07 });
+      tone(t, 520, 0.08, { type: 'triangle', vol: 0.12, to: 820, slide: 0.05 });
+    },
+    blocked: function (t) { tone(t, 150, 0.12, { type: 'square', vol: 0.1, to: 90, lp: 700 }); },
+    match: function (t) { bell(t, 1047, 0.32, 0.12); noise(t, 0.18, { filter: 'highpass', f: 6000, vol: 0.05 }); },
+    match_big: function (t) {
+      [0, 2, 4].forEach(function (s, i) { bell(t + i * 0.05, note(880, s), 0.34, 0.11); });
+      noise(t, 0.25, { filter: 'highpass', f: 5500, vol: 0.06 });
+    },
+    chain: function (t, n) {
+      const s = Math.max(0, (n | 0) - 2) * 2;
+      bell(t, note(659, s), 0.4, 0.13);
+      bell(t + 0.06, note(659, s + 2), 0.4, 0.11);
+      bell(t + 0.12, note(659, s + 4), 0.5, 0.1);
+      noise(t, 0.3, { filter: 'highpass', f: 6000, vol: 0.06 });
+    },
+    mayhem: function (t) {
+      noise(t, 0.6, { f: 400, to: 5000, q: 0.7, vol: 0.2, attack: 0.15 });
+      [523, 659, 784, 1047].forEach(function (f, i) { tone(t + 0.1 + i * 0.04, f, 0.7, { type: 'sawtooth', vol: 0.05, lp: 3000 }); });
+      tone(t + 0.1, 65, 0.6, { type: 'sine', vol: 0.3, to: 40 });
+    },
+    incoming: function (t) {
+      tone(t, 247, 0.16, { type: 'square', vol: 0.08, lp: 1200 });
+      tone(t + 0.18, 208, 0.22, { type: 'square', vol: 0.08, lp: 1200 });
+    },
+    garb_land: function (t) {
+      tone(t, 95, 0.32, { type: 'sine', vol: 0.4, to: 38 });
+      noise(t, 0.22, { filter: 'lowpass', f: 600, vol: 0.3 });
+      tone(t + 0.02, 180, 0.12, { type: 'square', vol: 0.05, lp: 500 });
+    },
+    garb_break: function (t) {
+      noise(t, 0.12, { filter: 'highpass', f: 2500, vol: 0.22 });
+      tone(t, 320, 0.1, { type: 'square', vol: 0.07, to: 160, lp: 1800 });
+      [5, 4, 2, 0].forEach(function (s, i) { bell(t + 0.08 + i * 0.045, note(1047, s), 0.25, 0.07); });
+    },
+    rise: function (t) { tone(t, 330, 0.14, { type: 'triangle', vol: 0.1, to: 660, slide: 0.12 }); },
+    attack: function (t) {
+      noise(t, 0.28, { f: 500, to: 4000, q: 1.2, vol: 0.14, attack: 0.18 });
+      tone(t, 220, 0.28, { type: 'sawtooth', vol: 0.06, to: 880, lp: 2500 });
+    },
+    bolt: function (t) {
+      tone(t, 1400, 0.26, { type: 'square', vol: 0.05, to: 300, lp: 3000, vib: 30 });
+      noise(t, 0.26, { f: 3000, to: 800, q: 2, vol: 0.08 });
+    },
+    bolt_big: function (t) {
+      tone(t, 1200, 0.36, { type: 'sawtooth', vol: 0.07, to: 180, lp: 3200, vib: 24 });
+      tone(t, 600, 0.36, { type: 'square', vol: 0.04, to: 120, lp: 1800 });
+      noise(t, 0.36, { f: 2500, to: 500, q: 1.5, vol: 0.12 });
+    },
+    hit: function (t) {
+      tone(t, 170, 0.22, { type: 'sine', vol: 0.4, to: 48 });
+      noise(t, 0.16, { filter: 'lowpass', f: 2200, vol: 0.32 });
+      noise(t, 0.06, { filter: 'highpass', f: 4000, vol: 0.12 });
+    },
+    sp_ready: function (t) {
+      [0, 2, 4, 5, 7].forEach(function (s, i) { bell(t + i * 0.06, note(784, s), 0.4, 0.1); });
+      noise(t, 0.5, { filter: 'highpass', f: 7000, vol: 0.05, attack: 0.2 });
+    },
+    special: function (t) {
+      noise(t, 0.5, { f: 300, to: 6000, q: 0.9, vol: 0.2, attack: 0.35 });
+      tone(t, 110, 0.55, { type: 'sawtooth', vol: 0.09, to: 440, lp: 2600 });
+      tone(t, 165, 0.55, { type: 'sawtooth', vol: 0.06, to: 660, lp: 2600 });
+      tone(t + 0.45, 60, 0.6, { type: 'sine', vol: 0.45, to: 32 });
+      noise(t + 0.45, 0.4, { filter: 'lowpass', f: 1400, vol: 0.3 });
+    },
+    danger: function (t) {
+      tone(t, 880, 0.09, { type: 'square', vol: 0.06, lp: 2200 });
+      tone(t + 0.14, 880, 0.09, { type: 'square', vol: 0.06, lp: 2200 });
+      tone(t + 0.28, 660, 0.14, { type: 'square', vol: 0.06, lp: 2200 });
+    },
+    win: function (t) {
+      [523, 659, 784].forEach(function (f, i) { tone(t + i * 0.12, f, 0.2, { type: 'square', vol: 0.07, lp: 3000 }); });
+      [1047, 1319, 1568].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'triangle', vol: 0.08 }); });
+      [523, 784].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'square', vol: 0.04, lp: 2000 }); });
+      noise(t + 0.38, 0.8, { filter: 'highpass', f: 7000, vol: 0.05 });
+    },
+    lose: function (t) {
+      [392, 370, 349].forEach(function (f, i) { tone(t + i * 0.28, f, 0.3, { type: 'sawtooth', vol: 0.07, lp: 1200 }); });
+      tone(t + 0.84, 330, 1.1, { type: 'sawtooth', vol: 0.08, lp: 900, vib: 5 });
+      tone(t + 0.84, 165, 1.1, { type: 'triangle', vol: 0.1 });
+    }
+  };
+  const SFX_GAP = { move: 30, swap: 40, hit: 60, match: 50, chain: 60, garb_land: 80, danger: 400, incoming: 300, click: 30 };
+  function sfx(name, n) {
+    if (!Snd.ctx || Snd.muted) return;
+    const now = performance.now();
+    if (now - (Snd.last[name] || 0) < (SFX_GAP[name] || 35)) return;
+    Snd.last[name] = now;
+    try {
+      if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
+      const t = Snd.ctx.currentTime + 0.005;
+      // chain steps climb in pitch; a recorded chain sound is sped up the same way
+      const rate = name === 'chain' ? Math.pow(2, Math.min(12, Math.max(0, ((n | 0) - 2) * 2)) / 12) : 1;
+      const f = Snd.files[name];
+      if (f && f.buf) {
+        const s = Snd.ctx.createBufferSource();
+        s.buffer = f.buf; s.playbackRate.value = rate;
+        s.connect(Snd.master); s.start(t);
+        return;
+      }
+      if (f && f.el) {
+        const a = f.el.cloneNode();
+        a.volume = 0.8;
+        a.playbackRate = rate;
+        if ('preservesPitch' in a) a.preservesPitch = false;
+        a.play().catch(function () {});
+        return;
+      }
+      if (SYNTH[name]) SYNTH[name](t, n);
+    } catch (e) {}
+  }
+  window.__mgmSfx = { names: SFX_NAMES, play: sfx, setMuted: setMuted, state: Snd };
   function reactHud(who) {
     const img = document.getElementById(who === 'cpu' ? 'h2img' : 'h1img');
     if (!img) return;
@@ -2374,7 +2598,7 @@
     el.classList.add('on');
     pulseShake(6.2);
     burstParts(W / 2, H * 0.4, garbageOwner(), 22, 1.7);
-    sfx('chain');
+    sfx('mayhem');
     reactHud('p1');
     clearTimeout(showMayhem._t);
     showMayhem._t = setTimeout(() => el.classList.remove('on'), 420);
@@ -2670,7 +2894,7 @@
     el.style.opacity = '1';
     const dur = power >= 4 ? 360 : power >= 2 ? 300 : 260;
     const t0 = performance.now();
-    sfx(power >= 3 ? 'spec' : 'atk');
+    sfx(power >= 3 ? 'bolt_big' : 'bolt');
     let lastSpark = 0;
     function step(now) {
       const u = Math.min(1, (now - t0) / dur);
@@ -2773,7 +2997,7 @@
       box.classList.add('charge');
       setTimeout(() => box.classList.remove('charge'), 200);
     }
-    sfx('charge');
+    if (!special) sfx('attack');
     if (fromCpu) flashCpuAct((chain >= 2 ? 'CHAIN ' + chain + '  ' : '') + (special ? 'SPECIAL!' : 'ATTACK!'));
     const hit = { vic: vic, dmg: dmg, special: !!special };
     const finish = function () {
@@ -2819,7 +3043,7 @@ function flashCpuAct(label) {
     const src = 'assets/garb_' + ['ember','volt','luna','ivy','aqua','shade'][id] + '.png';
     el.innerHTML = 'INCOMING  <img src="' + src + '" alt="" />  ' + ((ch && ch.el) || 'ATK') + (n > 1 ? '  ×' + n : '');
     el.style.color = COLORS[id] || '#ffe66d';
-    sfx('garb');
+    sfx('incoming');
     el.classList.add('show');
     clearTimeout(flashIncoming._t);
     flashIncoming._t = setTimeout(() => el.classList.remove('show'), 800);
@@ -2832,6 +3056,7 @@ function flashCpuAct(label) {
     if (S.incomingHold && S.incomingWait <= 0) {
       const p = S.incomingHold.shift();
       if (p && !placeGarbage(S.board, p)) S.pendingIn.unshift(p);
+      else if (p) sfx('garb_land');
       if (S.incomingHold.length) {
         flashIncoming(S.incomingHold);
         S.incomingWait = battlePhase() === 0 ? 70 : 52;
@@ -2866,7 +3091,7 @@ function flashCpuAct(label) {
     if (c < 0 || c >= COLS - 1 || r < 0 || r >= ROWS) return false;
     const a = b[r][c], d = b[r][c + 1];
     if (isGarb(a) || isGarb(d)) {
-      if (b === S.board) sfx('garb');
+      if (b === S.board) sfx('blocked');
       return false;
     }
     b[r][c] = d; b[r][c + 1] = a;
@@ -2894,7 +3119,7 @@ function flashCpuAct(label) {
     if (S.riseAnim) return false;
     if ((S.manRiseCool || 0) > 0) return false;
     if (topOccupied(S.board)) {
-      sfx('danger');
+      sfx('blocked');
       console.log('[RISE] Manual rise requested — top blocked');
       return false;
     }
@@ -2904,7 +3129,7 @@ function flashCpuAct(label) {
     S.riseAnim = true;
     S.riseManual = true;
     S.rising = 0.02;
-    sfx('swap');
+    sfx('rise');
     return true;
   }
   function doRaise() {
@@ -2944,11 +3169,12 @@ function flashCpuAct(label) {
     if (isPlayer && (S.sp | 0) >= 100) {
       pulseShake(5.4);
       burstParts(W / 2, H * 0.45, garbageOwner(), 20, 1.6);
-      sfx('spec');
+      sfx('special');
       launchAttack(false, 8, 4, true);
     } else if (!isPlayer && (S.cpuSp | 0) >= 100) {
       pulseShake(3.6);
       burstParts(W / 2, H * 0.35, garbageOwner(), 14, 1.3);
+      sfx('special');
       launchAttack(true, 8, 4, true);
     }
     const b = isPlayer ? S.board : S.cpu;
@@ -3018,7 +3244,7 @@ function flashCpuAct(label) {
       if (ready) ready.classList.add('on');
       if (!S.spReadyLatched) {
         S.spReadyLatched = true;
-        sfx('spec');
+        sfx('sp_ready');
         reactHud('p1');
         if ((S.pPoseHold || 0) <= 0) setPose('p1', 'SPECIAL_READY', 0);
       }
@@ -3211,6 +3437,7 @@ function flashCpuAct(label) {
   function endGame(won) {
     S.over = true;
     S.won = won;
+    sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
@@ -4116,6 +4343,7 @@ function flashCpuAct(label) {
     dressBattle();
     updateSpecial();
     show('battle');
+    sfx('fight');
   }
   function dressBattle() {
     const vs = !!S.cpu;
@@ -4358,8 +4586,6 @@ function flashCpuAct(label) {
     };
     el.addEventListener('pointerup', go);
   }
-  bind('b-left', () => move(-1, 0));
-  bind('b-right', () => move(1, 0));
   bind('b-up', () => move(0, -1));
   bind('b-down', () => move(0, 1));
   bind('b-swap', doSwap);
@@ -4371,13 +4597,23 @@ function flashCpuAct(label) {
     const ov = document.getElementById('pause-ov');
     if (ov) ov.classList.toggle('on', S.paused);
   }
-  bind('b-pause', () => { if (S.screen === 'battle' && !S.over) setPaused(!S.paused); });
-  bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) setPaused(!S.paused); });
+  bind('b-pause', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
+  bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   document.getElementById('btn-resume').onclick = () => setPaused(false);
   document.getElementById('btn-restart').onclick = () => { setPaused(false); goVs(); };
   document.getElementById('btn-quit').onclick = () => { setPaused(false); show('mode'); };
   document.getElementById('btn-gemstyle').onclick = () => setGemStyle(gemStyle === 'icons' ? 'critters' : 'icons');
   setGemStyle(gemStyle);
+  document.getElementById('btn-sound').onclick = () => { setMuted(!Snd.muted); if (!Snd.muted) sfx('click'); };
+  setMuted(Snd.muted);
+  // menu sounds for every ordinary button (the battle buttons have their own)
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b || b.classList.contains('dbtn') || b.id === 'btn-sound' || b.id === 'pause-fab') return;
+    if (b.classList.contains('char-item')) sfx('select');
+    else if (/back|quit|modes/i.test(b.id)) sfx('back');
+    else sfx('click');
+  }, true);
 
   window.addEventListener('keydown', e => {
     if (S.screen !== 'battle') return;
@@ -4390,32 +4626,78 @@ function flashCpuAct(label) {
     if (k === 'c' || k === 'r' || k === 'R' || k === 'Shift') { doRaise(); e.preventDefault(); }
     if (k === 'v' || k === 'Enter') { fireSpecial(true); e.preventDefault(); }
     if (k === 'g' || k === 'G') { spawnTrainSlab(); e.preventDefault(); }
+    if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
   });
 
-  let pointer0 = null;
-  canvas.addEventListener('pointerdown', e => {
-    if (S.screen !== 'battle' || S.over) return;
+  /* Touch / mouse on the board (replaces the old left and right buttons):
+     - tap a gem: the cursor jumps there and the pair swaps (as before)
+     - press a gem and drag sideways: it swaps along with your finger, one column per cell
+     - press and drag up or down: the cursor follows your finger without swapping;
+       then tap SWAP (or tap a gem) to swap there */
+  let drag = null;
+  function boardCell(e) {
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (W / rect.width);
     const y = (e.clientY - rect.top) * (H / rect.height);
-    S.cur.c = Math.max(0, Math.min(COLS - 2, Math.floor(x / panel)));
-    S.cur.r = Math.max(0, Math.min(ROWS - 1, Math.floor(y / panel)));
-    pointer0 = { x, y };
-    canvas.setPointerCapture(e.pointerId);
+    return {
+      x: x, y: y,
+      c: Math.max(0, Math.min(COLS - 1, Math.floor(x / panel))),
+      r: Math.max(0, Math.min(ROWS - 1, Math.floor(y / panel)))
+    };
+  }
+  function swapAt(c, r) {
+    if (S.screen !== 'battle' || S.over || S.paused || resolving()) return false;
+    S.cur.c = Math.max(0, Math.min(COLS - 2, c));
+    S.cur.r = r;
+    if (!swap(S.board, S.cur)) return false;
+    sfx('swap');
+    if (!process(S.board, true)) beginFall(S.board);
+    draw();
+    return true;
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (S.screen !== 'battle' || S.over || S.paused) return;
+    const p = boardCell(e);
+    S.cur.c = Math.max(0, Math.min(COLS - 2, p.c));
+    S.cur.r = p.r;
+    drag = { x: p.x, y: p.y, col: p.c, mode: null };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     draw();
   });
-  canvas.addEventListener('pointerup', e => {
-    if (!pointer0 || S.screen !== 'battle') { pointer0 = null; return; }
-    const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (W / rect.width);
-    const y = (e.clientY - rect.top) * (H / rect.height);
-    const dx = x - pointer0.x, dy = y - pointer0.y;
-    if (Math.abs(dx) > 12 || Math.abs(dy) > 12) {
-      if (Math.abs(dx) > Math.abs(dy)) doSwap();
-      else move(0, dy > 0 ? 1 : -1);
-    } else doSwap();
-    pointer0 = null;
+  canvas.addEventListener('pointermove', e => {
+    if (!drag || S.screen !== 'battle') return;
+    const p = boardCell(e);
+    const dx = p.x - drag.x, dy = p.y - drag.y;
+    if (!drag.mode) {
+      const th = Math.max(8, panel * 0.28);
+      if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+      drag.mode = Math.abs(dx) >= Math.abs(dy) ? 'swap' : 'aim';
+    }
+    if (drag.mode === 'swap') {
+      // move the held gem one column at a time toward the finger
+      while (p.c !== drag.col) {
+        const dir = p.c > drag.col ? 1 : -1;
+        const left = dir > 0 ? drag.col : drag.col - 1;
+        if (left < 0 || left > COLS - 2) break;
+        if (!swapAt(left, S.cur.r)) break;
+        drag.col += dir;
+      }
+    } else {
+      const c = Math.max(0, Math.min(COLS - 2, p.c)), r = p.r;
+      if (c !== S.cur.c || r !== S.cur.r) {
+        S.cur.c = c; S.cur.r = r;
+        S.curFlash = 1;
+        sfx('move');
+        draw();
+      }
+    }
   });
+  canvas.addEventListener('pointerup', e => {
+    if (!drag || S.screen !== 'battle') { drag = null; return; }
+    if (!drag.mode) doSwap();
+    drag = null;
+  });
+  canvas.addEventListener('pointercancel', () => { drag = null; });
 
   window.addEventListener('resize', () => { if (S.screen === 'battle') { layout(); draw(); } });
 
