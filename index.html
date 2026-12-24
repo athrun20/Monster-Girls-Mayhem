@@ -232,8 +232,8 @@
     box-shadow: 0 0 14px rgba(255,45,149,0.45);
   }
   .char-item img {
-    width: 52px; height: 52px; object-fit: contain; object-position: center top;
-    border-radius: 8px; display: block; margin-bottom: 3px;
+    width: 52px; height: 52px; object-fit: cover; object-position: center;
+    border-radius: 8px; background: rgba(255,255,255,0.06); display: block; margin-bottom: 3px;
   }
   .char-item span { font-size: 0.62rem; font-weight: 800; display: block; }
   .char-item small { font-size: 0.52rem; opacity: 0.7; display: block; }
@@ -832,7 +832,7 @@
     .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on { animation: none !important; }
   }
   #s-results .res-art { display:flex; gap:16px; align-items:center; justify-content:center; margin:8px 0 12px; }
-  #s-results .res-art img { width:92px; height:92px; object-fit:contain; filter:drop-shadow(0 0 12px #ff2bd688); }
+  #s-results .res-art img { width:92px; height:92px; object-fit:cover; border-radius:14px; filter:drop-shadow(0 0 12px #ff2bd688); }
   #s-results .res-stats { font-size:0.86rem; line-height:1.7; opacity:0.9; }
 </style>
 </head>
@@ -1004,12 +1004,12 @@
   const COLS = 6, ROWS = 12;
   const COLORS = ['#ff3b3b', '#ffd700', '#c084fc', '#4ade80', '#22d3ee', '#7c3aed'];
   const CHARS = [
-    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Inferno Momentum — long chains add extra garbage power.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!" },
-    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Live Current — small stun nudge when Special fires.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink." },
-    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.' },
-    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.' },
-    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.' },
-    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.' }
+    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Inferno Momentum — long chains add extra garbage power.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!" },
+    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Live Current — small stun nudge when Special fires.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink." },
+    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.' },
+    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.' },
+    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.' },
+    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.' }
   ];
   const STORY = [
     { boss: 0, title: 'Stage 1 · Ember', line: 'The streets heat up.' },
@@ -2269,7 +2269,7 @@
     else S.pMood = mood;
   }
   const EMBER_POSES = {
-    IDLE: 'assets/ember/idle.png',
+    IDLE: 'assets/fighters/ember.webp',
     WINNING: 'assets/ember/winning.png',
     ATTACKING: 'assets/ember/attacking.png',
     HURT: 'assets/ember/hurt.png',
@@ -2297,10 +2297,10 @@
     return 'IDLE';
   }
   function portraitSrc(id) {
-    return (CHARS[id] && CHARS[id].img) || 'assets/ember.jpg';
+    return (CHARS[id] && (CHARS[id].art || CHARS[id].img)) || 'assets/fighters/ember.webp';
   }
   const POSE_CLASS = { HURT: 'p-hurt', ATTACKING: 'p-atk', SPECIAL_READY: 'p-ready', DANGER: 'p-danger', DEFEAT: 'p-down', VICTORY: 'p-win', WINNING: 'p-atk', TAUNT: 'p-win' };
-  const CUTOUTS = ['assets/ember/idle.png', 'assets/cutout/volt.png', 'assets/cutout/luna.png', 'assets/cutout/ivy.png', 'assets/cutout/aqua.png', 'assets/cutout/shade.png'];
+  const CUTOUTS = CHARS.map(function (c) { return c.art; });
   function fighterSrc(id, pose) {
     if (id === 0) return EMBER_POSES[pose] || EMBER_POSES.IDLE;
     return CUTOUTS[id] || portraitSrc(id);
@@ -3020,8 +3020,8 @@ function flashCpuAct(label) {
       const p2 = CHARS[S.cpuChar != null ? S.cpuChar : S.p2];
       const rp1 = document.getElementById('res-p1');
       const rp2 = document.getElementById('res-p2');
-      if (rp1 && p1) rp1.src = p1.img;
-      if (rp2 && p2) rp2.src = p2.img;
+      if (rp1 && p1) rp1.src = p1.face;
+      if (rp2 && p2) rp2.src = p2.face;
       const win = document.getElementById('res-winner');
       if (win) win.textContent = won ? ((p1 && p1.name) || 'YOU') + ' WINS' : ((p2 && p2.name) || 'CPU') + ' WINS';
       const note = document.getElementById('res-note');
@@ -3876,7 +3876,7 @@ function flashCpuAct(label) {
     S.p1 = clampChar(S.playerChar != null ? S.playerChar : S.p1, 0);
     S.p2 = clampChar(S.cpuChar != null ? S.cpuChar : S.p2, notEmberDefault(S.p1));
     const p1 = CHARS[S.p1];
-    document.getElementById('h1img').src = p1.img;
+    document.getElementById('h1img').src = p1.face;
     document.getElementById('h1name').textContent = p1.name.toUpperCase();
     setSpUi('p1', 0);
     const side1 = document.getElementById('side-p1');
@@ -3893,7 +3893,7 @@ function flashCpuAct(label) {
       S.cpuCur = { c: 2, r: 8 };
       S.cpuRising = 0; S.cpuStop = 0; S.cpuChain = 0; S.cpuSp = 0;
       const p2 = CHARS[S.p2];
-      document.getElementById('h2img').src = p2.img;
+      document.getElementById('h2img').src = p2.face;
       document.getElementById('h2name').textContent = p2.name.toUpperCase();
       setSpUi('cpu', 0);
       document.getElementById('h2chip').style.display = '';
@@ -3974,8 +3974,8 @@ function flashCpuAct(label) {
     }
     S.p2 = S.cpuChar;
     const a = CHARS[S.playerChar], b = CHARS[S.cpuChar];
-    document.getElementById('vs-p1').src = a.img;
-    document.getElementById('vs-p2').src = b.img;
+    document.getElementById('vs-p1').src = a.art;
+    document.getElementById('vs-p2').src = b.art;
     document.getElementById('vs-names').textContent = a.name + '  VS  ' + b.name;
     if (S.mode === 'story') {
       const st = STORY[S.storyStage];
@@ -4023,7 +4023,7 @@ function flashCpuAct(label) {
       d.className = 'char-item' + (cur === i ? ' on' : '');
       d.style.borderColor = cur === i ? ch.accent : '';
       const badge = (S.pickPhase === 'cpu') ? '<small>CPU · ' + ch.icon + ' ' + ch.el + '</small>' : '<small>' + ch.icon + ' ' + ch.el + '</small>';
-      d.innerHTML = '<img src="' + ch.img + '" alt="" /><span>' + ch.name.toUpperCase() + '</span>' + badge;
+      d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span>' + badge;
       d.onclick = () => selectChar(i);
       row.appendChild(d);
     });
@@ -4044,7 +4044,7 @@ function flashCpuAct(label) {
     const img = document.getElementById('char-big');
     img.classList.add('swap');
     setTimeout(() => {
-      img.src = ch.img;
+      img.src = ch.art;
       img.classList.remove('swap');
       img.classList.add('in');
       img.style.filter = 'drop-shadow(0 0 22px ' + ch.accent + '88)';
