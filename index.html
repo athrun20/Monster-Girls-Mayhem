@@ -1210,6 +1210,72 @@
   #s-results .res-art { display:flex; gap:16px; align-items:center; justify-content:center; margin:8px 0 12px; }
   #s-results .res-art img { width:92px; height:92px; object-fit:cover; border-radius:14px; filter:drop-shadow(0 0 12px #ff2bd688); }
   #s-results .res-stats { font-size:0.86rem; line-height:1.7; opacity:0.9; }
+  /* ===== TUTORIAL — Ember's hint bubble, a ring on the target, and the first-launch offer ===== */
+  .modes .btn.tut-btn { grid-column: 1 / -1; min-height: 42px; flex-direction: row; align-items: baseline; gap: 10px; }
+  #tut { position: absolute; z-index: 15; left: 0; top: 0; width: 300px; display: none; pointer-events: auto; }
+  #tut.on { display: block; }
+  #tut .tut-box {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px 10px 10px; border-radius: 16px;
+    background: linear-gradient(160deg, rgba(48,18,84,0.96), rgba(18,6,34,0.96));
+    border: 2px solid #f0c35a; box-shadow: 0 6px 22px rgba(0,0,0,0.55), 0 0 18px rgba(255,120,60,0.35);
+    color: #fff; animation: tutPop 0.28s ease-out;
+  }
+  #tut .tut-face { width: 54px; height: 54px; flex-shrink: 0; border-radius: 50%; object-fit: cover;
+    border: 2px solid #ff7a3c; background: #2a0f12; }
+  #tut .tut-body { flex: 1; min-width: 0; }
+  #tut .tut-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  #tut .tut-top b { font-size: 0.82rem; letter-spacing: 1px; color: var(--yellow); text-transform: uppercase; }
+  #tut .tut-top span { font-size: 0.7rem; opacity: 0.7; white-space: nowrap; }
+  #tut p { margin: 3px 0 6px; font-size: 0.92rem; line-height: 1.3; }
+  #tut .tut-acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  #tut .tut-acts button {
+    font: inherit; font-weight: 800; font-size: 0.74rem; letter-spacing: 1px; color: #fff; cursor: pointer;
+    padding: 6px 12px; min-height: 32px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.08);
+  }
+  #tut .tut-acts button.go { background: linear-gradient(135deg, var(--pink), var(--purple)); border-color: #fff; }
+  #tut .tut-acts button[hidden] { display: none; }
+  #tut-ring, #tut-arrow, #tut-tap { position: absolute; z-index: 14; pointer-events: none; display: none; }
+  #tut-ring.on, #tut-arrow.on, #tut-tap.on { display: block; }
+  /* a tap ripple on the gem to press, so nothing covers the gems around it */
+  #tut-tap { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 10px #fff, 0 0 18px #ffd23c; }
+  #tut-tap::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid #ffe066;
+    animation: tutTap 1.1s ease-out infinite; }
+  @keyframes tutTap { from { transform: scale(0.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+  #tut-ring { border: 3px solid #ffe066; border-radius: 10px; box-shadow: 0 0 14px #ffd23c, inset 0 0 10px rgba(255,210,60,0.5);
+    animation: tutRing 1s ease-in-out infinite; }
+  #tut-ring.round { border-radius: 50%; }
+  #tut-arrow { width: 30px; height: 34px; margin-left: -15px; animation: tutBob 0.8s ease-in-out infinite; filter: drop-shadow(0 2px 3px #000); }
+  @keyframes tutPop { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes tutRing { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.7; } }
+  @keyframes tutBob { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(0); } }
+  #s-mode #tut-offer {
+    position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center;
+    background: rgba(8,4,18,0.6); padding: 16px;
+  }
+  #s-mode #tut-offer.on { display: flex; }
+  #tut-offer .tut-card {
+    width: min(340px, 100%); text-align: center; padding: 18px 16px 12px; border-radius: 18px;
+    background: linear-gradient(160deg, rgba(48,18,84,0.97), rgba(18,6,34,0.97));
+    border: 2px solid #f0c35a; box-shadow: 0 8px 28px rgba(0,0,0,0.6); animation: tutPop 0.3s ease-out;
+  }
+  #tut-offer img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #ff7a3c; background: #2a0f12; }
+  #tut-offer h3 { margin: 8px 0 4px; color: var(--yellow); letter-spacing: 1px; font-size: 1.05rem; }
+  #tut-offer p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.35; opacity: 0.92; }
+  #tut-offer .btn { margin: 6px auto; min-height: 46px; padding: 10px; }
+  @media (orientation: portrait) and (max-width: 700px) {
+    .modes .btn.tut-btn { min-height: 46px; padding: 6px 16px; font-size: 0.95rem; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .modes .btn.tut-btn { min-height: 40px; font-size: 0.85rem; }
+    #tut .tut-face { width: 42px; height: 42px; }
+    #tut p { font-size: 0.84rem; margin: 2px 0 4px; }
+    #tut .tut-box { padding: 8px 10px 8px 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tut .tut-box, #tut-offer .tut-card, #tut-ring, #tut-arrow, #tut-tap::after { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -1248,8 +1314,18 @@
         <button class="btn" type="button" data-mode="story">STORY<span>Play the campaign</span></button>
         <button class="btn" type="button" data-mode="vscpu">VS CPU<span>Challenge a Monster Girl</span></button>
         <button class="btn secondary" type="button" data-mode="training">TRAINING<span>Practice chains</span></button>
+        <button class="btn secondary tut-btn" type="button" data-mode="tutorial">TUTORIAL<span>Learn the basics with Ember</span></button>
       </div>
       <button class="btn secondary small" type="button" id="btn-mode-back">BACK</button>
+    </div>
+    <div id="tut-offer" role="dialog" aria-labelledby="tut-offer-h">
+      <div class="tut-card">
+        <img src="assets/ember/face_taunt.webp" alt="Ember" />
+        <h3 id="tut-offer-h">New here?</h3>
+        <p>I can show you the basics in about a minute.</p>
+        <button class="btn" type="button" id="btn-tut-yes">SHOW ME</button>
+        <button class="btn secondary small" type="button" id="btn-tut-no">NOT NOW</button>
+      </div>
     </div>
   </div>
 
@@ -1357,6 +1433,25 @@
       <button class="dbtn tiny hidden-ctrl" type="button" id="b-up">▲</button>
       <button class="dbtn tiny hidden-ctrl" type="button" id="b-down">▼</button>
       <button class="dbtn tiny hidden-ctrl" type="button" id="b-pause">❚❚</button>
+    </div>
+    <div id="tut-ring" aria-hidden="true"></div>
+    <div id="tut-tap" aria-hidden="true"></div>
+    <svg id="tut-arrow" viewBox="0 0 30 34" aria-hidden="true"><path d="M9 1h12v15h8L15 33 1 16h8z" fill="#ffe066" stroke="#5a2d00" stroke-width="2" stroke-linejoin="round"/></svg>
+    <div id="tut" aria-live="polite">
+      <div class="tut-box">
+        <img class="tut-face" id="tut-face" src="assets/ember/face_taunt.webp" alt="Ember" />
+        <div class="tut-body">
+          <div class="tut-top"><b id="tut-title">Tutorial</b><span id="tut-step"></span></div>
+          <p id="tut-text"></p>
+          <div class="tut-acts">
+            <button type="button" id="tut-reset" hidden>TRY AGAIN</button>
+            <button type="button" id="tut-skip">SKIP</button>
+            <button type="button" id="tut-next" class="go" hidden>NEXT</button>
+            <button type="button" id="tut-modes" hidden>MODE SELECT</button>
+            <button type="button" id="tut-play" class="go" hidden>PLAY VS CPU</button>
+          </div>
+        </div>
+      </div>
     </div>
     <div id="pause-ov">
       <h1>PAUSED</h1>
@@ -1703,6 +1798,7 @@
     const el = document.getElementById('s-' + name);
     if (el) el.classList.add('on');
     S.screen = name;
+    if (name !== 'battle' && TUT.on) tutHide();
     if (name === 'battle') requestAnimationFrame(() => { layout(); draw(); });
     if (name === 'vs' || name === 'battle') musicResetDanger();
     musicUpdate();
@@ -2031,6 +2127,7 @@
       if (!S.garbFx) S.garbFx = [];
       S.garbFx.push({ c: cells[0].c, r: cells[0].r, w: Math.max(1, cells.length), h: 1, t: 0.7, crack: true });
       sfx('garb_break');
+      tutEvent({ type: 'garb' });
       const big = cells.length >= 4 || (massSize | 0) >= 4 || (matchN | 0) >= 4;
       if (big) startTimeStop(2.2);
     }
@@ -2377,7 +2474,7 @@
     return 3;
   }
   function currentRise() {
-    if (S.mode === 'training') return 0;
+    if (S.mode === 'training' || S.mode === 'tutorial') return 0;
     const p = battlePhase();
     const table = S.diff === 'easy'
       ? [0.0016, 0.0020, 0.0025, 0.0030]
@@ -2623,6 +2720,7 @@
       console.log('[RISE] New bottom row inserted');
       process(S.board, true);
       console.log('[RISE] Rise complete');
+      if (reason === 'manual') tutEvent({ type: 'rise' });
     }
     return ok;
   }
@@ -2675,6 +2773,7 @@
       }
       if (S.chain >= 2) sfx('chain', S.chain);
       else sfx(count >= 4 ? 'match_big' : 'match');
+      tutEvent({ type: 'match', chain: S.chain, count: count });
     } else {
       S.cpuChain++;
       S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
@@ -3461,7 +3560,7 @@
   function applyDamage(who, amt) {
     if (S.mode === 'training' || S.over || amt <= 0) return;
     if (who === 'cpu') {
-      S.cpuHp = Math.max(0, (S.cpuHp == null ? 100 : S.cpuHp) - amt);
+      S.cpuHp = Math.max(S.mode === 'tutorial' ? 15 : 0, (S.cpuHp == null ? 100 : S.cpuHp) - amt);
       setHpUi('cpu', S.cpuHp);
       if (S.cpuHp <= 22) S.cpuDanger = true;
       if (S.cpuHp <= 0) endGame(true);
@@ -3777,6 +3876,7 @@ function flashCpuAct(label) {
   }
   function doRaise() {
     if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (!tutAllow('rise')) { sfx('blocked'); return; }
     if (S.fallT > 0) {
       S.riseQueued = true;
       console.log('[RISE] Manual rise queued until settle');
@@ -3830,6 +3930,7 @@ function flashCpuAct(label) {
 
   function fireSpecial(isPlayer) {
     if (S.over) return;
+    if (isPlayer && !tutAllow('special')) return;
     if (isPlayer && (S.sp | 0) >= 100) {
       pulseShake(5.4);
       burstParts(W / 2, H * 0.45, garbageOwner(), 20, 1.6);
@@ -3849,6 +3950,7 @@ function flashCpuAct(label) {
       S.sp = 0;
       setSpUi('p1', 0);
       updateSpecial();
+      tutEvent({ type: 'special' });
     } else {
       if (S.cpuSp < 100) return;
       S.cpuSp = 0;
@@ -5074,7 +5176,7 @@ function flashCpuAct(label) {
       } else if (S.riseQueued && S.fallT <= 0) {
         S.riseQueued = false;
         startManualRise();
-      } else if (S.mode !== 'training' && S.freeze <= 0 && S.stop <= 0 && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
+      } else if (S.mode !== 'training' && S.mode !== 'tutorial' && S.freeze <= 0 && S.stop <= 0 && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
         S.rising += currentRise() * (dt / 16);
         /* Wait at the top of the step while gems fall or slide, instead of snapping back down. */
         if (S.rising >= 1 && holdRise) S.rising = 1;
@@ -5114,7 +5216,7 @@ function flashCpuAct(label) {
       } else if (!S.swapAnim) {
         process(S.board, true);
       }
-      if (S.cpu) {
+      if (S.cpu && S.mode !== 'tutorial') {
         if (S.cpuFreeze > 0) S.cpuFreeze -= dt / 16;
         if (S.cpuStop > 0) S.cpuStop -= dt / 16;
         if (S.cpuFreeze <= 0 && S.cpuStop <= 0) {
@@ -5156,6 +5258,7 @@ function flashCpuAct(label) {
           h1.style.width = (100 - Math.round(((ROWS - filled) / ROWS) * 70)) + '%';
         }
       }
+      tutTick(dt);
       S.fxK = dt / 16.667;
       S.fxDt = dt;
       draw();
@@ -5199,9 +5302,9 @@ function flashCpuAct(label) {
     S.pNextPose = null; S.cpuNextPose = null;
     S.pDanger = false; S.cpuDanger = false;
 
-    if (S.mode === 'story' || S.mode === 'vscpu') {
+    if (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'tutorial') {
       S.cpu = empty();
-      seed(S.cpu, 6);
+      if (S.mode !== 'tutorial') seed(S.cpu, 6);
       S.cpuCur = { c: 2, r: 8 };
       S.cpuRising = 0; S.cpuStop = 0; S.cpuChain = 0; S.cpuSp = 0;
       const p2 = CHARS[S.p2];
@@ -5419,13 +5522,250 @@ function flashCpuAct(label) {
     else { ti.addEventListener('load', go); ti.addEventListener('error', go); setTimeout(go, 3000); }
   })();
 
+  // --- Tutorial: Ember walks a new player through five short lessons on set boards ---
+  const TUT_KEY = 'mgm_tutorial';   // 'done' or 'skipped' once offered
+  const TUT = { on: false, i: 0, phase: 'off', miss: false, missT: 0, t: 0, spFrom: 0, spT: 0 };
+  /* Boards list the bottom rows, top to bottom. Gems: 0 flame, 1 star, 2 moon, 3 leaf, 4 water. */
+  const TUT_LESSONS = [
+    { title: 'Swap and match', face: 'taunt',
+      text: 'Tap the glowing gem. It swaps with the gem on its right. Line up 3 of a kind!',
+      board: [[3, 4, 2, 4, 3, 1], [2, 3, 4, 1, 2, 4], [4, 2, 3, 2, 4, 3], [1, 2, 0, 3, 0, 0]],
+      cell: { r: 11, c: 2 },
+      want: function (ev) { return ev.type === 'match'; },
+      yay: 'Nice! Any 3 or more in a row or column clear away.', yayFace: 'winning' },
+    { title: 'Raise the stack', face: 'attacking',
+      text: 'Press RISE to push up a new row. In a real match the stack rises by itself, so keep it low!',
+      seed: 3, btn: 'b-raise', allow: 'rise',
+      want: function (ev) { return ev.type === 'rise'; },
+      yay: 'Up it goes! New gems mean new matches.', yayFace: 'winning' },
+    { title: 'Make a chain', face: 'special',
+      text: 'Swap the glowing gem. The gems that fall will match again. That is a chain!',
+      board: [[2, 3, 4, 3, 2, 0], [4, 2, 3, 4, 3, 4], [3, 1, 1, 2, 4, 2], [0, 0, 1, 0, 2, 3]],
+      cell: { r: 11, c: 2 }, retry: true,
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 2; },
+      yay: 'Chain! Chains and big matches hit Volt and drop garbage on her board.', yayFace: 'victory' },
+    { title: 'Break garbage', face: 'danger',
+      text: 'Volt sent garbage back! Match gems under it to break it into new gems.',
+      board: [[1, 1, 0, 1, 2, 3], [2, 3, 4, 2, 3, 4], [3, 4, 2, 3, 4, 2]],
+      cell: { r: 9, c: 2 }, retry: true, garb: { c: 1, w: 4 },
+      want: function (ev) { return ev.type === 'garb'; },
+      yay: 'Smashed! Breaking a big blob even stops time for a moment.', yayFace: 'victory' },
+    { title: 'Fire your special', face: 'special',
+      text: 'Matches fill your SP ring. Yours is full, so press SPECIAL!',
+      seed: 5, btn: 'b-special', allow: 'special', fillSp: true,
+      want: function (ev) { return ev.type === 'special'; },
+      yay: 'Boom! Every girl has her own special, so try them all.', yayFace: 'victory' }
+  ];
+  function tutEl(id) { return document.getElementById(id); }
+  function tutFace(name) { return 'assets/ember/face_' + name + '.webp'; }
+  function tutSeen() { try { return !!localStorage.getItem(TUT_KEY); } catch (e) { return true; } }
+  function tutMark(v) { try { if (v === 'done' || !localStorage.getItem(TUT_KEY)) localStorage.setItem(TUT_KEY, v); } catch (e) {} }
+  function tutAllow(what) {
+    if (!TUT.on) return true;
+    const L = TUT_LESSONS[TUT.i];
+    return TUT.phase === 'wait' && !!L && L.allow === what;
+  }
+  function tutSay(title, text, face, step) {
+    tutEl('tut-title').textContent = title;
+    tutEl('tut-text').textContent = text;
+    tutEl('tut-face').src = tutFace(face || 'taunt');
+    tutEl('tut-step').textContent = step || '';
+    const box = document.querySelector('#tut .tut-box');
+    if (box) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
+  }
+  function tutButtons(which) {
+    ['tut-reset', 'tut-skip', 'tut-next', 'tut-modes', 'tut-play'].forEach(function (id) {
+      tutEl(id).hidden = which.indexOf(id.slice(4)) < 0;
+    });
+  }
+  function tutSettled() {
+    return !(S.fallT > 0) && !S.swapAnim && !S.riseAnim &&
+      !(S.garbXform && S.garbXform.length) && !(S.garbNext && S.garbNext.length);
+  }
+  function tutBoard(L) {
+    const b = empty();
+    if (L.board) {
+      const top = ROWS - L.board.length;
+      for (let i = 0; i < L.board.length; i++) for (let c = 0; c < COLS; c++) b[top + i][c] = L.board[i][c];
+    } else seed(b, L.seed || 3);
+    S.board = b;
+    S.rising = 0; S.riseAnim = false; S.riseManual = false; S.riseQueued = false; S.manRiseCool = 0; S.riseCool = 0;
+    S.fallY = null; S.fallD = null; S.fallT = 0; S.land = null; S.swapAnim = null; S.landPop = 0;
+    S.stop = 0; S.freeze = 0; S.chain = 0;
+    S.garbXform = []; S.garbNext = []; S.garbBreak = []; S.garbHits = {}; S.garbMax = {}; S.garbFx = [];
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null;
+    endTimeStop();
+    if (L.cell) S.cur = { c: L.cell.c, r: L.cell.r };
+    else S.cur = { c: 2, r: ROWS - 2 };
+    S.curDraw = null;
+    if (!L.fillSp && S.sp >= 100) { S.sp = 80; setSpUi('p1', S.sp); updateSpecial(); }
+    draw();
+  }
+  function tutDropGarb(g) {
+    /* a slab in a set place: lands on the stack like real garbage */
+    const b = S.board;
+    const pid = (garbSeq++ % 80);
+    const val = 1000 + pid * 100 + (garbageOwner() | 0) * 10 + 1;
+    for (let c = g.c; c < g.c + g.w; c++) b[2][c] = val;
+    hitsMap(b)[pid] = 2;
+    maxMap(b)[pid] = 2;
+    flashIncoming([{}]);
+    gravity(b);
+    beginFall(b);
+    sfx('garb_land');
+    shakeFromGarb(g.w);
+    burstParts((g.c + g.w / 2) * panel, 8 * panel, garbageOwner(), 10, 1.1);
+  }
+  function tutLesson(i, again) {
+    const L = TUT_LESSONS[i];
+    TUT.i = i; TUT.miss = false; TUT.missT = 0; TUT.t = 0;
+    tutBoard(L);
+    const step = (i + 1) + ' / ' + TUT_LESSONS.length;
+    tutSay(L.title, again ? 'So close! ' + L.text : L.text, again ? 'hurt' : L.face, step);
+    tutButtons(L.retry ? ['reset', 'skip'] : ['skip']);
+    if (L.garb) { TUT.phase = 'drop'; TUT.t = again ? 250 : 700; }
+    else TUT.phase = 'wait';
+    if (L.fillSp) { TUT.spFrom = S.sp | 0; TUT.spT = 0; TUT.phase = 'fill'; }
+    tutPlace();
+  }
+  function startTutorial() {
+    tutHideOffer();
+    S.mode = 'tutorial'; S.diff = 'normal'; S.pickPhase = 'player';
+    S.p1 = 0; S.playerChar = 0; S.p2 = 1; S.cpuChar = 1;
+    startBattle();
+    TUT.on = true;
+    tutEl('tut').classList.add('on');
+    tutLesson(0);
+    requestAnimationFrame(tutPlace);
+  }
+  function tutHide() {
+    TUT.on = false; TUT.phase = 'off';
+    const t = tutEl('tut');
+    if (t) t.classList.remove('on');
+    tutEl('tut-ring').classList.remove('on');
+    tutEl('tut-arrow').classList.remove('on');
+    tutEl('tut-tap').classList.remove('on');
+  }
+  function tutEvent(ev) {
+    if (!TUT.on || TUT.phase !== 'wait') return;
+    const L = TUT_LESSONS[TUT.i];
+    if (L.want(ev)) {
+      TUT.phase = 'yay'; TUT.miss = false; TUT.t = 0;
+      tutSay(L.title, L.yay, L.yayFace, (TUT.i + 1) + ' / ' + TUT_LESSONS.length);
+      tutButtons(['skip']);
+      tutPlace();
+      setTimeout(function () { if (TUT.on && TUT.phase === 'yay') { tutButtons(['skip', 'next']); tutPlace(); } }, 700);
+    } else if (ev.type === 'match' && L.retry) TUT.miss = true;
+  }
+  function tutNext() {
+    if (TUT.i + 1 < TUT_LESSONS.length) { tutLesson(TUT.i + 1); return; }
+    TUT.phase = 'done';
+    tutMark('done');
+    tutSay('All done!', 'You are ready! Chain big, break garbage fast, and save SPECIAL for a tight spot.', 'victory', '');
+    tutButtons(['modes', 'play']);
+    tutPlace();
+  }
+  function tutTick(dt) {
+    if (!TUT.on) return;
+    if (TUT.phase === 'drop') {
+      TUT.t -= dt;
+      if (TUT.t <= 0) { tutDropGarb(TUT_LESSONS[TUT.i].garb); TUT.phase = 'wait'; }
+    } else if (TUT.phase === 'fill') {
+      TUT.spT += dt;
+      const k = Math.min(1, TUT.spT / 900);
+      S.sp = Math.round(TUT.spFrom + (100 - TUT.spFrom) * k);
+      setSpUi('p1', S.sp);
+      if (k >= 1) { updateSpecial(); TUT.phase = 'wait'; tutPlace(); }
+    } else if (TUT.phase === 'wait' && TUT.miss) {
+      if (tutSettled() && S.chain === 0) {
+        TUT.missT += dt;
+        if (TUT.missT > 650) tutLesson(TUT.i, true);
+      } else TUT.missT = 0;
+    }
+    tutPlace();
+  }
+  function tutPlace() {
+    if (!TUT.on || S.screen !== 'battle') return;
+    const hostEl = tutEl('s-battle');
+    const host = hostEl.getBoundingClientRect();
+    const frame = document.querySelector('#s-battle .board-frame');
+    const fr = frame ? frame.getBoundingClientRect() : canvas.getBoundingClientRect();
+    const tut = tutEl('tut');
+    const w = Math.round(Math.min(host.width - 12, 440, Math.max(fr.width + 50, 290)));
+    tut.style.width = w + 'px';
+    let left = fr.left - host.left + fr.width / 2 - w / 2;
+    left = Math.max(6, Math.min(host.width - w - 6, left));
+    tut.style.left = Math.round(left) + 'px';
+    tut.style.top = Math.round(Math.max(4, fr.top - host.top + 6)) + 'px';
+    const L = TUT_LESSONS[TUT.i];
+    const ring = tutEl('tut-ring'), arrow = tutEl('tut-arrow'), tap = tutEl('tut-tap');
+    let box = null, round = false;
+    if (TUT.phase === 'wait' && L) {
+      if (L.cell) {
+        const cr = canvas.getBoundingClientRect();
+        const k = cr.width / W;
+        box = {
+          x: cr.left - host.left + L.cell.c * panel * k, y: cr.top - host.top + (L.cell.r - S.rising) * panel * k,
+          w: panel * k * 2, h: panel * k, ax: cr.left - host.left + (L.cell.c + 0.5) * panel * k, cell: true
+        };
+      } else if (L.btn) {
+        const br = tutEl(L.btn).getBoundingClientRect();
+        box = { x: br.left - host.left, y: br.top - host.top, w: br.width, h: br.height, ax: br.left - host.left + br.width / 2 };
+        round = true;
+      }
+    }
+    if (!box) { ring.classList.remove('on'); arrow.classList.remove('on'); tap.classList.remove('on'); return; }
+    const pad = 3;
+    ring.style.left = Math.round(box.x - pad) + 'px';
+    ring.style.top = Math.round(box.y - pad) + 'px';
+    ring.style.width = Math.round(box.w + pad * 2) + 'px';
+    ring.style.height = Math.round(box.h + pad * 2) + 'px';
+    ring.classList.toggle('round', round);
+    ring.classList.add('on');
+    if (box.cell) {
+      const d = Math.round(box.h * 0.62);
+      tap.style.width = tap.style.height = d + 'px';
+      tap.style.left = Math.round(box.ax - d / 2) + 'px';
+      tap.style.top = Math.round(box.y + box.h / 2 - d / 2) + 'px';
+      tap.classList.add('on');
+      arrow.classList.remove('on');
+    } else {
+      arrow.style.left = Math.round(box.ax) + 'px';
+      arrow.style.top = Math.round(box.y - 38) + 'px';
+      arrow.classList.add('on');
+      tap.classList.remove('on');
+    }
+  }
+  function tutOffer() {
+    if (tutSeen()) return;
+    const o = tutEl('tut-offer');
+    if (o) o.classList.add('on');
+  }
+  function tutHideOffer() {
+    const o = tutEl('tut-offer');
+    if (o) o.classList.remove('on');
+  }
+  tutEl('btn-tut-yes').onclick = function () { tutMark('skipped'); startTutorial(); };
+  tutEl('btn-tut-no').onclick = function () { tutMark('skipped'); tutHideOffer(); };
+  tutEl('tut-next').onclick = tutNext;
+  tutEl('tut-reset').onclick = function () { if (TUT.on && TUT.phase === 'wait') tutLesson(TUT.i); };
+  tutEl('tut-skip').onclick = function () { tutMark('skipped'); tutHide(); show('mode'); };
+  tutEl('tut-modes').onclick = function () { tutHide(); show('mode'); };
+  tutEl('tut-play').onclick = function () {
+    tutHide();
+    S.mode = 'vscpu'; S.pickPhase = 'player';
+    show('diff');
+  };
+
   // --- UI bindings ---
   document.getElementById('btn-start').onclick = () => {
     document.getElementById('mode-hero').style.backgroundImage = 'url(assets/mode.jpg)';
     show('mode');
+    tutOffer();
   };
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.onclick = () => {
+      if (btn.getAttribute('data-mode') === 'tutorial') { startTutorial(); return; }
       S.mode = btn.getAttribute('data-mode');
       S.pickPhase = 'player';
       if (S.mode === 'story') lockStoryOpponent();
@@ -5433,7 +5773,7 @@ function flashCpuAct(label) {
       else show('diff');
     };
   });
-  document.getElementById('btn-mode-back').onclick = () => show('title');
+  document.getElementById('btn-mode-back').onclick = () => { tutHideOffer(); show('title'); };
   document.querySelectorAll('[data-diff]').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('[data-diff]').forEach(b => {
@@ -5510,7 +5850,7 @@ function flashCpuAct(label) {
   bind('b-pause', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   document.getElementById('btn-resume').onclick = () => setPaused(false);
-  document.getElementById('btn-restart').onclick = () => { setPaused(false); goVs(); };
+  document.getElementById('btn-restart').onclick = () => { setPaused(false); if (S.mode === 'tutorial') startTutorial(); else goVs(); };
   document.getElementById('btn-quit').onclick = () => { setPaused(false); show('mode'); };
   document.getElementById('btn-gemstyle').onclick = () => setGemStyle(gemStyle === 'icons' ? 'critters' : 'icons');
   setGemStyle(gemStyle);
@@ -5635,6 +5975,7 @@ function flashCpuAct(label) {
     colHeight: colHeight,
     playableOk: playableOk,
     getS: function () { return S; },
+    getTut: function () { return TUT; },
     fx: {
       chain: function (n) { showChain(n || 3); },
       combo: function (chain, n) {
