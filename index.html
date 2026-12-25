@@ -2256,6 +2256,30 @@
   .pz-card p { margin: 0 0 4px; font-size: 0.82rem; opacity: 0.9; }
   .pz-card .btn { width: 100%; margin: 0; }
   .pz-card .btn[hidden] { display: none; }
+
+  /* ===== Two players on one screen ===== */
+  .board-frame.p2, .duo-tag, .duo-dock, #duo-rotate { display: none; }
+  #s-battle.duo { --ft-w: 22%; }
+  #s-battle.duo #board-wrap { column-gap: clamp(10px, 2vw, 28px); padding-left: 3%; padding-right: 3%; }
+  #s-battle.duo .board-frame.p2 { display: block; }
+  #s-battle.duo .board-frame.p2 canvas { display: block; touch-action: none; }
+  #s-battle.duo .duo-tag { display: block; position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 7; font: 900 0.7rem/1 Cinzel, Georgia, serif; letter-spacing: 2px; padding: 3px 10px; border-radius: 999px; color: #3a2000; background: linear-gradient(180deg, #fff6cf, #f6d77e 45%, #c08a2c); box-shadow: 0 0 0 1.5px #241003; }
+  #s-battle.duo #score-pill, #s-battle.duo #dock { display: none; }
+  #s-battle.duo .duo-dock { display: flex; position: absolute; z-index: 8; bottom: max(8px, env(safe-area-inset-bottom, 0px)); gap: 8px; }
+  #s-battle.duo .duo-dock.p1 { left: 8px; }
+  #s-battle.duo .duo-dock.p2 { right: 8px; }
+  .duo-dock button { min-width: 64px; min-height: 40px; padding: 4px 10px; border-radius: 999px; cursor: pointer; font: 900 0.66rem/1 Cinzel, Georgia, serif; letter-spacing: 1px; color: #fff; touch-action: manipulation;
+    border: 2px solid #f6d77e; box-shadow: 0 0 0 1.5px #241003, 0 3px 8px rgba(0,0,0,0.5); background: radial-gradient(circle at 50% 30%, #5a2a8a, #1e0b36 80%); }
+  .duo-dock button[id^="duo-sp"]:not(:disabled) { background: radial-gradient(circle at 50% 35%, #ffb13b, #c2410c 60%, #3a0a04); animation: tagReady 0.9s ease-in-out infinite; --acc: #ffb13b; }
+  .duo-dock button:disabled { opacity: 0.55; }
+  #s-battle.duo .sp-ring { top: auto; bottom: 58px; }
+  #duo-rotate.on { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; background: rgba(8,3,18,0.94); }
+  #duo-rotate .dr-ico { font-size: 4rem; color: #ffe08a; animation: drSpin 1.6s ease-in-out infinite; }
+  #duo-rotate b { font: 900 1.3rem/1.2 Cinzel, Georgia, serif; color: #ffe08a; letter-spacing: 1px; }
+  #duo-rotate p { margin: 0; opacity: 0.85; }
+  #duo-rotate .btn { margin-top: 10px; width: auto; }
+  @keyframes drSpin { 0%, 30% { transform: rotate(0); } 70%, 100% { transform: rotate(90deg); } }
+  @media (orientation: landscape) and (max-height: 520px) { #s-battle.duo .duo-dock button { min-height: 34px; min-width: 56px; font-size: 0.6rem; } #s-battle.duo .sp-ring { bottom: 48px; } }
 </style>
 </head>
 <body>
@@ -2336,6 +2360,7 @@
     <div class="mm-more">
       <button class="btn studs small peek-luna" type="button" id="btn-tag"><span>TAG TEAM</span><small>Two girls, swap mid-fight</small></button>
       <button class="btn studs small peek-ivy" type="button" id="btn-puzzles"><span>PUZZLES</span><small>A daily board and 12 levels</small></button>
+      <button class="btn studs small peek-shade" type="button" id="btn-duo"><span>2 PLAYERS</span><small>Play a friend on one screen</small></button>
     </div>
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
@@ -2538,9 +2563,18 @@
         <div id="time-tag">TIME STOP</div>
         <div id="chain"><small>CHAIN</small><b>2</b></div>
         <div id="score-pill" aria-live="off"><small>SCORE</small> <b id="score-n">0</b></div>
+        <span class="duo-tag" aria-hidden="true">P1</span>
         <div id="pz-hud" hidden><b class="pz-name"></b><span class="pz-pips"></span><em class="pz-left"></em><button type="button" id="btn-pz-reset" aria-label="Start this puzzle again">↺</button></div>
       </div>
+      <div class="board-frame p2" aria-label="Player 2 board">
+        <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
+        <canvas id="board2" width="300" height="600"></canvas>
+        <span class="duo-tag" aria-hidden="true">P2</span>
+      </div>
     </div>
+    <div class="duo-dock p1"><button type="button" id="duo-rise1" aria-label="P1 rise">RISE</button><button type="button" id="duo-sp1" aria-label="P1 special" disabled>SPECIAL</button></div>
+    <div class="duo-dock p2"><button type="button" id="duo-rise2" aria-label="P2 rise">RISE</button><button type="button" id="duo-sp2" aria-label="P2 special" disabled>SPECIAL</button></div>
+    <div id="duo-rotate"><div class="dr-ico">⟳</div><b>Turn your phone sideways</b><p>Two players need the wide screen.</p><button class="btn secondary small" type="button" id="btn-duo-quit">QUIT</button></div>
     <div id="fx-layer" aria-hidden="true"></div>
     <div id="scr-flash" aria-hidden="true"></div>
     <div id="dock">
@@ -3624,7 +3658,9 @@
       extraX = parseFloat(fs.paddingLeft) + parseFloat(fs.paddingRight) + parseFloat(fs.borderLeftWidth) + parseFloat(fs.borderRightWidth) + 8;
       extraY = parseFloat(fs.paddingTop) + parseFloat(fs.paddingBottom) + parseFloat(fs.borderTopWidth) + parseFloat(fs.borderBottomWidth) + 8;
     }
-    const aw = Math.max(120, wrap.clientWidth - padX - extraX);
+    const duo = S.mode === 'vs2p' && document.getElementById('s-battle').classList.contains('duo');
+    const gapX = duo ? parseFloat(cs.columnGap) || 0 : 0;
+    const aw = Math.max(120, (duo ? (wrap.clientWidth - padX - gapX) / 2 : wrap.clientWidth - padX) - extraX);
     const ah = Math.max(200, wrap.clientHeight - padY - extraY);
     panel = Math.max(16, Math.min(110, Math.floor(Math.min(aw / COLS, ah / ROWS))));
     W = panel * COLS;
@@ -3636,8 +3672,148 @@
     canvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (frame) frame.style.setProperty('--pn', panel + 'px');
+    const c2 = document.getElementById('board2');
+    if (c2 && duo) {
+      c2.width = W * dpr; c2.height = H * dpr;
+      c2.style.width = W + 'px'; c2.style.height = H + 'px';
+      const f2 = c2.parentNode; if (f2) f2.style.setProperty('--pn', panel + 'px');
+    }
   }
 
+  /* ---- Two players on one screen ----
+     2 PLAYERS: P1 and P2 each pick a girl and play side by side on one computer, or on a phone or
+     tablet held sideways. P1 has the left board, P2 the right one (the board the CPU uses in
+     other modes, now drawn and played by a person). Keyboard: P1 W A S D, Space swap, Q rise,
+     E special; P2 arrows, Enter or L swap, K rise, J special. On a touch screen each player taps
+     their own board (tap inside the cursor to swap, drag a gem sideways) and has RISE and SPECIAL
+     beside it. An upright phone is asked to turn sideways. */
+  function duoOn() { return S.mode === 'vs2p' && !!S.cpu; }
+  function duoBlocked() {
+    /* an upright phone has no room for two boards: the match waits until it is turned */
+    return duoOn() && window.innerWidth < window.innerHeight && window.innerWidth < 700;
+  }
+  const canvas2 = document.getElementById('board2');
+  const ctx2 = canvas2 ? canvas2.getContext('2d') : null;
+  const P2_VIEW = [['board', 'cpu'], ['rising', 'cpuRising'], ['cur', 'cpuCur'], ['curDraw', 'p2CurDraw'], ['curFlash', 'p2CurFlash'],
+    ['fallY', 'p2FallY'], ['fallD', 'p2FallD'], ['fallT', 'p2FallT'], ['swapAnim', 'p2SwapAnim'], ['land', 'p2Land'], ['fx', 'p2Fx'],
+    ['parts', 'p2Parts'], ['trails', 'p2Trails'], ['rings', 'p2Rings'], ['flash', 'p2Flash'], ['rays', 'p2Rays'], ['floats', 'p2Floats'],
+    ['garbFx', 'p2GarbFx'], ['garbHits', 'cpuGarbHits'], ['garbMax', 'cpuGarbMax'], ['garbSquash', 'p2GarbSquash'], ['garbXform', 'p2GarbXform'],
+    ['hold', 'p2Hold'], ['playerChar', 'cpuChar'], ['p1', 'p2'], ['chain', 'cpuChain'], ['pendingIn', 'pendingOut'], ['shake', 'p2Shake'],
+    ['landPop', 'p2LandPop'], ['iceCol', 'p2Ice']];
+  function p2View() {
+    for (let i = 0; i < P2_VIEW.length; i++) { const a = P2_VIEW[i][0], b = P2_VIEW[i][1], t = S[a]; S[a] = S[b]; S[b] = t; }
+    if (S.rules) { const t = S.rules.p; S.rules.p = S.rules.c; S.rules.c = t; }
+  }
+  function duoReset() {
+    S.p2CurDraw = null; S.p2CurFlash = 0; S.p2FallY = null; S.p2FallD = null; S.p2FallT = 0; S.p2SwapAnim = null; S.p2Land = null;
+    S.p2Fx = []; S.p2Parts = []; S.p2Trails = []; S.p2Rings = []; S.p2Flash = null; S.p2Rays = null; S.p2Floats = []; S.p2GarbFx = [];
+    S.p2GarbSquash = {}; S.p2GarbXform = []; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2Ice = null; S.p2RiseCool = 0;
+    document.getElementById('s-battle').classList.toggle('duo', duoOn());
+    duoRotate();
+  }
+  function drawP2() {
+    /* the right board: draw it with the normal renderer on the main canvas, copy it, then the
+       left board is drawn over it as usual */
+    if (!duoOn() || !ctx2 || !S.cpu) return;
+    p2View();
+    try { draw(); } finally { p2View(); }
+    ctx2.setTransform(1, 0, 0, 1, 0, 0);
+    ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+    ctx2.drawImage(canvas, 0, 0);
+  }
+  function p2Move(dc, dr) {
+    if (!duoOn() || S.over || S.paused) return;
+    S.cpuCur.c = Math.max(0, Math.min(COLS - 2, S.cpuCur.c + dc));
+    S.cpuCur.r = Math.max(0, Math.min(ROWS - 1, S.cpuCur.r + dr));
+    S.p2CurFlash = 1;
+    sfx('move');
+  }
+  function p2Swap() {
+    if (!duoOn() || S.over || S.paused) return false;
+    if (!swap(S.cpu, S.cpuCur)) { sfx('blocked'); return false; }
+    gravity(S.cpu);
+    S.cpuStop = Math.max(S.cpuStop || 0, 5);
+    sfx('swap');
+    return true;
+  }
+  function p2Raise() {
+    if (!duoOn() || S.over || S.paused) return;
+    if ((S.p2RiseCool || 0) > 0 || topOccupied(S.cpu)) { sfx('blocked'); return; }
+    raise(S.cpu);
+    S.cpuRising = 0;
+    S.cpuRiseCool = Math.max(S.cpuRiseCool || 0, 700);
+    S.p2RiseCool = 700;
+    sfx('rise');
+  }
+  function tickDuo(dt) {
+    if (!duoOn()) return;
+    if (S.p2RiseCool > 0) S.p2RiseCool -= dt;
+    const L = document.getElementById('duo-sp2');
+    if (L) L.disabled = (S.cpuSp | 0) < 100;
+    const L1 = document.getElementById('duo-sp1');
+    if (L1) L1.disabled = (S.sp | 0) < 100;
+  }
+  function duoPops(m, b) {
+    /* the right board gets the same pop as the left one when gems clear */
+    if (!m || !S.p2Fx) return;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!m[r][c] || b[r][c] == null || isGarb(b[r][c])) continue;
+      S.p2Fx.push({ c: c, r: r, v: b[r][c], garb: false, id: b[r][c], t: 1, chain: (S.cpuChain | 0) + 1 });
+    }
+  }
+  function duoRotate() {
+    const ov = document.getElementById('duo-rotate');
+    if (ov) ov.classList.toggle('on', duoBlocked() && S.screen === 'battle');
+  }
+  window.addEventListener('resize', duoRotate);
+  window.addEventListener('orientationchange', duoRotate);
+  (function () {
+    /* P2 touches on the right board */
+    const frame2 = document.querySelector('.board-frame.p2');
+    if (!frame2 || !canvas2) return;
+    let d2 = null;
+    function cell2(e) {
+      const rect = canvas2.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (W / rect.width);
+      const y = (e.clientY - rect.top) * (H / rect.height) + (S.cpuRising || 0) * panel;
+      return {
+        c: Math.max(0, Math.min(COLS - 1, Math.floor(x / panel))),
+        r: Math.max(0, Math.min(ROWS - 1, Math.floor(y / panel))),
+        pc: Math.max(0, Math.min(COLS - 2, Math.round(x / panel) - 1))
+      };
+    }
+    frame2.addEventListener('pointerdown', function (e) {
+      e.stopPropagation();
+      if (!duoOn() || S.over || S.paused || d2) return;
+      e.preventDefault();
+      try { frame2.setPointerCapture(e.pointerId); } catch (er) {}
+      const p = cell2(e);
+      const inside = p.r === S.cpuCur.r && (p.c === S.cpuCur.c || p.c === S.cpuCur.c + 1);
+      d2 = { id: e.pointerId, c: p.c, r: p.r, inside: inside, moved: false };
+      S.p2Hold = inside ? { c: p.c } : null;
+      if (!inside) { S.cpuCur.c = p.pc; S.cpuCur.r = p.r; S.p2CurFlash = 1; }
+    });
+    frame2.addEventListener('pointermove', function (e) {
+      if (!d2 || e.pointerId !== d2.id || !duoOn()) return;
+      e.preventDefault();
+      const p = cell2(e);
+      if (d2.inside && p.c !== d2.c && Math.abs(p.c - d2.c) === 1) {
+        /* drag a gem sideways: it follows the finger one column at a time */
+        S.cpuCur.c = Math.min(p.c, d2.c); S.cpuCur.r = d2.r;
+        if (p2Swap()) { d2.c = p.c; d2.moved = true; S.p2Hold = { c: p.c }; }
+        else d2.inside = false;
+      } else if (!d2.inside && (p.r !== S.cpuCur.r || p.pc !== S.cpuCur.c)) {
+        S.cpuCur.c = p.pc; S.cpuCur.r = p.r; d2.moved = true;
+      }
+    });
+    const up = function (e) {
+      if (!d2 || e.pointerId !== d2.id) return;
+      const d = d2; d2 = null; S.p2Hold = null;
+      if (e.type === 'pointerup' && d.inside && !d.moved) p2Swap();
+    };
+    frame2.addEventListener('pointerup', up);
+    frame2.addEventListener('pointercancel', up);
+  })();
   function gemVal(v) {
     if (v == null || v === false) return null;
     if (typeof v !== 'number' && typeof v !== 'string') return null;
@@ -4406,17 +4582,18 @@
        the CPU's blocks are also capped by difficulty so easy stays gentle */
     const ph = battlePhase();
     let h = ph === 0 ? 2 : ph === 1 ? 3 : GARB_MAX_H;
-    if (fromCpu) h = Math.min(h, S.diff === 'easy' ? 2 : S.diff === 'hard' ? 4 : S.diff === 'mayhem' ? 5 : 3);
+    if (fromCpu && S.mode !== 'vs2p') h = Math.min(h, S.diff === 'easy' ? 2 : S.diff === 'hard' ? 4 : S.diff === 'mayhem' ? 5 : 3);
     return h;
   }
   function garbCapCells(toPlayer) {
     /* most garbage that can wait for one side at once */
-    if (!toPlayer) return 72;
+    if (!toPlayer && S.mode !== 'vs2p') return 72;
     return S.diff === 'easy' ? 24 : S.diff === 'hard' ? 48 : S.diff === 'mayhem' ? 60 : 36;
   }
   function garbDelay(piece, toPlayer) {
     let ms = piece.kind === 'chain' ? 3200 : 2600;
-    if (toPlayer) ms *= S.diff === 'easy' ? 1.3 : S.diff === 'hard' ? 0.85 : S.diff === 'mayhem' ? 0.75 : 1;
+    if (S.mode === 'vs2p') ms *= 0.92;   // two players: the same wait both ways
+    else if (toPlayer) ms *= S.diff === 'easy' ? 1.3 : S.diff === 'hard' ? 0.85 : S.diff === 'mayhem' ? 0.75 : 1;
     else ms *= 0.85;
     return ms;
   }
@@ -4454,7 +4631,7 @@
       const p = pieces[i];
       if (!p) continue;
       let w = p.w;
-      if (fromCpu && S.diff === 'easy') w = Math.min(w, 4);
+      if (fromCpu && S.diff === 'easy' && S.mode !== 'vs2p') w = Math.min(w, 4);
       send.push({ w: w, h: Math.max(1, Math.min(capH, p.h)), kind: p.kind || 'combo' });
     }
     if (!send.length) return 0;
@@ -4778,6 +4955,7 @@
       spawnTrail(m);
     }
     linkHit(isPlayer);
+    if (!isPlayer && duoOn()) duoPops(m, b);
     const cleared = clearMatched(b, m);
     if (isPlayer) iceThaw(m);
     const count = cleared.n;
@@ -4817,7 +4995,8 @@
       tutEvent({ type: 'match', chain: S.chain, count: count });
     } else {
       S.cpuChain++;
-      S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
+      if (duoOn()) S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 3 + garbN * 3);   // P2 fills like P1
+      else S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
       setSpUi('cpu', S.cpuSp);
       S.cpuStop = Math.max(S.cpuStop, 8);
       cpuComboTimeStop(count, S.cpuChain);
@@ -5546,7 +5725,7 @@
 
   // Called once per match: at the end, or when the player quits or restarts it.
   function commitMatch(result) {
-    if (!S.board || S.mode === 'tutorial' || S.mode === 'puzzle' || S.committed) return [];
+    if (!S.board || S.mode === 'tutorial' || S.mode === 'puzzle' || S.mode === 'vs2p' || S.committed) return [];
     S.committed = true;
     const r = REC, news = [];
     const vs = S.mode === 'story' || S.mode === 'vscpu';
@@ -5899,7 +6078,7 @@
     const dm = document.getElementById('dd-mode');
     if (dm) {
       const st = Math.min(loadProg(), 5) + 1;
-      dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
+      dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : S.mode === 'vs2p' ? '2 PLAYERS' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
     }
     const hint = document.getElementById('diff-hint');
     if (hint) hint.textContent = '';
@@ -7245,9 +7424,10 @@ function flashCpuAct(label) {
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     setTimeout(function () { if (S.over) voice(won ? 'p1' : 'cpu', 'win'); }, 450);
-    document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
-    document.getElementById('ko-title').style.color = won ? '#39ff14' : varPink();
-    document.getElementById('ko-sub').textContent = won ? 'Opponent topped out' : 'Stack reached the top';
+    const duo = S.mode === 'vs2p';
+    document.getElementById('ko-title').textContent = duo ? (won ? 'P1 WINS!' : 'P2 WINS!') : won ? 'YOU WIN!' : 'K.O.!';
+    document.getElementById('ko-title').style.color = duo ? '#ffe08a' : won ? '#39ff14' : varPink();
+    document.getElementById('ko-sub').textContent = duo ? CHARS[won ? S.p1 : S.p2].name + ' takes it!' : won ? 'Opponent topped out' : 'Stack reached the top';
     show('ko');
     setTimeout(() => {
       document.getElementById('res-title').textContent = won ? 'VICTORY' : 'DEFEAT';
@@ -7255,6 +7435,7 @@ function flashCpuAct(label) {
       document.getElementById('res-cleared').textContent = S.cleared;
       fillResults(news);
       winPose(won);
+      if (duo) { const rt = document.getElementById('res-title'); rt.textContent = won ? 'P1 WINS' : 'P2 WINS'; rt.classList.remove('lose'); }
       const note = document.getElementById('res-note');
       const cont = document.getElementById('btn-continue');
       const retry = document.getElementById('btn-retry');
@@ -8287,11 +8468,12 @@ function flashCpuAct(label) {
     const dt = Math.min(40, now - last);
     last = now;
     if (S.screen === 'battle') tickPoses(dt);
-    if (S.screen === 'battle' && S.board && !S.over && !S.paused) {
+    if (S.screen === 'battle' && S.board && !S.over && !S.paused && !duoBlocked()) {
       S.battleMs = (S.battleMs || 0) + dt;
       tickIce(dt);
       tickRules(dt);
       tickTag(dt);
+      tickDuo(dt);
       if (S.cpuAtkCool > 0) S.cpuAtkCool -= dt / 16;
       if (S.pAtkCool > 0) S.pAtkCool -= dt / 16;
       if (S.garbRecover > 0) S.garbRecover -= dt / 16;
@@ -8375,7 +8557,7 @@ function flashCpuAct(label) {
           const hit = process(S.cpu, false);
           if (hit) S.cpuStop = Math.max(S.cpuStop, 24);
         }
-        runAI(dt);
+        if (!duoOn()) runAI(dt);
       }
       applyPending(dt);
       let topFill = 0;
@@ -8405,6 +8587,7 @@ function flashCpuAct(label) {
       pzTick(dt);
       S.fxK = dt / 16.667;
       S.fxDt = dt;
+      drawP2();
       draw();
       S.fxK = 0;
       S.fxDt = 0;
@@ -8452,7 +8635,7 @@ function flashCpuAct(label) {
     S.pNextPose = null; S.cpuNextPose = null;
     S.pDanger = false; S.cpuDanger = false;
 
-    if (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'tutorial') {
+    if (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'vs2p' || S.mode === 'tutorial') {
       S.cpu = empty();
       if (S.mode !== 'tutorial') seed(S.cpu, 6);
       S.cpuCur = { c: 2, r: 8 };
@@ -8474,12 +8657,14 @@ function flashCpuAct(label) {
       const s2 = document.getElementById('side-p2'); if (s2) s2.removeAttribute('src');
     }
     if (S.mode !== 'puzzle') S.pz = null;
+    duoReset();
     dressBattle();
     tagStart();
     pzHud();
     setScoreUi(false);
     updateSpecial();
     show('battle');
+    duoRotate();
     sfx('fight');
   }
   function dressBattle() {
@@ -8879,7 +9064,7 @@ function flashCpuAct(label) {
     S.p1 = S.playerChar;
     if (S.mode === 'story') {
       lockStoryOpponent();
-    } else if (S.mode === 'vscpu') {
+    } else if (S.mode === 'vscpu' || S.mode === 'vs2p') {
       S.cpuChar = clampChar(S.p2, notEmberDefault(S.playerChar));
     } else {
       S.cpuChar = notEmberDefault(S.playerChar);
@@ -8914,8 +9099,10 @@ function flashCpuAct(label) {
       document.getElementById('vs-label').textContent = 'TRAINING';
       document.getElementById('vs-line').textContent = a.quote || '';
     } else {
-      document.getElementById('vs-label').textContent = S.tagOn ? 'TAG TEAM' : 'VS CPU';
-      document.getElementById('vs-line').textContent = b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
+      document.getElementById('vs-label').textContent = S.mode === 'vs2p' ? 'P1 VS P2' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
+      document.getElementById('vs-line').textContent = S.mode === 'vs2p'
+        ? (matchMedia('(hover: hover)').matches ? 'P1: W A S D · Space swap · Q rise · E special   |   P2: arrows · Enter swap · K rise · J special' : 'Each player taps their own board')
+        : b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
     const vm = document.getElementById('vs-mu');
     if (vm) {
@@ -9005,10 +9192,11 @@ function flashCpuAct(label) {
     else if (S.tagOn && S.pickPhase === 'tag2') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ? — PICK HER PARTNER';
     else if (S.tagOn && S.pickPhase === 'cpu') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ' + CHARS[S.tagB].name.toUpperCase() + ' — CHOOSE YOUR OPPONENT';
     else if (S.tagOn) modeLabel = 'TAG TEAM — PICK YOUR FIRST GIRL';
+    else if (S.mode === 'vs2p') modeLabel = S.pickPhase === 'cpu' ? 'P2 — CHOOSE YOUR FIGHTER' : 'P1 — CHOOSE YOUR FIGHTER';
     else if (S.pickPhase === 'cpu') modeLabel = 'CPU — CHOOSE YOUR OPPONENT';
     else modeLabel = 'PLAYER — CHOOSE YOUR FIGHTER';
     document.getElementById('char-mode').textContent = modeLabel;
-    document.getElementById('btn-char-go').textContent = S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : S.pickPhase === 'tag2' ? 'SELECT PARTNER' : 'SELECT';
+    document.getElementById('btn-char-go').textContent = (S.pickPhase === 'cpu' && S.mode === 'vs2p') ? 'SELECT · P2' : S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : S.pickPhase === 'tag2' ? 'SELECT PARTNER' : 'SELECT';
     const cur = (S.pickPhase === 'cpu') ? S.p2 : (S.pickPhase === 'tag2') ? S.tagB : S.p1;
     CHARS.slice(0, ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
@@ -9059,7 +9247,7 @@ function flashCpuAct(label) {
       el.classList.toggle('mark', (cpuPhase || tag2) && idx === S.p1 && idx !== i);
       el.setAttribute('aria-selected', idx === i ? 'true' : 'false');
       const tag = el.querySelector('i');
-      if (tag) tag.textContent = idx === i ? (cpuPhase ? 'CPU' : tag2 ? 'TAG' : 'P1') : ((cpuPhase || tag2) && idx === S.p1 ? 'P1' : '');
+      if (tag) tag.textContent = idx === i ? (cpuPhase ? (S.mode === 'vs2p' ? 'P2' : 'CPU') : tag2 ? 'TAG' : 'P1') : ((cpuPhase || tag2) && idx === S.p1 ? 'P1' : '');
       /* matchup hint: ▲ this pick has the edge, ▼ it is a tough match (from P1's side) */
       const mu = el.querySelector('u');
       const r = S.mode === 'story' ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
@@ -9075,7 +9263,7 @@ function flashCpuAct(label) {
     csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2 });
     s2.dataset.g = p2c ? String(S.p2) : '';
     document.getElementById('cs-tag1').textContent = tag2 ? 'TAG PARTNER' : (cpuPhase && S.tagOn && S.tagB != null) ? 'P1 ✓ + ' + CHARS[S.tagB].name.toUpperCase() : cpuPhase ? 'P1 ✓' : 'P1';
-    document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : 'CPU';
+    document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : S.mode === 'vs2p' ? 'P2' : 'CPU';
     document.getElementById('char-info').innerHTML =
       '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
       '<div class="blurb">' + ch.desc + '</div>' +
@@ -9358,6 +9546,16 @@ function flashCpuAct(label) {
     show('diff');
   };
   document.getElementById('btn-puzzles').onclick = () => show('puzzle');
+  document.getElementById('btn-duo-quit').onclick = () => { document.getElementById('duo-rotate').classList.remove('on'); show('mode'); };
+  document.getElementById('btn-duo').onclick = () => {
+    S.mode = 'vs2p'; S.tagOn = false; S.pickPhase = 'player';
+    S.frost = false; S.frostEarned = false;
+    show('diff');
+  };
+  document.getElementById('duo-rise1').addEventListener('pointerdown', function (e) { e.preventDefault(); doRaise(); });
+  document.getElementById('duo-sp1').addEventListener('pointerdown', function (e) { e.preventDefault(); fireSpecial(true); });
+  document.getElementById('duo-rise2').addEventListener('pointerdown', function (e) { e.preventDefault(); p2Raise(); });
+  document.getElementById('duo-sp2').addEventListener('pointerdown', function (e) { e.preventDefault(); if (duoOn() && !S.over && !S.paused) fireSpecial(false); });
   document.getElementById('btn-pz-back').onclick = () => show('mode');
   document.getElementById('pz-daily').onclick = () => { sfx('select'); startPuzzle('daily'); };
   document.getElementById('btn-pz-reset').onclick = () => { if (S.mode === 'puzzle' && !S.paused) { sfx('back'); pzLoad(); } };
@@ -9454,7 +9652,7 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'vscpu' && S.pickPhase !== 'cpu') {
+    if ((S.mode === 'vscpu' || S.mode === 'vs2p') && S.pickPhase !== 'cpu') {
       if (S.tagOn) S.p1 = S.tagA;
       S.pickPhase = 'cpu';
       S.p2 = notEmberDefault(S.p1);
@@ -9471,7 +9669,7 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'vscpu' && S.pickPhase === 'cpu') {
+    if ((S.mode === 'vscpu' || S.mode === 'vs2p') && S.pickPhase === 'cpu') {
       S.pickPhase = S.tagOn ? 'tag2' : 'player';
       buildChars();
       return;
@@ -9644,6 +9842,22 @@ function flashCpuAct(label) {
       return;
     }
     const k = e.key;
+    if (duoOn()) {
+      /* two players: P1 on the left of the keyboard, P2 on the arrows */
+      if (duoBlocked()) return;
+      const kl = k.length === 1 ? k.toLowerCase() : k;
+      const P1K = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }, P2K = { ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowRight: [1, 0] };
+      if (P1K[kl]) { move(P1K[kl][0], P1K[kl][1]); e.preventDefault(); return; }
+      if (P2K[k]) { p2Move(P2K[k][0], P2K[k][1]); e.preventDefault(); return; }
+      if (kl === ' ' || kl === 'f') { if (!e.repeat) doSwap(); e.preventDefault(); return; }
+      if (kl === 'q' || kl === 'g') { if (!e.repeat) doRaise(); e.preventDefault(); return; }
+      if (kl === 'e' || kl === 'h') { if (!e.repeat) fireSpecial(true); e.preventDefault(); return; }
+      if (k === 'Enter' || kl === 'l' || kl === '0') { if (!e.repeat) p2Swap(); e.preventDefault(); return; }
+      if (kl === 'k' || e.code === 'ShiftRight') { if (!e.repeat) p2Raise(); e.preventDefault(); return; }
+      if (kl === 'j' || kl === '/') { if (!e.repeat && (S.cpuSp | 0) >= 100) fireSpecial(false); e.preventDefault(); return; }
+      if (kl === 'm') { setMuted(!Snd.muted); e.preventDefault(); }
+      return;
+    }
     if (k === 'ArrowLeft' || k === 'a') { move(-1, 0); e.preventDefault(); }
     if (k === 'ArrowRight' || k === 'd') { move(1, 0); e.preventDefault(); }
     if (k === 'ArrowUp' || k === 'w') { move(0, -1); e.preventDefault(); }
