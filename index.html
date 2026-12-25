@@ -1590,6 +1590,36 @@
   @media (prefers-reduced-motion: reduce) {
     .fighter.aura::before, #unlock-pop .up-card, #unlock-pop .up-card::before, .new-tag, #score-pill.bump b, #confirm-ov .tut-card { animation: none !important; }
   }
+
+  /* Ember video clips: special cut-in + win screen (see EMBER_VIDEO in the script) */
+  .ev-card { position: relative; aspect-ratio: 544 / 746; border-radius: 10px; padding: 3px;
+    background: linear-gradient(160deg, #fff6cf, #f2cf78 18%, #c08a2c 42%, #6e430e 60%, #f2cf78 82%, #8a5a16);
+    box-shadow: 0 0 0 2px #1e0f03, 0 0 26px rgba(255,59,59,0.75), 0 0 60px rgba(255,120,40,0.35), 0 14px 30px rgba(0,0,0,0.7); }
+  .ev-card video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; background: #0b0516; box-shadow: inset 0 0 0 1px #1e0f03; }
+  .ev-card::after { content: ''; position: absolute; inset: 3px; border-radius: 8px; pointer-events: none;
+    box-shadow: inset 0 0 18px rgba(255,90,40,0.55), inset 0 0 0 1px rgba(255,230,160,0.35); }
+  .ev-name { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; z-index: 1;
+    padding: 3px 12px 4px; border-radius: 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; letter-spacing: 0.08em;
+    font-size: clamp(0.62rem, 2.2vmin, 0.95rem); color: #ffe08a; text-shadow: 0 1px 0 #3a1600, 0 0 8px #ff5a1f;
+    background: linear-gradient(#4a1c86, #1a0730); border: 2px solid #c9963a; box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
+  #ev-cut { position: absolute; z-index: 10; display: none; pointer-events: auto; cursor: pointer; }
+  #ev-cut.on { display: block; animation: evInL 0.28s cubic-bezier(.2,1.4,.4,1) both; }
+  #ev-cut.on.right { animation-name: evInR; }
+  #ev-cut.out { animation: evOut 0.25s ease-in both; }
+  @keyframes evInL { from { opacity: 0; transform: translateX(-40%) rotate(-6deg) scale(0.8); } to { opacity: 1; transform: none; } }
+  @keyframes evInR { from { opacity: 0; transform: translateX(40%) rotate(6deg) scale(0.8); } to { opacity: 1; transform: none; } }
+  @keyframes evOut { to { opacity: 0; transform: scale(0.92); } }
+  #ev-win { position: absolute; inset: 0; z-index: 35; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(90,20,40,0.55), rgba(8,3,16,0.86) 70%); cursor: pointer; }
+  #ev-win.on { display: flex; animation: evFade 0.25s ease-out both; }
+  #ev-win.out { animation: evOut 0.25s ease-in both; }
+  #ev-win .ev-card { height: min(74%, 118vw); max-width: 86%; animation: evPop 0.35s cubic-bezier(.2,1.4,.4,1) both; }
+  #ev-win .ev-name { font-size: clamp(0.8rem, 3vmin, 1.25rem); bottom: -16px; }
+  #ev-win .ev-skip { font-size: 0.72rem; letter-spacing: 0.2em; opacity: 0.7; color: #ecdcff; }
+  @keyframes evFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes evPop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+  @media (max-height: 520px) and (orientation: landscape) { #ev-win { gap: 16px; } #ev-win .ev-card { height: 76%; } }
+  @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out, #ev-win.on, #ev-win.out, #ev-win .ev-card { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -2183,6 +2213,7 @@
     const el = document.getElementById('s-' + name);
     if (el) el.classList.add('on');
     S.screen = name;
+    EV.leave(name);   // Ember video
     if (name !== 'battle' && TUT.on) tutHide();
     if (name === 'battle') requestAnimationFrame(() => { layout(); draw(); });
     if (name === 'vs' || name === 'battle') musicResetDanger();
@@ -4151,6 +4182,7 @@
   let popTimer = null;
   function flushUnlocks() {
     if (!unlockQueue.length || popEl.classList.contains('on')) return;
+    if (EV.busy()) return;   // Ember video: wait for the win clip
     if (/^(battle|count|vs|ko|scene)$/.test(S.screen)) return;
     const u = unlockQueue.shift();
     unlockArt(u, document.getElementById('up-art'));
@@ -5225,6 +5257,182 @@ function flashCpuAct(label) {
     screenFlash(col, true);
   }
 
+  /* ---- Ember video clips ------------------------------------------------------------
+     Ember's special plays a short framed cut-in beside her (the match keeps running), and
+     when she wins her win clip plays over the K.O./results screens (tap or any key skips).
+     The clips have no sound: the game's own sound effects, music and voice lines play over them.
+     Only Ember uses them; if a clip can't load or play, the game carries on as before.
+     To turn both off set EMBER_VIDEO.on = false. To remove them, delete this block, the
+     "Ember video clips" CSS block and the lines marked "Ember video" (and assets/video/). */
+  const EMBER_VIDEO = {
+    on: true,
+    char: 0,                                    // Ember
+    special: 'assets/video/ember_special.mp4',  // 2.9 s
+    victory: 'assets/video/ember_victory.mp4',  // 4.2 s
+    specialRate: 1.25,                          // plays the special in about 2.3 s
+    victoryRate: 1
+  };
+  const EV = (function () {
+    const app = document.getElementById('app');
+    const battle = document.getElementById('s-battle');
+    const vids = {}, bad = {};
+    let cut = null, cutTimer = 0, cutOutTimer = 0, cutSide = 'left';
+    let win = null, winTimer = 0, winOutTimer = 0, winUp = false, afterWin = [];
+    function wanted(id) { return EMBER_VIDEO.on && id === EMBER_VIDEO.char && S.mode !== 'tutorial'; }
+    function vid(kind) {
+      if (vids[kind]) return vids[kind];
+      const v = document.createElement('video');
+      v.muted = true; v.defaultMuted = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.preload = 'auto';
+      v.addEventListener('error', function () { bad[kind] = true; if (kind === 'special') hideCut(true); else closeWin(true); });
+      v.src = EMBER_VIDEO[kind];
+      vids[kind] = v;
+      return v;
+    }
+    function card(kind) {
+      const c = document.createElement('div');
+      c.className = 'ev-card';
+      c.appendChild(vid(kind));
+      const n = document.createElement('div');
+      n.className = 'ev-name';
+      n.textContent = kind === 'special' ? (CHARS[EMBER_VIDEO.char].special || 'Special').toUpperCase() + '!' : (CHARS[EMBER_VIDEO.char].name || '').toUpperCase() + ' WINS!';
+      c.appendChild(n);
+      return c;
+    }
+    // start a clip; onShow runs once frames are coming, onFail if it can't play in time
+    const pending = {};
+    function start(kind, rate, onShow, onFail) {
+      const v = vid(kind);
+      let shown = false;
+      if (pending[kind]) { v.removeEventListener('playing', pending[kind].go); clearTimeout(pending[kind].fail); }
+      const fail = setTimeout(function () { if (!shown) { try { v.pause(); } catch (e) {} onFail(); } }, 900);
+      function go() { if (shown) return; shown = true; clearTimeout(fail); onShow(v); }
+      try { v.pause(); v.currentTime = 0; } catch (e) {}
+      try { v.playbackRate = Math.max(0.5, Math.min(2, rate || 1)); } catch (e) {}
+      pending[kind] = { go: go, fail: fail };
+      v.addEventListener('playing', go, { once: true });
+      const p = v.play();
+      if (p && p.catch) p.catch(function () { clearTimeout(fail); if (!shown) onFail(); });
+    }
+    // keep the special card beside the firing fighter; on narrow screens it sits over the top of the board
+    function placeCut() {
+      if (!cut) return;
+      const br = battle.getBoundingClientRect();
+      const frame = battle.querySelector('.board-frame');
+      const fr = frame ? frame.getBoundingClientRect() : { left: br.left + br.width * 0.3, right: br.right - br.width * 0.3, top: br.top + br.height * 0.15, width: br.width * 0.4 };
+      const AR = 544 / 746;
+      const gap = cutSide === 'left' ? fr.left - br.left : br.right - fr.right;
+      let h = br.height * 0.6, w = h * AR, x, y;
+      if (gap >= 150) {
+        if (w > gap * 0.92) { w = gap * 0.92; h = w / AR; }
+        x = cutSide === 'left' ? (gap - w) / 2 : br.width - gap + (gap - w) / 2;
+        y = Math.max(br.height * 0.12, (br.height - h) * 0.42);
+      } else {
+        w = Math.min(fr.width * 0.5, 240); h = w / AR;
+        if (h > br.height * 0.4) { h = br.height * 0.4; w = h * AR; }
+        x = cutSide === 'left' ? fr.left - br.left + 6 : fr.right - br.left - w - 6;
+        y = fr.top - br.top + 10;
+      }
+      cut.style.left = Math.round(x) + 'px'; cut.style.top = Math.round(y) + 'px';
+      cut.style.width = Math.round(w) + 'px'; cut.style.height = Math.round(h) + 'px';
+    }
+    function hideCut(now) {
+      clearTimeout(cutTimer);
+      if (!cut || !cut.classList.contains('on')) return;
+      const v = vids.special;
+      if (now) { cut.className = ''; if (v) try { v.pause(); } catch (e) {} return; }
+      cut.classList.add('out');
+      clearTimeout(cutOutTimer);
+      cutOutTimer = setTimeout(function () { cut.className = ''; if (v) try { v.pause(); } catch (e) {} }, 260);
+    }
+    function special(isPlayer, id) {
+      if (!wanted(id) || bad.special) return;
+      if (!cut) {
+        cut = document.createElement('div');
+        cut.id = 'ev-cut';
+        cut.appendChild(card('special'));
+        cut.addEventListener('pointerdown', function (e) { e.stopPropagation(); hideCut(); });
+        vid('special').addEventListener('ended', function () { hideCut(); });
+        battle.appendChild(cut);
+        window.addEventListener('resize', placeCut);
+      }
+      clearTimeout(cutOutTimer); clearTimeout(cutTimer);
+      cutSide = isPlayer ? 'left' : 'right';
+      cut.className = '';
+      start('special', EMBER_VIDEO.specialRate, function (v) {
+        if (S.screen !== 'battle') { try { v.pause(); } catch (e) {} return; }
+        placeCut();
+        void cut.offsetWidth;
+        cut.className = 'on ' + cutSide;
+        // safety net in case 'ended' never fires
+        cutTimer = setTimeout(hideCut, ((v.duration || 3) / (v.playbackRate || 1)) * 1000 + 1200);
+      }, function () { hideCut(true); });
+    }
+    function pause(on) {
+      const v = vids.special;
+      if (!v || !cut || !cut.classList.contains('on')) return;
+      if (on) { clearTimeout(cutTimer); try { v.pause(); } catch (e) {} }
+      else { const p = v.play(); if (p && p.catch) p.catch(function () { hideCut(true); }); cutTimer = setTimeout(hideCut, 5000); }
+    }
+    function closeWin(now) {
+      clearTimeout(winTimer);
+      if (!winUp) return;
+      winUp = false;
+      const done = function () {
+        if (win) win.className = '';
+        if (vids.victory) try { vids.victory.pause(); } catch (e) {}
+        const q = afterWin; afterWin = [];
+        q.forEach(function (fn) { try { fn(); } catch (e) {} });
+        setTimeout(flushUnlocks, 120);
+      };
+      if (now || !win || !win.classList.contains('on')) { done(); return; }
+      win.classList.add('out');
+      clearTimeout(winOutTimer);
+      winOutTimer = setTimeout(done, 260);
+    }
+    function victory(id) {
+      if (!wanted(id) || bad.victory) return false;
+      if (!win) {
+        win = document.createElement('div');
+        win.id = 'ev-win';
+        win.appendChild(card('victory'));
+        const s = document.createElement('div');
+        s.className = 'ev-skip';
+        s.textContent = 'TAP TO SKIP';
+        win.appendChild(s);
+        win.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); closeWin(); });
+        win.addEventListener('click', function (e) { e.stopPropagation(); });
+        vid('victory').addEventListener('ended', function () { closeWin(); });
+        app.appendChild(win);
+      }
+      winUp = true;
+      clearTimeout(winOutTimer);
+      win.className = '';
+      start('victory', EMBER_VIDEO.victoryRate, function (v) {
+        if (!winUp) { try { v.pause(); } catch (e) {} return; }
+        win.className = 'on';
+        winTimer = setTimeout(closeWin, ((v.duration || 4.2) / (v.playbackRate || 1)) * 1000 + 1500);
+      }, function () { closeWin(true); });
+      return true;
+    }
+    // a clip problem must never break the special or the win screen
+    function safe(fn, undo) { return function () { try { return fn.apply(null, arguments); } catch (e) { try { undo(); } catch (e2) {} return false; } }; }
+    return {
+      // load the clips when Ember is in the match so they start at once
+      prime: function (a, b) { if (wanted(a) || wanted(b)) { if (!bad.special) vid('special'); if (!bad.victory) vid('victory'); } },
+      special: safe(special, function () { hideCut(true); }),
+      pause: safe(pause, function () { hideCut(true); }),
+      victory: safe(victory, function () { closeWin(true); }),
+      // run fn now, or once the win clip has finished
+      after: function (fn) { if (winUp) afterWin.push(fn); else fn(); },
+      busy: function () { return winUp; },
+      leave: function (name) { if (name !== 'battle') hideCut(true); if (name !== 'ko' && name !== 'results') closeWin(true); },
+      key: function (e) { if (!winUp) return false; closeWin(); e.preventDefault(); return true; },
+      reset: function () { hideCut(true); closeWin(true); }
+    };
+  })();
+
   function fireSpecial(isPlayer) {
     if (S.over) return;
     if (isPlayer && !tutAllow('special')) return;
@@ -5255,6 +5463,7 @@ function flashCpuAct(label) {
       S.cpuSp = 0;
       setSpUi('cpu', 0);
     }
+    EV.special(isPlayer, id);   // Ember video
     if (isPlayer) flushSwap();
     const before = isPlayer ? b.map(row => row.slice()) : null;
     const nf = !!isPlayer;
@@ -5547,6 +5756,8 @@ function flashCpuAct(label) {
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     setTimeout(function () { if (S.over) voice(won ? 'p1' : 'cpu', 'win'); }, 450);
+    const evWinner = won ? (S.playerChar != null ? S.playerChar : S.p1) : (S.cpuChar != null ? S.cpuChar : S.p2);   // Ember video
+    setTimeout(function () { if (S.over && (S.screen === 'ko' || S.screen === 'results')) EV.victory(evWinner); }, 300);   // Ember video
     document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
     document.getElementById('ko-title').style.color = won ? '#39ff14' : varPink();
     document.getElementById('ko-sub').textContent = won ? 'Opponent topped out' : 'Stack reached the top';
@@ -5595,8 +5806,8 @@ function flashCpuAct(label) {
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY';
       }
-      if (S.mode === 'story' && won && S.frost) storyFrostOutro(function () { show('results'); });
-      else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(function () { show('results'); });
+      if (S.mode === 'story' && won && S.frost) EV.after(function () { storyFrostOutro(function () { show('results'); }); });   // Ember video: scene waits for the clip
+      else if (S.mode === 'story' && won && S.storyStage >= 5) EV.after(function () { storyEnding(function () { show('results'); }); });
       else show('results');
     }, 1400);
   }
@@ -6717,12 +6928,14 @@ function flashCpuAct(label) {
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop();
     voiceStop();
+    EV.reset();   // Ember video
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
 
     const trainDock = document.getElementById('train-dock');
     if (trainDock) trainDock.style.display = S.mode === 'training' ? 'flex' : 'none';
     S.p1 = clampChar(S.playerChar != null ? S.playerChar : S.p1, 0);
     S.p2 = clampChar(S.cpuChar != null ? S.cpuChar : S.p2, notEmberDefault(S.p1));
+    EV.prime(S.p1, S.p2);   // Ember video
     const p1 = CHARS[S.p1];
     document.getElementById('h1img').src = p1.face;
     document.getElementById('h1name').textContent = p1.name.toUpperCase();
@@ -7655,6 +7868,7 @@ function flashCpuAct(label) {
   bind('b-slab', spawnTrainSlab);
   function setPaused(on) {
     S.paused = !!on;
+    EV.pause(S.paused);   // Ember video
     const ov = document.getElementById('pause-ov');
     if (ov) ov.classList.toggle('on', S.paused);
     musicUpdate();
@@ -7687,6 +7901,7 @@ function flashCpuAct(label) {
   }, true);
 
   window.addEventListener('keydown', e => {
+    if (EV.key(e)) return;   // Ember video: any key skips the win clip
     if (S.screen === 'scene') { sceneKey(e); return; }
     if (S.screen !== 'battle') return;
     const k = e.key;
