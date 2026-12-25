@@ -9,6 +9,13 @@
 
    "chain" is sped up a little for each step of a chain, so one file covers them all. */
 window.MGM_SFX_FILES = {
-  // swap: 'swap.mp3',
+  swap: 'swap.mp3',            // Crystal Cascade (ElevenLabs), trimmed to 0.3 s
+  match: 'match.mp3',          // Crystal Cascade match (ElevenLabs), trimmed to 0.5 s
+  chain: 'chain.mp3',          // Power Up Spark (ElevenLabs), trimmed to 0.7 s; rises in pitch per chain step
+  attack: 'attack.mp3',        // Magical Spark Attack (ElevenLabs), trimmed to 0.6 s
+  garb_land: 'garb_land.mp3',  // The Great Jelly Drop (ElevenLabs), first landing only, 0.45 s
+  special: 'special.mp3',      // Starlight Catalyst (ElevenLabs), last burst and boom, 1.5 s
+  danger: 'danger.mp3',        // Tense Warning Beeps (ElevenLabs), first 1 s
+  hit: 'hit.mp3',              // Hit (ElevenLabs), trimmed to 0.5 s
   // win: 'win.mp3',
 };
