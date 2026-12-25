@@ -1500,6 +1500,8 @@
 
 
   /* ---- Story scenes ---- */
+  .fighter.shadow-copy .ft-in img { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  #h2img.shadow-copy { filter: brightness(0.45) saturate(0.4) hue-rotate(230deg); }
   #stage-bg.snow::after { content: ''; position: absolute; inset: -60px 0 0; pointer-events: none; z-index: 1; opacity: 0.85;
     background-image: radial-gradient(3px 3px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 80px 120px, #fff, transparent),
       radial-gradient(4px 4px at 150px 60px, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 210px 170px, #fff, transparent),
@@ -2197,6 +2199,23 @@
     try { return Math.max(0, Math.min(6, parseInt(localStorage.getItem(STORY_KEY) || '0', 10) || 0)); }
     catch (e) { return 0; }
   }
+  // Story keeps the girl you start with. You may pick again only after losing a Story fight
+  // (or quitting one). Saved as { g: girl id, free: true when a new pick is allowed }.
+  const STORY_GIRL_KEY = 'mgm_story_girl';
+  function storyGirl() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORY_GIRL_KEY) || 'null');
+      if (v && Number.isInteger(v.g) && v.g >= 0 && v.g < 6) return v;
+    } catch (e) {}
+    return null;
+  }
+  function setStoryGirl(g, free) {
+    try {
+      if (g == null) localStorage.removeItem(STORY_GIRL_KEY);
+      else localStorage.setItem(STORY_GIRL_KEY, JSON.stringify({ g: g | 0, free: !!free }));
+    } catch (e) {}
+  }
+  function storyGirlLocked() { const v = storyGirl(); return !!(v && !v.free && loadProg() > 0 && loadProg() < 6); }
   function saveProg(n) {
     try {
       if (n > loadProg()) localStorage.setItem(STORY_KEY, String(n));
@@ -5555,6 +5574,7 @@ function flashCpuAct(label) {
         if (retry) retry.textContent = 'FIGHT FROST AGAIN';
       } else if (S.mode === 'story' && won) {
         saveProg(S.storyStage + 1);
+        setStoryGirl(S.playerChar, false);
         note.textContent = S.storyStage >= 5
           ? (S.frostEarned ? 'Campaign clear! ❄ Something cold is coming...' : 'Campaign clear! ❄ Clear it on Hard or MAYHEM without a loss to meet someone new.')
           : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[STORY[Math.min(S.storyStage + 1, 5)].boss].name);
@@ -5566,8 +5586,9 @@ function flashCpuAct(label) {
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY FROST';
       } else if (S.mode === 'story') {
-        note.textContent = 'Your story is saved at Stage ' + ((S.storyStage | 0) + 1) + '. Retry now, or pick it up later from Story.';
-        if (cont) cont.style.display = 'none';
+        setStoryGirl(S.playerChar, true);
+        note.textContent = 'Your story is saved at Stage ' + ((S.storyStage | 0) + 1) + '. Retry, or pick a different girl for this stage.';
+        if (cont) { cont.style.display = 'block'; cont.textContent = 'CHANGE GIRL'; }
         if (retry) retry.textContent = 'RETRY STAGE';
       } else {
         note.textContent = '';
@@ -6743,6 +6764,11 @@ function flashCpuAct(label) {
   }
   function dressBattle() {
     const vs = !!S.cpu;
+    const ft2 = document.getElementById('ft-p2');
+    const mirror = vs && S.mode === 'story' && !S.frost && S.p1 === S.p2;
+    if (ft2) ft2.classList.toggle('shadow-copy', mirror);
+    const f2 = document.getElementById('h2img');
+    if (f2) f2.classList.toggle('shadow-copy', mirror);
     const sbg = document.getElementById('stage-bg');
     if (sbg) sbg.classList.toggle('snow', vs && S.p2 === FROST_ID);
     const p1 = CHARS[S.p1] || CHARS[0];
@@ -7496,7 +7522,7 @@ function flashCpuAct(label) {
       S.pickPhase = 'player';
       S.frost = false; S.frostEarned = false;
       // after a full campaign clear, Story starts a new run from stage 1
-      if (S.mode === 'story' && loadProg() >= 6) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} }
+      if (S.mode === 'story' && loadProg() >= 6) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} setStoryGirl(null); }
       // a saved run part-way through: ask whether to pick it up or start over
       if (S.mode === 'story' && loadProg() > 0) { storyAsk(); return; }
       if (S.mode === 'story') lockStoryOpponent();
@@ -7507,7 +7533,9 @@ function flashCpuAct(label) {
   const storyOv = document.getElementById('story-ov');
   function storyAsk() {
     const st = Math.min(loadProg(), 5), boss = CHARS[STORY[st].boss];
-    document.getElementById('story-ov-p').textContent = 'You stopped at Stage ' + (st + 1) + ' of 6, against ' + boss.name + '. Pick up there, or start again from Stage 1?';
+    const sg = storyGirl();
+    document.getElementById('story-ov-p').textContent = 'You stopped at Stage ' + (st + 1) + ' of 6, against ' + boss.name +
+      (sg ? ', playing as ' + CHARS[sg.g].name : '') + '. Pick up there, or start again from Stage 1?';
     const img = document.getElementById('story-ov-img');
     img.src = boss.face;
     img.style.setProperty('--acc', boss.accent);
@@ -7516,7 +7544,7 @@ function flashCpuAct(label) {
   }
   function storyGo(fresh) {
     storyOv.classList.remove('on');
-    if (fresh) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} }
+    if (fresh) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} setStoryGirl(null); }
     sfx('select');
     lockStoryOpponent();
     show('diff');
@@ -7551,6 +7579,11 @@ function flashCpuAct(label) {
   document.getElementById('btn-diff-next').onclick = () => {
     S.pickPhase = 'player';
     if (S.mode === 'story') lockStoryOpponent();
+    if (S.mode === 'story' && storyGirlLocked()) {
+      S.p1 = storyGirl().g;
+      storyBeforeFight(goVs);
+      return;
+    }
     buildChars();
     show('char');
   };
@@ -7562,7 +7595,7 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'story') storyBeforeFight(goVs);
+    if (S.mode === 'story') { setStoryGirl(clampChar(S.p1, 0), false); storyBeforeFight(goVs); }
     else goVs();
   };
   document.getElementById('btn-char-back').onclick = () => {
@@ -7580,6 +7613,13 @@ function flashCpuAct(label) {
       S.frostEarned = false;
       S.frost = true;
       storyFrostIntro(goVs);
+      return;
+    }
+    if (S.mode === 'story' && S.won && !S.frost) {
+      // won a stage: the same girl goes straight on to the next one
+      S.pickPhase = 'player';
+      lockStoryOpponent();
+      storyBeforeFight(goVs);
       return;
     }
     if (S.mode === 'story') lockStoryOpponent();
@@ -7623,7 +7663,12 @@ function flashCpuAct(label) {
   bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   document.getElementById('btn-resume').onclick = () => setPaused(false);
   document.getElementById('btn-restart').onclick = () => { setPaused(false); if (S.mode === 'tutorial') startTutorial(); else { if (!S.over) commitMatch('quit'); goVs(); } };
-  document.getElementById('btn-quit').onclick = () => { setPaused(false); if (!S.over) commitMatch('quit'); show('mode'); };
+  document.getElementById('btn-quit').onclick = () => {
+    setPaused(false);
+    if (!S.over && S.mode === 'story' && !S.frost) setStoryGirl(S.playerChar, true);
+    if (!S.over) commitMatch('quit');
+    show('mode');
+  };
   document.getElementById('btn-gemstyle').onclick = () => setGemStyle(gemStyle === 'icons' ? 'critters' : (gemStyle === 'critters' && isUnlocked('gems_glossy')) ? 'glossy' : 'icons');
   setGemStyle(gemStyle);
   document.getElementById('btn-sound').onclick = () => { setMuted(!Snd.muted); if (!Snd.muted) sfx('click'); };
