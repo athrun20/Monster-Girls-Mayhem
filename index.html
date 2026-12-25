@@ -820,6 +820,37 @@
     color: #ffe66d; text-shadow: 0 0 12px #ff9a3c, 0 2px 0 #000; opacity: 0; pointer-events: none;
   }
   #time-tag.on { opacity: 1; }
+  /* time stop mascot: sleepy ice cat-blob hugging a clock, with a ring that drains as the stop runs out */
+  #time-ico {
+    --ts: clamp(54px, 30%, 92px);
+    position: absolute; left: 50%; top: calc(30% - 4px); z-index: 5; width: var(--ts); aspect-ratio: 1;
+    transform: translate(-50%, -100%) scale(0.4); opacity: 0; pointer-events: none;
+    transition: opacity .15s, transform .28s cubic-bezier(.2,1.6,.3,1);
+  }
+  #time-ico.on { opacity: 1; transform: translate(-50%, -100%) scale(1); }
+  #time-ico .ts-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  #time-ico .ts-ring circle { fill: none; stroke-width: 7; }
+  #time-ico .ts-ring .trk { fill: rgba(12,4,22,0.82); stroke: rgba(240,195,90,0.55); }
+  #time-ico .ts-ring .val { stroke: #8fdcff; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 4px #59c6ff); transition: stroke-dashoffset .1s linear; }
+  #time-ico .ts-pet { position: absolute; left: 9%; top: 6%; width: 82%; height: 82%; animation: tsBob 1.6s ease-in-out infinite; }
+  #time-ico .ts-pet img { width: 100%; height: 100%; display: block; }
+  #time-ico .zz { position: absolute; right: 2%; top: 4%; font-weight: 900; color: #e8f8ff;
+    font-size: clamp(12px, 3.4vmin, 19px); line-height: 1; text-shadow: 0 0 6px #59c6ff, 0 1px 0 #1c2a4a;
+    opacity: 0; animation: tsZz 2.4s ease-out infinite; }
+  #time-ico .zz.z2 { animation-delay: 1.2s; font-size: clamp(9px, 2.6vmin, 14px); }
+  @keyframes tsBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-5%) rotate(3deg); } }
+  @keyframes tsZz {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(40%, -120%) scale(1.15); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #time-ico, #time-ico .ts-ring .val { transition: opacity .15s; }
+    #time-ico .ts-pet { animation: none; }
+    #time-ico .zz { animation: none; opacity: 1; }
+    #time-ico .zz.z2 { opacity: 0; }
+  }
 
   #fx-layer { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
   .pop-word {
@@ -1307,6 +1338,7 @@
         <canvas id="board" width="300" height="600"></canvas>
         <div id="incoming"></div>
         <div id="danger-tag">DANGER</div>
+        <div id="time-ico" aria-hidden="true"><svg class="ts-ring" viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"/><circle class="val" id="time-arc" cx="50" cy="50" r="45" pathLength="100"/></svg><span class="ts-pet"><img src="assets/ui/time_stop.svg" alt=""></span><span class="zz">Z</span><span class="zz z2">z</span></div>
         <div id="time-tag">TIME STOP</div>
         <div id="chain"><small>CHAIN</small><b>2</b></div>
       </div>
@@ -1948,11 +1980,26 @@
     S.cpuFreeze = Math.max(S.cpuFreeze || 0, ticks);
     S.garbRecover = Math.max(S.garbRecover || 0, ticks);
     S.timeStopT = Math.max(S.timeStopT || 0, s * 1000);
+    S.timeStopMax = S.timeStopT;
     const el = document.getElementById('time-tag');
     if (el) {
       el.textContent = 'TIME STOP';
       el.classList.add('on');
     }
+    const ico = document.getElementById('time-ico');
+    if (ico) ico.classList.add('on');
+    setTimeArc(1);
+  }
+  function setTimeArc(frac) {
+    const arc = document.getElementById('time-arc');
+    if (arc) arc.style.strokeDashoffset = String(100 * (1 - Math.max(0, Math.min(1, frac))));
+  }
+  function endTimeStop() {
+    S.timeStopT = 0;
+    const el = document.getElementById('time-tag');
+    if (el) el.classList.remove('on');
+    const ico = document.getElementById('time-ico');
+    if (ico) ico.classList.remove('on');
   }
   function tickTimeStop(dt) {
     if ((S.timeStopT || 0) > 0) {
@@ -1961,8 +2008,9 @@
       if (el) {
         const left = Math.max(0, S.timeStopT / 1000);
         el.textContent = left > 0.05 ? ('TIME STOP  ' + left.toFixed(1)) : 'TIME STOP';
-        if (S.timeStopT <= 0) el.classList.remove('on');
       }
+      setTimeArc(S.timeStopT / (S.timeStopMax || 1));
+      if (S.timeStopT <= 0) endTimeStop();
     }
   }
   function queueGarbLayer(b, layer, massSize, matchN) {
@@ -5031,6 +5079,7 @@ function flashCpuAct(label) {
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
+    endTimeStop();
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
 
     const trainDock = document.getElementById('train-dock');
