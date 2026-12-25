@@ -18,5 +18,21 @@ window.MGM_SFX_FILES = {
   special: 'special.mp3',      // Starlight Catalyst (ElevenLabs), last burst and boom, 1.5 s
   danger: 'danger.mp3',        // Tense Warning Beeps (ElevenLabs), first 1 s
   hit: 'hit.mp3',              // Hit (ElevenLabs), trimmed to 0.5 s
-  // win: 'win.mp3',
+  // Made by Claude with ElevenLabs Sound Effects v3, trimmed and matched in loudness to the coded versions
+  click: 'click.mp3',            // tiny glassy tick, 0.15 s
+  back: 'back.mp3',              // soft descending blip, 0.12 s
+  select: 'select.mp3',          // two rising bell chimes, 0.5 s
+  fight: 'fight.mp3',            // rising magic whoosh that stops sharp, 0.75 s
+  pause: 'pause.mp3',            // two soft tones stepping down, 0.35 s
+  move: 'move.mp3',              // very quiet tick, 0.08 s
+  blocked: 'blocked.mp3',        // low bubbly bonk, 0.3 s
+  mayhem: 'mayhem.mp3',          // big sparkly power surge, 1 s
+  incoming: 'incoming.mp3',      // two descending alert tones, 0.6 s
+  garb_break: 'garb_break.mp3',  // crystal jelly cracking into sparkles, 0.6 s
+  rise: 'rise.mp3',              // soft upward shimmer, 0.35 s
+  bolt: 'bolt.mp3',              // small sparkly zap, 0.45 s
+  bolt_big: 'bolt_big.mp3',      // big crackling zap, 0.6 s; plays for power 3 and up
+  sp_ready: 'sp_ready.mp3',      // rising sparkle chimes when the special meter fills, 1 s
+  lose: 'lose.mp3',              // sad descending jingle, 2.5 s
+  // win: the victory music chime plays instead; the coded win sound is only heard with music off
 };
