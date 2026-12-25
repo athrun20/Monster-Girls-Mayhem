@@ -271,106 +271,6 @@
   .diffs .btn.secondary { background: rgba(10,6,20,0.38) !important; }
   .diffs .btn span { font-size: 0.56rem; font-weight: 600; opacity: 0.8; }
 
-  /* CHAR SELECT — original 3-zone on wide screens, stacked showcase on phone */
-  #s-char {
-    padding: 0;
-    background: #0a0614;
-    overflow: hidden;
-  }
-  #s-char .world {
-    position: absolute; inset: 0; z-index: 0;
-    background-size: cover; background-position: center top;
-    filter: saturate(1.15) brightness(0.7);
-    transition: background-image 0.3s ease;
-  }
-  #s-char .world::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(8,4,18,0.72) 0%, rgba(8,4,18,0.28) 42%, rgba(8,4,18,0.78) 100%);
-    pointer-events: none;
-  }
-  #s-char .char-shell {
-    position: relative; z-index: 2;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto auto auto;
-    grid-template-areas:
-      "head"
-      "art"
-      "info"
-      "roster"
-      "act";
-    height: 100%;
-    padding: 8px 10px 10px;
-    gap: 6px;
-  }
-  #s-char .char-head {
-    grid-area: head;
-    display: flex; align-items: center; gap: 10px;
-  }
-  #s-char .char-mode {
-    font-size: 0.68rem; letter-spacing: 2px;
-    color: var(--cyan); font-weight: 800; opacity: 0.9;
-  }
-  #s-char .char-hero-name { display: none; }
-  .char-preview {
-    grid-area: art;
-    min-height: 0;
-    max-height: 38vh;
-    display: flex; align-items: flex-end; justify-content: center;
-    overflow: hidden;
-  }
-  .char-preview img#char-big {
-    max-height: 36vh; max-width: 70%;
-    object-fit: contain; object-position: center bottom;
-    filter: drop-shadow(0 0 22px rgba(255,45,149,0.35));
-    transition: opacity 0.22s ease, transform 0.28s ease;
-  }
-  .char-preview img#char-big.swap { opacity: 0; transform: translateY(8px); }
-  .char-info {
-    grid-area: info;
-    background: rgba(12,8,24,0.82);
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 14px;
-    padding: 10px 12px;
-    overflow: auto;
-  }
-  .char-info .kicker { font-size: 0.68rem; letter-spacing: 2px; color: var(--yellow); }
-  .char-info h3 { font-size: 1.35rem; letter-spacing: 2px; margin: 2px 0 4px; }
-  .char-info .tags { font-size: 0.68rem; letter-spacing: 1px; opacity: 0.9; margin: 4px 0; }
-  .char-info .world-name { font-size: 0.68rem; color: var(--cyan); letter-spacing: 1px; margin-top: 6px; }
-  .char-info .blurb { opacity: 0.85; font-size: 0.78rem; line-height: 1.35; }
-  .char-info .statline { font-size: 0.68rem; opacity: 0.8; margin-top: 4px; }
-  .char-row {
-    grid-area: roster;
-    display: flex; gap: 6px; overflow-x: auto;
-    padding: 2px 0 4px;
-    scrollbar-width: none;
-  }
-  .char-row::-webkit-scrollbar { display: none; }
-  .char-item {
-    flex: 0 0 72px; min-height: 44px;
-    text-align: left; cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.18); border-radius: 12px;
-    padding: 5px; background: rgba(16,10,28,0.9);
-    display: flex; flex-direction: column; align-items: center;
-    color: #fff; font-family: inherit;
-  }
-  .char-item.on {
-    border-color: var(--pink);
-    box-shadow: 0 0 14px rgba(255,45,149,0.45);
-  }
-  .char-item img {
-    width: 52px; height: 52px; object-fit: cover; object-position: center;
-    border-radius: 8px; background: rgba(255,255,255,0.06); display: block; margin-bottom: 3px;
-  }
-  .char-item span { font-size: 0.62rem; font-weight: 800; display: block; }
-  .char-item small { font-size: 0.52rem; opacity: 0.7; display: block; }
-  #s-char .char-actions { grid-area: act; }
-  #btn-char-go {
-    width: 100%; margin: 0;
-    min-height: 52px; letter-spacing: 2px;
-  }
-  #btn-char-back { margin: 0; }
 
   /* Phone: pin action bars so Chrome/Grok chrome cannot eat TAP / SELECT / SWAP */
   @media (max-width: 700px) {
@@ -393,18 +293,6 @@
     #s-mode .panel {
       padding: 8px 10px max(10px, env(safe-area-inset-bottom, 0px));
     }
-    #s-char .char-shell {
-      grid-template-rows: auto minmax(0, 1fr) minmax(0, 28vh) auto auto;
-      padding: 6px 8px max(8px, env(safe-area-inset-bottom, 0px));
-      gap: 4px;
-    }
-    .char-preview { max-height: none; }
-    .char-preview img#char-big { max-height: 100%; max-width: 58%; }
-    .char-info { padding: 6px 8px; overflow: auto; max-height: 28vh; }
-    .char-info h3 { font-size: 1.05rem; }
-    .char-info .blurb { font-size: 0.72rem; }
-    .char-actions { flex-shrink: 0; }
-    #btn-char-go { min-height: 46px; }
   }
 
   /* Upright phones: the mode and difficulty pictures are wide, so show them whole
@@ -434,16 +322,6 @@
     .diffs .btn { min-height: 66px; font-size: 0.92rem; }
     .diffs .btn span { font-size: 0.66rem; }
     #btn-diff-next, #btn-diff-back { margin: 0 auto; }
-    /* fighter roster: all six fit in one row, no sideways scrolling */
-    .char-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; }
-    .char-item { min-width: 0; padding: 3px 2px 4px; border-radius: 10px; }
-    .char-item img { width: 100%; height: auto; aspect-ratio: 1; max-width: 52px; margin-bottom: 2px; }
-    .char-item span { font-size: 0.58rem; }
-    .char-item small { white-space: nowrap; }
-  }
-  @media (orientation: portrait) and (max-width: 440px) {
-    .char-item small em { display: none; }
-    .char-item small { font-size: 0.7rem; line-height: 1; }
   }
   /* Phones on their side: picture on the left at full height, buttons stacked on the right */
   @media (orientation: landscape) and (max-height: 520px) {
@@ -456,23 +334,6 @@
     .modes .btn span { font-size: 0.66rem; }
     #btn-mode-back { margin: 10px auto 0; }
   }
-  @media (min-width: 800px) and (max-height: 520px) {
-    #s-char .char-shell { padding: 8px 12px 10px; gap: 8px; grid-template-columns: 190px minmax(0, 1fr) 270px; }
-    #s-char .char-row { gap: 4px; }
-    #s-char .char-item { padding: 3px 6px; border-radius: 10px; min-height: 0; }
-    #s-char .char-item img { width: 34px; height: 34px; }
-    #s-char .char-info { padding: 6px 10px; }
-    #s-char .char-info h3 { font-size: 1.05rem; }
-    #s-char .char-info .blurb { font-size: 0.72rem; }
-    #s-char #btn-char-go { min-height: 46px; }
-    #s-char .char-preview { position: relative; max-height: none; }
-    #s-char .char-preview img#char-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 100%; max-width: 100%; }
-    #s-char .char-preview img#char-big.swap { transform: translate(-50%, -46%); }
-  }
-  @media (min-width: 800px) and (max-height: 380px) {
-    #s-char .char-item { padding: 2px 6px; }
-    #s-char .char-item img { width: 30px; height: 30px; }
-  }
   /* very short upright screens */
   @media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) {
     .modes .btn { min-height: 50px; padding: 6px 14px; }
@@ -480,58 +341,12 @@
     #s-mode, #s-diff { gap: 8px; }
   }
 
-  @media (min-width: 800px) {
-    #s-char .char-shell {
-      grid-template-columns: 220px minmax(0, 1fr) 280px;
-      grid-template-rows: auto 1fr auto;
-      grid-template-areas:
-        "head head head"
-        "roster art info"
-        "roster art act";
-      padding: 14px 16px 16px;
-      gap: 12px;
-    }
-    .char-row {
-      flex-direction: column;
-      overflow-x: hidden;
-      overflow-y: auto;
-      gap: 8px;
-    }
-    .char-item {
-      flex: 0 0 auto;
-      width: 100%;
-      flex-direction: row;
-      gap: 8px;
-      text-align: left;
-      padding: 8px;
-    }
-    .char-item img { width: 48px; height: 48px; margin: 0; }
-    .char-preview { align-items: center; }
-    .char-preview img#char-big { max-height: 92%; }
-  }
-
   /* VS / COUNT */
   #s-vs, #s-count, #s-ko, #s-results {
     align-items: center; justify-content: center; gap: 12px; text-align: center;
   }
-  .vs-row { display: flex; align-items: center; gap: 12px; }
-  .vs-row img {
-    width: 38vw; max-width: 180px; height: 48vw; max-height: 240px;
-    object-fit: contain; object-position: center top;
-    border-radius: 12px;
-  }
   #s-vs, #s-count {
     background-size: cover; background-position: center;
-  }
-  @media (max-height: 520px) and (orientation: landscape) {
-    #s-vs, #s-results { gap: 6px; padding: 8px 12px; }
-    .vs-row img { height: 58vh; max-height: none; width: auto; aspect-ratio: 3 / 4; }
-    #s-results h1 { margin: 0; font-size: 1.05rem; }
-    #s-results .res-art { margin: 0; }
-    #s-results .res-art img { width: 64px; height: 64px; }
-    #s-results .res-stats { line-height: 1.4; font-size: 0.8rem; }
-    #s-results #res-winner { margin-bottom: 0 !important; }
-    #s-results .btn { margin: 0 auto; min-height: 42px; padding: 8px 16px; font-size: 0.9rem; }
   }
   #count-num {
     font-size: 4rem; font-weight: 900; color: var(--yellow);
@@ -1254,9 +1069,6 @@
     .rx, .rx-sp::before, .rx-sp::after, .rx-face::after { animation: none !important; }
     .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on { animation: none !important; }
   }
-  #s-results .res-art { display:flex; gap:16px; align-items:center; justify-content:center; margin:8px 0 12px; }
-  #s-results .res-art img { width:92px; height:92px; object-fit:cover; border-radius:14px; filter:drop-shadow(0 0 12px #ff2bd688); }
-  #s-results .res-stats { font-size:0.86rem; line-height:1.7; opacity:0.9; }
   /* ===== TUTORIAL — Ember's hint bubble, a ring on the target, and the first-launch offer ===== */
   .modes .btn.tut-btn { grid-column: 1 / -1; min-height: 42px; flex-direction: row; align-items: baseline; gap: 10px; }
   #tut { position: absolute; z-index: 15; left: 0; top: 0; width: 300px; display: none; pointer-events: auto; }
@@ -1342,7 +1154,6 @@
   }
   @media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) { .diffs .btn { min-height: 46px; } }
 
-  .char-preview { position: relative; }
   .aura-chip {
     position: absolute; right: 6px; top: 6px; z-index: 3; max-width: 62%;
     padding: 6px 10px; border-radius: 999px; font: 800 0.68rem/1.15 system-ui, sans-serif; letter-spacing: 0.5px;
@@ -1352,7 +1163,6 @@
   .aura-chip.on { border-color: var(--acc, #ffe066); box-shadow: 0 0 10px var(--acc, #ffe066); }
   .aura-chip.locked { opacity: 0.85; cursor: default; font-weight: 600; }
   .aura-chip[hidden] { display: none; }
-  .char-preview img#char-big.aura { filter: drop-shadow(0 0 3px var(--aura)) drop-shadow(0 0 16px var(--aura)) !important; }
 
   /* element aura on the battle fighter */
   .fighter.aura .ft-in { filter: drop-shadow(0 0 2px var(--aura)) drop-shadow(0 0 12px var(--aura)); }
@@ -1375,20 +1185,9 @@
   #score-pill.bump b { display: inline-block; animation: scoreBump 0.25s ease-out; }
   @keyframes scoreBump { from { transform: scale(1.3); color: #ffe066; } to { transform: none; } }
 
-  #s-results .res-score { font-size: 0.78rem; letter-spacing: 2px; color: #f0c35a; }
-  #s-results .res-score b { display: block; font-size: 1.7rem; letter-spacing: 1px; color: #fff; line-height: 1.1; }
-  #s-results .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 4px; text-align: left; }
-  #s-results .res-grid b { color: var(--yellow); margin-left: 4px; }
-  #s-results .res-new { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; max-width: 340px; }
-  #s-results .res-new:empty { display: none; }
   .new-tag { font-size: 0.66rem; font-weight: 900; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px;
     background: linear-gradient(135deg, #ffe066, #ff9d2e); color: #3a1600; animation: tagPop 0.4s cubic-bezier(.2,1.6,.3,1) both; }
   @keyframes tagPop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
-  @media (max-height: 520px) and (orientation: landscape) {
-    #s-results .res-score b { font-size: 1.2rem; display: inline; margin-left: 6px; }
-    #s-results .res-grid { grid-template-columns: repeat(4, auto); gap: 0 12px; }
-    #s-results .res-new { margin-top: 2px; }
-  }
 
   #s-records, #s-options { padding: 0; background: #0a0614; }
   #s-records::before, #s-options::before {
@@ -1620,6 +1419,368 @@
   @keyframes evPop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
   @media (max-height: 520px) and (orientation: landscape) { #ev-win { gap: 16px; } #ev-win .ev-card { height: 76%; } }
   @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out, #ev-win.on, #ev-win.out, #ev-win .ev-card { animation: none !important; } }
+  /* ===== Fighting-game screens: character select, versus splash, winner pose =====
+     Colours come from each girl's accent, set from the script as --a1 / --a2 / --wacc. */
+  @keyframes fgShake { 0%,100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 2px); } }
+  @keyframes fgStreak { from { background-position: 0 0; } to { background-position: 240px 0; } }
+
+  /* --- character select --- */
+  #s-char { padding: 0; background: #0a0614; overflow: hidden; --a1: #ff2d95; --a2: #7c3aed; }
+  #s-char.on {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "head head" "stage stage" "dock dock";
+  }
+  #s-char .world, #s-char .cs-streaks { grid-area: 1 / 1 / -1 / -1; position: relative; z-index: 0; pointer-events: none; }
+  #s-char .world { background-size: cover; background-position: center top; filter: saturate(1.15) brightness(0.55); transition: background-image 0.3s ease; }
+  #s-char .world::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(8,4,18,0.6) 0%, rgba(8,4,18,0) 16%, rgba(8,4,18,0) 46%, rgba(8,4,18,0.94) 80%);
+  }
+  #s-char .cs-streaks {
+    opacity: 0.5; mix-blend-mode: screen;
+    background: repeating-linear-gradient(115deg, transparent 0 34px, color-mix(in srgb, var(--a1) 22%, transparent) 34px 37px, transparent 37px 80px);
+    animation: fgStreak 6s linear infinite;
+    -webkit-mask-image: linear-gradient(90deg, #000, transparent 55%); mask-image: linear-gradient(90deg, #000, transparent 55%);
+  }
+  .cs-head { grid-area: head; position: relative; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 10px 2px; }
+  .cs-head .btn { margin: 0; flex: none; }
+  #char-mode { font-size: 0.68rem; letter-spacing: 2px; color: var(--cyan); font-weight: 800; text-shadow: 0 1px 0 #000; }
+
+  .cs-side { grid-area: stage; position: relative; min-height: 0; pointer-events: none; }
+  .cs-side.p1 .cs-art { z-index: 2; }
+  .cs-side.p2 .cs-art { z-index: 1; }
+  .cs-plate { z-index: 4; }
+  .cs-art {
+    position: absolute; bottom: 0; height: 100%; width: auto; max-width: none;
+    object-fit: contain; object-position: center bottom;
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--acc, #ff2d95) 55%, transparent));
+  }
+  .cs-side.p1 .cs-art { left: 50%; transform: translateX(-66%); }
+  .cs-side.p2 .cs-art { right: 50%; transform: translateX(78%); height: 84%; opacity: 0.92; }
+  .cs-side.solo .cs-art { transform: translateX(-50%); }
+  .cs-side.p1 .cs-art.aura { filter: drop-shadow(0 0 3px var(--aura)) drop-shadow(0 0 16px var(--aura)); }
+  .cs-side.shadow .cs-art { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  .cs-side.empty .cs-art, .cs-side.empty .cs-plate .cs-el, .cs-side.empty .cs-line { display: none; }
+  .cs-q { display: none; }
+  @media (min-width: 800px) { .cs-side.empty .cs-q {
+    display: grid; place-items: center; position: absolute; right: 8%; bottom: 18%; width: 34%; aspect-ratio: 3 / 4;
+    font: 900 clamp(3rem, 14vw, 7rem)/1 "Cinzel", Georgia, serif; color: rgba(255,255,255,0.16);
+    border: 2px dashed rgba(255,255,255,0.18); border-radius: 18px; background: rgba(8,4,18,0.35);
+  } }
+  .cs-side.gone { display: none; }
+  .cs-plate { position: absolute; bottom: 8px; left: 10px; max-width: 62%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+  .cs-side.p2 .cs-plate { left: auto; right: 10px; top: 6px; bottom: auto; align-items: flex-end; text-align: right; max-width: 46%; }
+  .cs-tag {
+    font: 900 0.6rem/1 system-ui, sans-serif; letter-spacing: 2px; padding: 3px 7px; border-radius: 4px;
+    background: var(--acc, #ff2d95); color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,0.5); transform: skewX(-10deg);
+  }
+  .cs-sub { font-size: 0.62rem; letter-spacing: 3px; font-weight: 800; color: var(--yellow); text-shadow: 0 1px 0 #000; }
+  .cs-name {
+    font: 900 clamp(1.9rem, 9vw, 3.6rem)/0.95 "Cinzel", Georgia, serif; letter-spacing: 2px;
+    color: color-mix(in srgb, var(--acc, #ff2d95) 55%, #fff);
+    text-shadow: 0 0 14px var(--acc, #ff2d95), 0 3px 0 #000;
+  }
+  .cs-side.p2 .cs-name { font-size: clamp(1.2rem, 5.4vw, 2.2rem); }
+  .cs-el { display: inline-flex; align-items: center; gap: 5px; font-size: 0.68rem; font-weight: 800; letter-spacing: 2px; text-shadow: 0 1px 0 #000; }
+  .cs-el img { width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 8px var(--acc, #ff2d95); }
+  .cs-el em { font-style: normal; }
+  .cs-line {
+    margin-top: 4px; font-size: 0.78rem; font-style: italic; line-height: 1.25;
+    padding: 4px 10px; border-radius: 10px; background: rgba(8,4,18,0.72); border-left: 3px solid var(--acc, #ff2d95);
+  }
+  .cs-side.p2 .cs-line { border-left: 0; border-right: 3px solid var(--acc, #ff2d95); font-size: 0.7rem; }
+  .cs-line:empty { display: none; }
+  #s-char .aura-chip { pointer-events: auto; z-index: 5; top: 4px; left: 10px; right: auto; max-width: 70%; }
+  /* each pick slides the girl in from her own side */
+  @keyframes csIn1 { from { opacity: 0; transform: translateX(-112%); } }
+  @keyframes csIn2 { from { opacity: 0; transform: translateX(120%); } }
+  @keyframes csInSolo { from { opacity: 0; transform: translateX(-90%); } }
+  @keyframes csPlate { from { opacity: 0; transform: translateY(14px); } }
+  .cs-side.p1.in .cs-art { animation: csIn1 0.34s cubic-bezier(.2,.9,.25,1) both; }
+  .cs-side.p1.solo.in .cs-art { animation-name: csInSolo; }
+  .cs-side.p2.in .cs-art { animation: csIn2 0.34s cubic-bezier(.2,.9,.25,1) both; }
+  .cs-side.in .cs-plate { animation: csPlate 0.3s 0.08s ease-out both; }
+
+  .cs-dock { grid-area: dock; position: relative; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 4px 8px max(8px, env(safe-area-inset-bottom, 0px)); }
+  .cs-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cs-tile {
+    position: relative; aspect-ratio: 1; min-width: 0; padding: 0; cursor: pointer; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.22); border-radius: 10px; background: #160c26;
+    transform: skewX(-6deg); transition: transform 0.12s ease, border-color 0.12s, box-shadow 0.12s; font-family: inherit; color: #fff;
+  }
+  .cs-tile img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; transform: skewX(6deg); display: block; }
+  .cs-tile span {
+    position: absolute; left: 0; right: 0; bottom: 0; transform: skewX(6deg);
+    font-size: 0.5rem; font-weight: 900; letter-spacing: 1px; text-align: center; padding: 6px 0 2px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.85));
+  }
+  .cs-tile i {
+    position: absolute; top: 2px; left: 2px; z-index: 2; font: 900 0.48rem/1 system-ui, sans-serif; font-style: normal; letter-spacing: 1px;
+    padding: 2px 4px; border-radius: 3px; background: var(--acc); display: none; transform: skewX(6deg);
+  }
+  .cs-tile.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 16px var(--acc); transform: skewX(-6deg) scale(1.07); z-index: 2; }
+  .cs-tile.on i, .cs-tile.mark i { display: block; }
+  .cs-tile.mark { border-color: color-mix(in srgb, var(--acc) 70%, #fff); }
+  .cs-tile.locked { cursor: default; }
+  .cs-tile.locked img { filter: brightness(0) drop-shadow(0 0 1px #7fd3ff); opacity: 0.85; }
+  .cs-tile.locked.met img { filter: grayscale(1) brightness(0.45); opacity: 1; }
+  .cs-tile.locked b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 1.2rem/1 "Cinzel", serif; color: #9fdcff; text-shadow: 0 0 8px #3fa4e0; transform: skewX(6deg); }
+  .char-info {
+    background: rgba(12,8,24,0.78); border: 1px solid rgba(255,255,255,0.14); border-left: 3px solid var(--a1);
+    border-radius: 12px; padding: 6px 10px; font-size: 0.7rem; line-height: 1.35; max-height: 22vh; overflow: auto;
+  }
+  .char-info .blurb { opacity: 0.88; }
+  .char-info .tags { font-size: 0.6rem; letter-spacing: 1px; opacity: 0.8; margin: 2px 0; }
+  .char-info .statline { font-size: 0.62rem; opacity: 0.8; margin-top: 2px; }
+  .char-info .world-name { font-size: 0.6rem; color: var(--cyan); letter-spacing: 1px; margin-top: 2px; }
+  #btn-char-go { width: 100%; max-width: none; margin: 0; min-height: 50px; letter-spacing: 3px; transform: skewX(-8deg); border-radius: 10px; }
+  @media (max-height: 700px) { .char-info .blurb, .char-info .world-name { display: none; } #btn-char-go { min-height: 44px; } }
+  @media (max-height: 600px) { .char-info .tags { display: none; } }
+
+  /* wide screens and phones on their side: girls on both sides, roster and info in the middle */
+  @media (min-width: 800px) {
+    #s-char.on {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 400px) minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-areas: "head head head" "s1 dock s2";
+    }
+    #s-char .world::after { background: linear-gradient(90deg, rgba(8,4,18,0.35), rgba(8,4,18,0.7) 40%, rgba(8,4,18,0.7) 60%, rgba(8,4,18,0.35)), linear-gradient(180deg, transparent 60%, rgba(8,4,18,0.85)); }
+    #s-char .cs-streaks { -webkit-mask-image: none; mask-image: none; opacity: 0.35; }
+    .cs-side { grid-row: 1 / -1; }
+    .cs-side.p1 { grid-column: 1; }
+    .cs-side.p2 { grid-column: 3; }
+    .cs-side .cs-art, .cs-side.p2 .cs-art, .cs-side.solo .cs-art { left: 0; right: 0; width: 100%; height: 94%; transform: none; opacity: 1; }
+    .cs-side.p1.in .cs-art { animation-name: csInW1; }
+    .cs-side.p2.in .cs-art { animation-name: csInW2; }
+    .cs-side.p1.solo.in .cs-art { animation-name: csInW1; }
+    .cs-plate, .cs-side.p2 .cs-plate { top: auto; bottom: 18px; max-width: 92%; }
+    .cs-side.p1 .cs-plate { left: 18px; }
+    .cs-side.p2 .cs-plate { right: 18px; }
+    .cs-side.p2 .cs-name { font-size: clamp(1.9rem, 4vw, 3.4rem); }
+    .cs-side.p2 .cs-line { font-size: 0.78rem; }
+    .cs-name { font-size: clamp(1.9rem, 4vw, 3.4rem); }
+    .cs-side.empty .cs-q { right: auto; left: 50%; transform: translateX(-50%); bottom: 22%; width: 52%; }
+    #s-char .aura-chip { top: auto; bottom: auto; left: 18px; top: 60px; }
+    .cs-dock { justify-content: flex-end; gap: 10px; padding: 0 0 18px; }
+    .cs-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: calc(4 * 84px + 3 * 8px); align-self: center; }
+    .cs-tile { flex: 0 0 84px; }
+    .cs-tile span { font-size: 0.6rem; }
+    .cs-tile i { font-size: 0.56rem; }
+    .char-info { max-height: 34vh; font-size: 0.76rem; padding: 8px 12px; }
+  }
+  @keyframes csInW1 { from { opacity: 0; transform: translateX(-80%); } }
+  @keyframes csInW2 { from { opacity: 0; transform: translateX(80%); } }
+  @media (min-width: 800px) and (max-height: 520px) {
+    #s-char.on { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) minmax(0, 1fr); }
+    .cs-head { padding: 6px 10px 0; }
+    .cs-head .btn.small { min-height: 36px; padding: 6px 10px; }
+    .cs-dock { gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+    .cs-grid { gap: 5px; max-width: calc(4 * 54px + 3 * 5px); }
+    .cs-tile { flex-basis: 54px; }
+    .cs-tile span { font-size: 0.46rem; }
+    .char-info { font-size: 0.66rem; padding: 5px 8px; max-height: 30vh; }
+    .char-info .blurb, .char-info .world-name, .char-info .tags { display: none; }
+    #btn-char-go { min-height: 42px; }
+    .cs-name, .cs-side.p2 .cs-name { font-size: clamp(1.4rem, 3.4vw, 2.2rem); }
+    .cs-plate, .cs-side.p2 .cs-plate { bottom: 8px; }
+    .cs-line, .cs-side.p2 .cs-line { font-size: 0.66rem; }
+    #s-char .aura-chip { top: 44px; }
+  }
+
+  /* --- versus splash --- */
+  #s-vs { padding: 0; overflow: hidden; background: #000; --a1: #ff2d95; --a2: #7c3aed; cursor: pointer; }
+  #s-vs.on { display: block; }
+  .vs-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(0.42) saturate(1.2); transform: scale(1.06); }
+  .vs-half { position: absolute; top: 0; bottom: 0; width: 60%; overflow: hidden; }
+  .vs-half.p1 {
+    left: 0; clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
+    background: linear-gradient(160deg, color-mix(in srgb, var(--a1) 55%, transparent), rgba(0,0,0,0.15) 75%);
+  }
+  .vs-half.p2 {
+    right: 0; clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(200deg, color-mix(in srgb, var(--a2) 55%, transparent), rgba(0,0,0,0.15) 75%);
+  }
+  .vs-half img {
+    position: absolute; bottom: 0; left: 50%; height: 96%; width: auto; max-width: none; transform: translateX(-56%);
+    object-fit: contain; object-position: center bottom; filter: drop-shadow(0 0 22px rgba(0,0,0,0.7));
+  }
+  .vs-half.p2 img { transform: translateX(-44%); }
+  .vs-half.shadow img { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  .vs-half.gone { display: none; }
+  .vs-plate { position: absolute; display: flex; flex-direction: column; gap: 2px; z-index: 2; }
+  .vs-half.p1 .vs-plate { left: 4%; bottom: 6%; align-items: flex-start; }
+  .vs-half.p2 .vs-plate { right: 4%; top: 6%; align-items: flex-end; text-align: right; }
+  .vs-plate small { font-size: 0.66rem; letter-spacing: 3px; font-weight: 900; color: var(--yellow); text-shadow: 0 1px 0 #000; }
+  .vs-plate b {
+    font: 900 clamp(2rem, 6vw, 4.4rem)/0.95 "Cinzel", Georgia, serif; letter-spacing: 3px; color: #fff;
+    text-shadow: 0 0 16px var(--a1), 0 4px 0 #000;
+  }
+  .vs-half.p2 .vs-plate b { text-shadow: 0 0 16px var(--a2), 0 4px 0 #000; }
+  .vs-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; width: min(92%, 460px); pointer-events: none; }
+  #vs-label { font-size: 0.72rem; font-weight: 900; letter-spacing: 4px; color: var(--cyan); text-shadow: 0 1px 0 #000, 0 0 10px #000; }
+  .vs-big {
+    font: 900 clamp(4.6rem, 16vw, 9.5rem)/0.9 "Cinzel", Georgia, serif; letter-spacing: -2px;
+    background: linear-gradient(180deg, #fff6a8 10%, #ffd21e 45%, #ff5a2e 80%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 2px #2a0a00; filter: drop-shadow(0 0 18px rgba(255,170,40,0.75)) drop-shadow(0 5px 0 #000);
+  }
+  #vs-line { font-size: 0.82rem; font-style: italic; line-height: 1.3; padding: 6px 12px; border-radius: 10px; background: rgba(8,4,18,0.78); border: 1px solid rgba(255,255,255,0.18); max-width: 100%; }
+  #vs-line:empty { display: none; }
+  .vs-flash { position: absolute; inset: 0; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+  .vs-skip { position: absolute; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 6; text-align: center; font-size: 0.62rem; font-weight: 800; letter-spacing: 3px; opacity: 0.6; }
+  @keyframes vsIn1 { from { transform: translateX(-100%); } }
+  @keyframes vsIn2 { from { transform: translateX(100%); } }
+  @keyframes vsBg { from { transform: scale(1.2); filter: brightness(0) saturate(1.2); } }
+  @keyframes vsSlam { 0% { transform: scale(3.4) rotate(-12deg); opacity: 0; } 60% { transform: scale(0.88) rotate(2deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  @keyframes vsPulse { 0%,100% { transform: none; } 50% { transform: scale(1.05); } }
+  @keyframes vsFlash { 0% { opacity: 0; } 15% { opacity: 0.85; } 100% { opacity: 0; } }
+  @keyframes vsFade { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes vsPlate1 { from { opacity: 0; transform: translateX(-40px); } }
+  @keyframes vsPlate2 { from { opacity: 0; transform: translateX(40px); } }
+  #s-vs.go .vs-bg { animation: vsBg 0.5s ease-out both; }
+  #s-vs.go .vs-half.p1 { animation: vsIn1 0.36s cubic-bezier(.2,.9,.25,1) both; }
+  #s-vs.go .vs-half.p2 { animation: vsIn2 0.36s 0.06s cubic-bezier(.2,.9,.25,1) both; }
+  #s-vs.go .vs-half.p1 .vs-plate { animation: vsPlate1 0.3s 0.34s ease-out both; }
+  #s-vs.go .vs-half.p2 .vs-plate { animation: vsPlate2 0.3s 0.4s ease-out both; }
+  #s-vs.go .vs-big { animation: vsSlam 0.34s 0.42s cubic-bezier(.3,1.4,.5,1) both, vsPulse 0.9s 0.9s ease-in-out infinite; }
+  #s-vs.go .vs-flash { animation: vsFlash 0.36s 0.6s ease-out both; }
+  #s-vs.go #vs-label, #s-vs.go #vs-line { animation: vsFade 0.3s 0.7s ease-out both; }
+  #s-vs.go .vs-skip { animation: vsFade 0.3s 0.9s ease-out both; }
+  #s-vs.shake { animation: fgShake 0.32s ease-out; }
+  /* upright phones: one girl on top, one at the bottom */
+  @media (orientation: portrait) {
+    .vs-half { width: auto; left: 0; right: 0; }
+    .vs-half.p1 { top: 0; bottom: auto; height: 56%; clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); }
+    .vs-half.p2 { top: auto; bottom: 0; height: 56%; clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); }
+    .vs-half img { height: 108%; bottom: -4%; }
+    .vs-half.p1 img { left: 34%; transform: translateX(-50%); }
+    .vs-half.p2 img { left: 66%; transform: translateX(-50%); }
+    .vs-half.p1 .vs-plate { left: auto; right: 5%; bottom: auto; top: 26%; align-items: flex-end; text-align: right; }
+    .vs-half.p2 .vs-plate { right: auto; left: 5%; top: auto; bottom: 22%; align-items: flex-start; text-align: left; }
+    .vs-plate b { font-size: clamp(1.7rem, 10vw, 3rem); }
+    .vs-big { font-size: clamp(4rem, 26vw, 7rem); }
+    .vs-mid { width: 94%; }
+  }
+  .vs-half.solo { width: 100% !important; height: 100% !important; clip-path: none !important; }
+  .vs-half.solo img { left: 50% !important; transform: translateX(-50%) !important; }
+  #s-vs.solo .vs-big { font-size: clamp(2.4rem, 10vw, 5rem); }
+
+  /* --- results: winner pose --- */
+  #s-results { padding: 0; overflow: hidden; background: #0a0614; --wacc: #ff2d95; }
+  #s-results.on { display: block; }
+  .wp-bg { position: absolute; inset: 0; background-size: cover; background-position: center; filter: brightness(0.38) saturate(1.15); transform: scale(1.04); }
+  .wp-band {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 62%;
+    background: linear-gradient(115deg, color-mix(in srgb, var(--wacc) 60%, transparent), color-mix(in srgb, var(--wacc) 10%, transparent) 70%);
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); mix-blend-mode: screen; opacity: 0.85;
+  }
+  .wp-hero { position: absolute; top: 0; bottom: 0; left: 0; width: 58%; }
+  .wp-art {
+    position: absolute; bottom: 0; left: 50%; height: 97%; width: auto; max-width: none; transform: translateX(-50%);
+    object-fit: contain; object-position: center bottom;
+    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--wacc) 70%, transparent));
+  }
+  .wp-art.shadow { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  .wp-art.dim { filter: grayscale(0.6) brightness(0.55); }
+  .wp-quote {
+    position: absolute; top: 9%; right: -4%; max-width: 62%; z-index: 3;
+    padding: 10px 16px 12px; border-radius: 16px; background: rgba(10,6,20,0.86); border: 2px solid var(--wacc);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--wacc) 55%, transparent); transform: rotate(-3deg);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .wp-quote::after {
+    content: ''; position: absolute; left: 18%; bottom: -12px; width: 20px; height: 20px; background: rgba(10,6,20,0.92);
+    border-right: 2px solid var(--wacc); border-bottom: 2px solid var(--wacc); transform: rotate(45deg) skew(10deg, 10deg);
+  }
+  .wp-quote b { font: 900 0.8rem/1 "Cinzel", Georgia, serif; letter-spacing: 2px; color: color-mix(in srgb, var(--wacc) 60%, #fff); }
+  .wp-quote #wp-qtext { font-size: clamp(1rem, 2.2vw, 1.45rem); font-weight: 800; font-style: italic; line-height: 1.2; }
+  .wp-quote.gone { display: none; }
+  .wp-loser { position: absolute; top: 10px; right: 12px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .wp-loser img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25); filter: grayscale(1) brightness(0.5); }
+  .wp-loser img.shadow { filter: grayscale(1) brightness(0.3) hue-rotate(230deg); }
+  .wp-loser span { font-size: 0.56rem; font-weight: 900; letter-spacing: 2px; opacity: 0.7; }
+  .wp-loser.gone { display: none; }
+  .wp-panel {
+    position: absolute; top: 0; bottom: 0; right: 0; width: 44%; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+    padding: 84px 20px max(16px, env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(90deg, rgba(10,6,20,0), rgba(10,6,20,0.82) 26%);
+  }
+  .wp-stamp {
+    font: 900 clamp(2.4rem, 5.4vw, 4.2rem)/1 "Cinzel", Georgia, serif; letter-spacing: 4px;
+    color: #39ff14; -webkit-text-stroke: 2px #062a00; text-shadow: 0 0 18px rgba(57,255,20,0.65), 0 5px 0 #000; transform: rotate(-6deg);
+  }
+  .wp-stamp.lose { color: #ff2d95; -webkit-text-stroke-color: #2a0012; text-shadow: 0 0 18px rgba(255,45,149,0.65), 0 5px 0 #000; }
+  #res-winner { font-weight: 900; letter-spacing: 3px; font-size: 0.95rem; color: color-mix(in srgb, var(--wacc) 50%, #fff); text-shadow: 0 0 10px var(--wacc); }
+  #res-note { opacity: 0.85; font-size: 0.82rem; max-width: 360px; }
+  #res-note:empty { display: none; }
+  .res-stats { font-size: 0.84rem; line-height: 1.6; padding: 8px 14px; border-radius: 14px; background: rgba(8,4,18,0.6); border: 1px solid rgba(255,255,255,0.12); }
+  .res-score { font-size: 0.74rem; letter-spacing: 2px; color: #f0c35a; }
+  .res-score b { display: block; font-size: 1.7rem; letter-spacing: 1px; color: #fff; line-height: 1.1; }
+  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin-top: 4px; text-align: left; }
+  .res-grid b { color: var(--yellow); margin-left: 4px; }
+  .res-new { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; max-width: 340px; }
+  .res-new:empty { display: none; }
+  .wp-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; }
+  .wp-btns .btn { margin: 0; }
+  @keyframes wpArt { from { opacity: 0; transform: translateX(-90%); } }
+  @keyframes wpBand { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
+  @keyframes wpStamp { 0% { transform: scale(2.8) rotate(-14deg); opacity: 0; } 65% { transform: scale(0.9) rotate(-5deg); opacity: 1; } 100% { transform: rotate(-6deg); opacity: 1; } }
+  @keyframes wpPop { 0% { transform: scale(0.3) rotate(-3deg); opacity: 0; } 70% { transform: scale(1.08) rotate(-3deg); opacity: 1; } 100% { transform: rotate(-3deg); opacity: 1; } }
+  @keyframes wpLoser { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes wpUp { from { opacity: 0; transform: translateY(12px); } }
+  #s-results.go .wp-band { animation: wpBand 0.4s ease-out both; }
+  #s-results.go .wp-art { animation: wpArt 0.5s 0.05s cubic-bezier(.2,.9,.25,1) both; }
+  #s-results.go .wp-stamp { animation: wpStamp 0.4s 0.3s cubic-bezier(.3,1.4,.5,1) both; }
+  #s-results.go .wp-quote { animation: wpPop 0.36s 0.55s cubic-bezier(.3,1.4,.5,1) both; }
+  #s-results.go .wp-loser { animation: wpLoser 0.4s 0.6s ease-out both; }
+  #s-results.go #res-winner, #s-results.go #res-note, #s-results.go .res-stats { animation: wpUp 0.3s 0.5s ease-out both; }
+  #s-results.go .wp-btns { animation: wpUp 0.3s 0.65s ease-out both; }
+  #s-results.shake .wp-panel { animation: fgShake 0.32s ease-out; }
+  /* upright phones: winner fills the top, results panel at the bottom */
+  @media (orientation: portrait), (max-width: 699px) {
+    .wp-hero { width: auto; right: 0; bottom: auto; height: 64%; }
+    .wp-band { width: 100%; height: 66%; bottom: auto; clip-path: polygon(0 0, 100% 0, 100% 72%, 0 100%); }
+    .wp-art { height: 100%; }
+    .wp-quote { top: auto; bottom: 14%; right: auto; left: 10px; max-width: 70%; padding: 8px 12px 10px; }
+    .wp-quote::after { left: auto; right: 22%; top: -12px; bottom: auto; transform: rotate(225deg) skew(10deg, 10deg); }
+    .wp-quote #wp-qtext { font-size: 0.95rem; }
+    .wp-loser img { width: 52px; height: 52px; }
+    .wp-panel {
+      top: auto; left: 0; width: auto; gap: 6px;
+      padding: 30px 12px max(10px, env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(10,6,20,0), rgba(10,6,20,0.92) 30px);
+    }
+    .wp-stamp { font-size: clamp(2rem, 11vw, 2.8rem); }
+    .res-stats { padding: 6px 10px; font-size: 0.78rem; line-height: 1.45; width: 100%; max-width: 360px; }
+    .res-score b { display: inline; font-size: 1.25rem; margin-left: 6px; }
+    .wp-btns { gap: 6px; }
+    .wp-btns .btn { min-height: 46px; padding: 10px 16px; }
+    #s-results.go .wp-art { animation-name: wpArtUp; }
+  }
+  @keyframes wpArtUp { from { opacity: 0; transform: translateX(-130%); } }
+  @media (orientation: portrait) and (max-height: 700px), (max-width: 699px) and (max-height: 700px) {
+    .wp-hero { height: 52%; }
+    .res-grid { grid-template-columns: repeat(2, auto); gap: 0 10px; justify-content: center; }
+    .wp-btns .btn { min-height: 40px; padding: 8px 14px; font-size: 0.9rem; }
+    .wp-stamp { font-size: 1.9rem; }
+  }
+  @media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+    .wp-panel { padding: 58px 14px 8px; gap: 5px; width: 46%; }
+    .wp-stamp { font-size: 2rem; }
+    .res-stats { font-size: 0.74rem; line-height: 1.4; padding: 5px 10px; }
+    .res-score b { display: inline; font-size: 1.15rem; margin-left: 6px; }
+    .res-grid { grid-template-columns: repeat(2, auto); gap: 0 12px; }
+    .wp-btns { flex-direction: row; flex-wrap: wrap; max-width: 380px; gap: 6px; }
+    .wp-btns .btn { flex: 1 1 40%; min-height: 40px; padding: 6px 10px; font-size: 0.82rem; }
+    .wp-quote { top: 6%; padding: 6px 12px 8px; }
+    .wp-quote #wp-qtext { font-size: 0.95rem; }
+    .wp-loser img { width: 46px; height: 46px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #s-char .cs-streaks, .cs-side.in .cs-art, .cs-side.in .cs-plate, #s-vs.go *, #s-vs.shake, #s-results.go *, #s-results.shake .wp-panel { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1694,29 +1855,57 @@
 
   <div id="s-char" class="screen">
     <div class="world" id="char-world"></div>
-    <div class="char-shell">
-      <div class="char-head">
-        <button class="btn secondary small" type="button" id="btn-char-back">BACK</button>
-        <div class="char-mode" id="char-mode">CHOOSE YOUR FIGHTER</div>
+    <div class="cs-streaks" aria-hidden="true"></div>
+    <div class="cs-side p1" id="cs-p1">
+      <img class="cs-art" id="char-big" src="" alt="" />
+      <div class="cs-plate">
+        <span class="cs-tag" id="cs-tag1">P1</span>
+        <small class="cs-sub"></small>
+        <b class="cs-name"></b>
+        <span class="cs-el"><img alt="" /><em></em></span>
+        <span class="cs-line"></span>
       </div>
-      <div class="char-row" id="char-row"></div>
-      <div class="char-preview"><img id="char-big" src="" alt="" /><button type="button" class="aura-chip" id="btn-aura" hidden></button></div>
+      <button type="button" class="aura-chip" id="btn-aura" hidden></button>
+    </div>
+    <div class="cs-side p2" id="cs-p2">
+      <img class="cs-art" src="" alt="" />
+      <div class="cs-q" aria-hidden="true">?</div>
+      <div class="cs-plate">
+        <span class="cs-tag" id="cs-tag2">CPU</span>
+        <small class="cs-sub"></small>
+        <b class="cs-name"></b>
+        <span class="cs-el"><img alt="" /><em></em></span>
+        <span class="cs-line"></span>
+      </div>
+    </div>
+    <div class="cs-head">
+      <button class="btn secondary small" type="button" id="btn-char-back">BACK</button>
+      <div class="char-mode" id="char-mode">CHOOSE YOUR FIGHTER</div>
+    </div>
+    <div class="cs-dock">
+      <div class="cs-grid" id="char-row" role="listbox" aria-label="Fighters"></div>
       <div class="char-info" id="char-info"></div>
-      <div class="char-actions">
-        <button class="btn" type="button" id="btn-char-go">SELECT</button>
-      </div>
+      <button class="btn" type="button" id="btn-char-go">SELECT</button>
     </div>
   </div>
 
-  <div id="s-vs" class="screen">
-    <div id="vs-label" style="opacity:0.7;font-size:0.8rem;"></div>
-    <div class="vs-row">
+  <div id="s-vs" class="screen" aria-live="polite">
+    <div class="vs-bg" id="vs-bg"></div>
+    <div class="vs-half p1" id="vs-h1">
       <img id="vs-p1" src="" alt="" />
-      <div style="font-weight:900;color:var(--yellow);">VS</div>
-      <img id="vs-p2" src="" alt="" />
+      <div class="vs-plate"><small></small><b></b></div>
     </div>
-    <div id="vs-names" style="font-weight:700;"></div>
-    <div id="vs-line" style="opacity:0.8;font-size:0.85rem;max-width:280px;"></div>
+    <div class="vs-half p2" id="vs-h2">
+      <img id="vs-p2" src="" alt="" />
+      <div class="vs-plate"><small></small><b></b></div>
+    </div>
+    <div class="vs-mid">
+      <div id="vs-label"></div>
+      <div class="vs-big" id="vs-big">VS</div>
+      <div id="vs-line"></div>
+    </div>
+    <div class="vs-flash" aria-hidden="true"></div>
+    <div class="vs-skip">TAP TO SKIP</div>
   </div>
 
   <div id="s-count" class="screen">
@@ -1840,27 +2029,33 @@
   </div>
 
   <div id="s-results" class="screen">
-    <h1 id="res-title">RESULTS</h1>
-    <div id="res-note" style="opacity:0.8;font-size:0.85rem;"></div>
-    <div class="res-art">
-      <img id="res-p1" alt="" />
-      <div id="res-vs" style="font-weight:900;color:var(--yellow)">VS</div>
-      <img id="res-p2" alt="" />
+    <div class="wp-bg" id="wp-bg"></div>
+    <div class="wp-band" aria-hidden="true"></div>
+    <div class="wp-hero">
+      <img class="wp-art" id="wp-art" src="" alt="" />
+      <div class="wp-quote" id="wp-quote"><b id="wp-qname"></b><span id="wp-qtext"></span></div>
     </div>
-    <div id="res-winner" style="font-weight:800;letter-spacing:.08em;margin-bottom:8px;"></div>
-    <div class="res-stats">
-      <div class="res-score">SCORE <b id="res-score">0</b></div>
-      <div class="res-grid">
-        <span>Max Chain <b id="res-chain">0</b></span>
-        <span>Biggest Combo <b id="res-combo">0</b></span>
-        <span>Gems Cleared <b id="res-cleared">0</b></span>
-        <span>Time <b id="res-time">0:00</b></span>
+    <div class="wp-loser" id="wp-loser"><img id="res-p2" alt="" /><span id="wp-lname"></span></div>
+    <div class="wp-panel">
+      <div class="wp-stamp" id="res-title">VICTORY</div>
+      <div id="res-winner"></div>
+      <div id="res-note"></div>
+      <div class="res-stats">
+        <div class="res-score">SCORE <b id="res-score">0</b></div>
+        <div class="res-grid">
+          <span>Max Chain <b id="res-chain">0</b></span>
+          <span>Biggest Combo <b id="res-combo">0</b></span>
+          <span>Gems Cleared <b id="res-cleared">0</b></span>
+          <span>Time <b id="res-time">0:00</b></span>
+        </div>
+        <div class="res-new" id="res-new"></div>
       </div>
-      <div class="res-new" id="res-new"></div>
+      <div class="wp-btns">
+        <button class="btn" type="button" id="btn-retry">REMATCH</button>
+        <button class="btn" type="button" id="btn-continue" style="display:none;">CONTINUE</button>
+        <button class="btn secondary" type="button" id="btn-modes">MODE SELECT</button>
+      </div>
     </div>
-    <button class="btn" type="button" id="btn-retry">REMATCH</button>
-    <button class="btn" type="button" id="btn-continue" style="display:none;">CONTINUE</button>
-    <button class="btn secondary" type="button" id="btn-modes">MODE SELECT</button>
   </div>
 
   <div id="s-records" class="screen">
@@ -1937,14 +2132,14 @@
   const COLS = 6, ROWS = 12;
   const COLORS = ['#ff3b3b', '#ffd700', '#c084fc', '#4ade80', '#22d3ee', '#7c3aed'];
   const CHARS = [
-    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Inferno Momentum — long chains add extra garbage power.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!" },
-    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Live Current — small stun nudge when Special fires.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink." },
-    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.' },
-    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.' },
-    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.' },
-    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.' },
+    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Inferno Momentum — long chains add extra garbage power.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!", winQuote:'Too hot for you!' },
+    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Live Current — small stun nudge when Special fires.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink.", winQuote:'Told you not to blink!' },
+    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.', winQuote:'Sweet dreams.' },
+    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.', winQuote:'Hehe, I win!' },
+    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.', winQuote:'All washed away!' },
+    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.', winQuote:'Stay in the dark.' },
     // Secret boss (Story only, never in the roster). Art: assets/fighters/frost.webp and frost_face.webp.
-    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — freezes columns of your board.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', secret: true }
+    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — freezes columns of your board.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', winQuote:'Bundle up next time!', secret: true }
   ];
   const ROSTER = 6;          // CHARS[0..5] are the playable girls
   const FROST_ID = 6;        // the secret boss
@@ -2222,8 +2417,9 @@
     if (name === 'mode') updateRecDot();
     if (name === 'diff') renderDiff();
     if (name === 'options') renderOptions();
+    if (name === 'results') EV.after(winPoseIn);
     musicUpdate();
-    setTimeout(flushUnlocks, 450);
+    setTimeout(flushUnlocks, name === 'results' ? 1300 : 450);
   }
 
   function loadProg() {
@@ -3991,6 +4187,28 @@
         a.volume = 0.8;
         a.play().catch(function () {});
         Voc.cur = { rank: rank, until: now + f.dur * 1000, stop: function () { a.pause(); } };
+      }
+    } catch (e) {}
+  }
+  // a girl's line outside a match (the character screen): cuts off whatever is talking
+  function voiceGirl(id, ev) {
+    if (!Snd.ctx || Snd.muted || !Voc.on) return;
+    const f = Voc.files[(VOICE_GIRLS[id] || '') + '_' + ev];
+    if (!f) return;
+    voiceStop();
+    const now = performance.now();
+    try {
+      if (f.buf) {
+        const s = Snd.ctx.createBufferSource();
+        s.buffer = f.buf;
+        s.connect(Voc.gain || Snd.master);
+        s.start(Snd.ctx.currentTime + 0.01);
+        Voc.cur = { rank: 2, until: now + f.dur * 1000, stop: function () { s.stop(); } };
+      } else if (f.el) {
+        const a = f.el.cloneNode();
+        a.volume = 0.8;
+        a.play().catch(function () {});
+        Voc.cur = { rank: 2, until: now + f.dur * 1000, stop: function () { a.pause(); } };
       }
     } catch (e) {}
   }
@@ -5803,6 +6021,51 @@ function flashCpuAct(label) {
     }
   }
 
+  /* Winner pose on the results screen: the winner fills the screen with her win quote,
+     the loser sits dimmed in the corner. Training (no opponent) shows your girl alone. */
+  function winPose(won) {
+    const p1i = S.playerChar != null ? S.playerChar : S.p1;
+    const p2i = S.cpuChar != null ? S.cpuChar : S.p2;
+    const vs = !!S.cpu;
+    const wi = (won || !vs) ? p1i : p2i, li = (won || !vs) ? p2i : p1i;
+    const w = CHARS[wi] || CHARS[0], l = CHARS[li] || CHARS[1];
+    const mirror = vs && S.mode === 'story' && !S.frost && p1i === p2i;
+    const scr = document.getElementById('s-results');
+    scr.style.setProperty('--wacc', w.accent);
+    document.getElementById('wp-bg').style.backgroundImage = 'url("' + w.bg + '")';
+    const art = document.getElementById('wp-art');
+    art.src = (vs && POSE_ART[wi] && POSE_ART[wi].VICTORY) || w.art;   // Ember has a real victory pose
+    art.classList.toggle('shadow', mirror && !won);
+    art.classList.toggle('dim', !vs && !won);
+    const q = document.getElementById('wp-quote');
+    q.classList.toggle('gone', !vs || !w.winQuote);
+    document.getElementById('wp-qname').textContent = mirror && !won ? 'SHADOW ' + w.name.toUpperCase() : w.name.toUpperCase();
+    document.getElementById('wp-qtext').textContent = w.winQuote ? '\u201c' + w.winQuote + '\u201d' : '';
+    const lo = document.getElementById('wp-loser');
+    lo.classList.toggle('gone', !vs);
+    const limg = document.getElementById('res-p2');
+    limg.src = l.face;
+    limg.classList.toggle('shadow', mirror && won);
+    document.getElementById('wp-lname').textContent = l.name.toUpperCase() + ' · K.O.';
+    const t = document.getElementById('res-title');
+    t.classList.toggle('lose', !won);
+    const winEl = document.getElementById('res-winner');
+    winEl.textContent = !vs ? (won ? 'CLEAR' : 'TOPPED OUT') : (mirror && !won ? 'SHADOW ' : '') + w.name.toUpperCase() + ' WINS';
+    scr.classList.remove('go', 'shake');
+  }
+  // play the entrance once the results are on screen (and after Ember's win clip, if any)
+  function winPoseIn() {
+    const scr = document.getElementById('s-results');
+    if (S.screen !== 'results') return;
+    scr.classList.remove('go', 'shake');
+    void scr.offsetWidth;
+    scr.classList.add('go');
+    setTimeout(function () {
+      if (S.screen !== 'results') return;
+      scr.classList.add('shake');
+      sfx('garb_land');
+    }, 520);
+  }
   function endGame(won) {
     if (S.over) return;
     S.over = true;
@@ -5824,14 +6087,7 @@ function flashCpuAct(label) {
       document.getElementById('res-chain').textContent = S.maxChain;
       document.getElementById('res-cleared').textContent = S.cleared;
       fillResults(news);
-      const p1 = CHARS[S.playerChar != null ? S.playerChar : S.p1];
-      const p2 = CHARS[S.cpuChar != null ? S.cpuChar : S.p2];
-      const rp1 = document.getElementById('res-p1');
-      const rp2 = document.getElementById('res-p2');
-      if (rp1 && p1) rp1.src = p1.face;
-      if (rp2 && p2) rp2.src = p2.face;
-      const win = document.getElementById('res-winner');
-      if (win) win.textContent = won ? ((p1 && p1.name) || 'YOU') + ' WINS' : ((p2 && p2.name) || 'CPU') + ' WINS';
+      winPose(won);
       const note = document.getElementById('res-note');
       const cont = document.getElementById('btn-continue');
       const retry = document.getElementById('btn-retry');
@@ -7408,6 +7664,22 @@ function flashCpuAct(label) {
   window.__mgmStory = { play: playScene, seen: function () { return SEEN; }, next: sceneNext, skip: sceneSkip,
     ice: function () { return { col: S.iceCol, next: S.iceNext, frost: S.frost, p2: S.p2, paused: S.paused }; }, blizzard: iceBlizzard };
 
+  /* ---- Versus splash: both girls slide in from their sides, VS slams down, then the countdown.
+     Tap, click or any key skips straight to the countdown. ---- */
+  const VS_MS = 2100;     // how long the splash holds before the countdown
+  const vsRun = { timer: null, slam: null, next: null };
+  function elIcon(ch) { return 'assets/ui/el_' + String(ch.el || '').toLowerCase() + '.svg'; }
+  function vsPlate(half, ch) {
+    half.querySelector('.vs-plate small').textContent = ch.subtitle || '';
+    half.querySelector('.vs-plate b').textContent = ch.name.toUpperCase();
+  }
+  function vsDone() {
+    if (!vsRun.next) return;
+    const go = vsRun.next;
+    vsRun.next = null;
+    clearTimeout(vsRun.timer); clearTimeout(vsRun.slam);
+    go();
+  }
   function goVs() {
     S.playerChar = clampChar(S.p1, 0);
     S.p1 = S.playerChar;
@@ -7420,21 +7692,48 @@ function flashCpuAct(label) {
     }
     S.p2 = S.cpuChar;
     const a = CHARS[S.playerChar], b = CHARS[S.cpuChar];
+    const solo = S.mode === 'training';
+    const scr = document.getElementById('s-vs');
+    const h1 = document.getElementById('vs-h1'), h2 = document.getElementById('vs-h2');
     document.getElementById('vs-p1').src = a.art;
     document.getElementById('vs-p2').src = b.art;
-    document.getElementById('vs-names').textContent = a.name + '  VS  ' + b.name;
+    vsPlate(h1, a);
+    vsPlate(h2, b);
+    h1.classList.toggle('solo', solo);
+    h2.classList.toggle('gone', solo);
+    h2.classList.toggle('shadow', S.mode === 'story' && !S.frost && S.p1 === S.p2);
+    scr.classList.toggle('solo', solo);
+    scr.style.setProperty('--a1', a.accent);
+    scr.style.setProperty('--a2', b.accent);
+    document.getElementById('vs-big').textContent = solo ? 'READY?' : 'VS';
     if (S.mode === 'story') {
       const st = STORY[S.storyStage];
       document.getElementById('vs-label').textContent = st.title;
       document.getElementById('vs-line').textContent = st.line;
+    } else if (solo) {
+      document.getElementById('vs-label').textContent = 'TRAINING';
+      document.getElementById('vs-line').textContent = a.quote || '';
     } else {
-      document.getElementById('vs-label').textContent = S.mode === 'training' ? 'TRAINING' : 'VS CPU';
-      document.getElementById('vs-line').textContent = b.quote || '';
+      document.getElementById('vs-label').textContent = 'VS CPU';
+      document.getElementById('vs-line').textContent = b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
-    document.getElementById('s-vs').style.backgroundImage = 'url("' + b.bg + '")';
-    document.getElementById('s-count').style.backgroundImage = 'url("' + b.bg + '")';
+    const stageBg = solo ? a.bg : b.bg;
+    document.getElementById('vs-bg').style.backgroundImage = 'url("' + stageBg + '")';
+    document.getElementById('s-count').style.backgroundImage = 'url("' + stageBg + '")';
+    clearTimeout(vsRun.timer); clearTimeout(vsRun.slam);
+    scr.classList.remove('go', 'shake');
     show('vs');
-    setTimeout(() => {
+    void scr.offsetWidth;
+    scr.classList.add('go');
+    sfx('swap');
+    vsRun.slam = setTimeout(function () {
+      if (S.screen !== 'vs') return;
+      sfx('garb_land');
+      scr.classList.add('shake');
+    }, 560);
+    vsRun.next = function () {
+      if (S.screen !== 'vs') return;
+      scr.classList.remove('go', 'shake');
       show('count');
       let n = 3;
       const el = document.getElementById('count-num');
@@ -7445,9 +7744,41 @@ function flashCpuAct(label) {
         else if (n === 0) el.textContent = 'MAYHEM!';
         else { clearInterval(iv); startBattle(); }
       }, 550);
-    }, 1200);
+    };
+    vsRun.timer = setTimeout(vsDone, VS_MS);
   }
+  document.getElementById('s-vs').addEventListener('pointerdown', function (e) {
+    if (S.screen !== 'vs') return;
+    e.preventDefault();
+    vsDone();
+  });
 
+  /* ---- Character select: a grid of faces, the picked girl big on her side ----
+     P1 stands on the left. The right side shows the opponent: the CPU pick in VS CPU,
+     the locked boss in Story, nobody in Training. Frost is a locked tile until she has
+     been met, and is never pickable. */
+  function csFill(side, ch, opts) {
+    opts = opts || {};
+    side.style.setProperty('--acc', ch ? ch.accent : '#888');
+    side.classList.toggle('empty', !ch);
+    const art = side.querySelector('.cs-art');
+    if (ch && art.getAttribute('src') !== ch.art) art.src = ch.art;
+    side.querySelector('.cs-sub').textContent = ch ? ch.subtitle : 'OPPONENT';
+    side.querySelector('.cs-name').textContent = ch ? ch.name.toUpperCase() : '???';
+    const el = side.querySelector('.cs-el');
+    if (ch) { el.querySelector('img').src = elIcon(ch); el.querySelector('em').textContent = ch.el; }
+    side.querySelector('.cs-line').textContent = ch && ch.quote ? '\u201c' + ch.quote + '\u201d' : '';
+    side.classList.toggle('shadow', !!opts.shadow);
+    if (opts.slide) {
+      side.classList.remove('in');
+      void side.offsetWidth;
+      side.classList.add('in');
+    }
+  }
+  function csMet() {
+    if (REC && (REC.frostWins || (REC.beatChar && REC.beatChar[FROST_ID]))) return true;
+    return VOICE_GIRLS.some(function (g) { return !!(SEEN[g] && SEEN[g].fi); });
+  }
   function buildChars() {
     const row = document.getElementById('char-row');
     row.innerHTML = '';
@@ -7466,54 +7797,74 @@ function flashCpuAct(label) {
     CHARS.slice(0, ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
       d.type = 'button';
-      d.className = 'char-item' + (cur === i ? ' on' : '');
-      d.style.borderColor = cur === i ? ch.accent : '';
-      const badge = '<small>' + (S.pickPhase === 'cpu' ? '<em>CPU · </em>' : '') + ch.icon + '<em> ' + ch.el + '</em></small>';
-      d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span>' + badge;
-      d.onclick = () => selectChar(i);
+      d.className = 'cs-tile char-item';
+      d.style.setProperty('--acc', ch.accent);
+      d.setAttribute('aria-label', ch.name + ', ' + ch.el);
+      d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span><i></i>';
+      d.onclick = () => selectChar(i, true);
       row.appendChild(d);
     });
-    selectChar(cur == null ? 0 : cur);
+    // Frost: the secret boss stays locked in the grid
+    const fr = CHARS[FROST_ID];
+    if (fr) {
+      const met = csMet();
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'cs-tile locked' + (met ? ' met' : '');
+      d.style.setProperty('--acc', fr.accent);
+      d.disabled = true;
+      d.setAttribute('aria-label', met ? 'Frost, secret boss, not playable' : 'Locked secret');
+      d.innerHTML = '<img src="' + fr.face + '" alt="" /><b>' + (met ? '🔒' : '?') + '</b><span>' + (met ? 'FROST' : '???') + '</span>';
+      row.appendChild(d);
+    }
+    selectChar(cur == null ? 0 : cur, false, true);
   }
-  function selectChar(i) {
+  function selectChar(i, tapped, first) {
     if (S.mode === 'story') {
       S.p1 = i;
       lockStoryOpponent();
     } else if (S.pickPhase === 'cpu') S.p2 = i;
     else S.p1 = i;
     const ch = CHARS[i];
-    document.querySelectorAll('.char-item').forEach((el, idx) => {
+    const cpuPhase = S.pickPhase === 'cpu';
+    const scr = document.getElementById('s-char');
+    const s1 = document.getElementById('cs-p1'), s2 = document.getElementById('cs-p2');
+    const p1c = CHARS[S.p1], training = S.mode === 'training';
+    const p2c = training ? null : (S.mode === 'story' || cpuPhase) ? CHARS[S.p2] : null;
+    const was1 = s1.dataset.g, was2 = s2.dataset.g;
+    document.querySelectorAll('#char-row .cs-tile').forEach((el, idx) => {
+      if (idx >= ROSTER) return;
       el.classList.toggle('on', idx === i);
-      el.style.borderColor = idx === i ? CHARS[idx].accent : '';
+      el.classList.toggle('mark', cpuPhase && idx === S.p1 && idx !== i);
+      el.setAttribute('aria-selected', idx === i ? 'true' : 'false');
+      const tag = el.querySelector('i');
+      if (tag) tag.textContent = idx === i ? (cpuPhase ? 'CPU' : 'P1') : (cpuPhase && idx === S.p1 ? 'P1' : '');
     });
     document.getElementById('char-world').style.backgroundImage = 'url("' + ch.bg + '")';
-    const img = document.getElementById('char-big');
-    img.classList.add('swap');
-    setTimeout(() => {
-      img.src = ch.art;
-      img.classList.remove('swap');
-      img.classList.add('in');
-      img.style.filter = 'drop-shadow(0 0 22px ' + ch.accent + '88)';
-    }, 140);
+    scr.style.setProperty('--a1', ch.accent);
+    scr.style.setProperty('--a2', p2c ? p2c.accent : ch.accent);
+    s1.classList.toggle('solo', !p2c && training);
+    s2.classList.toggle('gone', training);
+    csFill(s1, p1c, { slide: first || String(S.p1) !== was1 });
+    s1.dataset.g = String(S.p1);
+    csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2 });
+    s2.dataset.g = p2c ? String(S.p2) : '';
+    document.getElementById('cs-tag1').textContent = cpuPhase ? 'P1 ✓' : 'P1';
+    document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : 'CPU';
     document.getElementById('char-info').innerHTML =
-      '<div class="kicker">' + ch.subtitle + '</div>' +
-      '<h3 style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</h3>' +
-      '<div>' + ch.icon + ' ' + ch.el + '</div>' +
+      '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
       '<div class="blurb">' + ch.desc + '</div>' +
       '<div class="tags">' + ch.play + '</div>' +
       '<div><b>PASSIVE</b> · ' + ch.passive + '</div>' +
       '<div><b>SPECIAL</b> · ' + ch.special + '</div>' +
       '<div class="statline">' + ch.stats + '</div>' +
-      '<div class="world-name">WORLD · ' + ch.world + '</div>';
-    charAuraUi(i);
+      '<div class="world-name">WORLD · ' + ch.world + '</div>' +
+      (S.mode === 'story' ? '<div class="world-name">OPPONENT · ' + CHARS[S.cpuChar].icon + ' ' + CHARS[S.cpuChar].name.toUpperCase() + ' — LOCKED</div>' : '');
+    charAuraUi(S.p1);
     const lock = document.getElementById('btn-char-go');
     lock.style.background = 'linear-gradient(135deg,' + ch.accent + ',#b026ff)';
     lock.style.boxShadow = '0 0 16px ' + ch.accent + '99';
-    if (S.mode === 'story') {
-      const boss = CHARS[S.cpuChar];
-      document.getElementById('char-info').innerHTML +=
-        '<div class="world-name" style="margin-top:8px">OPPONENT · ' + boss.icon + ' ' + boss.name.toUpperCase() + ' — LOCKED</div>';
-    }
+    if (tapped && !first) voiceGirl(i, 'attack');
   }
 
   // --- Title screen: gems drifting up behind the logo (CSS does the moving) ---
@@ -7961,6 +8312,7 @@ function flashCpuAct(label) {
   window.addEventListener('keydown', e => {
     if (EV.key(e)) return;   // Ember video: any key skips the win clip
     if (S.screen === 'scene') { sceneKey(e); return; }
+    if (S.screen === 'vs') { e.preventDefault(); vsDone(); return; }
     if (S.screen !== 'battle') return;
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'a') { move(-1, 0); e.preventDefault(); }
