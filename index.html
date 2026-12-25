@@ -807,6 +807,53 @@
     color: var(--yellow); opacity: 0; pointer-events: none; transition: opacity .12s;
   }
   #incoming.show { opacity: 1; }
+  #incoming.big { font-size: 0.95rem; padding: 4px 14px; top: 30%; border-width: 2px; box-shadow: 0 0 18px currentColor; animation: incBig 0.45s cubic-bezier(.2,1.6,.3,1); }
+  #incoming.big img { width: 26px; height: 26px; }
+  @keyframes incBig { 0% { transform: translateX(-50%) scale(1.8); } 100% { transform: translateX(-50%) scale(1); } }
+  /* waiting garbage trays over the top of the board */
+  .gq {
+    position: absolute; top: 26px; z-index: 5; display: flex; align-items: flex-start; gap: 3px;
+    max-width: 48%; flex-wrap: wrap; pointer-events: none; opacity: 0; transition: opacity .15s;
+    --u: clamp(5px, calc(var(--pn, 40px) * 0.19), 10px);
+  }
+  .gq.on { opacity: 1; }
+  .gq.in { left: 6px; }
+  .gq.out { right: 6px; justify-content: flex-end; }
+  .gq .gqh {
+    width: 100%; font-size: max(8px, calc(var(--u) * 1.15)); font-weight: 900; letter-spacing: 1px; line-height: 1;
+    text-shadow: 0 1px 0 #000, 0 0 6px currentColor;
+  }
+  .gq.in .gqh { color: #ff6b8a; }
+  .gq.out .gqh { color: #8dffb0; text-align: right; }
+  .gq.in.hit { animation: gqHit 0.4s ease-out; }
+  @keyframes gqHit { 0% { filter: brightness(2.4); transform: scale(1.12); } 100% { filter: none; transform: none; } }
+  .gqi {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 2px; border-radius: 5px; background: rgba(8,3,16,0.82);
+    border: 1px solid color-mix(in srgb, var(--gc) 70%, #fff 0%);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--gc) 50%, transparent);
+    animation: gqIn 0.35s cubic-bezier(.2,1.6,.3,1);
+  }
+  @keyframes gqIn { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .gqi b {
+    display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+    border-radius: 3px; background: color-mix(in srgb, var(--gc) 55%, #200a10) center / auto 100% repeat-x;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+  }
+  .gqi em { font-style: normal; font-size: max(8px, calc(var(--u) * 1.2)); font-weight: 900; color: #fff; line-height: 1.1; text-shadow: 0 1px 0 #000; }
+  .gqi s { display: block; height: 2px; width: calc(var(--p, 1) * 100%); align-self: flex-start; background: var(--gc); border-radius: 2px; }
+  .gqi.soon { animation: gqSoon 0.3s ease-in-out infinite alternate; }
+  .gq.in .gqi.soon s { background: #ff3b5c; }
+  @keyframes gqSoon { to { box-shadow: 0 0 12px #ff3b5c; border-color: #ff3b5c; } }
+  .gq.out .gqi.soon { animation-name: gqSoonOut; }
+  @keyframes gqSoonOut { to { box-shadow: 0 0 12px #39ff14; border-color: #39ff14; } }
+  .gqi.hit { filter: brightness(1.8); }
+  .gqi.ghost { opacity: 0.75; border-style: dashed; animation: gqGrow 0.5s ease-in-out infinite alternate; }
+  .gqi.ghost s { display: none; }
+  @keyframes gqGrow { to { box-shadow: 0 0 12px var(--gc); } }
+  .pop-word.sent b { color: #8dffb0; }
+  .pop-word.sent.big b { color: #fff; text-shadow: 0 0 14px #39ff14, 0 2px 0 #063; font-size: 1.25em; }
+  .pop-word.counter b { color: #7df9ff; text-shadow: 0 0 12px #00e5ff, 0 2px 0 #022; }
   #incoming img { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin: 0 4px; }
   #danger-tag {
     position: absolute; left: 50%; bottom: 16px; z-index: 5; transform: translateX(-50%);
@@ -1613,6 +1660,8 @@
         <span class="jewel top"></span><span class="jewel bot"></span><span class="jewel l"></span><span class="jewel r"></span>
         <canvas id="board" width="300" height="600"></canvas>
         <div id="incoming"></div>
+        <div id="gq-in" class="gq in" aria-hidden="true"></div>
+        <div id="gq-out" class="gq out" aria-hidden="true"></div>
         <div id="danger-tag">DANGER</div>
         <div id="time-ico" aria-hidden="true"><svg class="ts-ring" viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"/><circle class="val" id="time-arc" cx="50" cy="50" r="45" pathLength="100"/></svg><span class="ts-pet"><img src="assets/ui/time_stop.svg" alt=""></span><span class="zz">Z</span><span class="zz z2">z</span></div>
         <div id="time-tag">TIME STOP</div>
@@ -1782,11 +1831,6 @@
     im.src = 'assets/garb_' + ['ember','volt','luna','ivy','aqua','shade'][i] + '.png';
     return im;
   });
-  const emberGarbImgs = [0,1,2,3].map(s => {
-    const im = new Image();
-    im.src = 'assets/ember_garb_' + s + '.png';
-    return im;
-  });
 
   /* ---- Mockup-style sprites: glossy element gems, creature garbage, board slots ---- */
   const GEM_LOOK = [
@@ -1810,7 +1854,6 @@
     return im;
   }
   const GEM_SVG = ['flame', 'star', 'moon', 'leaf', 'water', 'heart'].map(function (n) { return uiImg('assets/ui/gem_' + n + '.svg'); });
-  const GARB_SVG = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'].map(function (n) { return uiImg('assets/ui/garb_' + n + '.svg'); });
   function rasterImg(im, s) {
     if (!im || !im.complete || !im.naturalWidth) return null;
     const c = newCanvas(s);
@@ -1983,23 +2026,6 @@
     g.beginPath(); g.moveTo(i + r, i + 1); g.lineTo(s - i - r, i + 1); g.stroke();
     return c;
   }
-  function paintCreature(charId, s) {
-    const im = garbImgs[charId];
-    if (!im || !im.complete || !im.naturalWidth) return null;
-    const c = newCanvas(s);
-    const g = c.getContext('2d');
-    const pad = s * 0.02;
-    const cw = im.naturalWidth, ch = im.naturalHeight, m = 0.07;
-    g.save();
-    g.beginPath();
-    g.roundRect ? g.roundRect(pad, pad, s - pad * 2, s - pad * 2, s * 0.2) : g.rect(pad, pad, s - pad * 2, s - pad * 2);
-    g.clip();
-    g.filter = 'saturate(1.35) contrast(1.08)';
-    g.drawImage(im, cw * m, ch * m, cw * (1 - m * 2), ch * (1 - m * 2), pad, pad, s - pad * 2, s - pad * 2);
-    g.filter = 'none';
-    g.restore();
-    return c;
-  }
   function ensureSprites() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const s = Math.max(16, Math.round(panel * dpr));
@@ -2017,11 +2043,6 @@
       if (im && im.complete && im.naturalWidth) return im;
     }
     return ensureSprites().gems[id] || null;
-  }
-  function creatureSprite(charId) {
-    const sc = ensureSprites();
-    if (!sc.garb[charId]) sc.garb[charId] = (gemStyle === 'critters' ? null : rasterImg(GARB_SVG[charId], sc.size)) || paintCreature(charId, sc.size);
-    return sc.garb[charId];
   }
   function setGemStyle(v) {
     gemStyle = v === 'critters' ? 'critters' : (v === 'glossy' && isUnlocked('gems_glossy')) ? 'glossy' : 'icons';
@@ -2372,7 +2393,13 @@
       if (S.timeStopT <= 0) endTimeStop();
     }
   }
-  function queueGarbLayer(b, layer, massSize, matchN) {
+  /* ---- Breaking garbage ----
+     A clear next to (or under) garbage breaks its bottom row; a combo of 4+ or a chain link breaks
+     two rows. On your board the row cracks, then pops cell by cell outward from where it was hit,
+     each cat-blob bursting into a gem that falls in. Rows above wait their turn, then crack too.
+     The gems freed this way can carry your chain on. */
+  const CRACK_MS = 170, POP_STEP = 60, POP_MS = 150;
+  function queueGarbLayer(b, layer, massSize, matchN, left, origin) {
     if (!layer || !layer.length) return false;
     const player = (b === S.board);
     const cells = [];
@@ -2383,25 +2410,33 @@
       cells.push({ r: r, c: c, gem: pickRevealGem(b, r, c), gv: b[r][c] });
     }
     if (!cells.length) return false;
-    const job = { player: player, cells: cells, t: 0, dur: 1 };
-    commitGarbLayer(job);
-    if (player) {
-      if (!S.garbFx) S.garbFx = [];
-      S.garbFx.push({ c: cells[0].c, r: cells[0].r, w: Math.max(1, cells.length), h: 1, t: 0.7, crack: true });
-      sfx('garb_break');
-      tutEvent({ type: 'garb' });
-      const big = cells.length >= 4 || (massSize | 0) >= 4 || (matchN | 0) >= 4;
-      if (big) startTimeStop(2.2);
+    const oc = origin != null ? origin : cells[0].c;
+    let far = 0;
+    for (let i = 0; i < cells.length; i++) {
+      const d = Math.abs(cells[i].c - oc);
+      cells[i].d = d;
+      far = Math.max(far, d);
     }
+    const job = { player: player, cells: cells, t: 0, dur: player ? CRACK_MS + far * POP_STEP + POP_MS : 0, left: Math.max(1, left | 0), pops: 0 };
+    if (!player) { commitGarbLayer(job); return true; }
+    if (!S.garbXform) S.garbXform = [];
+    S.garbXform.push(job);
+    if (!S.garbFx) S.garbFx = [];
+    S.garbFx.push({ c: Math.min.apply(null, cells.map(function (x) { return x.c; })), r: cells[0].r, w: cells.length, h: 1, t: 0.7, crack: true });
+    sfx('garb_break');
+    pulseShake(0.8 + cells.length * 0.12);
+    tutEvent({ type: 'garb' });
     return true;
   }
-  function scheduleNextLayer(b, seeds) {
+  function scheduleNextLayer(b, seeds, left, origin) {
     if (!seeds || !seeds.length) return;
     if (!S.garbNext) S.garbNext = [];
     S.garbNext.push({
       player: b === S.board,
-      wait: (b === S.board) ? 820 : 480,
-      seeds: seeds.slice()
+      wait: (b === S.board) ? 260 : 320,
+      seeds: seeds.slice(),
+      left: left,
+      origin: origin
     });
   }
   function massFromSeeds(b, seeds) {
@@ -2415,20 +2450,27 @@
     }
     return null;
   }
+  function garbRowsLeft(b, pid) {
+    const rows = {};
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = b[r][c];
+      if (isGarb(v) && unpackG(v).pid === pid) rows[r] = 1;
+    }
+    return Object.keys(rows).length;
+  }
   function commitGarbLayer(job) {
     const b = job.player ? S.board : S.cpu;
     if (!b) return;
     const hits = hitsMap(b);
     const maxM = maxMap(b);
     const seeds = [];
+    const pids = {};
     let n = 0;
     for (let i = 0; i < job.cells.length; i++) {
       const r = job.cells[i].r, c = job.cells[i].c;
       if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
       if (!isGarb(b[r][c])) continue;
-      const pid = unpackG(b[r][c]).pid;
-      delete hits[pid];
-      delete maxM[pid];
+      pids[unpackG(b[r][c]).pid] = 1;
       let gem = job.cells[i].gem;
       const nc = nColors();
       if (gem == null || isGarb(gem) || gem < 0 || gem >= nc) gem = pickRevealGem(b, r, c);
@@ -2437,6 +2479,11 @@
       if (r > 0 && isGarb(b[r - 1][c])) seeds.push({ r: r - 1, c: c });
     }
     if (!n) return;
+    Object.keys(pids).forEach(function (k) {
+      const left = garbRowsLeft(b, +k);
+      if (left > 0) hits[k] = left;
+      else { delete hits[k]; delete maxM[k]; }
+    });
     if (job.player) {
       S.cleared += n;
       addScore(n * 5);
@@ -2448,7 +2495,7 @@
     } else {
       gravity(b);
     }
-    if (seeds.length) scheduleNextLayer(b, seeds);
+    if (seeds.length && job.left > 1) scheduleNextLayer(b, seeds, job.left - 1, job.cells[0] ? job.cells[0].c : null);
   }
   function tickGarbXform(dt) {
     if (S.garbXform && S.garbXform.length) {
@@ -2456,7 +2503,18 @@
       for (let i = 0; i < S.garbXform.length; i++) {
         const job = S.garbXform[i];
         job.t += dt;
-        if (job.t >= job.dur) commitGarbLayer(job);
+        if (job.player) {
+          for (let j = 0; j < job.cells.length; j++) {
+            const cell = job.cells[j];
+            if (!cell.popped && job.t >= CRACK_MS + cell.d * POP_STEP) {
+              cell.popped = true;
+              job.pops++;
+              popGarbCell(cell, job.pops);
+            }
+          }
+        }
+        /* the freed gems wait for anything still falling, so two falls never overlap */
+        if (job.t >= job.dur && !(job.player && S.fallT > 0)) commitGarbLayer(job);
         else keep.push(job);
       }
       S.garbXform = keep;
@@ -2469,14 +2527,29 @@
         if (nx.wait > 0) { keepN.push(nx); continue; }
         const b = nx.player ? S.board : S.cpu;
         if (!b) continue;
-        if (nx.player && (S.fallT > 0)) { nx.wait = 80; keepN.push(nx); continue; }
+        if (nx.player && (S.fallT > 0)) { nx.wait = 60; keepN.push(nx); continue; }
         const mass = massFromSeeds(b, nx.seeds);
         if (!mass) continue;
         const layer = bottomLayerCells(b, mass);
-        queueGarbLayer(b, layer);
+        queueGarbLayer(b, layer, mass.length, 0, nx.left, nx.origin);
       }
       S.garbNext = keepN;
     }
+  }
+  function popGarbCell(cell, k) {
+    const x = cell.c * panel + panel / 2, y = cell.r * panel - S.rising * panel + panel / 2;
+    const id = cell.gv != null ? unpackG(cell.gv).charId : garbageOwner();
+    sfx('garb_pop', k);
+    if (!S.parts) S.parts = [];
+    const n = lowFx() ? 4 : 9;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+      const sp = (1.2 + Math.random() * 2) * (panel / 26);
+      S.parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.8, life: 1, decay: 0.05 + Math.random() * 0.03,
+        size: 1.8 + Math.random() * 2.6, id: id, kind: 'garb', hist: [{ x: x, y: y }] });
+    }
+    if (S.parts.length > PART_CAP) S.parts.splice(0, S.parts.length - PART_CAP);
+    if (!S.rings) S.rings = [];
   }
   function massIsBusy(cells) {
     if (!cells) return false;
@@ -2499,15 +2572,24 @@
   }
   function crackAdjacent(b, m) {
     if (!b || !m) return;
-    let matchN = 0;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (m[r][c]) matchN++;
+    let matchN = 0, sc = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (m[r][c]) { matchN++; sc += c; }
+    const step = (b === S.board ? (S.chain | 0) : (S.cpuChain | 0)) + 1;
+    const rows = (matchN >= 4 || step >= 2) ? 2 : 1;
     const masses = garbMassesOn(b);
     for (let i = 0; i < masses.length; i++) {
       const cells = masses[i];
       if (massIsBusy(cells)) continue;
       if (!massTouchedByMatch(cells, b, m)) continue;
       const layer = bottomLayerCells(b, cells);
-      queueGarbLayer(b, layer, cells.length, matchN);
+      /* the pop starts from the cell closest to the clear */
+      const mc = matchN ? sc / matchN : 0;
+      let origin = layer.length ? layer[0].c : 0, best = 99;
+      for (let k = 0; k < layer.length; k++) { const d = Math.abs(layer[k].c - mc); if (d < best) { best = d; origin = layer[k].c; } }
+      if (queueGarbLayer(b, layer, cells.length, matchN, rows, origin) && b === S.board && layer.length >= 6) {
+        /* breaking a full row of garbage stops time for a moment (longer for a double break) */
+        startTimeStop(rows >= 2 ? 2.0 : 1.4);
+      }
     }
   }
   function findMatches(b, applyCrack) {
@@ -2647,6 +2729,18 @@
   function landCell(r, c, d) {
     if (!S.land) S.land = grid0();
     S.land[r][c] = Math.min(1, 0.55 + d * 0.15);
+    const v = S.board && S.board[r] ? S.board[r][c] : null;
+    if (isGarb(v)) {
+      if (!S.garbLanded) S.garbLanded = {};
+      const pid = unpackG(v).pid;
+      S.garbLanded[pid] = Math.max(S.garbLanded[pid] || 0, d);
+    }
+  }
+  function flushGarbLanded() {
+    if (!S.garbLanded) return;
+    const L = S.garbLanded;
+    S.garbLanded = null;
+    Object.keys(L).forEach(function (k) { garbThud(+k, L[k]); });
   }
   /* Swaps slide the two gems past each other; the match check waits for the slide to finish. */
   const SWAP_MS = 75;
@@ -2748,14 +2842,121 @@
         : [0.0018, 0.0023, 0.0029, 0.0036];
     return table[p];
   }
-  function queueCap() {
-    const p = battlePhase();
-    if (p <= 1) return 1;
-    if (hardish()) return p >= 3 ? 3 : 2;
-    return 2;
+  /* ---- Attacks ----
+     Combos (4 or more gems in one clear) send a block straight away: one cell narrower than the
+     gems cleared, so 4 gems send a 3 wide block and 7 send a full row. 8 or more send a full row
+     and a second block.
+     Chains send one full width block when the chain ends, one row tall for each link after the
+     first (chain 2 is a row, chain 3 two rows, up to five rows). A combo inside a chain sends its
+     own block as well, so the two stack up.
+     Garbage waits above the board before it drops (the tray and the shadow at the top show it).
+     While it waits, the side it is heading for can cancel it cell for cell with attacks of their
+     own; whatever is left of their attack flies on to the other side. Waiting garbage holds still
+     while that side is in the middle of a chain. */
+  const GARB_MAX_H = 5;
+  function comboPieces(count) {
+    count = count | 0;
+    if (count < 4) return [];
+    if (count <= 7) return [{ w: count - 1, h: 1, kind: 'combo' }];
+    return [{ w: 6, h: 1, kind: 'combo' }, { w: Math.min(6, count - 5), h: 1, kind: 'combo' }];
+  }
+  function chainPiece(chain) {
+    chain = chain | 0;
+    if (chain < 2) return null;
+    return { w: 6, h: Math.min(GARB_MAX_H, chain - 1), kind: 'chain' };
+  }
+  function garbCapH(fromCpu) {
+    /* the tallest block a side can send right now: small in the first 30 s, then bigger;
+       the CPU's blocks are also capped by difficulty so easy stays gentle */
+    const ph = battlePhase();
+    let h = ph === 0 ? 2 : ph === 1 ? 3 : GARB_MAX_H;
+    if (fromCpu) h = Math.min(h, S.diff === 'easy' ? 2 : S.diff === 'hard' ? 4 : S.diff === 'mayhem' ? 5 : 3);
+    return h;
+  }
+  function garbCapCells(toPlayer) {
+    /* most garbage that can wait for one side at once */
+    if (!toPlayer) return 72;
+    return S.diff === 'easy' ? 24 : S.diff === 'hard' ? 48 : S.diff === 'mayhem' ? 60 : 36;
+  }
+  function garbDelay(piece, toPlayer) {
+    let ms = piece.kind === 'chain' ? 3200 : 2600;
+    if (toPlayer) ms *= S.diff === 'easy' ? 1.3 : S.diff === 'hard' ? 0.85 : S.diff === 'mayhem' ? 0.75 : 1;
+    else ms *= 0.85;
+    return ms;
+  }
+  function cellsOf(list) {
+    let n = 0;
+    for (let i = 0; i < (list || []).length; i++) n += list[i].w * list[i].h;
+    return n;
+  }
+  function shaveQueue(q, cells) {
+    /* takes up to `cells` cells off the front of a garbage list, whole rows first; returns how many went */
+    let done = 0;
+    while (cells > 0 && q.length) {
+      const p = q[0];
+      const a = p.w * p.h;
+      if (cells >= a) { q.shift(); cells -= a; done += a; continue; }
+      const rows = Math.floor(cells / p.w);
+      if (rows > 0) { p.h -= rows; cells -= rows * p.w; done += rows * p.w; p.hitT = 1; }
+      if (cells > 0 && p.h === 1) {
+        p.w -= cells; done += cells; cells = 0; p.hitT = 1;
+        if (p.w < 2) { done += p.w; q.shift(); }
+      }
+      break;
+    }
+    return done;
   }
   function queuedCount() {
-    return (S.pendingIn ? S.pendingIn.length : 0) + (S.incomingHold ? S.incomingHold.length : 0);
+    return (S.pendingIn ? S.pendingIn.length : 0);
+  }
+  let garbQSeq = 1;
+  function sendGarbage(fromCpu, pieces) {
+    if (!S.cpu || S.over || S.mode === 'tutorial' || S.mode === 'training') return 0;
+    const capH = garbCapH(fromCpu);
+    const send = [];
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i];
+      if (!p) continue;
+      let w = p.w;
+      if (fromCpu && S.diff === 'easy') w = Math.min(w, 4);
+      send.push({ w: w, h: Math.max(1, Math.min(capH, p.h)), kind: p.kind || 'combo' });
+    }
+    if (!send.length) return 0;
+    const atMe = fromCpu ? S.pendingOut : S.pendingIn;
+    const toThem = fromCpu ? S.pendingIn : S.pendingOut;
+    const power = cellsOf(send);
+    /* cancel what is heading for us first */
+    const cancelled = shaveQueue(atMe, power);
+    if (cancelled > 0) {
+      shaveQueue(send, cancelled);
+      counterFx(fromCpu, cancelled);
+    }
+    const cap = garbCapCells(!fromCpu);
+    let room = cap - cellsOf(toThem);
+    let sent = 0;
+    const owner = fromCpu ? garbageOwner() : ((S.playerChar != null ? S.playerChar : S.p1) | 0);
+    for (let i = 0; i < send.length && room > 0; i++) {
+      const p = send[i];
+      if (p.w < 2 || p.h < 1) continue;
+      while (p.w * p.h > room && p.h > 1) p.h--;
+      if (p.w * p.h > room) p.w = room;
+      if (p.w < 2) break;
+      const ms = garbDelay(p, !fromCpu);
+      toThem.push({ id: garbQSeq++, w: p.w, h: p.h, kind: p.kind, charId: owner, t: ms, max: ms, born: 1 });
+      room -= p.w * p.h;
+      sent += p.w * p.h;
+    }
+    if (sent) {
+      if (!S.garbStats) S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 };
+      if (fromCpu) S.garbStats.sentC += sent; else S.garbStats.sentP += sent;
+      sendFx(fromCpu, send.filter(function (p) { return p.w >= 2; }), sent);
+    }
+    garbTrayDirty = true;
+    return sent;
+  }
+  function chainEnded(fromCpu, chain) {
+    const p = chainPiece(chain);
+    if (p) sendGarbage(fromCpu, [p]);
   }
   function garbPattern(power) {
     const rect = function (w, h) { return [{ c: 0, r: 0, w: w, h: h }]; };
@@ -2842,16 +3043,34 @@
     cands.sort(function (a, b) { return a.score - b.score; });
     return cands[0];
   }
-  function placePattern(b, pat, charId) {
+  function findSpot(b, pat, prefer) {
+    const sz = patternSize(pat);
+    let spot = null;
+    for (const un of [2, 4, sz.w >= 5 ? 99 : 6]) {
+      spot = findPatternCol(b, pat, un);
+      if (spot) break;
+    }
+    if (spot && prefer != null && prefer !== spot.c0) {
+      /* stay where the preview showed it if that spot still works */
+      const keep = findPatternColAt(b, pat, prefer);
+      if (keep) spot = keep;
+    }
+    return spot;
+  }
+  function findPatternColAt(b, pat, c0) {
+    const sz = patternSize(pat);
+    if (c0 < 0 || c0 > COLS - sz.w) return null;
+    let mx = 0;
+    for (let c = c0; c < c0 + sz.w; c++) mx = Math.max(mx, colHeight(b, c));
+    if (mx + sz.h > ROWS - 4) return null;
+    for (let r = 0; r < Math.max(2, sz.h); r++) for (let c = c0; c < c0 + sz.w; c++) if (b[r][c] !== null) return null;
+    return { c0: c0, mx: mx, score: 0 };
+  }
+  function placePattern(b, pat, charId, prefer) {
     if (!b || !pat || !pat.length) return false;
     if (!playableOk(b)) return false;
     let used = pat;
-    let spot = findPatternCol(b, used, 2);
-    if (!spot) spot = findPatternCol(b, used, 4);
-    if (!spot) {
-      used = [{ c: 0, r: 0, w: 2, h: 1 }];
-      spot = findPatternCol(b, used, 4);
-    }
+    let spot = findSpot(b, used, prefer);
     if (!spot) return false;
     const writes = [];
     for (let i = 0; i < used.length; i++) {
@@ -2869,49 +3088,52 @@
     let cells = 0, cx = 0, cy = 0, area = 0;
     for (let i = 0; i < writes.length; i++) area += writes[i].p.w * writes[i].p.h;
     const pid = (garbSeq++ % 80);
-    const hp = area <= 2 ? 1 : (area <= 4 ? 2 : 3);
-    hits[pid] = hp;
-    maxMap(b)[pid] = hp;
+    let rows = 0;
+    for (let i = 0; i < writes.length; i++) rows = Math.max(rows, writes[i].p.r + writes[i].p.h);
+    /* life is the rows left: each break takes the bottom row off, and the block shows cracks as it shrinks */
+    hits[pid] = rows;
+    maxMap(b)[pid] = rows;
     for (let i = 0; i < writes.length; i++) {
       const wri = writes[i];
       const p = wri.p;
       const val = 1000 + pid * 100 + (charId | 0) * 10 + 1;
+      /* written at the very top so it can be seen falling onto the stack */
+      const top = p.r;
       for (let rr = 0; rr < p.h; rr++) for (let cc = 0; cc < p.w; cc++) {
-        b[wri.r0 + rr][wri.c0 + cc] = val;
+        b[top + rr][wri.c0 + cc] = val;
         cells++;
         cx += wri.c0 + cc;
         cy += wri.r0 + rr;
       }
     }
-    gravity(b);
     if (b === S.board && cells) {
-      beginFall(b);
+      if (!S.garbNew) S.garbNew = {};
+      S.garbNew[pid] = { cells: cells, rows: rows };
+      if (!beginFall(b)) garbThud(pid, 1);
       S.riseCool = Math.max(S.riseCool || 0, 400);
       S.garbRecover = Math.max(S.garbRecover || 0, 36);
-      shakeFromGarb(cells);
-      burstParts((cx / cells + 0.5) * panel, (cy / cells + 0.5) * panel, garbageOwner(), 6 + Math.min(8, cells), 1.1);
+    } else {
+      gravity(b);
     }
     return true;
   }
-  function buildGarbage(chain, count, charId) {
-    const phase = battlePhase();
-    let power = 0;
-    if (count >= 6) power = 3;
-    else if (count >= 5) power = 2;
-    else if (count >= 4) power = 2;
-    else if (count >= 3) power = (phase === 0 && (chain || 0) < 2) ? 0 : 1;
-    if (chain >= 2) power += 1 + (chain - 2);
-    if (chain >= 4) power += 1;
-    if (chain >= 5) power += 1;
-    const cap = phase === 0 ? 2 : phase === 1 ? 3 : (hardish() ? 6 : 5);
-    if (S.diff === 'easy') power = Math.min(power, Math.min(4, cap));
-    else power = Math.min(power, cap);
-    if (power < 1) return [];
-    const pat = garbPattern(power);
-    const sz = patternSize(pat);
-    return [{ pat: pat, w: sz.w, h: sz.h, charId: charId, power: power }];
+  function dropPiece(b, piece) {
+    /* lands as much of a waiting block as fits: rows that don't fit wait for the next drop */
+    for (let h = piece.h; h >= 1; h--) {
+      if (placePattern(b, [{ c: 0, r: 0, w: piece.w, h: h }], piece.charId, piece.c0)) {
+        piece.h -= h;
+        return piece.h > 0 ? 'part' : 'ok';
+      }
+    }
+    /* too wide for a tall stack: a narrower row goes where it fits */
+    for (let w = piece.w - 1; w >= 3; w--) {
+      if (placePattern(b, [{ c: 0, r: 0, w: w, h: 1 }], piece.charId)) {
+        piece.h -= 1;
+        return piece.h > 0 ? 'part' : 'ok';
+      }
+    }
+    return 'no';
   }
-
   function placeGarbage(b, piece) {
     if (!piece) return false;
     if (piece.pat) return placePattern(b, piece.pat, piece.charId);
@@ -2996,8 +3218,15 @@
   function process(b, isPlayer) {
     const m = findMatches(b);
     if (!m) {
-      if (isPlayer) S.chain = 0;
-      else S.cpuChain = 0;
+      /* garbage still popping into gems keeps the chain alive: gems it frees can carry it on */
+      if (garbBusy(isPlayer)) return false;
+      if (isPlayer) {
+        if (S.chain >= 2) chainEnded(false, S.chain);
+        S.chain = 0;
+      } else {
+        if (S.cpuChain >= 2) chainEnded(true, S.cpuChain);
+        S.cpuChain = 0;
+      }
       return false;
     }
     if (isPlayer) {
@@ -3025,11 +3254,8 @@
         /* combo popup is spawned in spawnPops */
       }
       if (S.cpu) {
-        const pieces = buildGarbage(S.chain, count, garbageOwner());
-        if (pieces.length) {
-          const cap = queueCap();
-          S.pendingOut.push(...pieces.slice(0, Math.max(0, cap - S.pendingOut.length)));
-        }
+        const pieces = comboPieces(count);
+        if (pieces.length) sendGarbage(false, pieces);
         if (count >= 4 || S.chain >= 2) {
           queueAttack(false, count, S.chain, false);
           if (S.chain >= 4 && Math.random() < 0.2) {
@@ -3046,9 +3272,8 @@
       S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
       setSpUi('cpu', S.cpuSp);
       S.cpuStop = Math.max(S.cpuStop, 8);
-      const pieces = buildGarbage(S.cpuChain, count, garbageOwner());
-      const room = Math.max(0, queueCap() - queuedCount());
-      if (pieces.length && room > 0) S.pendingIn.push(...pieces.slice(0, room));
+      const pieces = comboPieces(count);
+      if (pieces.length) sendGarbage(true, pieces);
       if (S.cpuChain >= 2 || count >= 4) {
         queueAttack(true, count, S.cpuChain, false);
         if (S.cpuChain >= 4 && Math.random() < 0.22) {
@@ -3069,7 +3294,7 @@
      Audio starts on the first tap or key press, as browsers require. */
   const SFX_NAMES = ['click', 'back', 'select', 'fight', 'pause', 'move', 'swap', 'blocked', 'match', 'match_big',
     'chain', 'mayhem', 'incoming', 'garb_land', 'garb_break', 'rise', 'attack', 'bolt', 'bolt_big', 'hit',
-    'sp_ready', 'special', 'danger', 'win', 'lose'];
+    'sp_ready', 'special', 'danger', 'win', 'lose', 'garb_thud', 'garb_pop', 'counter'];
   const SOUND_KEY = 'mgm_sound';
   const Snd = { ctx: null, master: null, muted: false, files: {}, probed: false, last: {}, noise: null };
   try { Snd.muted = localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) {}
@@ -3232,6 +3457,24 @@
       tone(t, 320, 0.1, { type: 'square', vol: 0.07, to: 160, lp: 1800 });
       [5, 4, 2, 0].forEach(function (s, i) { bell(t + 0.08 + i * 0.045, note(1047, s), 0.25, 0.07); });
     },
+    garb_thud: function (t, n) {
+      // extra low boom under the landing sound for big blocks
+      const k = Math.min(1, (n | 0) / 30);
+      tone(t, 70 - k * 20, 0.45 + k * 0.2, { type: 'sine', vol: 0.32 + k * 0.15, to: 28 });
+      noise(t, 0.3, { filter: 'lowpass', f: 380, vol: 0.22 + k * 0.1 });
+    },
+    garb_pop: function (t, n) {
+      // one bubbly pop per cell as a broken row bursts into gems; climbs in pitch along the row
+      const f = 520 * Math.pow(2, Math.min(14, n | 0) / 12);
+      tone(t, f, 0.07, { type: 'sine', vol: 0.12, to: f * 1.9 });
+      noise(t, 0.04, { filter: 'highpass', f: 3500, vol: 0.06 });
+    },
+    counter: function (t) {
+      // two attacks meeting: a bright clash and a shimmer
+      noise(t, 0.18, { filter: 'highpass', f: 2200, vol: 0.2 });
+      tone(t, 880, 0.18, { type: 'square', vol: 0.06, to: 440, lp: 3000 });
+      [0, 4, 7, 12].forEach(function (s, i) { bell(t + 0.05 + i * 0.035, note(988, s), 0.3, 0.07); });
+    },
     rise: function (t) { tone(t, 330, 0.14, { type: 'triangle', vol: 0.1, to: 660, slide: 0.12 }); },
     attack: function (t) {
       noise(t, 0.28, { f: 500, to: 4000, q: 1.2, vol: 0.14, attack: 0.18 });
@@ -3279,7 +3522,7 @@
       tone(t + 0.84, 165, 1.1, { type: 'triangle', vol: 0.1 });
     }
   };
-  const SFX_GAP = { move: 30, swap: 40, hit: 60, match: 50, chain: 60, garb_land: 80, danger: 2000, incoming: 300, click: 30 };
+  const SFX_GAP = { move: 30, swap: 40, hit: 60, match: 50, chain: 60, garb_land: 80, danger: 2000, incoming: 300, click: 30, garb_pop: 28, counter: 120 };
   function sfx(name, n) {
     if (!Snd.ctx || Snd.muted) return;
     const now = performance.now();
@@ -4538,54 +4781,204 @@ function flashCpuAct(label) {
       if (S.cpuMood === 'ATTACKING') setMood('cpu', 'IDLE');
     }, 520);
   }
-  function flashIncoming(pieces) {
+  function flashIncoming(pieces, label, big) {
     const el = document.getElementById('incoming');
     if (!el || !pieces || !pieces.length) return;
     const id = garbageOwner();
     const ch = CHARS[id];
     const n = pieces.length;
-    const src = 'assets/garb_' + ['ember','volt','luna','ivy','aqua','shade'][id] + '.png';
-    el.innerHTML = 'INCOMING  <img src="' + src + '" alt="" />  ' + ((ch && ch.el) || 'ATK') + (n > 1 ? '  ×' + n : '');
+    const src = 'assets/ui/garb_' + ['ember','volt','luna','ivy','aqua','shade'][id] + '.svg';
+    el.innerHTML = (label || 'INCOMING') + '  <img src="' + src + '" alt="" />  ' +
+      (pieces[0].w ? pieces.map(function (p) { return p.w + '×' + p.h; }).join(' + ') : (((ch && ch.el) || 'ATK') + (n > 1 ? '  ×' + n : '')));
     el.style.color = COLORS[id] || '#ffe66d';
     sfx('incoming');
+    el.classList.toggle('big', !!big);
+    el.classList.remove('show');
+    void el.offsetWidth;
     el.classList.add('show');
     clearTimeout(flashIncoming._t);
-    flashIncoming._t = setTimeout(() => el.classList.remove('show'), 800);
+    flashIncoming._t = setTimeout(() => el.classList.remove('show'), big ? 1500 : 1000);
+  }
+  /* what a send or a counter looks like */
+  function sizeTxt(list) {
+    return list.map(function (p) { return p.w + '×' + p.h; }).join(' + ');
+  }
+  function sendFx(fromCpu, pieces, cells) {
+    const big = cells >= 12;
+    if (fromCpu) {
+      flashIncoming(pieces, big ? 'BIG INCOMING!' : 'INCOMING', big);
+      if (big) pulseShake(1.6);
+    } else {
+      popWord('cpu', 'SENT ' + sizeTxt(pieces) + (big ? '!' : ''), big ? 'sent big' : 'sent');
+      if (big) sfx('mayhem');
+    }
+  }
+  function counterFx(fromCpu, cells) {
+    if (!S.garbStats) S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 };
+    if (fromCpu) S.garbStats.cancelC += cells;
+    else S.garbStats.cancelP += cells;
+    popWord(fromCpu ? 'cpu' : 'p1', 'COUNTER −' + cells, 'counter');
+    sfx('counter', cells);
+    garbTrayDirty = true;
+    if (!fromCpu) {
+      const tr = document.getElementById('gq-in');
+      if (tr) { tr.classList.remove('hit'); void tr.offsetWidth; tr.classList.add('hit'); }
+    }
+  }
+  /* ---- Waiting garbage trays ----
+     Two small trays sit on top of the board: garbage heading for you on the left with a timer bar,
+     and garbage you have sent on the right, plus the block your current chain is building. */
+  let garbTrayDirty = true;
+  let garbTraySig = '';
+  function garbTrayHtml(list, extra) {
+    let h = '';
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const id = p.charId | 0;
+      h += '<i class="gqi' + (p.ghost ? ' ghost' : '') + '" data-k="' + (p.id || 'g') + '" style="--w:' + p.w + ';--h:' + p.h +
+        ';--gc:' + (COLORS[id] || '#ff9a3c') + '"><b style="background-image:url(assets/ui/garb_' +
+        ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'][id] + '.svg)"></b><em>' + p.w + '×' + p.h + '</em><s></s></i>';
+    }
+    return h + (extra || '');
+  }
+  function drawGarbTrays() {
+    const tin = document.getElementById('gq-in'), tout = document.getElementById('gq-out');
+    if (!tin || !tout) return;
+    const vs = !!S.cpu && S.mode !== 'tutorial' && S.mode !== 'training' && S.screen === 'battle';
+    const inL = vs ? S.pendingIn : [];
+    const outL = vs ? S.pendingOut.slice() : [];
+    if (vs && S.chain >= 2) {
+      const cp = chainPiece(S.chain);
+      outL.push({ id: 'chain', w: cp.w, h: Math.min(garbCapH(false), cp.h), charId: (S.playerChar != null ? S.playerChar : S.p1) | 0, ghost: true });
+    }
+    const sig = inL.map(function (p) { return p.id + ':' + p.w + 'x' + p.h; }).join(',') + '|' +
+      outL.map(function (p) { return p.id + ':' + p.w + 'x' + p.h; }).join(',');
+    if (sig !== garbTraySig || garbTrayDirty) {
+      garbTraySig = sig;
+      garbTrayDirty = false;
+      tin.innerHTML = inL.length ? '<span class="gqh">INCOMING</span>' + garbTrayHtml(inL) : '';
+      tout.innerHTML = outL.length ? '<span class="gqh">SENT</span>' + garbTrayHtml(outL) : '';
+      tin.classList.toggle('on', inL.length > 0);
+      tout.classList.toggle('on', outL.length > 0);
+    }
+    const fill = function (host, list) {
+      const items = host.querySelectorAll('.gqi');
+      for (let i = 0; i < items.length && i < list.length; i++) {
+        const p = list[i];
+        if (p.ghost) continue;
+        const left = Math.max(0, Math.min(1, (p.t || 0) / (p.max || 1)));
+        items[i].style.setProperty('--p', left.toFixed(3));
+        items[i].classList.toggle('soon', (p.t || 0) < 900);
+        items[i].classList.toggle('hit', (p.hitT || 0) > 0);
+      }
+    };
+    fill(tin, inL);
+    fill(tout, outL);
+  }
+  /* ---- Landing ----
+     A block that drops onto the stack lands with a thud: it squashes flat and springs back,
+     dust puffs out from under it, and the board shakes more the bigger and farther it fell. */
+  function garbThud(pid, dist) {
+    const info = (S.garbNew && S.garbNew[pid]) || null;
+    let cells = 0, minC = COLS, maxC = -1, maxR = -1;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = S.board[r][c];
+      if (!isGarb(v) || unpackG(v).pid !== pid) continue;
+      cells++;
+      minC = Math.min(minC, c); maxC = Math.max(maxC, c); maxR = Math.max(maxR, r);
+    }
+    if (!cells) return;
+    if (!S.garbSquash) S.garbSquash = {};
+    const fresh = !!info;
+    const amt = Math.min(1, (fresh ? 0.45 : 0.25) + dist * 0.06 + cells * 0.012);
+    S.garbSquash[pid] = { t: 1, amt: amt };
+    if (fresh) {
+      delete S.garbNew[pid];
+      sfx('garb_land');
+      if (cells >= 12) sfx('garb_thud', cells);
+      shakeFromGarb(cells + dist * 2);
+      const y = (maxR + 1) * panel - S.rising * panel;
+      const id = unpackG(S.board[maxR][minC]).charId;
+      dustPuff((minC) * panel, (maxC + 1) * panel, y, id, cells);
+    } else if (dist >= 2) {
+      sfx('garb_land');
+    }
+  }
+  function dustPuff(x0, x1, y, id, cells) {
+    if (!S.parts) S.parts = [];
+    const n = Math.min(lowFx() ? 6 : 16, 4 + Math.round(cells * 0.8));
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      const x = side > 0 ? x1 - Math.random() * panel * 0.4 : x0 + Math.random() * panel * 0.4;
+      const mid = i % 3 === 2;
+      const px = mid ? x0 + Math.random() * (x1 - x0) : x;
+      S.parts.push({
+        x: px, y: y - 2,
+        vx: (mid ? (Math.random() - 0.5) * 1.2 : side * (1.2 + Math.random() * 2.2)) * (panel / 30),
+        vy: -(0.4 + Math.random() * 1.4) * (panel / 30),
+        life: 1, decay: 0.04 + Math.random() * 0.03, size: 2 + Math.random() * 3,
+        id: id, kind: 'garb', hist: [{ x: px, y: y - 2 }]
+      });
+    }
+    if (S.parts.length > PART_CAP) S.parts.splice(0, S.parts.length - PART_CAP);
+  }
+  function garbBusy(player) {
+    const jobs = S.garbXform || [], nxt = S.garbNext || [];
+    for (let i = 0; i < jobs.length; i++) if (!!jobs[i].player === !!player) return true;
+    for (let i = 0; i < nxt.length; i++) if (!!nxt[i].player === !!player) return true;
+    return false;
   }
   function applyPending(dt) {
-    if (S.incomingHold && S.incomingWait > 0) {
-      S.incomingWait -= (dt || 16) / 16;
-      return;
+    dt = dt || 16;
+    if (!S.pendingIn) S.pendingIn = [];
+    if (!S.pendingOut) S.pendingOut = [];
+    /* waiting garbage counts down; it holds still while that side is mid-chain or time is stopped */
+    const pHold = S.chain > 0 || S.fallT > 0 || S.freeze > 0 || garbBusy(true) || (S.timeStopT || 0) > 0;
+    const cHold = S.cpuChain > 0 || S.cpuFreeze > 0 || garbBusy(false);
+    for (let i = 0; i < S.pendingIn.length; i++) {
+      const p = S.pendingIn[i];
+      if (!pHold) p.t -= dt;
+      if (p.hitT > 0) p.hitT = Math.max(0, p.hitT - dt / 400);
+      if (p.born > 0) p.born = Math.max(0, p.born - dt / 500);
     }
-    if (S.incomingHold && S.incomingWait <= 0) {
+    for (let i = 0; i < S.pendingOut.length; i++) {
+      const p = S.pendingOut[i];
+      if (!cHold) p.t -= dt;
+      if (p.hitT > 0) p.hitT = Math.max(0, p.hitT - dt / 400);
+      if (p.born > 0) p.born = Math.max(0, p.born - dt / 500);
+    }
+    const head = S.pendingIn[0];
+    if (head && head.t <= 900 && head.c0 == null && S.board) {
+      /* pick its landing spot a moment early so the shadow can show where it will fall */
+      const spot = findSpot(S.board, [{ c: 0, r: 0, w: head.w, h: head.h }]);
+      if (spot) head.c0 = spot.c0;
+    }
+    if (head && head.t <= 0 && !(S.fallT > 0) && !S.swapAnim && S.stop <= 0 && (S.garbRecover || 0) <= 0 && !garbBusy(true)) {
       flushSwap();
-      const p = S.incomingHold.shift();
-      if (p && !placeGarbage(S.board, p)) S.pendingIn.unshift(p);
-      else if (p) sfx('garb_land');
-      if (S.incomingHold.length) {
-        flashIncoming(S.incomingHold);
-        S.incomingWait = battlePhase() === 0 ? 70 : 52;
+      const res = dropPiece(S.board, head);
+      if (res === 'ok') S.pendingIn.shift();
+      if (res !== 'no') {
+        head.c0 = null;
+        if (S.garbStats) S.garbStats.landP += 1;
+        S.garbRecover = 22;
+        garbTrayDirty = true;
       } else {
-        S.incomingHold = null;
-        const el = document.getElementById('incoming');
-        if (el) el.classList.remove('show');
-        S.garbRecover = battlePhase() <= 1 ? 50 : 28;
+        head.t = 200;
       }
-      S.stop = Math.max(S.stop, battlePhase() === 0 ? 36 : 26);
-      return;
     }
-    if (S.pendingIn.length && S.stop <= 0 && (S.garbRecover || 0) <= 0) {
-      const pieces = S.pendingIn.splice(0, 1);
-      flashIncoming(pieces);
-      S.incomingHold = pieces;
-      S.incomingWait = battlePhase() === 0 ? 88 : battlePhase() === 1 ? 68 : (S.diff === 'mayhem' ? 38 : S.diff === 'hard' ? 44 : 56);
-      return;
+    const out = S.pendingOut[0];
+    if (out && out.t <= 0 && S.cpu && S.cpuStop <= 0 && !garbBusy(false)) {
+      const res = dropPiece(S.cpu, out);
+      if (res === 'ok') S.pendingOut.shift();
+      if (res !== 'no') {
+        if (S.garbStats) S.garbStats.landC += 1;
+        S.cpuStop = Math.max(S.cpuStop, 16);
+        garbTrayDirty = true;
+      } else {
+        out.t = 200;
+      }
     }
-    if (S.pendingOut.length && S.cpu && S.cpuStop <= 0) {
-      const pieces = S.pendingOut.splice(0);
-      pieces.forEach(p => placeGarbage(S.cpu, p));
-      S.cpuStop = Math.max(S.cpuStop, 16);
-    }
+    drawGarbTrays();
   }
 
   function resolving() {
@@ -4833,6 +5226,17 @@ function flashCpuAct(label) {
     }
     return bonus;
   }
+  function gravityCopy(b) {
+    for (let c = 0; c < COLS; c++) {
+      let w = ROWS - 1;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        if (b[r][c] == null) continue;
+        if (w !== r) { b[w][c] = b[r][c]; b[r][c] = null; }
+        w--;
+      }
+    }
+    return b;
+  }
   function simAfterMatch(board, hit) {
     const b = board.map(function (row) { return row.slice(); });
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (hit[y][x]) b[y][x] = null;
@@ -4882,6 +5286,25 @@ function flashCpuAct(label) {
         const n2 = matchCount(next);
         score += 40 + n2 * 6;
         score += garbTouchBonus(board, next) * 10;
+      }
+      if (board === S.cpu) {
+        /* the CPU knows the attack rules: on hard and up it likes bigger combos and looks one more
+           step down a chain, and on normal and up, when garbage is heading its way, it hurries to
+           counter it with a combo or chain */
+        const wise = S.diff === 'easy' ? 0 : S.diff === 'normal' ? 1 : 2;
+        if (wise >= 2 && n >= 5) score += 10 * (n - 4);
+        if (wise >= 2 && next) {
+          const b2 = board.map(function (row) { return row.slice(); });
+          for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (hit[y][x]) b2[y][x] = null;
+          const nn = simAfterMatch(gravityCopy(b2), next);
+          if (nn) score += 45;
+        }
+        const coming = S.pendingOut && S.pendingOut.length ? S.pendingOut[0] : null;
+        if (coming && wise >= 1) {
+          const urgent = coming.t < 1500 ? 1.6 : 1;
+          if (n >= 4) score += 22 * urgent;
+          if (next) score += 26 * urgent;
+        }
       }
       if (r <= 2) score += 6;
     } else {
@@ -5047,152 +5470,6 @@ function flashCpuAct(label) {
     }
     ctx.restore();
   }
-  const GMAT = [
-    { a:'#3b0a08', b:'#ff4d1a', c:'#ffd27a', mark:'◆' },
-    { a:'#0b1830', b:'#ffe14d', c:'#7dd3fc', mark:'⚡' },
-    { a:'#1a1033', b:'#c4b5fd', c:'#f5d0fe', mark:'☾' },
-    { a:'#052016', b:'#22c55e', c:'#bbf7d0', mark:'❖' },
-    { a:'#042433', b:'#22d3ee', c:'#e0f2fe', mark:'◇' },
-    { a:'#120816', b:'#7c3aed', c:'#e9d5ff', mark:'✦' }
-  ];
-  function garbStateAt(c, r) {
-    const v = S.board && S.board[r] && S.board[r][c];
-    if (!isGarb(v)) return 0;
-    const u = unpackG(v);
-    if (isBreakingPid(u.pid)) return 3;
-    const life = S.garbHits ? S.garbHits[u.pid] : null;
-    const maxh = (S.garbMax && S.garbMax[u.pid]) || life;
-    if (life != null && life <= 0) return 3;
-    if (life != null && maxh != null && life < maxh) {
-      if (life / maxh > 0.5) return 1;
-      return 2;
-    }
-    return 0;
-  }
-  function garbNeighbor(c, r, dc, dr) {
-    const rr = r + dr, cc = c + dc;
-    if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS || !S.board) return false;
-    return isGarb(S.board[rr][cc]);
-  }
-  function drawGarbCell(c, r, v, off) {
-    const x = c * panel + 1, y = r * panel - off + 1;
-    const tw = panel - 2, th = panel - 2;
-    const u = unpackG(v);
-    const charId = (u && u.charId != null) ? u.charId : garbageOwner();
-    const im = emberGarbImgs[0];
-    ctx.save();
-    if (charId === 0 && im && im.complete && im.naturalWidth) {
-      ctx.drawImage(im, x, y, tw, th);
-    } else {
-      const mat = GMAT[charId] || GMAT[0];
-      round(x, y, tw, th, 4);
-      ctx.fillStyle = mat.b;
-      ctx.fill();
-      ctx.fillStyle = mat.c;
-      ctx.font = 'bold ' + Math.max(10, tw * 0.42) + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(mat.mark, x + tw / 2, y + th / 2 + 1);
-    }
-    ctx.restore();
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,180,90,0.85)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    if (!garbNeighbor(c, r, 0, -1)) { ctx.moveTo(x, y); ctx.lineTo(x + tw, y); }
-    if (!garbNeighbor(c, r, 0, 1)) { ctx.moveTo(x, y + th); ctx.lineTo(x + tw, y + th); }
-    if (!garbNeighbor(c, r, -1, 0)) { ctx.moveTo(x, y); ctx.lineTo(x, y + th); }
-    if (!garbNeighbor(c, r, 1, 0)) { ctx.moveTo(x + tw, y); ctx.lineTo(x + tw, y + th); }
-    ctx.stroke();
-    ctx.restore();
-  }
-  function collectGarbMass(c0, r0, seen) {
-    const cells = [];
-    const q = [{ c: c0, r: r0 }];
-    seen[r0][c0] = true;
-    while (q.length) {
-      const p = q.pop();
-      cells.push(p);
-      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (d) {
-        const cc = p.c + d[0], rr = p.r + d[1];
-        if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) return;
-        if (seen[rr][cc] || !isGarb(S.board[rr][cc])) return;
-        if (isXformingAt(rr, cc)) return;
-        seen[rr][cc] = true;
-        q.push({ c: cc, r: rr });
-      });
-    }
-    let minC = c0, maxC = c0, minR = r0, maxR = r0;
-    for (let i = 0; i < cells.length; i++) {
-      minC = Math.min(minC, cells[i].c);
-      maxC = Math.max(maxC, cells[i].c);
-      minR = Math.min(minR, cells[i].r);
-      maxR = Math.max(maxR, cells[i].r);
-    }
-    let solid = true;
-    for (let r = minR; r <= maxR && solid; r++) {
-      for (let c = minC; c <= maxC; c++) {
-        if (!isGarb(S.board[r][c])) { solid = false; break; }
-      }
-    }
-    return { cells: cells, minC: minC, maxC: maxC, minR: minR, maxR: maxR, solid: solid };
-  }
-  function fillGarbRect(x, y, tw, th, emblem) {
-    const r = Math.min(8, Math.max(4, Math.min(tw, th) * 0.18));
-    ctx.save();
-    round(x, y, tw, th, r);
-    const fire = ctx.createLinearGradient(x, y, x, y + th);
-    fire.addColorStop(0, '#ffe9a8');
-    fire.addColorStop(0.14, '#ffb347');
-    fire.addColorStop(0.34, '#ff6a1a');
-    fire.addColorStop(0.55, '#e3260c');
-    fire.addColorStop(0.78, '#7a100c');
-    fire.addColorStop(1, '#1c0406');
-    ctx.fillStyle = fire;
-    ctx.fill();
-    ctx.clip();
-    const core = ctx.createRadialGradient(
-      x + tw * 0.5, y + th * 0.32, Math.max(4, Math.min(tw, th) * 0.08),
-      x + tw * 0.5, y + th * 0.55, Math.max(tw, th) * 0.72
-    );
-    core.addColorStop(0, 'rgba(255,245,200,0.55)');
-    core.addColorStop(0.35, 'rgba(255,140,40,0.22)');
-    core.addColorStop(1, 'rgba(40,0,0,0)');
-    ctx.fillStyle = core;
-    ctx.fillRect(x, y, tw, th);
-    const sheen = ctx.createLinearGradient(x, y, x, y + th * 0.42);
-    sheen.addColorStop(0, 'rgba(255,255,240,0.38)');
-    sheen.addColorStop(1, 'rgba(255,160,40,0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(x, y, tw, th * 0.42);
-    if (emblem && tw >= panel * 1.6 && th >= panel * 0.7) {
-      ctx.fillStyle = 'rgba(255,236,180,0.78)';
-      ctx.shadowColor = 'rgba(255,120,20,0.7)';
-      ctx.shadowBlur = 10;
-      ctx.font = 'bold ' + Math.min(tw, th) * 0.34 + 'px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('◆', x + tw / 2, y + th / 2 + 1);
-      ctx.shadowBlur = 0;
-    }
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,210,120,0.9)';
-    ctx.lineWidth = 2.2;
-    round(x + 1.2, y + 1.2, tw - 2.4, th - 2.4, Math.max(3, r - 1));
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,70,20,0.85)';
-    ctx.lineWidth = 1.4;
-    round(x, y, tw, th, r);
-    ctx.stroke();
-  }
-  function drawCreatureCell(x, y, size, charId) {
-    const sp = creatureSprite(charId);
-    if (sp) { ctx.drawImage(sp, x, y, size, size); return; }
-    const mat = GMAT[charId] || GMAT[0];
-    round(x + 3, y + 3, size - 6, size - 6, 7);
-    ctx.fillStyle = mat.b;
-    ctx.fill();
-  }
   function drawChainLine(x0, y0, x1, y1, link, broken) {
     const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
     if (len < 2) return;
@@ -5241,101 +5518,313 @@ function flashCpuAct(label) {
     }
     ctx.restore();
   }
-  function drawGarbMass(mass, off) {
-    if (!mass || !mass.cells.length) return;
-    let state = 0;
-    for (let i = 0; i < mass.cells.length; i++) {
-      const cell = mass.cells[i];
-      state = Math.max(state, garbStateAt(cell.c, cell.r));
-      const u = unpackG(S.board[cell.r][cell.c]);
-      const id = (u && u.charId != null) ? u.charId : garbageOwner();
-      drawCreatureCell(cell.c * panel, cell.r * panel - off, panel, id);
-    }
-    // gold outline around the mass
+  /* ---- Garbage art ----
+     Each block is one big grumpy cat-blob in the sender's colours, however many cells it covers:
+     ears on top, a face that grows with the block, a chain and padlock across it, and cracks that
+     spread as rows are broken off. It squashes when it lands and looks shocked while it breaks. */
+  const BLOB = [
+    { body: '#ff5b3d', edge: '#a61f12', belly: '#ffc0ad', blush: '#ff9a86', eye: '#1c1030', brow: '#a61f12' },
+    { body: '#ffc533', edge: '#9c6200', belly: '#fff2b0', blush: '#ff9f6b', eye: '#1c1030', brow: '#9c6200' },
+    { body: '#a77bff', edge: '#4c2598', belly: '#e6d8ff', blush: '#f0a0e0', eye: '#1c1030', brow: '#4c2598' },
+    { body: '#4dcc5e', edge: '#1c6e2a', belly: '#ccf7c0', blush: '#ff9fae', eye: '#1c1030', brow: '#1c6e2a' },
+    { body: '#3eaaff', edge: '#13509c', belly: '#c9ebff', blush: '#ff9fc6', eye: '#1c1030', brow: '#13509c' },
+    { body: '#4d3c80', edge: '#170d30', belly: '#8b78c8', blush: '#b07ad0', eye: '#e2c8ff', pupil: '#2a1250', brow: '#e9dcff' }
+  ];
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    if (k > 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+    else { r *= 1 + k; g *= 1 + k; b *= 1 + k; }
+    return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+  }
+  function seeded(n) {
+    let x = (n * 9301 + 49297) % 233280;
+    return function () { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+  }
+  function drawCatBlob(x, y, w, h, id, o) {
+    o = o || {};
+    const L = BLOB[id] || BLOB[0];
+    const pad = Math.max(1.5, panel * 0.05);
+    x += pad; y += pad; w -= pad * 2; h -= pad * 2;
+    const earH = Math.min(panel * 0.4, h * 0.42), earW = Math.min(panel * 0.62, w * 0.2);
+    const top = y + earH * 0.55;
+    const rad = Math.min(panel * 0.45, (y + h - top) * 0.45, w * 0.3);
+    const lw = Math.max(1.6, panel * 0.07);
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,214,120,0.9)';
-    ctx.shadowColor = 'rgba(255,160,40,0.8)';
-    ctx.shadowBlur = 6;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let i = 0; i < mass.cells.length; i++) {
-      const c = mass.cells[i].c, r = mass.cells[i].r;
-      const x = c * panel + 1.5, y = r * panel - off + 1.5, w = panel - 3;
-      if (!garbNeighbor(c, r, 0, -1)) { ctx.moveTo(x, y); ctx.lineTo(x + w, y); }
-      if (!garbNeighbor(c, r, 0, 1)) { ctx.moveTo(x, y + w); ctx.lineTo(x + w, y + w); }
-      if (!garbNeighbor(c, r, -1, 0)) { ctx.moveTo(x, y); ctx.lineTo(x, y + w); }
-      if (!garbNeighbor(c, r, 1, 0)) { ctx.moveTo(x + w, y); ctx.lineTo(x + w, y + w); }
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    if (o.sq) {
+      const ax = x + w / 2, ay = y + h;
+      ctx.translate(ax, ay);
+      ctx.scale(1 + o.sq * 0.3, 1 - o.sq);
+      ctx.translate(-ax, -ay);
     }
-    ctx.stroke();
+    if (o.jx || o.jy) ctx.translate(o.jx || 0, o.jy || 0);
+    // shadow under it
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(x + w / 2, y + h - 1, w * 0.46, Math.max(2, panel * 0.08), 0, 0, Math.PI * 2); ctx.fill();
+    // ears
+    const ear = function (ex, flip) {
+      ctx.beginPath();
+      ctx.moveTo(ex, top + earH * 0.5);
+      ctx.lineTo(ex + flip * earW * 0.3, y);
+      ctx.lineTo(ex + flip * earW, top + earH * 0.25);
+      ctx.closePath();
+    };
+    const exL = x + Math.min(w * 0.06, panel * 0.2), exR = x + w - Math.min(w * 0.06, panel * 0.2);
+    [[exL, 1], [exR, -1]].forEach(function (e) {
+      ear(e[0], e[1]);
+      ctx.fillStyle = L.body; ctx.fill();
+      ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.strokeStyle = L.edge; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e[0] + e[1] * earW * 0.22, top + earH * 0.3);
+      ctx.lineTo(e[0] + e[1] * earW * 0.33, y + earH * 0.3);
+      ctx.lineTo(e[0] + e[1] * earW * 0.66, top + earH * 0.25);
+      ctx.closePath();
+      ctx.fillStyle = L.blush; ctx.globalAlpha *= 0.8; ctx.fill(); ctx.globalAlpha /= 0.8;
+    });
+    // body
+    round(x, top, w, y + h - top, rad);
+    const crit = gemStyle === 'critters' && garbImgs[id] && garbImgs[id].complete && garbImgs[id].naturalWidth;
+    if (crit) {
+      ctx.save();
+      ctx.clip();
+      const im = garbImgs[id], bw = w, bh = y + h - top;
+      const s2 = Math.max(bw / im.naturalWidth, bh / im.naturalHeight);
+      const dw = im.naturalWidth * s2, dh = im.naturalHeight * s2;
+      ctx.drawImage(im, x + (bw - dw) / 2, top + (bh - dh) / 2, dw, dh);
+      ctx.restore();
+      round(x, top, w, y + h - top, rad);
+    } else {
+      const g = ctx.createLinearGradient(0, top, 0, y + h);
+      g.addColorStop(0, shade(L.body, 0.28));
+      g.addColorStop(0.45, L.body);
+      g.addColorStop(1, shade(L.body, -0.3));
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    ctx.lineWidth = lw; ctx.strokeStyle = L.edge; ctx.stroke();
+    ctx.save();
+    round(x, top, w, y + h - top, rad);
+    ctx.clip();
+    if (!crit) {
+      // belly and sheen
+      ctx.globalAlpha *= 0.5;
+      ctx.fillStyle = L.belly;
+      ctx.beginPath(); ctx.ellipse(x + w / 2, y + h, w * 0.38, (y + h - top) * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha /= 0.5;
+    }
+    const sh = ctx.createLinearGradient(0, top, 0, top + (y + h - top) * 0.4);
+    sh.addColorStop(0, 'rgba(255,255,255,0.34)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(x, top, w, (y + h - top) * 0.4);
+    // cracks spread as rows are broken off
+    if (o.crack > 0) {
+      const rnd = seeded((o.seed | 0) + 7);
+      const n = Math.ceil(o.crack * 4) + Math.floor(w / panel / 2);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let i = 0; i < n; i++) {
+        let cx = x + rnd() * w, cy = top + rnd() * (y + h - top);
+        ctx.beginPath(); ctx.moveTo(cx, cy);
+        const seg = 2 + Math.round(o.crack * 3);
+        for (let k = 0; k < seg; k++) {
+          cx += (rnd() - 0.5) * panel * 0.7; cy += (rnd() - 0.3) * panel * 0.5;
+          ctx.lineTo(cx, cy);
+        }
+        ctx.strokeStyle = 'rgba(20,6,20,0.7)'; ctx.lineWidth = Math.max(1.2, panel * 0.05); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,245,220,' + (0.35 + o.crack * 0.4) + ')'; ctx.lineWidth = Math.max(0.6, panel * 0.022); ctx.stroke();
+      }
+    }
     ctx.restore();
-    if (state >= 3) return;
-    const link = Math.max(5, panel * 0.26);
-    const midRow = Math.round((mass.minR + mass.maxR) / 2);
-    for (let r = mass.minR; r <= mass.maxR; r++) {
-      let c = mass.minC;
-      while (c <= mass.maxC) {
-        if (!isGarb(S.board[r][c]) || isXformingAt(r, c)) { c++; continue; }
-        let c2 = c;
-        while (c2 + 1 <= mass.maxC && isGarb(S.board[r][c2 + 1]) && !isXformingAt(r, c2 + 1)) c2++;
-        const x = c * panel, y = r * panel - off;
-        const w = (c2 - c + 1) * panel;
-        if (c2 === c) {
-          drawChainLine(x + panel * 0.18, y + panel * 0.18, x + panel * 0.82, y + panel * 0.82, link * 0.8, state >= 2);
-          drawChainLine(x + panel * 0.82, y + panel * 0.18, x + panel * 0.18, y + panel * 0.82, link * 0.8, state >= 2);
+    // face
+    if (!crit) {
+      const bodyH = y + h - top;
+      const F = Math.min(bodyH * 2.0, w * 0.95, panel * 4.2);
+      const k = F / 100;
+      const cx = x + w / 2, cy = top + bodyH * 0.5 - k * 4;
+      const spread = 12 * k * (1 + Math.min(0.7, Math.max(0, w / Math.max(1, bodyH) - 1.4) * 0.12));
+      const shock = !!o.shock;
+      for (const sx of [-1, 1]) {
+        const ex = cx + sx * spread;
+        if (shock) {
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.ellipse(ex, cy, 7 * k, 8 * k, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = Math.max(1, 1.6 * k); ctx.strokeStyle = L.edge; ctx.stroke();
+          ctx.fillStyle = L.pupil || L.eye;
+          ctx.beginPath(); ctx.arc(ex, cy + k, 2.4 * k, 0, Math.PI * 2); ctx.fill();
         } else {
-          drawChainLine(x + panel * 0.12, y + panel * 0.55, x + w - panel * 0.12, y + panel * 0.55, link, state >= 2);
+          ctx.fillStyle = L.eye;
+          ctx.beginPath(); ctx.ellipse(ex, cy, 5.6 * k, 6.6 * k, 0, 0, Math.PI * 2); ctx.fill();
+          if (L.pupil) { ctx.fillStyle = L.pupil; ctx.beginPath(); ctx.ellipse(ex, cy + k, 2 * k, 3.6 * k, 0, 0, Math.PI * 2); ctx.fill(); }
+          else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - 2 * k, cy - 2.5 * k, 2 * k, 0, Math.PI * 2); ctx.fill(); }
         }
-        if (r === midRow && (c <= (mass.minC + mass.maxC) / 2) && (c2 >= (mass.minC + mass.maxC) / 2)) {
-          drawLock((mass.minC + mass.maxC + 1) / 2 * panel, y + panel * 0.5, panel * 0.5, state >= 1);
-        }
+        // brows: angry, or raised when it is breaking
+        ctx.strokeStyle = L.brow; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.2, 3.6 * k);
+        ctx.beginPath();
+        if (shock) { ctx.moveTo(ex - sx * 7 * k, cy - 12 * k); ctx.lineTo(ex + sx * 5 * k, cy - 14 * k); }
+        else { ctx.moveTo(ex + sx * 8.5 * k, cy - 10.5 * k); ctx.lineTo(ex - sx * 5 * k, cy - 6.5 * k); }
+        ctx.stroke();
+        ctx.fillStyle = L.blush; ctx.globalAlpha *= 0.55;
+        ctx.beginPath(); ctx.ellipse(cx + sx * (spread + 10 * k), cy + 10 * k, 5 * k, 3 * k, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha /= 0.55;
+      }
+      ctx.strokeStyle = L.brow; ctx.lineWidth = Math.max(1, 2.6 * k);
+      ctx.beginPath();
+      if (shock) {
+        ctx.fillStyle = shade(L.edge, -0.3);
+        ctx.ellipse(cx, cy + 12 * k, 4 * k, 5 * k, 0, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.moveTo(cx - 6 * k, cy + 11 * k);
+        ctx.quadraticCurveTo(cx - 3 * k, cy + 15 * k, cx, cy + 11 * k);
+        ctx.quadraticCurveTo(cx + 3 * k, cy + 15 * k, cx + 6 * k, cy + 11 * k);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(cx + 2.6 * k, cy + 12.4 * k); ctx.lineTo(cx + 3.8 * k, cy + 15.6 * k); ctx.lineTo(cx + 5 * k, cy + 12.6 * k); ctx.fill();
+      }
+    }
+    // chain and padlock across it
+    if (!o.noChain && w >= panel * 2.5) {
+      const link = Math.max(5, panel * 0.24);
+      const broken = (o.crack || 0) >= 0.5;
+      const bodyH = y + h - top;
+      if (bodyH >= panel * 1.5) {
+        const cyy = y + h - panel * 0.32;
+        drawChainLine(x + panel * 0.1, cyy, x + w - panel * 0.1, cyy, link, broken);
+        drawLock(x + w / 2, cyy - panel * 0.12, panel * 0.44, broken);
+      } else {
+        const F = Math.min(bodyH * 2.0, w * 0.95, panel * 4.2);
+        const cyy = top + bodyH * 0.6;
+        drawChainLine(x + panel * 0.08, cyy, x + w / 2 - F * 0.36, cyy, link * 0.85, false);
+        drawChainLine(x + w / 2 + F * 0.36, cyy, x + w - panel * 0.08, cyy, link * 0.85, broken);
+      }
+    }
+    if (o.flash > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, o.flash) * 0.6;
+      round(x, top, w, y + h - top, rad);
+      ctx.fillStyle = '#fff6d8';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function pieceShocked(pid) {
+    const jobs = S.garbXform || [];
+    for (let i = 0; i < jobs.length; i++) {
+      if (!jobs[i].player) continue;
+      const cs = jobs[i].cells;
+      for (let j = 0; j < cs.length; j++) if (cs[j].gv != null && unpackG(cs[j].gv).pid === pid) return true;
+    }
+    return false;
+  }
+  function drawGarbPiece(pid, off) {
+    const cells = [];
+    let minC = COLS, maxC = -1, minR = ROWS, maxR = -1, id = garbageOwner(), fy = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = S.board[r][c];
+      if (!isGarb(v)) continue;
+      const u = unpackG(v);
+      if (u.pid !== pid || isXformingAt(r, c)) continue;
+      cells.push({ r: r, c: c });
+      id = u.charId != null ? u.charId : id;
+      minC = Math.min(minC, c); maxC = Math.max(maxC, c); minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+      if (S.fallY && S.fallY[r] && S.fallY[r][c]) fy = S.fallY[r][c];
+    }
+    if (!cells.length) return;
+    const life = S.garbHits ? S.garbHits[pid] : null, mx = S.garbMax ? S.garbMax[pid] : null;
+    const crack = (life != null && mx) ? Math.max(0, 1 - life / mx) : 0;
+    const sqI = S.garbSquash && S.garbSquash[pid];
+    let sq = 0;
+    if (sqI && sqI.t > 0) {
+      const u = 1 - sqI.t;
+      sq = sqI.amt * 0.3 * Math.cos(u * Math.PI * 2.6) * Math.pow(1 - u, 1.6);
+    }
+    const o = { crack: crack, sq: lowFx() ? 0 : sq, shock: pieceShocked(pid), seed: pid };
+    if (cells.length === (maxC - minC + 1) * (maxR - minR + 1)) {
+      drawCatBlob(minC * panel, minR * panel - off + fy, (maxC - minC + 1) * panel, (maxR - minR + 1) * panel, id, o);
+      return;
+    }
+    /* an odd shape (part of it is breaking): one blob for each run of cells in a row */
+    for (let r = minR; r <= maxR; r++) {
+      let c = minC;
+      while (c <= maxC) {
+        const has = function (cc) { return cells.some(function (p) { return p.r === r && p.c === cc; }); };
+        if (!has(c)) { c++; continue; }
+        let c2 = c;
+        while (c2 + 1 <= maxC && has(c2 + 1)) c2++;
+        drawCatBlob(c * panel, r * panel - off + fy, (c2 - c + 1) * panel, panel, id, o);
         c = c2 + 1;
       }
     }
-  }
-  function drawGarbBlock(c0, r0, bw, bh, v, off) {
-    fillGarbRect(c0 * panel + 1, r0 * panel - off + 1, bw * panel - 2, bh * panel - 2, bw * bh >= 2);
   }
   function drawGarbXform(off) {
     if (!S.garbXform || !S.garbXform.length) return;
     for (let i = 0; i < S.garbXform.length; i++) {
       const job = S.garbXform[i];
       if (!job.player) continue;
-      const u = Math.max(0, Math.min(1, job.t / job.dur));
-      const glow = u < 0.28 ? (u / 0.28) : (u < 0.55 ? 1 : 1 - (u - 0.55) / 0.45);
-      const reveal = u < 0.35 ? 0 : Math.min(1, (u - 0.35) / 0.65);
-      const sweep = (u - 0.18) / 0.38;
-      for (let j = 0; j < job.cells.length; j++) {
-        const cell = job.cells[j];
-        const x = cell.c * panel + 1;
-        const y = cell.r * panel - off + 1;
-        const tw = panel - 2, th = panel - 2;
-        ctx.save();
-        ctx.globalAlpha = 1 - reveal * 0.92;
+      const crackU = Math.min(1, job.t / CRACK_MS);
+      // the part of the row that hasn't popped yet: one shaking, glowing blob per run
+      const live = job.cells.filter(function (cl) { return !cl.popped; }).sort(function (a, b) { return a.c - b.c; });
+      let k = 0;
+      while (k < live.length) {
+        let k2 = k;
+        while (k2 + 1 < live.length && live[k2 + 1].c === live[k2].c + 1) k2++;
+        const cl = live[k];
+        const gu = cl.gv != null ? unpackG(cl.gv) : null;
+        const j = lowFx() ? 0 : (1 + crackU * 1.5);
+        drawCatBlob(cl.c * panel, cl.r * panel - off, (live[k2].c - cl.c + 1) * panel, panel,
+          (gu && gu.charId != null) ? gu.charId : garbageOwner(),
+          { crack: 0.4 + crackU * 0.6, shock: true, seed: cl.c + cl.r * 7, flash: crackU * 0.7, jx: (Math.random() - 0.5) * j, jy: (Math.random() - 0.5) * j, noChain: true });
+        k = k2 + 1;
+      }
+      // popped cells: the gem springs out of a burst ring
+      for (let jj = 0; jj < job.cells.length; jj++) {
+        const cell = job.cells[jj];
+        if (!cell.popped) continue;
+        const u = Math.max(0, Math.min(1, (job.t - CRACK_MS - cell.d * POP_STEP) / POP_MS));
+        const x = cell.c * panel, y = cell.r * panel - off;
         const gu = cell.gv != null ? unpackG(cell.gv) : null;
-        drawCreatureCell(cell.c * panel, cell.r * panel - off, panel, (gu && gu.charId != null) ? gu.charId : garbageOwner());
+        const col = COLORS[(gu && gu.charId != null) ? gu.charId : garbageOwner()] || '#fff';
+        if (u < 1) {
+          ctx.save();
+          ctx.globalAlpha = 1 - u;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(1.5, panel * 0.08 * (1 - u));
+          ctx.beginPath(); ctx.arc(x + panel / 2, y + panel / 2, panel * (0.25 + u * 0.55), 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        const sc = u < 1 ? 0.35 + 0.65 * (1 + Math.sin(u * Math.PI) * 0.25) * Math.min(1, u * 1.6) : 1;
+        ctx.save();
+        ctx.translate(x + panel / 2, y + panel / 2);
+        ctx.scale(sc, sc);
+        drawPanel(-panel / 2, -panel / 2, cell.gem);
         ctx.restore();
-        if (glow > 0) {
-          ctx.save();
-          ctx.globalAlpha = 0.22 + glow * 0.5;
-          const g = ctx.createLinearGradient(x, y, x + tw, y);
-          g.addColorStop(0, 'rgba(255,220,120,0)');
-          g.addColorStop(Math.max(0.05, Math.min(0.95, sweep)), 'rgba(255,245,200,0.95)');
-          g.addColorStop(1, 'rgba(255,120,40,0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(x, y, tw, th);
-          ctx.strokeStyle = 'rgba(255,230,160,' + (0.35 + glow * 0.55) + ')';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x + 2, y + 2, tw - 4, th - 4);
-          ctx.restore();
-        }
-        if (reveal > 0) {
-          ctx.save();
-          ctx.globalAlpha = reveal;
-          drawPanel(cell.c * panel, cell.r * panel - off, cell.gem);
-          ctx.restore();
-        }
       }
     }
+  }
+  function drawGarbGhost() {
+    /* a shadow at the top of the board shows where the next waiting block will drop, filling as it gets close */
+    const head = S.pendingIn && S.pendingIn[0];
+    if (!head || !S.cpu || S.mode === 'tutorial') return;
+    const c0 = head.c0 != null ? head.c0 : (head.w >= COLS ? 0 : null);
+    if (c0 == null) return;
+    const u = Math.max(0, Math.min(1, 1 - head.t / Math.min(head.max || 1, 1600)));
+    if (u <= 0) return;
+    const x = c0 * panel, w = head.w * panel, h = Math.min(head.h, 4) * panel;
+    const pulse = 0.5 + Math.sin(performance.now() / 110) * 0.5;
+    ctx.save();
+    ctx.globalAlpha = 0.18 + u * 0.3;
+    drawCatBlob(x, 0, w, h, head.charId | 0, { noChain: true, alpha: 0.85 });
+    ctx.restore();
+    ctx.save();
+    ctx.setLineDash([panel * 0.22, panel * 0.14]);
+    ctx.lineDashOffset = -performance.now() / 40;
+    ctx.strokeStyle = 'rgba(255,70,100,' + (0.55 + pulse * 0.4) + ')';
+    ctx.lineWidth = 2;
+    round(x + 2, 2, w - 4, h - 4, Math.min(10, panel * 0.3));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(255,60,90,' + (0.12 + u * 0.18) + ')';
+    ctx.fillRect(x + 3, 3 + (h - 6) * (1 - u), w - 6, (h - 6) * u);
+    ctx.restore();
   }
   function round(x, y, w, h, r) {
     ctx.beginPath();
@@ -5847,7 +6336,7 @@ function flashCpuAct(label) {
         for (let c = 0; c < COLS; c++) ctx.drawImage(slot, c * panel, sy, panel, panel);
       }
     }
-    const seenG = Array.from({ length: ROWS }, function () { return Array(COLS).fill(false); });
+    const seenP = {};
     const sa = S.swapAnim;
     const se = sa ? 1 - Math.pow(1 - Math.min(1, sa.t / SWAP_MS), 3) : 1;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -5863,13 +6352,14 @@ function flashCpuAct(label) {
         drawPanel(c * panel + sx, r * panel - off + fy, v, S.land ? S.land[r][c] : 0);
         continue;
       }
-      if (isXformingAt(r, c)) { seenG[r][c] = true; continue; }
-      if (seenG[r][c]) continue;
-      const mass = collectGarbMass(c, r, seenG);
-      if (fy) { ctx.save(); ctx.translate(0, fy); drawGarbMass(mass, off); ctx.restore(); }
-      else drawGarbMass(mass, off);
+      if (isXformingAt(r, c)) continue;
+      const gp = unpackG(v).pid;
+      if (seenP[gp]) continue;
+      seenP[gp] = 1;
+      drawGarbPiece(gp, off);
     }
     drawGarbXform(off);
+    drawGarbGhost();
     drawFx(off);
     // two-cell cursor: same grid + rise offset as gems
     const cr = Math.max(0, Math.min(ROWS - 1, S.cur.r | 0));
@@ -5958,6 +6448,7 @@ function flashCpuAct(label) {
         }
       }
       if (S.landPop > 0) S.landPop = Math.max(0, S.landPop - dt / 120);
+      if (S.garbSquash) for (const k in S.garbSquash) { S.garbSquash[k].t -= dt / 520; if (S.garbSquash[k].t <= 0) delete S.garbSquash[k]; }
       if (S.garbBreak && S.garbBreak.length) {
         for (let i = 0; i < S.garbBreak.length; i++) S.garbBreak[i].t -= dt;
         resolveGarbBreak(false);
@@ -5976,7 +6467,9 @@ function flashCpuAct(label) {
         if (S.swapAnim.t >= SWAP_MS) flushSwap();
       }
       if (S.fallT > 0 && S.fallY && S.fallD) {
-        if (tickFall(dt)) {
+        const doneFall = tickFall(dt);
+        flushGarbLanded();
+        if (doneFall) {
           S.fallY = null; S.fallD = null; S.fallT = 0;
           S.landPop = 1;
           S.stop = 0;
@@ -6053,7 +6546,7 @@ function flashCpuAct(label) {
     S.score = 0; S.maxCombo = 0; S.specialsUsed = 0; S.committed = false;
     S.over = false; S.won = false; S.paused = false;
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
-    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     endTimeStop();
     voiceStop();
@@ -6333,7 +6826,7 @@ function flashCpuAct(label) {
       board: [[1, 1, 0, 1, 2, 3], [2, 3, 4, 2, 3, 4], [3, 4, 2, 3, 4, 2]],
       cell: { r: 9, c: 2 }, retry: true, garb: { c: 1, w: 4 },
       want: function (ev) { return ev.type === 'garb'; },
-      yay: 'Smashed! Breaking a big blob even stops time for a moment.', yayFace: 'victory' },
+      yay: 'Smashed! Breaking a full row of garbage even stops time for a moment.', yayFace: 'victory' },
     { title: 'Fire your special', face: 'special',
       text: 'Matches fill your SP ring. Yours is full, so press SPECIAL!',
       seed: 5, btn: 'b-special', allow: 'special', fillSp: true,
@@ -6391,8 +6884,8 @@ function flashCpuAct(label) {
     const pid = (garbSeq++ % 80);
     const val = 1000 + pid * 100 + (garbageOwner() | 0) * 10 + 1;
     for (let c = g.c; c < g.c + g.w; c++) b[2][c] = val;
-    hitsMap(b)[pid] = 2;
-    maxMap(b)[pid] = 2;
+    hitsMap(b)[pid] = 1;
+    maxMap(b)[pid] = 1;
     flashIncoming([{}]);
     gravity(b);
     beginFall(b);
@@ -6758,7 +7251,11 @@ function flashCpuAct(label) {
   window.__mgmGarb = {
     COLS: COLS,
     ROWS: ROWS,
-    buildGarbage: buildGarbage,
+    comboPieces: comboPieces,
+    chainPiece: chainPiece,
+    sendGarbage: sendGarbage,
+    shaveQueue: shaveQueue,
+    dropPiece: dropPiece,
     garbPattern: garbPattern,
     placePattern: placePattern,
     placeGarbage: placeGarbage,
@@ -6773,6 +7270,14 @@ function flashCpuAct(label) {
     colHeight: colHeight,
     playableOk: playableOk,
     getS: function () { return S; },
+    start: function (mode, diff, p1, p2) {
+      S.mode = mode || 'vscpu'; S.diff = diff || 'normal'; S.pickPhase = 'player';
+      S.p1 = S.playerChar = p1 | 0; S.p2 = S.cpuChar = (p2 == null ? 1 : p2 | 0);
+      startBattle();
+    },
+    swapAt: function (c, r) { S.cur.c = c; S.cur.r = r; doSwap(); },
+    scoreSwap: scoreSwap,
+    raise: function () { return commitRise('manual'); },
     getTut: function () { return TUT; },
     fx: {
       chain: function (n) { showChain(n || 3); },
