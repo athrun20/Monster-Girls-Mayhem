@@ -3100,6 +3100,24 @@
     DEFEAT: 'assets/ember/face_defeat.webp',
     TAUNT: 'assets/ember/face_taunt.webp'
   };
+  // Hurt and attacking poses for the other five girls (index = CHARS id). Any other
+  // moment falls back to the girl's one portrait (CHARS[id].art / .face).
+  const POSE_ART = {
+    0: EMBER_POSES,
+    1: { HURT: 'assets/poses/volt/hurt.webp', ATTACKING: 'assets/poses/volt/attacking.webp' },
+    2: { HURT: 'assets/poses/luna/hurt.webp', ATTACKING: 'assets/poses/luna/attacking.webp' },
+    3: { HURT: 'assets/poses/ivy/hurt.webp', ATTACKING: 'assets/poses/ivy/attacking.webp' },
+    4: { HURT: 'assets/poses/aqua/hurt.webp', ATTACKING: 'assets/poses/aqua/attacking.webp' },
+    5: { HURT: 'assets/poses/shade/hurt.webp', ATTACKING: 'assets/poses/shade/attacking.webp' }
+  };
+  const POSE_FACES = {
+    0: EMBER_FACES,
+    1: { HURT: 'assets/poses/volt/face_hurt.webp', ATTACKING: 'assets/poses/volt/face_attacking.webp' },
+    2: { HURT: 'assets/poses/luna/face_hurt.webp', ATTACKING: 'assets/poses/luna/face_attacking.webp' },
+    3: { HURT: 'assets/poses/ivy/face_hurt.webp', ATTACKING: 'assets/poses/ivy/face_attacking.webp' },
+    4: { HURT: 'assets/poses/aqua/face_hurt.webp', ATTACKING: 'assets/poses/aqua/face_attacking.webp' },
+    5: { HURT: 'assets/poses/shade/face_hurt.webp', ATTACKING: 'assets/poses/shade/face_attacking.webp' }
+  };
   // Where the face sits in each piece of fighter art, for the upright-phone side strips:
   // [face centre x as % of the image width, face centre y as % of its height, face width / image height].
   const BUST = {
@@ -3109,6 +3127,16 @@
     'assets/fighters/ivy.webp': [47, 17, 0.07],
     'assets/fighters/aqua.webp': [52, 13.5, 0.075],
     'assets/fighters/shade.webp': [52, 18, 0.075],
+    'assets/poses/volt/hurt.webp': [41, 12.5, 0.09],
+    'assets/poses/volt/attacking.webp': [55, 20, 0.09],
+    'assets/poses/luna/hurt.webp': [45, 18, 0.085],
+    'assets/poses/luna/attacking.webp': [63, 19.5, 0.085],
+    'assets/poses/ivy/hurt.webp': [44, 18, 0.085],
+    'assets/poses/ivy/attacking.webp': [56, 19.5, 0.085],
+    'assets/poses/aqua/hurt.webp': [49, 14.5, 0.085],
+    'assets/poses/aqua/attacking.webp': [51, 16.5, 0.085],
+    'assets/poses/shade/hurt.webp': [44, 17, 0.085],
+    'assets/poses/shade/attacking.webp': [56, 21, 0.085],
     'assets/ember/attacking.png': [48, 15.5, 0.068],
     'assets/ember/hurt.png': [47, 14.5, 0.068],
     'assets/ember/winning.png': [46, 15, 0.068],
@@ -3120,7 +3148,8 @@
   };
   const RX_CLASS = { HURT: 'rx-hurt', ATTACKING: 'rx-atk', WINNING: 'rx-win', VICTORY: 'rx-win', TAUNT: 'rx-win', SPECIAL_READY: 'rx-ready', DANGER: 'rx-danger', DEFEAT: 'rx-down' };
   function faceSrc(id, pose) {
-    if (id === 0 && EMBER_FACES[pose]) return EMBER_FACES[pose];
+    const f = POSE_FACES[id];
+    if (f && f[pose]) return f[pose];
     const c = CHARS[id] || CHARS[0];
     return c.face || c.img;
   }
@@ -3187,7 +3216,8 @@
   const POSE_CLASS = { HURT: 'p-hurt', ATTACKING: 'p-atk', SPECIAL_READY: 'p-ready', DANGER: 'p-danger', DEFEAT: 'p-down', VICTORY: 'p-win', WINNING: 'p-atk', TAUNT: 'p-win' };
   const CUTOUTS = CHARS.map(function (c) { return c.art; });
   function fighterSrc(id, pose) {
-    if (id === 0) return EMBER_POSES[pose] || EMBER_POSES.IDLE;
+    const p = POSE_ART[id];
+    if (p && p[pose]) return p[pose];
     return CUTOUTS[id] || portraitSrc(id);
   }
   function applyPose(who, pose) {
@@ -3247,10 +3277,13 @@
       if (!on) { img.removeAttribute('src'); return; }
       applyPose(t[0], 'IDLE');
     });
-    if (S.p1 === 0 || (vs && S.p2 === 0)) {
-      Object.keys(EMBER_POSES).forEach(function (k) { const im = new Image(); im.src = EMBER_POSES[k]; });
-      Object.keys(EMBER_FACES).forEach(function (k) { const im = new Image(); im.src = EMBER_FACES[k]; });
-    }
+    // Load the reaction poses of both fighters ahead, so the first hit doesn't flash.
+    [charIdOf('p1'), vs ? charIdOf('cpu') : null].forEach(function (id) {
+      if (id == null) return;
+      [POSE_ART[id], POSE_FACES[id]].forEach(function (m) {
+        if (m) Object.keys(m).forEach(function (k) { const im = new Image(); im.src = m[k]; });
+      });
+    });
     requestAnimationFrame(layoutBust);
   }
   const HP_SHOW = 250;
