@@ -1490,6 +1490,69 @@
   #confirm-ov .btn { margin: 6px auto; min-height: 46px; padding: 10px; }
   #btn-confirm-yes { background: linear-gradient(135deg, #ff3b5c, #b0123a); }
 
+
+  /* ---- Story scenes ---- */
+  #stage-bg.snow::after { content: ''; position: absolute; inset: -60px 0 0; pointer-events: none; z-index: 1; opacity: 0.85;
+    background-image: radial-gradient(3px 3px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 80px 120px, #fff, transparent),
+      radial-gradient(4px 4px at 150px 60px, rgba(255,255,255,0.9), transparent), radial-gradient(2px 2px at 210px 170px, #fff, transparent),
+      radial-gradient(3px 3px at 260px 20px, rgba(255,255,255,0.8), transparent), radial-gradient(2px 2px at 120px 200px, #fff, transparent);
+    background-size: 300px 220px; animation: snowFall 7s linear infinite; }
+  @keyframes snowFall { to { background-position: 40px 220px; } }
+  @media (prefers-reduced-motion: reduce) { #stage-bg.snow::after { animation: none; } }
+  #s-scene { padding: 0; background: #07030f; overflow: hidden; cursor: pointer; }
+  #s-scene .sc-bg { position: absolute; inset: -24px; background: #07030f center / cover no-repeat; filter: brightness(0.55) saturate(1.1); transition: opacity .35s; }
+  #s-scene .sc-shade { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(to bottom, rgba(7,3,15,0.55), rgba(7,3,15,0) 22%, rgba(7,3,15,0) 52%, rgba(7,3,15,0.92) 88%); }
+  .sc-girl { position: absolute; bottom: 0; height: 84%; width: auto; max-width: none; z-index: 2; pointer-events: none;
+    transition: filter .25s, transform .25s, opacity .3s; filter: drop-shadow(0 0 18px rgba(0,0,0,0.6)); }
+  .sc-girl.l { left: 27%; transform: translateX(-50%); }
+  .sc-girl.r { left: 73%; transform: translateX(-50%) scaleX(-1); }
+  .sc-girl.off { filter: brightness(0.42) saturate(0.55); z-index: 1; }
+  .sc-girl.l.off { transform: translateX(-50%) scale(0.95) translateY(2%); }
+  .sc-girl.r.off { transform: translateX(-50%) scaleX(-1) scale(0.95) translateY(2%); }
+  .sc-girl.gone { opacity: 0; }
+  .sc-girl.shadow { filter: brightness(0.16) contrast(1.6) drop-shadow(0 0 16px #b026ff) drop-shadow(0 0 4px #e9d5ff); }
+  .sc-girl.shadow.off { filter: brightness(0.1) contrast(1.6) drop-shadow(0 0 10px #6b21a8); }
+  .sc-girl.pop { animation: scPop .32s ease-out; }
+  .sc-girl.hop { animation: scHop .5s ease-out; }
+  @keyframes scPop { 0% { margin-bottom: -10px; } 60% { margin-bottom: 6px; } 100% { margin-bottom: 0; } }
+  @keyframes scHop { 0%, 100% { margin-bottom: 0; } 35% { margin-bottom: 26px; } 65% { margin-bottom: 0; } 80% { margin-bottom: 8px; } }
+  .sc-top { position: absolute; left: 12px; right: 12px; top: max(10px, env(safe-area-inset-top, 0px)); z-index: 6;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; }
+  .sc-title { font: 900 0.8rem/1.1 Cinzel, Georgia, serif; letter-spacing: 2px; color: #ffe08a; padding: 7px 12px; border-radius: 10px;
+    background: rgba(10,4,22,0.7); border: 1px solid rgba(240,195,90,0.45); text-shadow: 0 1px 0 #3a1600; }
+  .sc-top .btn { pointer-events: auto; margin: 0; width: auto; min-width: 84px; min-height: 40px; }
+  .sc-box { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 5;
+    width: min(94%, 820px); min-height: 118px; padding: 24px 20px 18px; border-radius: 16px;
+    background: linear-gradient(180deg, rgba(34,12,62,0.93), rgba(12,5,26,0.95)); border: 2px solid rgba(240,195,90,0.75);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55), inset 0 0 18px rgba(176,38,255,0.25); }
+  .sc-name { position: absolute; top: -17px; left: 16px; padding: 5px 16px; border-radius: 10px; background: var(--acc, #b026ff);
+    border: 2px solid rgba(255,255,255,0.85); font: 900 0.95rem/1 Cinzel, Georgia, serif; letter-spacing: 2px; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7); box-shadow: 0 0 14px var(--acc, #b026ff); }
+  .sc-name[hidden] { display: none; }
+  .sc-text { font-size: 1.08rem; line-height: 1.42; font-weight: 600; min-height: 3em; white-space: pre-wrap; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+  .sc-box.narr .sc-text { font-style: italic; text-align: center; color: #e9d5ff; font-weight: 500; }
+  .sc-next { position: absolute; right: 16px; bottom: 8px; color: #ffe08a; font-size: 0.8rem; opacity: 0; }
+  .sc-box.ready .sc-next { opacity: 1; animation: scBlink 0.9s ease-in-out infinite; }
+  @keyframes scBlink { 50% { opacity: 0.25; transform: translateY(2px); } }
+  @media (min-width: 800px) { .sc-text { font-size: 1.22rem; } .sc-girl { height: 90%; } .sc-girl.l { left: 24%; } .sc-girl.r { left: 76%; } }
+  @media (max-width: 520px) and (orientation: portrait) { .sc-girl { height: 74%; bottom: 60px; } .sc-girl.l { left: 30%; } .sc-girl.r { left: 70%; } }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .sc-girl { height: 96%; } .sc-girl.l { left: 18%; } .sc-girl.r { left: 82%; }
+    .sc-box { width: min(64%, 640px); min-height: 84px; padding: 18px 16px 12px; bottom: 8px; }
+    .sc-text { font-size: 0.98rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sc-girl.pop, .sc-girl.hop { animation: none; } .sc-box.ready .sc-next { animation: none; } }
+  .story-girl { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 14px; background: rgba(20,8,40,0.62);
+    border: 1px solid rgba(255,255,255,0.14); margin-bottom: 8px; }
+  .story-girl > img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--acc); flex-shrink: 0; }
+  .story-girl .sg-txt { min-width: 0; flex: 1; }
+  .story-girl b { display: block; font-size: 0.9rem; letter-spacing: 1px; }
+  .story-girl b small { font-weight: 600; opacity: 0.7; letter-spacing: 0; margin-left: 4px; }
+  .sg-parts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .sg-parts button { min-width: 38px; min-height: 34px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--acc); background: rgba(10,6,20,0.6);
+    color: #fff; font: 800 0.74rem/1 system-ui, sans-serif; cursor: pointer; }
+  .sg-parts button:disabled { opacity: 0.35; border-color: rgba(255,255,255,0.3); cursor: default; }
   #unlock-pop { position: absolute; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(8,4,18,0.55); padding: 16px; }
   #unlock-pop.on { display: flex; }
   #unlock-pop .up-card { position: relative; width: min(320px, 100%); text-align: center; padding: 16px 16px 10px; border-radius: 20px; overflow: hidden;
@@ -1618,6 +1681,22 @@
 
   <div id="s-count" class="screen">
     <div id="count-num">3</div>
+  </div>
+
+  <div id="s-scene" class="screen" aria-live="polite">
+    <div class="sc-bg" id="sc-bg"></div>
+    <img class="sc-girl l" id="sc-l" alt="" />
+    <img class="sc-girl r" id="sc-r" alt="" />
+    <div class="sc-shade"></div>
+    <div class="sc-top">
+      <div class="sc-title" id="sc-title"></div>
+      <button class="btn secondary small" type="button" id="btn-sc-skip">SKIP ▶▶</button>
+    </div>
+    <div class="sc-box" id="sc-box">
+      <div class="sc-name" id="sc-name" hidden></div>
+      <div class="sc-text" id="sc-text"></div>
+      <div class="sc-next" aria-hidden="true">▼</div>
+    </div>
   </div>
 
   <div id="s-battle" class="screen">
@@ -1752,9 +1831,11 @@
     <div class="tabs" role="tablist">
       <button type="button" class="tab on" id="tab-rec" role="tab">RECORDS</button>
       <button type="button" class="tab" id="tab-unl" role="tab">UNLOCKS <small id="unl-count"></small></button>
+      <button type="button" class="tab" id="tab-story" role="tab">STORY</button>
     </div>
     <div class="sub-body" id="rec-body"></div>
     <div class="sub-body" id="unl-body" hidden></div>
+    <div class="sub-body" id="story-body" hidden></div>
   </div>
 
   <div id="s-options" class="screen">
@@ -1797,6 +1878,7 @@
 
 <script src="assets/sfx/sounds.js"></script>
 <script src="assets/music/music.js"></script>
+<script src="assets/story/story.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1809,15 +1891,21 @@
     { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.' },
     { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.' },
     { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.' },
-    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.' }
+    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.' },
+    // Secret boss (Story only, never in the roster). Replace assets/fighters/frost.webp and
+    // frost_face.webp with her real art; the files there now are placeholders.
+    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — freezes columns of your board.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#8fdcff', quote:'Brrr-ing it on!', secret: true }
   ];
+  const ROSTER = 6;          // CHARS[0..5] are the playable girls
+  const FROST_ID = 6;        // the secret boss
   const STORY = [
     { boss: 0, title: 'Stage 1 · Ember', line: 'The streets heat up.' },
     { boss: 1, title: 'Stage 2 · Volt', line: 'Sparks fly in the alley.' },
     { boss: 2, title: 'Stage 3 · Luna', line: 'Moonlight softens the board.' },
     { boss: 3, title: 'Stage 4 · Ivy', line: 'Vines claim every gap.' },
     { boss: 4, title: 'Stage 5 · Aqua', line: 'The tide rises.' },
-    { boss: 5, title: 'Stage 6 · Shade', line: 'Night falls on the arcade.' }
+    { boss: 5, title: 'Stage 6 · Shade', line: 'Night falls on the arcade.' },
+    { boss: 6, title: 'Secret · Frost', line: 'A snowstorm blows into the arcade.' }
   ];
   const STORY_KEY = 'mgm_clean_story';
 
@@ -2129,10 +2217,10 @@
       const x = raw - 1000;
       const pid = Math.floor(x / 100);
       const rem = x - pid * 100;
-      return { charId: Math.floor(rem / 10) % 6, w: rem % 10 || 1, pid: pid };
+      return { charId: Math.floor(rem / 10) % 7, w: rem % 10 || 1, pid: pid };
     }
     const y = raw - 100;
-    return { charId: Math.floor(y / 10) % 6, w: y % 10 || 1, pid: 0 };
+    return { charId: Math.floor(y / 10) % 7, w: y % 10 || 1, pid: 0 };
   }
 
   function layout() {
@@ -3234,6 +3322,7 @@
       spawnTrail(m);
     }
     const cleared = clearMatched(b, m);
+    if (isPlayer) iceThaw(m);
     const count = cleared.n;
     const garbN = cleared.g || 0;
     if (isPlayer) beginFall(b, FALL_HANG);
@@ -3560,7 +3649,7 @@
      switch (saved in localStorage) or with everything else by SOUND / the M key. */
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
-    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu' };
+    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu' };
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -3859,10 +3948,11 @@
   const UNLOCKS = [];
   CHARS.forEach(function (ch, i) {
     UNLOCKS.push({ id: 'stage_' + i, kind: 'stage', ci: i, name: titleCase(ch.world) + ' stage',
-      hint: 'Beat ' + ch.name + ' in Story or VS CPU', use: 'Pick it as your battle stage in Options.',
-      prog: function (r) { return [Math.min(1, r.beatChar[i]), 1]; } });
+      hint: ch.secret ? 'Beat the secret boss. Clear Story on Hard or MAYHEM without losing a match to find her'
+        : 'Beat ' + ch.name + ' in Story or VS CPU', use: 'Pick it as your battle stage in Options.',
+      prog: function (r) { return [Math.min(1, r.beatChar[i] | 0), 1]; } });
   });
-  CHARS.forEach(function (ch, i) {
+  CHARS.slice(0, ROSTER).forEach(function (ch, i) {
     UNLOCKS.push({ id: 'aura_' + i, kind: 'aura', ci: i, name: ch.name + "'s " + AURA_NAME[i],
       hint: 'Win 3 matches as ' + ch.name, use: 'Turn it on with the AURA button when you pick ' + ch.name + '.',
       prog: function (r) { return [Math.min(3, r.winsChar[i]), 3]; } });
@@ -3973,13 +4063,18 @@
     if (S.mode === 'story') {
       // a campaign run is the battle time of stages 1 to 6 in a row, retries included
       const st = S.storyStage | 0;
-      if (st === 0 && (!r.run || r.run.next !== 0)) r.run = { next: 0, ms: 0 };
+      if (st === 0 && (!r.run || r.run.next !== 0)) r.run = { next: 0, ms: 0, v: 2, lost: 0, soft: 0 };
       if (r.run && r.run.next === st) {
         r.run.ms += ms;
         if (result === 'win') r.run.next++;
-      } else r.run = null;
+        else r.run.lost = (r.run.lost | 0) + 1;
+        if (!hardish()) r.run.soft = 1;
+      } else if (st <= 5) r.run = null;
+      if (result === 'win' && st === 6) r.frostWins = (r.frostWins | 0) + 1;
       if (result === 'win' && st === 5 && loadProg() === 5) {
         r.storyClears++;
+        // the secret boss waits for a clear on Hard or MAYHEM with no lost match in the run
+        S.frostEarned = !!(r.run && r.run.v === 2 && r.run.next >= 6 && !r.run.lost && !r.run.soft);
         if (r.run && r.run.next >= 6) {
           if (!r.fastestStory || r.run.ms < r.fastestStory) { news.push('FASTEST STORY CLEAR'); r.fastestStory = r.run.ms; }
         }
@@ -4018,7 +4113,7 @@
   let popTimer = null;
   function flushUnlocks() {
     if (!unlockQueue.length || popEl.classList.contains('on')) return;
-    if (/^(battle|count|vs|ko)$/.test(S.screen)) return;
+    if (/^(battle|count|vs|ko|scene)$/.test(S.screen)) return;
     const u = unlockQueue.shift();
     unlockArt(u, document.getElementById('up-art'));
     document.getElementById('up-name').textContent = u.name;
@@ -4058,7 +4153,7 @@
       '</div>';
     h += '<div class="sec-h">BEST SCORE BY MODE</div><div class="rec-list">' +
       modes.map(function (m) { return row(names[m], r.bestScore[m] ? fmtNum(r.bestScore[m]) : '—'); }).join('') + '</div>';
-    h += '<div class="sec-h">WINS BY GIRL</div><div class="girl-wins">' + CHARS.map(function (ch, i) {
+    h += '<div class="sec-h">WINS BY GIRL</div><div class="girl-wins">' + CHARS.slice(0, ROSTER).map(function (ch, i) {
       return '<div style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><b>' + (r.winsChar[i] || 0) + '</b><small>' + ch.name.toUpperCase() + '</small></div>';
     }).join('') + '</div>';
     h += '<div class="sec-h">TOTALS</div><div class="rec-list">' +
@@ -4066,6 +4161,7 @@
       row('Story wins', fmtNum(r.winsMode.story)) +
       row('VS CPU wins', fmtNum(r.winsMode.vscpu)) +
       row('Wins on Hard or MAYHEM', fmtNum(r.hardWins)) +
+      row('Secret boss beaten', r.frostWins ? fmtNum(r.frostWins) : '???') +
       row('Losses', fmtNum(r.losses)) +
       row('Gems cleared', fmtNum(r.gems)) +
       row('Specials used', fmtNum(r.specials)) +
@@ -4090,16 +4186,19 @@
     return UNLOCKS.filter(function (u) { return isUnlocked(u.id); }).length + '/' + UNLOCKS.length;
   }
   function recTab(which) {
-    const unl = which === 'unl';
-    document.getElementById('tab-rec').classList.toggle('on', !unl);
+    const unl = which === 'unl', sto = which === 'story';
+    document.getElementById('tab-rec').classList.toggle('on', !unl && !sto);
     document.getElementById('tab-unl').classList.toggle('on', unl);
-    document.getElementById('rec-body').hidden = unl;
+    document.getElementById('tab-story').classList.toggle('on', sto);
+    document.getElementById('rec-body').hidden = unl || sto;
     document.getElementById('unl-body').hidden = !unl;
+    document.getElementById('story-body').hidden = !sto;
     document.getElementById('unl-count').textContent = unlockCount();
     if (unl) {
       renderUnlocks();
       if (Object.keys(UNL.fresh).length) { UNL.fresh = {}; saveUnlocks(); updateRecDot(); }
-    } else renderRecords();
+    } else if (sto) renderStoryTab();
+    else renderRecords();
   }
   function openRecords(which) {
     show('records');
@@ -4133,8 +4232,8 @@
       CHARS.map(function (ch, i) {
         const ok = isUnlocked('stage_' + i);
         return '<button type="button" class="stage-opt' + (ok ? '' : ' lock') + (st === i ? ' on' : '') + '" data-opt="stage:' + i + '"' +
-          (ok ? '' : ' disabled aria-label="Locked: beat ' + ch.name + '"') + ' style="background-image:url(\'' + ch.bg + '\')"><span>' +
-          (ok ? titleCase(ch.world) : 'Beat ' + ch.name) + '</span></button>';
+          (ok ? '' : ' disabled aria-label="Locked: beat ' + (ch.secret ? 'the secret boss' : ch.name) + '"') + ' style="background-image:url(\'' + ch.bg + '\')"><span>' +
+          (ok ? titleCase(ch.world) : ch.secret ? '???' : 'Beat ' + ch.name) + '</span></button>';
       }).join('') + '</div></div>';
     h += '<div class="sec-h">RECORDS</div><div class="rec-list"><div class="opt-row"><span>Reset records<small>Unlocks you have earned stay</small></span>' +
       pill('reset', 'RESET', false, ' style="border-color:#ff5a7a"') + '</div></div>';
@@ -4212,7 +4311,7 @@
     h += '<div class="sec-h" style="padding:0 12px">MUSIC</div><div class="st-btns">' +
       slots.map(function (k) { return '<button type="button" class="pill-btn st-play' + (Mus.test === k ? ' on' : '') + '" data-st="m:' + k + '">▶ ' + MUSIC_NAMES[k] + '</button>'; }).join('') +
       '<button type="button" class="pill-btn st-play" data-st="m:">■ STOP</button></div>';
-    h += '<div class="sec-h" style="padding:0 12px">VOICES</div><div class="st-girls">' + CHARS.map(function (ch, i) {
+    h += '<div class="sec-h" style="padding:0 12px">VOICES</div><div class="st-girls">' + CHARS.slice(0, ROSTER).map(function (ch, i) {
       return '<button type="button" class="st-play' + (i === stGirl ? ' on' : '') + '" data-st="g:' + i + '" style="--acc:' + ch.accent + '" aria-label="' + ch.name + '"><img src="' + ch.face + '" alt=""></button>';
     }).join('') + '</div><div class="st-btns">' + VOICE_EVENTS.map(function (ev, j) {
       return '<button type="button" class="pill-btn st-play" data-st="v:' + ev + '" style="text-transform:none">' + VOICE_LINES[stGirl][j] + '</button>';
@@ -4787,7 +4886,7 @@ function flashCpuAct(label) {
     const id = garbageOwner();
     const ch = CHARS[id];
     const n = pieces.length;
-    const src = 'assets/ui/garb_' + ['ember','volt','luna','ivy','aqua','shade'][id] + '.svg';
+    const src = 'assets/ui/garb_' + ['ember','volt','luna','ivy','aqua','shade','frost'][id] + '.svg';
     el.innerHTML = (label || 'INCOMING') + '  <img src="' + src + '" alt="" />  ' +
       (pieces[0].w ? pieces.map(function (p) { return p.w + '×' + p.h; }).join(' + ') : (((ch && ch.el) || 'ATK') + (n > 1 ? '  ×' + n : '')));
     el.style.color = COLORS[id] || '#ffe66d';
@@ -4837,7 +4936,7 @@ function flashCpuAct(label) {
       const id = p.charId | 0;
       h += '<i class="gqi' + (p.ghost ? ' ghost' : '') + '" data-k="' + (p.id || 'g') + '" style="--w:' + p.w + ';--h:' + p.h +
         ';--gc:' + (COLORS[id] || '#ff9a3c') + '"><b style="background-image:url(assets/ui/garb_' +
-        ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'][id] + '.svg)"></b><em>' + p.w + '×' + p.h + '</em><s></s></i>';
+        ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade', 'frost'][id] + '.svg)"></b><em>' + p.w + '×' + p.h + '</em><s></s></i>';
     }
     return h + (extra || '');
   }
@@ -4987,6 +5086,7 @@ function flashCpuAct(label) {
   function swap(b, cur) {
     const c = cur.c, r = cur.r;
     if (c < 0 || c >= COLS - 1 || r < 0 || r >= ROWS) return false;
+    if (b === S.board && iceBlocks(c)) { sfx('blocked'); iceNudge(c); return false; }
     const a = b[r][c], d = b[r][c + 1];
     if (isGarb(a) || isGarb(d)) {
       if (b === S.board) sfx('blocked');
@@ -5139,6 +5239,10 @@ function flashCpuAct(label) {
       case 5:
         for (let r = 0; r < 2; r++) for (let c = 0; c < COLS; c++) b[r][c] = null;
         if (!nf) gravity(b);
+        break;
+      case FROST_ID:
+        clearGarb(b, nf); clearRandom(b, 5, nf);
+        if (!isPlayer) iceBlizzard();   // Blizzard: three of your columns freeze over
         break;
     }
     if (isPlayer) specialFlourish(id, before);
@@ -5424,17 +5528,31 @@ function flashCpuAct(label) {
       const note = document.getElementById('res-note');
       const cont = document.getElementById('btn-continue');
       const retry = document.getElementById('btn-retry');
-      if (S.mode === 'story' && won) {
+      if (cont) cont.textContent = 'CONTINUE';
+      if (S.mode === 'story' && won && S.frost) {
+        note.textContent = 'You beat Frost, the secret boss!';
+        if (cont) cont.style.display = 'none';
+        if (retry) retry.textContent = 'FIGHT FROST AGAIN';
+      } else if (S.mode === 'story' && won) {
         saveProg(S.storyStage + 1);
-        note.textContent = S.storyStage >= 5 ? 'Campaign clear!' : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[STORY[Math.min(S.storyStage + 1, 5)].boss].name);
-        if (cont) cont.style.display = S.storyStage >= 5 ? 'none' : 'block';
+        note.textContent = S.storyStage >= 5
+          ? (S.frostEarned ? 'Campaign clear! ❄ Something cold is coming...' : 'Campaign clear! ❄ Clear it on Hard or MAYHEM without a loss to meet someone new.')
+          : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[STORY[Math.min(S.storyStage + 1, 5)].boss].name);
+        if (cont) cont.style.display = (S.storyStage < 5 || S.frostEarned) ? 'block' : 'none';
+        if (cont && S.storyStage >= 5 && S.frostEarned) cont.textContent = 'CONTINUE ❄';
         if (retry) retry.textContent = 'RETRY STAGE';
+      } else if (S.mode === 'story' && S.frost) {
+        note.textContent = 'Frost wins this round. Try again!';
+        if (cont) cont.style.display = 'none';
+        if (retry) retry.textContent = 'RETRY FROST';
       } else {
         note.textContent = '';
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY';
       }
-      show('results');
+      if (S.mode === 'story' && won && S.frost) storyFrostOutro(function () { show('results'); });
+      else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(function () { show('results'); });
+      else show('results');
     }, 1400);
   }
   function varPink() { return '#ff2d95'; }
@@ -5528,7 +5646,8 @@ function flashCpuAct(label) {
     { body: '#a77bff', edge: '#4c2598', belly: '#e6d8ff', blush: '#f0a0e0', eye: '#1c1030', brow: '#4c2598' },
     { body: '#4dcc5e', edge: '#1c6e2a', belly: '#ccf7c0', blush: '#ff9fae', eye: '#1c1030', brow: '#1c6e2a' },
     { body: '#3eaaff', edge: '#13509c', belly: '#c9ebff', blush: '#ff9fc6', eye: '#1c1030', brow: '#13509c' },
-    { body: '#4d3c80', edge: '#170d30', belly: '#8b78c8', blush: '#b07ad0', eye: '#e2c8ff', pupil: '#2a1250', brow: '#e9dcff' }
+    { body: '#4d3c80', edge: '#170d30', belly: '#8b78c8', blush: '#b07ad0', eye: '#e2c8ff', pupil: '#2a1250', brow: '#e9dcff' },
+    { body: '#e8f6ff', edge: '#4f86bd', belly: '#ffffff', blush: '#ffb0c8', eye: '#1c1030', brow: '#4f86bd' }   // Frost: snow bear white
   ];
   function shade(hex, k) {
     const n = parseInt(hex.slice(1), 16);
@@ -6361,6 +6480,7 @@ function flashCpuAct(label) {
     drawGarbXform(off);
     drawGarbGhost();
     drawFx(off);
+    drawIce();
     // two-cell cursor: same grid + rise offset as gems
     const cr = Math.max(0, Math.min(ROWS - 1, S.cur.r | 0));
     const cc = Math.max(0, Math.min(COLS - 2, S.cur.c | 0));
@@ -6416,6 +6536,7 @@ function flashCpuAct(label) {
     if (S.screen === 'battle') tickPoses(dt);
     if (S.screen === 'battle' && S.board && !S.over && !S.paused) {
       S.battleMs = (S.battleMs || 0) + dt;
+      tickIce(dt);
       if (S.cpuAtkCool > 0) S.cpuAtkCool -= dt / 16;
       if (S.pAtkCool > 0) S.pAtkCool -= dt / 16;
       if (S.garbRecover > 0) S.garbRecover -= dt / 16;
@@ -6548,6 +6669,7 @@ function flashCpuAct(label) {
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
+    S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop();
     voiceStop();
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
@@ -6597,6 +6719,8 @@ function flashCpuAct(label) {
   }
   function dressBattle() {
     const vs = !!S.cpu;
+    const sbg = document.getElementById('stage-bg');
+    if (sbg) sbg.classList.toggle('snow', vs && S.p2 === FROST_ID);
     const p1 = CHARS[S.p1] || CHARS[0];
     const p2 = CHARS[S.p2] || CHARS[1];
     const set = function (id, prop, val) { const el = document.getElementById(id); if (el) el.style.setProperty(prop, val); };
@@ -6641,6 +6765,7 @@ function flashCpuAct(label) {
     return 1;
   }
   function lockStoryOpponent() {
+    if (S.frost) { S.storyStage = 6; S.cpuChar = FROST_ID; S.p2 = FROST_ID; return FROST_ID; }
     S.storyStage = Math.min(loadProg(), 5);
     S.cpuChar = STORY[S.storyStage].boss;
     S.p2 = S.cpuChar;
@@ -6662,6 +6787,306 @@ function flashCpuAct(label) {
     for (let i = 1; i < CHARS.length; i++) if (i !== except) return i;
     return 1;
   }
+
+  /* ---- Frost, the secret boss: frozen columns ----
+     In the Frost fight a column of the player's board freezes over now and then (and three at
+     once when her Blizzard special fires). Gems in a frozen column can't be swapped. The ice
+     melts by itself after a few seconds, or at once when a match touches that column or the
+     one next to it. */
+  const ICE_MS = 5200, BLIZZARD_MS = 6500;
+  function frostFight() { return !!(S.cpu && S.p2 === FROST_ID && S.iceCol); }
+  function iceBlocks(c) { return frostFight() && (S.iceCol[c] > 0 || S.iceCol[c + 1] > 0); }
+  function iceFreeze(n, ms) {
+    const open = [];
+    for (let c = 0; c < COLS; c++) if (S.iceCol[c] <= 0) open.push(c);
+    for (let k = 0; k < n && open.length; k++) {
+      const c = open.splice(Math.floor(Math.random() * open.length), 1)[0];
+      S.iceCol[c] = ms; S.iceMax[c] = ms;
+    }
+    sfx('garb_land');
+  }
+  function iceBlizzard() { if (frostFight()) iceFreeze(3, BLIZZARD_MS); }
+  function iceThaw(m) {
+    if (!frostFight() || !m) return;
+    let any = false;
+    for (let c = 0; c < COLS; c++) {
+      let hit = false;
+      for (let r = 0; r < ROWS && !hit; r++) hit = m[r][c] || (c > 0 && m[r][c - 1]) || (c < COLS - 1 && m[r][c + 1]);
+      if (hit && S.iceCol[c] > 0) { S.iceCol[c] = 0; any = true; burstParts((c + 0.5) * panel, H * 0.5, FROST_ID, 8, 1); }
+    }
+    if (any) sfx('garb_break');
+  }
+  function iceNudge(c) { S.iceShake = { c: c, t: 220 }; }
+  function tickIce(dt) {
+    if (!frostFight()) return;
+    for (let c = 0; c < COLS; c++) if (S.iceCol[c] > 0) S.iceCol[c] = Math.max(0, S.iceCol[c] - dt);
+    if (S.iceShake && (S.iceShake.t -= dt) <= 0) S.iceShake = null;
+    S.iceNext -= dt;
+    if (S.iceNext <= 0) {
+      const frozen = S.iceCol.filter(function (v) { return v > 0; }).length;
+      if (frozen < 2 && S.fallT <= 0) iceFreeze(1, ICE_MS);
+      S.iceNext = S.diff === 'mayhem' ? 6500 + Math.random() * 2000 : hardish() ? 8000 + Math.random() * 2500 : 10500 + Math.random() * 2500;
+    }
+  }
+  function drawIce() {
+    if (!frostFight()) return;
+    for (let c = 0; c < COLS; c++) {
+      const v = S.iceCol[c];
+      if (v <= 0) continue;
+      const left = v / (S.iceMax[c] || ICE_MS);
+      const sx = S.iceShake && (S.iceShake.c === c || S.iceShake.c + 1 === c) ? Math.sin(S.iceShake.t / 18) * 2 : 0;
+      const x = c * panel + sx;
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.4 * Math.min(1, left * 2.5);
+      const g = ctx.createLinearGradient(x, 0, x + panel, H);
+      g.addColorStop(0, 'rgba(235,250,255,0.95)'); g.addColorStop(0.5, 'rgba(150,215,255,0.7)'); g.addColorStop(1, 'rgba(210,240,255,0.9)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x + 1, 0, panel - 2, H);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 1.5, 0.5, panel - 3, H - 1);
+      // frost streaks
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath();
+      for (let k = 0; k < 4; k++) {
+        const yy = ((k * 0.27 + c * 0.13) % 1) * H;
+        ctx.moveTo(x + panel * 0.2, yy); ctx.lineTo(x + panel * 0.8, yy + panel * 0.6);
+      }
+      ctx.stroke();
+      // cracks as it melts
+      if (left < 0.35) {
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = 'rgba(20,60,110,0.8)';
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const y0 = H * (0.2 + k * 0.3);
+          ctx.moveTo(x + panel * 0.5, y0); ctx.lineTo(x + panel * 0.3, y0 + panel * 0.5); ctx.lineTo(x + panel * 0.6, y0 + panel);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 ' + Math.round(panel * 0.5) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('❄', x + panel / 2, panel * 0.45);
+      ctx.restore();
+    }
+  }
+
+  /* ---- Story scenes: "The Wish Gem" ----
+     The script is in assets/story/story.js (window.MGM_STORY). In Story mode a short scene
+     plays before each fight (with the prologue before stage 1) and the ending plays after
+     the stage 6 win. Scenes you have seen are kept in localStorage (mgm_story_seen) and can
+     be watched again from Records > STORY. Tap, Space or Enter goes on; SKIP or Esc skips. */
+  const SCENE_KEY = 'mgm_story_seen';
+  const SCENE_PARTS = ['pro', 's0', 's1', 's2', 's3', 's4', 's5', 'end', 'fi', 'fo'];
+  const SCENE_CPS = 40;
+  const SCENE_WHO = VOICE_GIRLS.concat(['frost']);   // speaker names, same order as CHARS      // letters per second for the typing effect
+  const SC = { list: null, i: 0, typing: null, done: null, shown: 0, full: '', player: 0, rId: -1, rShadow: false, voice: null };
+  let SEEN = {};
+  try { SEEN = JSON.parse(localStorage.getItem(SCENE_KEY) || '{}') || {}; } catch (e) { SEEN = {}; }
+  function sceneSeen(p, part) { const g = SEEN[VOICE_GIRLS[p]]; return !!(g && g[part]); }
+  function markSeen(p, part) {
+    const k = VOICE_GIRLS[p];
+    if (!SEEN[k] || typeof SEEN[k] !== 'object') SEEN[k] = {};
+    if (SEEN[k][part]) return;
+    SEEN[k][part] = 1;
+    try { localStorage.setItem(SCENE_KEY, JSON.stringify(SEEN)); } catch (e) {}
+  }
+  function storyLines(p, part) {
+    const st = window.MGM_STORY, k = VOICE_GIRLS[p];
+    if (!st || !k) return null;
+    let l = null;
+    if (part === 'pro') l = st.prologue && st.prologue[k];
+    else if (part === 'end') l = st.ending && st.ending[k];
+    else if (part === 'fi') l = st.frostIntro && st.frostIntro[k];
+    else if (part === 'fo') l = st.frostOutro && st.frostOutro[k];
+    else l = st.stages && st.stages[k] && st.stages[k][+part.slice(1)];
+    return Array.isArray(l) && l.length ? l : null;
+  }
+  function partInfo(p, part) {
+    if (part === 'pro') return { title: 'PROLOGUE', other: -1, bg: CHARS[p].bg };
+    if (part === 'end') return { title: 'ENDING', other: 5, bg: CHARS[5].bg };
+    if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
+    const st = +part.slice(1), b = STORY[st].boss;
+    return { title: STORY[st].title.toUpperCase(), other: b, bg: CHARS[b].bg };
+  }
+  function sceneSrc(id, mood) {
+    const pa = POSE_ART[id] || {};
+    if (mood === 'atk' && pa.ATTACKING) return pa.ATTACKING;
+    if (mood === 'hurt' && pa.HURT) return pa.HURT;
+    if (mood === 'happy' && pa.VICTORY) return pa.VICTORY;
+    return CHARS[id].art;
+  }
+  const scEl = {
+    scr: document.getElementById('s-scene'), bg: document.getElementById('sc-bg'),
+    l: document.getElementById('sc-l'), r: document.getElementById('sc-r'),
+    title: document.getElementById('sc-title'), box: document.getElementById('sc-box'),
+    name: document.getElementById('sc-name'), text: document.getElementById('sc-text')
+  };
+  function scSet(img, src, mood) {
+    const changed = img.getAttribute('src') !== src;
+    if (changed) img.src = src;
+    img.classList.remove('pop', 'hop');
+    if (changed || mood) { void img.offsetWidth; img.classList.add(mood === 'happy' ? 'hop' : 'pop'); }
+  }
+  function scRight(id, shadow) {
+    SC.rId = id; SC.rShadow = !!shadow;
+    scEl.r.classList.toggle('shadow', !!shadow);
+    scEl.r.classList.toggle('gone', id < 0);
+  }
+  function playScene(p, parts, done) {
+    const list = [];
+    parts.forEach(function (part) {
+      const lines = storyLines(p, part);
+      if (!lines) return;
+      const info = partInfo(p, part);
+      lines.forEach(function (ln, j) { list.push({ ln: ln, part: part, info: info, first: j === 0 }); });
+    });
+    if (!list.length) { if (done) done(); return; }
+    SC.list = list; SC.i = 0; SC.done = done || null; SC.player = p;
+    scEl.l.className = 'sc-girl l';
+    scEl.r.className = 'sc-girl r';
+    scEl.l.src = CHARS[p].art;
+    scEl.r.removeAttribute('src');
+    show('scene');
+    sceneLine();
+  }
+  function sceneLine() {
+    const it = SC.list[SC.i], ln = it.ln || [];
+    const who = ln[0], mood = ln[2] || '', p = SC.player;
+    if (it.first) {
+      markSeen(p, it.part);
+      scEl.title.textContent = it.info.title;
+      scEl.bg.style.backgroundImage = 'url("' + it.info.bg + '")';
+      const o = it.info.other;
+      if (o < 0) scRight(-1, false);
+      else if (o === p) { scRight(p, true); scSet(scEl.r, CHARS[p].art); }
+      else { scRight(o, false); scSet(scEl.r, CHARS[o].art); }
+    }
+    const narr = !who || who === 'n';
+    const shadow = who === 'shadow';
+    const id = shadow ? p : SCENE_WHO.indexOf(who);
+    let side = null;
+    if (!narr && id >= 0) {
+      if (id === p && !shadow) { side = 'l'; scSet(scEl.l, sceneSrc(p, mood), mood); }
+      else {
+        side = 'r';
+        if (SC.rId !== id || SC.rShadow !== shadow) scRight(id, shadow);
+        scSet(scEl.r, sceneSrc(id, mood), mood);
+      }
+    }
+    scEl.l.classList.toggle('off', side !== 'l');
+    scEl.r.classList.toggle('off', side !== 'r');
+    scEl.box.classList.toggle('narr', narr || id < 0);
+    if (narr || id < 0) scEl.name.hidden = true;
+    else {
+      scEl.name.hidden = false;
+      scEl.name.textContent = (shadow ? 'SHADOW ' : '') + CHARS[id].name.toUpperCase();
+      scEl.name.style.setProperty('--acc', shadow ? '#4c1d95' : CHARS[id].accent);
+    }
+    sceneVoice(ln[3]);
+    sceneType(String(ln[1] || ''));
+  }
+  function sceneType(text) {
+    clearInterval(SC.typing);
+    SC.typing = null;
+    SC.full = text;
+    scEl.box.classList.remove('ready');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !text) { scEl.text.textContent = text; scEl.box.classList.add('ready'); return; }
+    const t0 = performance.now();
+    scEl.text.textContent = '';
+    SC.typing = setInterval(function () {
+      const n = Math.min(text.length, Math.ceil((performance.now() - t0) / 1000 * SCENE_CPS));
+      scEl.text.textContent = text.slice(0, n);
+      if (n >= text.length) { clearInterval(SC.typing); SC.typing = null; scEl.box.classList.add('ready'); }
+    }, 24);
+  }
+  // Optional voiced line: a 4th entry in a script line names assets/voice/story/<name>.mp3.
+  function sceneVoice(key) {
+    if (SC.voice) { try { SC.voice.pause(); } catch (e) {} SC.voice = null; }
+    if (!key || Snd.muted || !Voc.on) return;
+    try {
+      const a = new Audio('assets/voice/story/' + key + '.mp3');
+      a.volume = 0.9;
+      a.play().catch(function () {});
+      SC.voice = a;
+    } catch (e) {}
+  }
+  function sceneNext() {
+    if (!SC.list) return;
+    if (SC.typing) {
+      clearInterval(SC.typing); SC.typing = null;
+      scEl.text.textContent = SC.full; scEl.box.classList.add('ready');
+      return;
+    }
+    if (SC.i + 1 >= SC.list.length) { sceneEnd(); return; }
+    SC.i++;
+    sfx('click');
+    sceneLine();
+  }
+  function sceneEnd() {
+    clearInterval(SC.typing); SC.typing = null;
+    sceneVoice(null);
+    SC.list.slice(SC.i).forEach(function (it) { if (it.first) markSeen(SC.player, it.part); });
+    SC.list = null;
+    const cb = SC.done; SC.done = null;
+    if (cb) cb();
+  }
+  function sceneSkip() { if (!SC.list) return; sfx('back'); sceneEnd(); }
+  function sceneKey(e) {
+    const k = e.key;
+    if (k === ' ' || k === 'Enter' || k === 'ArrowRight') { sceneNext(); e.preventDefault(); }
+    else if (k === 'Escape') { sceneSkip(); e.preventDefault(); }
+  }
+  scEl.scr.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#btn-sc-skip')) return;
+    sceneNext();
+  });
+  document.getElementById('btn-sc-skip').onclick = function (e) { e.stopPropagation(); sceneSkip(); };
+  // Story hooks
+  function storyBeforeFight(go) {
+    const p = clampChar(S.p1, 0), st = Math.min(loadProg(), 5);
+    playScene(p, st === 0 ? ['pro', 's0'] : ['s' + st], go);
+  }
+  function storyFrostIntro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fi'], go); }
+  function storyFrostOutro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fo'], go); }
+  function storyEnding(go) {
+    playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['end'], go);
+  }
+  // Records > STORY: watch seen scenes again
+  function renderStoryTab() {
+    const box = document.getElementById('story-body');
+    const names = { pro: 'Prologue', end: 'Ending', fi: '❄ Frost', fo: '❄ After' };
+    let any = false;
+    let h = '<div class="wrapw"><p class="empty-note" id="story-note"></p>';
+    CHARS.slice(0, ROSTER).forEach(function (ch, i) {
+      const got = SCENE_PARTS.filter(function (pt) { return sceneSeen(i, pt); }).length;
+      if (got) any = true;
+      h += '<div class="story-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="sg-txt">' +
+        '<b>' + ch.name.toUpperCase() + '<small>' + got + '/' + SCENE_PARTS.length + ' scenes</small></b><div class="sg-parts">' +
+        SCENE_PARTS.map(function (pt) {
+          const seen = sceneSeen(i, pt), label = names[pt] || String(+pt.slice(1) + 1);
+          return '<button type="button" data-g="' + i + '" data-pt="' + pt + '"' + (seen ? '' : ' disabled') +
+            ' aria-label="' + ch.name + ' ' + (names[pt] || 'stage ' + label) + (seen ? '' : ', not seen yet') + '">' + (seen ? label : '🔒') + '</button>';
+        }).join('') + '</div></div></div>';
+    });
+    box.innerHTML = h + '</div>';
+    document.getElementById('story-note').textContent = any
+      ? 'Tap a scene to watch it again. Numbers are the stages.'
+      : 'Play Story mode to see the scenes. You can watch them again here.';
+    box.querySelectorAll('button[data-pt]').forEach(function (b) {
+      b.onclick = function () {
+        sfx('select');
+        playScene(+b.getAttribute('data-g'), [b.getAttribute('data-pt')], function () { show('records'); recTab('story'); });
+      };
+    });
+  }
+  window.__mgmStory = { play: playScene, seen: function () { return SEEN; }, next: sceneNext, skip: sceneSkip,
+    ice: function () { return { col: S.iceCol, next: S.iceNext, frost: S.frost, p2: S.p2, paused: S.paused }; }, blizzard: iceBlizzard };
+
   function goVs() {
     S.playerChar = clampChar(S.p1, 0);
     S.p1 = S.playerChar;
@@ -6717,7 +7142,7 @@ function flashCpuAct(label) {
     document.getElementById('char-mode').textContent = modeLabel;
     document.getElementById('btn-char-go').textContent = S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : 'SELECT';
     const cur = (S.pickPhase === 'cpu') ? S.p2 : S.p1;
-    CHARS.forEach((ch, i) => {
+    CHARS.slice(0, ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
       d.type = 'button';
       d.className = 'char-item' + (cur === i ? ' on' : '');
@@ -7045,6 +7470,7 @@ function flashCpuAct(label) {
       if (btn.getAttribute('data-mode') === 'tutorial') { startTutorial(); return; }
       S.mode = btn.getAttribute('data-mode');
       S.pickPhase = 'player';
+      S.frost = false; S.frostEarned = false;
       // after a full campaign clear, Story starts a new run from stage 1
       if (S.mode === 'story' && loadProg() >= 6) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} }
       if (S.mode === 'story') lockStoryOpponent();
@@ -7059,6 +7485,7 @@ function flashCpuAct(label) {
   document.getElementById('btn-opt-back').onclick = () => show('mode');
   document.getElementById('tab-rec').onclick = () => recTab('rec');
   document.getElementById('tab-unl').onclick = () => recTab('unl');
+  document.getElementById('tab-story').onclick = () => recTab('story');
   document.querySelectorAll('[data-diff]').forEach(btn => {
     btn.onclick = () => {
       if (btn.getAttribute('data-diff') === 'mayhem' && !isUnlocked('diff_mayhem')) {
@@ -7089,7 +7516,8 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    goVs();
+    if (S.mode === 'story') storyBeforeFight(goVs);
+    else goVs();
   };
   document.getElementById('btn-char-back').onclick = () => {
     if (S.mode === 'vscpu' && S.pickPhase === 'cpu') {
@@ -7101,12 +7529,19 @@ function flashCpuAct(label) {
   };
   document.getElementById('btn-retry').onclick = () => goVs();
   document.getElementById('btn-continue').onclick = () => {
+    if (S.mode === 'story' && S.frostEarned && !S.frost) {
+      // secret boss: Frost bursts in after a flawless Hard or MAYHEM clear
+      S.frostEarned = false;
+      S.frost = true;
+      storyFrostIntro(goVs);
+      return;
+    }
     if (S.mode === 'story') lockStoryOpponent();
     S.pickPhase = 'player';
     buildChars();
     show('char');
   };
-  document.getElementById('btn-modes').onclick = () => show('mode');
+  document.getElementById('btn-modes').onclick = () => { S.frost = false; S.frostEarned = false; show('mode'); };
 
   document.querySelectorAll('.dbtn.art').forEach(function (b) {
     const on = function () { if (!b.disabled) b.classList.add('down'); };
@@ -7161,6 +7596,7 @@ function flashCpuAct(label) {
   }, true);
 
   window.addEventListener('keydown', e => {
+    if (S.screen === 'scene') { sceneKey(e); return; }
     if (S.screen !== 'battle') return;
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'a') { move(-1, 0); e.preventDefault(); }
