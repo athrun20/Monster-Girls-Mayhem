@@ -2569,7 +2569,7 @@
       tone(t + 0.84, 165, 1.1, { type: 'triangle', vol: 0.1 });
     }
   };
-  const SFX_GAP = { move: 30, swap: 40, hit: 60, match: 50, chain: 60, garb_land: 80, danger: 400, incoming: 300, click: 30 };
+  const SFX_GAP = { move: 30, swap: 40, hit: 60, match: 50, chain: 60, garb_land: 80, danger: 2000, incoming: 300, click: 30 };
   function sfx(name, n) {
     if (!Snd.ctx || Snd.muted) return;
     const now = performance.now();
