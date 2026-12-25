@@ -1796,7 +1796,7 @@
     overflow: hidden; background: #0a0614;
     --fx: #ffd86b; --fxs: 1;
   }
-  #s-mode > .mm-head, #s-mode > .mm-cards, #s-mode > .mode-foot,
+  #s-mode > .mm-head, #s-mode > .mm-cards, #s-mode > .mm-more, #s-mode > .mode-foot,
   #s-diff > .mm-head, #s-diff > .diffs, #s-diff > .diff-hint, #s-diff > .dd-foot { position: relative; z-index: 1; }
   .mm-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
   .mm-bgl {
@@ -2168,7 +2168,41 @@
   #vs-mu.super em { color: #8dffb0; }
   #vs-mu.resist em { color: #ff8aa0; }
   #vs-mu.even em { color: #cfd8ff; }
+  #vs-mu em.tg2 { font-size: 0.62rem; opacity: 0.9; }
+  #vs-mu em.tg2.super { color: #8dffb0; } #vs-mu em.tg2.resist { color: #ff8aa0; } #vs-mu em.tg2.even { color: #cfd8ff; }
   #s-vs.go #vs-mu { animation: vsFade 0.3s 0.85s ease-out both; }
+
+  /* ===== Tag team ===== */
+  .mm-more { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: min(100%, 720px); flex-shrink: 0; }
+  .mm-more .btn { flex: 1 1 0; max-width: 260px; min-width: 150px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.05; }
+  .mm-more .btn small { font: 700 0.62rem/1.1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 0.5px; opacity: 0.9; text-transform: none; }
+  @media (orientation: landscape) and (max-height: 520px) { .mm-more .btn { min-height: 36px; padding-top: 4px; padding-bottom: 4px; } .mm-more .btn small { display: none; } }
+  #tag-btn {
+    position: absolute; z-index: 8; --ts: calc(var(--ring) * 0.8); width: var(--ts); height: var(--ts); padding: 0;
+    left: calc(4px + var(--ring) * 0.1); bottom: calc(96px + var(--ring) + 20px); --acc: #b026ff; --cool: 0;
+    border-radius: 50%; border: 3px solid #f6d77e; background: #160c26; cursor: pointer; color: #fff; font-family: inherit;
+    box-shadow: 0 0 0 2px #241003, 0 0 10px color-mix(in srgb, var(--acc) 60%, transparent); touch-action: manipulation;
+  }
+  #tag-btn[hidden] { display: none; }
+  #tag-btn img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  #tag-btn .tg-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(rgba(8,3,16,0.74) calc(var(--cool) * 1turn), transparent 0); }
+  #tag-btn em { position: absolute; top: -6px; right: -10px; font: 900 0.56rem/1 system-ui, sans-serif; font-style: normal; padding: 2px 4px; border-radius: 6px; background: var(--acc); color: #120624; box-shadow: 0 0 0 1.5px #241003; }
+  #tag-btn b { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font: 900 0.6rem/1 Cinzel, Georgia, serif; letter-spacing: 1.5px; padding: 2px 6px; border-radius: 999px; color: #3a2000; background: linear-gradient(180deg, #fff6cf, #f6d77e 45%, #c08a2c); box-shadow: 0 0 0 1.5px #241003; white-space: nowrap; }
+  #tag-btn.ready { animation: tagReady 1.2s ease-in-out infinite; }
+  #tag-btn:not(.ready) img { filter: grayscale(0.6) brightness(0.75); }
+  #tag-btn.no { animation: tagNo 0.3s ease-out; }
+  @keyframes tagReady { 50% { box-shadow: 0 0 0 2px #241003, 0 0 22px var(--acc); } }
+  @keyframes tagNo { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+  .fighter.tag-in { animation: tagIn 0.5s cubic-bezier(.2,1.2,.3,1); }
+  @keyframes tagIn { 0% { translate: -35% 0; opacity: 0; filter: brightness(3); } 60% { translate: 3% 0; opacity: 1; } 100% { translate: 0 0; filter: none; } }
+  @media (orientation: landscape) and (min-width: 560px) { #tag-btn { bottom: auto; top: calc(10px + var(--ring) + 24px); left: calc(12px + var(--ring) * 0.1); } }
+  .vs-half.p1 .vs-partner { left: 4%; bottom: calc(6% + clamp(64px, 12vmin, 110px)); }
+  @media (orientation: portrait) { .vs-half.p1 .vs-partner { left: auto; right: 5%; bottom: auto; top: calc(26% + clamp(64px, 17vw, 100px)); flex-direction: row-reverse; } }
+  .vs-partner { position: absolute; z-index: 4; display: flex; align-items: center; gap: 6px; --acc: #fff; }
+  .vs-partner[hidden] { display: none; }
+  .vs-half .vs-partner img { position: static; height: auto; max-width: none; transform: none; filter: none; left: auto; right: auto; top: auto; bottom: auto; animation: none; width: clamp(44px, 9vmin, 72px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid #f6d77e; box-shadow: 0 0 0 2px #241003, 0 0 14px var(--acc); }
+  .vs-partner b { font: 900 clamp(0.7rem, 2.4vmin, 1rem)/1 Cinzel, Georgia, serif; letter-spacing: 2px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 10px var(--acc); }
+  @media (prefers-reduced-motion: reduce) { #tag-btn.ready, .fighter.tag-in { animation: none; } }
 </style>
 </head>
 <body>
@@ -2245,6 +2279,9 @@
         <span class="mc-tag">1 MINUTE</span>
         <span class="mc-plate"><b>TUTORIAL</b><small>Learn the basics with Ember</small></span>
       </button>
+    </div>
+    <div class="mm-more">
+      <button class="btn studs small peek-luna" type="button" id="btn-tag"><span>TAG TEAM</span><small>Two girls, swap mid-fight</small></button>
     </div>
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
@@ -2363,6 +2400,7 @@
     <div class="vs-half p1" id="vs-h1">
       <img id="vs-p1" src="" alt="" />
       <div class="vs-plate"><small></small><b></b></div>
+      <div class="vs-partner" id="vs-partner" hidden><img alt="" /><b></b></div>
     </div>
     <div class="vs-half p2" id="vs-h2">
       <img id="vs-p2" src="" alt="" />
@@ -2429,6 +2467,7 @@
     </div>
     <div class="sp-ring p1" id="sp1"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="val" id="sp1arc" cx="50" cy="50" r="42"/></svg><div class="sp-txt"><small>SP</small><b><span id="sp1n">0</span><i>%</i></b><em>READY!</em></div></div>
     <div class="sp-ring p2" id="sp2"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="val" id="sp2arc" cx="50" cy="50" r="42"/></svg><div class="sp-txt"><small>SP</small><b><span id="sp2n">0</span><i>%</i></b><em>READY!</em></div></div>
+    <button type="button" id="tag-btn" hidden aria-label="Tag"><img alt="" /><span class="tg-cd"></span><em>0%</em><b>TAG</b></button>
     <div id="sp-ready">SPECIAL READY</div>
     <div id="cpu-act">ATTACK</div>
     <div id="mayhem-tag">MAYHEM!</div>
@@ -2873,6 +2912,101 @@
     ctx.restore();
   }
   window.__mgmEl = { send: function (fromCpu, p) { return sendGarbage(fromCpu, p); }, rel: elRel, mult: elMult, scale: elScale, rules: RULES, ruleOf: ruleOf, state: ruleState, burn: ruleBurn, wash: ruleWash, side: sideChar, linking: linking, still: stillOn };
+  /* ---- Tag team ----
+     VS CPU with two girls: pick a first girl, then her partner, then the opponent. In battle the
+     TAG button (or Q / T on a keyboard) swaps them. The team shares one HP bar; each girl keeps
+     her own special meter, and the one resting on the bench charges hers slowly. The girl on the
+     board brings her element and her rule with her. After a swap the button cools down. */
+  const TAG_COOL_MS = 6000, TAG_REST_SP = 1.2;   // cooldown; bench SP per second
+  function tagOn() { return !!(S.tagOn && S.tag && S.cpu && S.mode === 'vscpu'); }
+  function tagStart() {
+    if (!S.tagOn || S.mode !== 'vscpu' || S.tagB == null || S.tagB === S.p1) { S.tag = null; tagUi(); return; }
+    S.tag = { ids: [S.p1 | 0, S.tagB | 0], act: 0, sp: [0, 0], cool: 1500, anim: 0 };
+    tagUi();
+  }
+  function tagPartner() { return S.tag ? S.tag.ids[1 - S.tag.act] : null; }
+  function tagSwap() {
+    if (!tagOn() || S.over || S.paused || S.screen !== 'battle') return false;
+    const T = S.tag;
+    if (T.cool > 0) { sfx('blocked'); const b = document.getElementById('tag-btn'); if (b) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } return false; }
+    T.sp[T.act] = S.sp | 0;
+    T.act = 1 - T.act;
+    const id = T.ids[T.act];
+    S.p1 = S.playerChar = id;
+    S.sp = T.sp[T.act] | 0;
+    S.spReadyLatched = S.sp >= 100;
+    if (S.rules) S.rules.p = { t: 0, link: null, still: 0 };   // the new girl's rule starts fresh
+    T.cool = TAG_COOL_MS;
+    T.anim = 1;
+    tagDress(true);
+    popWord('p1', 'TAG!', 'spc');
+    speech('p1', CHARS[id].quote);
+    voiceGirl(id, 'attack');
+    sfx('select');
+    tagUi();
+    return true;
+  }
+  function tagDress(swapped) {
+    /* puts the girl now on the board into the HUD, the fighter spot and the special ring */
+    const ch = CHARS[S.p1];
+    if (!ch) return;
+    const set = function (id, prop, val) { const el = document.getElementById(id); if (el) el.style.setProperty(prop, val); };
+    const ic = function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = '<img src="assets/ui/el_' + String(ch.el || 'flame').toLowerCase() + '.svg" alt="">';
+      el.setAttribute('title', ch.el || '');
+    };
+    document.getElementById('h1img').src = ch.face;
+    document.getElementById('h1name').textContent = ch.name.toUpperCase();
+    set('h1chip', '--acc', ch.accent);
+    set('sp1', '--acc', ch.accent);
+    ic('h1ic'); ic('h1rxel');
+    const f1 = document.getElementById('ft-p1');
+    if (f1) {
+      const on = auraOn(S.p1);
+      f1.classList.toggle('aura', !!on);
+      f1.style.setProperty('--aura', AURA_COL[S.p1] || '#fff');
+      if (swapped) { f1.classList.remove('tag-in'); void f1.offsetWidth; f1.classList.add('tag-in'); }
+      delete f1.dataset.pose;
+    }
+    S.pPoseHold = 0; S.pNextPose = null;
+    applyPose('p1', persistPose('p1'));
+    setSpUi('p1', S.sp);
+    updateSpecial();
+    [POSE_ART[S.p1], POSE_FACES[S.p1]].forEach(function (m) {
+      if (m) Object.keys(m).forEach(function (k) { const im = new Image(); im.src = m[k]; });
+    });
+    EV.prime(S.p1, S.p2);   // Ember video
+  }
+  function tickTag(dt) {
+    if (!tagOn() || S.over) return;
+    const T = S.tag;
+    if (T.cool > 0) T.cool = Math.max(0, T.cool - dt);
+    const b = 1 - T.act;
+    if (T.sp[b] < 100) T.sp[b] = Math.min(100, T.sp[b] + TAG_REST_SP * dt / 1000);
+    tagUi();
+  }
+  let tagSig = '';
+  function tagUi() {
+    const btn = document.getElementById('tag-btn');
+    if (!btn) return;
+    const on = tagOn();
+    btn.hidden = !on;
+    if (!on) { tagSig = ''; return; }
+    const T = S.tag, pid = tagPartner(), ch = CHARS[pid];
+    const cool = T.cool > 0 ? T.cool / TAG_COOL_MS : 0;
+    const sig = pid + '|' + Math.round(cool * 50) + '|' + Math.floor(T.sp[1 - T.act]);
+    if (sig === tagSig) return;
+    tagSig = sig;
+    btn.style.setProperty('--acc', ch.accent);
+    btn.style.setProperty('--cool', String(cool));
+    const img = btn.querySelector('img');
+    if (img.getAttribute('src') !== ch.face) img.src = ch.face;
+    btn.querySelector('em').textContent = Math.floor(T.sp[1 - T.act]) + '%';
+    btn.classList.toggle('ready', cool <= 0);
+    btn.setAttribute('aria-label', 'Tag in ' + ch.name + (cool > 0 ? ', cooling down' : ''));
+  }
   function elTag(el) { return '<span class="el-tag"><img src="assets/ui/el_' + el.toLowerCase() + '.svg" alt="">' + el + '</span>'; }
   function matchupHtml(id) {
     /* "Strong vs ... / Weak to ..." with element icons */
@@ -5510,7 +5644,7 @@
     const dm = document.getElementById('dd-mode');
     if (dm) {
       const st = Math.min(loadProg(), 5) + 1;
-      dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : 'VS CPU';
+      dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
     }
     const hint = document.getElementById('diff-hint');
     if (hint) hint.textContent = '';
@@ -7898,6 +8032,7 @@ function flashCpuAct(label) {
       S.battleMs = (S.battleMs || 0) + dt;
       tickIce(dt);
       tickRules(dt);
+      tickTag(dt);
       if (S.cpuAtkCool > 0) S.cpuAtkCool -= dt / 16;
       if (S.pAtkCool > 0) S.pAtkCool -= dt / 16;
       if (S.garbRecover > 0) S.garbRecover -= dt / 16;
@@ -8041,6 +8176,7 @@ function flashCpuAct(label) {
 
     const trainDock = document.getElementById('train-dock');
     if (trainDock) trainDock.style.display = S.mode === 'training' ? 'flex' : 'none';
+    if (S.tagOn && S.mode === 'vscpu' && S.tagA != null) S.playerChar = S.tagA;   // tag team starts with the first girl
     S.p1 = clampChar(S.playerChar != null ? S.playerChar : S.p1, 0);
     S.p2 = clampChar(S.cpuChar != null ? S.cpuChar : S.p2, notEmberDefault(S.p1));
     EV.prime(S.p1, S.p2);   // Ember video
@@ -8078,6 +8214,7 @@ function flashCpuAct(label) {
       const s2 = document.getElementById('side-p2'); if (s2) s2.removeAttribute('src');
     }
     dressBattle();
+    tagStart();
     setScoreUi(false);
     updateSpecial();
     show('battle');
@@ -8475,6 +8612,7 @@ function flashCpuAct(label) {
     go();
   }
   function goVs() {
+    if (S.tagOn && S.mode === 'vscpu' && S.tagA != null) S.p1 = S.tagA;   // tag team: the first girl leads
     S.playerChar = clampChar(S.p1, 0);
     S.p1 = S.playerChar;
     if (S.mode === 'story') {
@@ -8493,6 +8631,12 @@ function flashCpuAct(label) {
     document.getElementById('vs-p2').src = b.art;
     vsPlate(h1, a);
     vsPlate(h2, b);
+    const vp = document.getElementById('vs-partner');
+    if (vp) {
+      const pc = S.tagOn && S.mode === 'vscpu' && S.tagB != null ? CHARS[S.tagB] : null;
+      vp.hidden = !pc;
+      if (pc) { vp.querySelector('img').src = pc.face; vp.querySelector('b').textContent = '+ ' + pc.name.toUpperCase(); vp.style.setProperty('--acc', pc.accent); }
+    }
     h1.classList.toggle('solo', solo);
     h2.classList.toggle('gone', solo);
     h2.classList.toggle('shadow', S.mode === 'story' && !S.frost && S.p1 === S.p2);
@@ -8508,7 +8652,7 @@ function flashCpuAct(label) {
       document.getElementById('vs-label').textContent = 'TRAINING';
       document.getElementById('vs-line').textContent = a.quote || '';
     } else {
-      document.getElementById('vs-label').textContent = 'VS CPU';
+      document.getElementById('vs-label').textContent = S.tagOn ? 'TAG TEAM' : 'VS CPU';
       document.getElementById('vs-line').textContent = b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
     const vm = document.getElementById('vs-mu');
@@ -8518,6 +8662,10 @@ function flashCpuAct(label) {
       else if (r === 'super') vm.innerHTML = elTag(a.el) + '<b>BEATS</b>' + elTag(b.el) + '<em>' + a.name.toUpperCase() + ' HAS THE EDGE</em>';
       else if (r === 'resist') vm.innerHTML = elTag(b.el) + '<b>BEATS</b>' + elTag(a.el) + '<em>' + b.name.toUpperCase() + ' HAS THE EDGE</em>';
       else vm.innerHTML = elTag(a.el) + '<b>VS</b>' + elTag(b.el) + '<em>EVEN MATCH</em>';
+      if (r !== 'none' && S.tagOn && S.tagB != null && CHARS[S.tagB]) {
+        const r2 = elRel(S.tagB, S.cpuChar);
+        vm.innerHTML += '<em class="tg2 ' + (r2 || 'even') + '">+ ' + CHARS[S.tagB].name.toUpperCase() + ': ' + (r2 === 'super' ? '▲ ADVANTAGE' : r2 === 'resist' ? '▼ TOUGH MATCH' : 'EVEN MATCH') + '</em>';
+      }
       vm.className = r === 'none' ? '' : 'on ' + (r || 'even');
     }
     const stageBg = solo ? a.bg : b.bg;
@@ -8592,11 +8740,14 @@ function flashCpuAct(label) {
       modeLabel = 'STORY ' + (S.storyStage + 1) + ' · VS ' + boss.name.toUpperCase();
     }
     else if (S.mode === 'training') modeLabel = 'TRAINING · SELECT CHARACTER';
+    else if (S.tagOn && S.pickPhase === 'tag2') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ? — PICK HER PARTNER';
+    else if (S.tagOn && S.pickPhase === 'cpu') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ' + CHARS[S.tagB].name.toUpperCase() + ' — CHOOSE YOUR OPPONENT';
+    else if (S.tagOn) modeLabel = 'TAG TEAM — PICK YOUR FIRST GIRL';
     else if (S.pickPhase === 'cpu') modeLabel = 'CPU — CHOOSE YOUR OPPONENT';
     else modeLabel = 'PLAYER — CHOOSE YOUR FIGHTER';
     document.getElementById('char-mode').textContent = modeLabel;
-    document.getElementById('btn-char-go').textContent = S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : 'SELECT';
-    const cur = (S.pickPhase === 'cpu') ? S.p2 : S.p1;
+    document.getElementById('btn-char-go').textContent = S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : S.pickPhase === 'tag2' ? 'SELECT PARTNER' : 'SELECT';
+    const cur = (S.pickPhase === 'cpu') ? S.p2 : (S.pickPhase === 'tag2') ? S.tagB : S.p1;
     CHARS.slice(0, ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
       d.type = 'button';
@@ -8627,21 +8778,26 @@ function flashCpuAct(label) {
       S.p1 = i;
       lockStoryOpponent();
     } else if (S.pickPhase === 'cpu') S.p2 = i;
+    else if (S.pickPhase === 'tag2') {
+      if (i === S.tagA) { if (tapped) sfx('blocked'); i = (S.tagB != null && S.tagB !== S.tagA) ? S.tagB : notEmberDefault(S.tagA); }
+      S.tagB = i;
+    }
     else S.p1 = i;
     const ch = CHARS[i];
     const cpuPhase = S.pickPhase === 'cpu';
+    const tag2 = S.pickPhase === 'tag2';
     const scr = document.getElementById('s-char');
     const s1 = document.getElementById('cs-p1'), s2 = document.getElementById('cs-p2');
-    const p1c = CHARS[S.p1], training = S.mode === 'training';
+    const p1c = CHARS[tag2 ? S.tagB : S.p1], training = S.mode === 'training';
     const p2c = training ? null : (S.mode === 'story' || cpuPhase) ? CHARS[S.p2] : null;
     const was1 = s1.dataset.g, was2 = s2.dataset.g;
     document.querySelectorAll('#char-row .cs-tile').forEach((el, idx) => {
       if (idx >= ROSTER) return;
       el.classList.toggle('on', idx === i);
-      el.classList.toggle('mark', cpuPhase && idx === S.p1 && idx !== i);
+      el.classList.toggle('mark', (cpuPhase || tag2) && idx === S.p1 && idx !== i);
       el.setAttribute('aria-selected', idx === i ? 'true' : 'false');
       const tag = el.querySelector('i');
-      if (tag) tag.textContent = idx === i ? (cpuPhase ? 'CPU' : 'P1') : (cpuPhase && idx === S.p1 ? 'P1' : '');
+      if (tag) tag.textContent = idx === i ? (cpuPhase ? 'CPU' : tag2 ? 'TAG' : 'P1') : ((cpuPhase || tag2) && idx === S.p1 ? 'P1' : '');
       /* matchup hint: ▲ this pick has the edge, ▼ it is a tough match (from P1's side) */
       const mu = el.querySelector('u');
       const r = S.mode === 'story' ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
@@ -8652,11 +8808,11 @@ function flashCpuAct(label) {
     scr.style.setProperty('--a2', p2c ? p2c.accent : ch.accent);
     s1.classList.toggle('solo', !p2c && training);
     s2.classList.toggle('gone', training);
-    csFill(s1, p1c, { slide: first || String(S.p1) !== was1 });
-    s1.dataset.g = String(S.p1);
+    csFill(s1, p1c, { slide: first || String(tag2 ? S.tagB : S.p1) !== was1 });
+    s1.dataset.g = String(tag2 ? S.tagB : S.p1);
     csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2 });
     s2.dataset.g = p2c ? String(S.p2) : '';
-    document.getElementById('cs-tag1').textContent = cpuPhase ? 'P1 ✓' : 'P1';
+    document.getElementById('cs-tag1').textContent = tag2 ? 'TAG PARTNER' : (cpuPhase && S.tagOn && S.tagB != null) ? 'P1 ✓ + ' + CHARS[S.tagB].name.toUpperCase() : cpuPhase ? 'P1 ✓' : 'P1';
     document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : 'CPU';
     document.getElementById('char-info').innerHTML =
       '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
@@ -8664,12 +8820,12 @@ function flashCpuAct(label) {
       '<div class="tags">' + ch.play + '</div>' +
       '<div class="rule-line"><b>RULE</b> · ' + ch.passive + '</div>' +
       matchupHtml(i) +
-      (S.mode === 'story' ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) : '') +
+      (S.mode === 'story' ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) + (S.tagOn && S.tagB != null ? muVsLine(S.tagB, i) : '') : '') +
       '<div><b>SPECIAL</b> · ' + ch.special + '</div>' +
       '<div class="statline">' + ch.stats + '</div>' +
       '<div class="world-name">WORLD · ' + ch.world + '</div>' +
       (S.mode === 'story' ? '<div class="world-name">OPPONENT · ' + CHARS[S.cpuChar].icon + ' ' + CHARS[S.cpuChar].name.toUpperCase() + ' — LOCKED</div>' : '');
-    charAuraUi(S.p1);
+    charAuraUi(tag2 ? S.tagB : S.p1);
     const lock = document.getElementById('btn-char-go');
     lock.style.background = 'linear-gradient(135deg,' + ch.accent + ',#b026ff)';
     lock.style.boxShadow = '0 0 16px ' + ch.accent + '99';
@@ -8936,7 +9092,12 @@ function flashCpuAct(label) {
   tutEl('tut-modes').onclick = function () { tutHide(); show('mode'); };
   tutEl('tut-play').onclick = function () {
     tutHide();
-    S.mode = 'vscpu'; S.pickPhase = 'player';
+    S.mode = 'vscpu'; S.pickPhase = 'player'; S.tagOn = false;
+    show('diff');
+  };
+  document.getElementById('btn-tag').onclick = () => {
+    S.mode = 'vscpu'; S.tagOn = true; S.pickPhase = 'player';
+    S.frost = false; S.frostEarned = false;
     show('diff');
   };
 
@@ -8949,6 +9110,7 @@ function flashCpuAct(label) {
     btn.onclick = () => {
       if (btn.getAttribute('data-mode') === 'tutorial') { startTutorial(); return; }
       S.mode = btn.getAttribute('data-mode');
+      S.tagOn = false;
       S.pickPhase = 'player';
       S.frost = false; S.frostEarned = false;
       // after a full campaign clear, Story starts a new run from stage 1
@@ -9015,7 +9177,16 @@ function flashCpuAct(label) {
   };
   document.getElementById('btn-diff-back').onclick = () => show('mode');
   document.getElementById('btn-char-go').onclick = () => {
+    if (S.mode === 'vscpu' && S.tagOn && S.pickPhase === 'player') {
+      /* tag team: the first girl is set, now her partner */
+      S.tagA = S.p1;
+      if (S.tagB == null || S.tagB === S.p1) S.tagB = notEmberDefault(S.p1);
+      S.pickPhase = 'tag2';
+      buildChars();
+      return;
+    }
     if (S.mode === 'vscpu' && S.pickPhase !== 'cpu') {
+      if (S.tagOn) S.p1 = S.tagA;
       S.pickPhase = 'cpu';
       S.p2 = notEmberDefault(S.p1);
       buildChars();
@@ -9025,14 +9196,22 @@ function flashCpuAct(label) {
     else goVs();
   };
   document.getElementById('btn-char-back').onclick = () => {
-    if (S.mode === 'vscpu' && S.pickPhase === 'cpu') {
+    if (S.mode === 'vscpu' && S.tagOn && S.pickPhase === 'tag2') {
       S.pickPhase = 'player';
+      S.p1 = S.tagA;
+      buildChars();
+      return;
+    }
+    if (S.mode === 'vscpu' && S.pickPhase === 'cpu') {
+      S.pickPhase = S.tagOn ? 'tag2' : 'player';
       buildChars();
       return;
     }
     if (S.mode === 'training') show('mode'); else show('diff');
   };
   document.getElementById('btn-retry').onclick = () => goVs();
+  document.getElementById('tag-btn').addEventListener('pointerdown', function (e) { e.preventDefault(); tagSwap(); });
+  document.getElementById('tag-btn').addEventListener('click', function (e) { if (e.detail === 0) tagSwap(); });   // keyboard Enter/Space
   document.getElementById('btn-continue').onclick = () => {
     if (S.mode === 'story' && S.frostEarned && !S.frost) {
       // secret boss: Frost bursts in after a flawless Hard or MAYHEM clear
@@ -9204,6 +9383,7 @@ function flashCpuAct(label) {
     if (k === 'v' || k === 'Enter') { fireSpecial(true); e.preventDefault(); }
     if (k === 'g' || k === 'G') { spawnTrainSlab(); e.preventDefault(); }
     if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
+    if ((k === 'q' || k === 'Q' || k === 't' || k === 'T') && !e.repeat) { tagSwap(); e.preventDefault(); }
   });
 
   /* Touch / mouse on the board:
