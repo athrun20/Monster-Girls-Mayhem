@@ -1481,6 +1481,14 @@
   .st-girls img { width: 100%; height: 100%; object-fit: cover; }
   .st-note { padding: 6px 12px 0; font-size: 0.74rem; color: #ffd3dc; }
 
+  #story-ov { position: absolute; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(8,4,18,0.7); padding: 16px; }
+  #story-ov.on { display: flex; }
+  #story-ov .tut-card { width: min(340px, 100%); text-align: center; padding: 18px 16px 12px; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(40,14,70,0.97), rgba(16,6,32,0.97)); border: 2px solid rgba(240,195,90,0.7); box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  #story-ov h3 { margin: 4px 0 6px; color: var(--yellow); letter-spacing: 1px; }
+  #story-ov p { font-size: 0.9rem; line-height: 1.35; opacity: 0.92; margin-bottom: 8px; }
+  #story-ov .btn { margin: 6px auto; min-height: 46px; padding: 10px; }
+  #story-ov img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--acc, #fff); margin: 2px auto 6px; display: block; }
   #confirm-ov { position: absolute; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(8,4,18,0.7); padding: 16px; }
   #confirm-ov.on { display: flex; }
   #confirm-ov .tut-card { width: min(340px, 100%); text-align: center; padding: 18px 16px 12px; border-radius: 18px;
@@ -1855,6 +1863,17 @@
     </div>
   </div>
 
+  <div id="story-ov" role="dialog" aria-labelledby="story-ov-h">
+    <div class="tut-card">
+      <h3 id="story-ov-h">Continue your story?</h3>
+      <img id="story-ov-img" alt="" />
+      <p id="story-ov-p"></p>
+      <button class="btn" type="button" id="btn-story-cont">CONTINUE</button>
+      <button class="btn secondary" type="button" id="btn-story-new">NEW STORY</button>
+      <button class="btn secondary small" type="button" id="btn-story-cancel">BACK</button>
+    </div>
+  </div>
+
   <div id="confirm-ov" role="dialog" aria-labelledby="confirm-h">
     <div class="tut-card">
       <h3 id="confirm-h">Reset records?</h3>
@@ -2166,6 +2185,7 @@
     if (name === 'battle') requestAnimationFrame(() => { layout(); draw(); });
     if (name === 'vs' || name === 'battle') musicResetDanger();
     if (name !== 'options') { Mus.test = null; stEl.classList.remove('on'); confirmEl.classList.remove('on'); }
+    if (name !== 'mode') { const so = document.getElementById('story-ov'); if (so) so.classList.remove('on'); }
     if (name === 'mode') updateRecDot();
     if (name === 'diff') renderDiff();
     if (name === 'options') renderOptions();
@@ -5545,6 +5565,10 @@ function flashCpuAct(label) {
         note.textContent = 'Frost wins this round. Try again!';
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY FROST';
+      } else if (S.mode === 'story') {
+        note.textContent = 'Your story is saved at Stage ' + ((S.storyStage | 0) + 1) + '. Retry now, or pick it up later from Story.';
+        if (cont) cont.style.display = 'none';
+        if (retry) retry.textContent = 'RETRY STAGE';
       } else {
         note.textContent = '';
         if (cont) cont.style.display = 'none';
@@ -7473,11 +7497,33 @@ function flashCpuAct(label) {
       S.frost = false; S.frostEarned = false;
       // after a full campaign clear, Story starts a new run from stage 1
       if (S.mode === 'story' && loadProg() >= 6) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} }
+      // a saved run part-way through: ask whether to pick it up or start over
+      if (S.mode === 'story' && loadProg() > 0) { storyAsk(); return; }
       if (S.mode === 'story') lockStoryOpponent();
       if (S.mode === 'training') { buildChars(); show('char'); }
       else show('diff');
     };
   });
+  const storyOv = document.getElementById('story-ov');
+  function storyAsk() {
+    const st = Math.min(loadProg(), 5), boss = CHARS[STORY[st].boss];
+    document.getElementById('story-ov-p').textContent = 'You stopped at Stage ' + (st + 1) + ' of 6, against ' + boss.name + '. Pick up there, or start again from Stage 1?';
+    const img = document.getElementById('story-ov-img');
+    img.src = boss.face;
+    img.style.setProperty('--acc', boss.accent);
+    document.getElementById('btn-story-cont').textContent = 'CONTINUE · STAGE ' + (st + 1);
+    storyOv.classList.add('on');
+  }
+  function storyGo(fresh) {
+    storyOv.classList.remove('on');
+    if (fresh) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} }
+    sfx('select');
+    lockStoryOpponent();
+    show('diff');
+  }
+  document.getElementById('btn-story-cont').onclick = () => storyGo(false);
+  document.getElementById('btn-story-new').onclick = () => storyGo(true);
+  document.getElementById('btn-story-cancel').onclick = () => { sfx('back'); storyOv.classList.remove('on'); };
   document.getElementById('btn-mode-back').onclick = () => { tutHideOffer(); show('title'); };
   document.getElementById('btn-records').onclick = () => { tutHideOffer(); openRecords(); };
   document.getElementById('btn-options').onclick = () => { tutHideOffer(); show('options'); };
