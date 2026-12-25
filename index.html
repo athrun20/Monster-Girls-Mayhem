@@ -1365,6 +1365,7 @@
       <button class="btn secondary" type="button" id="btn-gemstyle">GEMS: ICONS</button>
       <button class="btn secondary" type="button" id="btn-sound">SOUND: ON</button>
       <button class="btn secondary" type="button" id="btn-music">MUSIC: ON</button>
+      <button class="btn secondary" type="button" id="btn-voice">VOICES: ON</button>
       <button class="btn secondary" type="button" id="btn-quit">QUIT</button>
     </div>
   </div>
@@ -2723,7 +2724,7 @@
         for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       }
       if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
-      if (!Snd.probed) { Snd.probed = true; probeSfxFiles(); }
+      if (!Snd.probed) { Snd.probed = true; probeSfxFiles(); voiceProbe(); }
       musicUpdate();
     } catch (e) {}
   }
@@ -2756,6 +2757,7 @@
   }
   function setMuted(on) {
     Snd.muted = !!on;
+    if (Snd.muted && typeof voiceStop === 'function') voiceStop();
     try { localStorage.setItem(SOUND_KEY, Snd.muted ? 'off' : 'on'); } catch (e) {}
     if (Snd.master && Snd.ctx) Snd.master.gain.setTargetAtTime(Snd.muted ? 0 : 0.55, Snd.ctx.currentTime, 0.02);
     const b = document.getElementById('btn-sound');
@@ -3085,6 +3087,97 @@
   }
   document.addEventListener('visibilitychange', function () { Mus.hidden = document.hidden; musicUpdate(); });
   window.__mgmMusic = { state: Mus, update: musicUpdate, setOn: setMusicOn, wanted: musicWanted };
+
+  /* ---- Voices ----
+     Short cries for each girl in assets/voice/<girl>_<event>.mp3, where event is
+     attack, hurt, chain (a chain of 3 or more), special or win. Lines and voices are
+     listed in assets/voice/README.txt. VOICES on the pause menu turns them off (saved
+     in localStorage); SOUND or the M key silences them with everything else.
+     Only one voice plays at a time. A bigger moment (win, then special, then chain)
+     cuts in; an equal one waits for the current line to end if that is soon, and is
+     dropped otherwise. Each side also waits VOICE_GAP ms between its own small cries. */
+  const VOICE_KEY = 'mgm_voice';
+  const VOICE_GIRLS = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'];   // same order as CHARS
+  const VOICE_EVENTS = ['attack', 'hurt', 'chain', 'special', 'win'];
+  const VOICE_RANK = { attack: 1, hurt: 1, chain: 2, special: 3, win: 4 };
+  const VOICE_GAP = 1600;    // ms between one side's attack, hurt or chain cries
+  const VOICE_WAIT = 600;    // ms an equal cry may wait for the current one to finish
+  const VOICE_VOL = 1.0;     // files are levelled a little above the effects; this scales them all
+  const Voc = { on: true, gain: null, files: {}, cur: null, pend: null, last: {} };
+  try { Voc.on = localStorage.getItem(VOICE_KEY) !== 'off'; } catch (e) {}
+  function voiceProbe() {
+    if (!Snd.ctx) return;
+    Voc.gain = Snd.ctx.createGain();
+    Voc.gain.gain.value = Voc.on ? VOICE_VOL : 0;
+    Voc.gain.connect(Snd.master);
+    const isFile = location.protocol === 'file:';
+    VOICE_GIRLS.forEach(function (g) {
+      VOICE_EVENTS.forEach(function (ev) {
+        const key = g + '_' + ev, src = 'assets/voice/' + key + '.mp3';
+        if (!isFile && window.fetch) {
+          fetch(src).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+            .then(function (buf) { return new Promise(function (ok, bad) { Snd.ctx.decodeAudioData(buf, ok, bad); }); })
+            .then(function (ab) { Voc.files[key] = { buf: ab, dur: ab.duration }; })
+            .catch(function () {});
+        } else {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.addEventListener('canplaythrough', function () {
+            if (!Voc.files[key]) Voc.files[key] = { el: a, dur: isFinite(a.duration) ? a.duration : 1.6 };
+          }, { once: true });
+          a.src = src;
+        }
+      });
+    });
+  }
+  function voiceStop() {
+    clearTimeout(Voc.pend);
+    Voc.pend = null;
+    const c = Voc.cur;
+    Voc.cur = null;
+    if (c && c.stop) { try { c.stop(); } catch (e) {} }
+  }
+  function voice(who, ev) {
+    if (!Snd.ctx || Snd.muted || !Voc.on) return;
+    const key = VOICE_GIRLS[charIdOf(who)] + '_' + ev;
+    const f = Voc.files[key];
+    if (!f) return;
+    const now = performance.now(), rank = VOICE_RANK[ev] || 1;
+    const c = Voc.cur && now < Voc.cur.until ? Voc.cur : null;
+    if (rank < 3 && now - (Voc.last[who] || 0) < VOICE_GAP) return;
+    if (c && rank <= c.rank) {
+      // something as big is still talking: wait for it if it ends soon, else let it go
+      if (rank === c.rank && c.until - now < VOICE_WAIT && !Voc.pend) {
+        Voc.pend = setTimeout(function () { Voc.pend = null; if (!S.over || ev === 'win') voice(who, ev); }, c.until - now + 60);
+      }
+      return;
+    }
+    if (c) voiceStop();
+    Voc.last[who] = now;
+    try {
+      if (f.buf) {
+        const s = Snd.ctx.createBufferSource();
+        s.buffer = f.buf;
+        s.connect(Voc.gain || Snd.master);
+        s.start(Snd.ctx.currentTime + 0.01);
+        Voc.cur = { rank: rank, until: now + f.dur * 1000, stop: function () { s.stop(); } };
+      } else if (f.el) {
+        const a = f.el.cloneNode();
+        a.volume = 0.8;
+        a.play().catch(function () {});
+        Voc.cur = { rank: rank, until: now + f.dur * 1000, stop: function () { a.pause(); } };
+      }
+    } catch (e) {}
+  }
+  function setVoiceOn(on) {
+    Voc.on = !!on;
+    try { localStorage.setItem(VOICE_KEY, Voc.on ? 'on' : 'off'); } catch (e) {}
+    if (Voc.gain && Snd.ctx) Voc.gain.gain.setTargetAtTime(Voc.on ? VOICE_VOL : 0, Snd.ctx.currentTime, 0.02);
+    if (!Voc.on) voiceStop();
+    const b = document.getElementById('btn-voice');
+    if (b) b.textContent = Voc.on ? 'VOICES: ON' : 'VOICES: OFF';
+  }
+  window.__mgmVoice = { state: Voc, play: voice, stop: voiceStop, setOn: setVoiceOn };
 
   function reactHud(who) {
     const img = document.getElementById(who === 'cpu' ? 'h2img' : 'h1img');
@@ -3539,6 +3632,9 @@
       setTimeout(() => box.classList.remove('charge'), 200);
     }
     if (!special) sfx('attack');
+    if (special) voice(atk, 'special');
+    else if ((chain || 0) >= 3) voice(atk, 'chain');
+    else if (Math.random() < 0.7) voice(atk, 'attack');
     if (fromCpu) flashCpuAct((chain >= 2 ? 'CHAIN ' + chain + '  ' : '') + (special ? 'SPECIAL!' : 'ATTACK!'));
     const hit = { vic: vic, dmg: dmg, special: !!special };
     const finish = function () {
@@ -3555,7 +3651,10 @@
         hitBurst(hit.vic);
         setPose(hit.vic, 'HURT', 360);
         popWord(hit.vic, 'HIT!', 'hit');
-        if (hit.dmg >= 5 || hit.special || Math.random() < 0.5) speech(hit.vic, HURT_LINES[Math.floor(Math.random() * HURT_LINES.length)]);
+        if (hit.dmg >= 5 || hit.special || Math.random() < 0.5) {
+          speech(hit.vic, HURT_LINES[Math.floor(Math.random() * HURT_LINES.length)]);
+          voice(hit.vic, 'hurt');
+        }
         applyDamage(hit.vic, hit.dmg);
         if (hit.special) pulseShake(2.4);
         finish();
@@ -4009,6 +4108,7 @@ function flashCpuAct(label) {
     if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
+    setTimeout(function () { if (S.over) voice(won ? 'p1' : 'cpu', 'win'); }, 450);
     document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
     document.getElementById('ko-title').style.color = won ? '#39ff14' : varPink();
     document.getElementById('ko-sub').textContent = won ? 'Opponent topped out' : 'Stack reached the top';
@@ -5080,6 +5180,7 @@ function flashCpuAct(label) {
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     endTimeStop();
+    voiceStop();
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
 
     const trainDock = document.getElementById('train-dock');
@@ -5417,6 +5518,8 @@ function flashCpuAct(label) {
   setMuted(Snd.muted);
   document.getElementById('btn-music').onclick = () => setMusicOn(!Mus.on);
   setMusicOn(Mus.on);
+  document.getElementById('btn-voice').onclick = () => setVoiceOn(!Voc.on);
+  setVoiceOn(Voc.on);
   // menu sounds for every ordinary button (the battle buttons have their own)
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest ? e.target.closest('button') : null;
