@@ -4270,7 +4270,7 @@
      cuts in; an equal one waits for the current line to end if that is soon, and is
      dropped otherwise. Each side also waits VOICE_GAP ms between its own small cries. */
   const VOICE_KEY = 'mgm_voice';
-  const VOICE_GIRLS = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'];   // same order as CHARS
+  const VOICE_GIRLS = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade', 'frost'];   // same order as CHARS (Frost, the secret boss, last)
   const VOICE_EVENTS = ['attack', 'hurt', 'chain', 'special', 'win'];
   const VOICE_RANK = { attack: 1, hurt: 1, chain: 2, special: 3, win: 4 };
   const VOICE_GAP = 1600;    // ms between one side's attack, hurt or chain cries
@@ -4796,7 +4796,8 @@
     ['Moonbeam!', 'Ah, ow!', 'The moon is rising.', 'Lunar Halt!', 'Sweet dreams.'],
     ['Bloom!', 'Hey, my leaves!', 'Look at it grow!', 'Bloom Clear!', 'I win!'],
     ['Splash!', 'Whoa!', 'Go with the flow!', 'Tidal Wash!', 'All washed away!'],
-    ['From the dark.', 'Tch!', 'Deeper...', 'Umbra Veil.', 'Stay in the dark.']
+    ['From the dark.', 'Tch!', 'Deeper...', 'Umbra Veil.', 'Stay in the dark.'],
+    ['Snowball!', 'Eep! My fur!', 'Let it snow!', 'Blizzard!', 'Bundle up next time!']
   ];
   const MUSIC_NAMES = { menu: 'Main theme', battle: 'Battle', danger: 'Danger', victory: 'Victory', defeat: 'Defeat' };
   const stEl = document.getElementById('snd-test');
@@ -4833,7 +4834,7 @@
     h += '<div class="sec-h" style="padding:0 12px">MUSIC</div><div class="st-btns">' +
       slots.map(function (k) { return '<button type="button" class="pill-btn st-play' + (Mus.test === k ? ' on' : '') + '" data-st="m:' + k + '">▶ ' + MUSIC_NAMES[k] + '</button>'; }).join('') +
       '<button type="button" class="pill-btn st-play" data-st="m:">■ STOP</button></div>';
-    h += '<div class="sec-h" style="padding:0 12px">VOICES</div><div class="st-girls">' + CHARS.slice(0, ROSTER).map(function (ch, i) {
+    h += '<div class="sec-h" style="padding:0 12px">VOICES</div><div class="st-girls">' + CHARS.slice(0, csMet() ? ROSTER + 1 : ROSTER).map(function (ch, i) {
       return '<button type="button" class="st-play' + (i === stGirl ? ' on' : '') + '" data-st="g:' + i + '" style="--acc:' + ch.accent + '" aria-label="' + ch.name + '"><img src="' + ch.face + '" alt=""></button>';
     }).join('') + '</div><div class="st-btns">' + VOICE_EVENTS.map(function (ev, j) {
       return '<button type="button" class="pill-btn st-play" data-st="v:' + ev + '" style="text-transform:none">' + VOICE_LINES[stGirl][j] + '</button>';
@@ -7585,7 +7586,7 @@ function flashCpuAct(label) {
   const SCENE_KEY = 'mgm_story_seen';
   const SCENE_PARTS = ['pro', 's0', 's1', 's2', 's3', 's4', 's5', 'end', 'fi', 'fo'];
   const SCENE_CPS = 40;
-  const SCENE_WHO = VOICE_GIRLS.concat(['frost']);   // speaker names, same order as CHARS      // letters per second for the typing effect
+  const SCENE_WHO = VOICE_GIRLS.slice();   // speaker names, same order as CHARS      // letters per second for the typing effect
   const SC = { list: null, i: 0, typing: null, done: null, shown: 0, full: '', player: 0, rId: -1, rShadow: false, voice: null };
   let SEEN = {};
   try { SEEN = JSON.parse(localStorage.getItem(SCENE_KEY) || '{}') || {}; } catch (e) { SEEN = {}; }
