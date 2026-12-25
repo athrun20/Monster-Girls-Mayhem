@@ -2078,6 +2078,61 @@
     .mm-fx { display: none; }
     .mc-cycle .mc-bg.c1, .mc-cycle .mc-art img.c1 { opacity: 1 !important; }
   }
+  /* ===== Candy buttons, second pass: deeper gem faces, springy hover and press, livelier cat-blobs ===== */
+  .btn, .tab, .pill-btn {
+    background:
+      var(--deco),
+      radial-gradient(140% 85% at 50% -30%, rgba(255,255,255,0.74) 0 44%, rgba(255,255,255,0.14) 64%, rgba(255,255,255,0) 65%) padding-box,
+      radial-gradient(62% 46% at 50% 115%, rgba(255,255,255,0.42), rgba(255,255,255,0) 70%) padding-box,
+      repeating-linear-gradient(118deg, rgba(255,255,255,0.075) 0 2px, rgba(255,255,255,0) 2px 9px) padding-box,
+      radial-gradient(135% 125% at 50% 38%, rgba(0,0,0,0) 56%, rgba(0,0,0,0.24) 100%) padding-box,
+      linear-gradient(180deg, var(--c1), var(--c2) 52%, var(--c3)) padding-box,
+      var(--rim) border-box;
+    box-shadow: 0 0 0 2px #241003, 0 var(--base) 0 0 #241003, 0 calc(var(--base) + 5px) 16px rgba(0,0,0,0.5),
+      inset 0 0 0 1px rgba(255,236,170,0.4), inset 0 -4px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5);
+    transition: transform 0.3s cubic-bezier(.3,1.7,.45,1), scale 0.3s cubic-bezier(.3,1.7,.45,1), filter 0.15s, box-shadow 0.15s ease-out;
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled), .tab:hover:not(.on), .pill-btn:hover:not(:disabled) { --ty: -3px; scale: 1.035;
+      box-shadow: 0 0 0 2px #241003, 0 calc(var(--base) + 3px) 0 0 #241003, 0 calc(var(--base) + 10px) 20px rgba(0,0,0,0.5), 0 0 22px var(--glow),
+        inset 0 0 0 1px rgba(255,236,170,0.55), inset 0 -4px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.5); }
+    .btn:hover:not(:disabled)::before, .tab:hover::before, .pill-btn:hover:not(:disabled)::before { opacity: 1; animation: candyGlint 1.5s ease-out infinite; }
+  }
+  .btn:active:not(:disabled), .tab:active, .pill-btn:active:not(:disabled) { scale: 1.025 0.93; transition-duration: 0.05s; }
+  /* the main buttons shimmer now and then on their own */
+  .btn.studs::before, #btn-char-go::before { opacity: 1; animation: candyIdle 6s ease-in-out 1.5s infinite; }
+  @keyframes candyIdle { 0%, 78% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+
+  /* cat-blobs: taller art for their element accessory, three faces (calm and blinking, excited, squeezed) */
+  .btn[class*="peek-"]::after { width: 56px; height: 47px; bottom: calc(100% - 10px); }
+  #btn-up-ok { margin-top: 28px; }
+  .btn.small[class*="peek-"]::after { width: 44px; height: 37px; bottom: calc(100% - 8px); }
+  .peek-ember { --peek-down: url('assets/ui/btn_peek_ember_down.svg'); }
+  .peek-volt  { --peek-down: url('assets/ui/btn_peek_volt_down.svg'); }
+  .peek-ivy   { --peek-down: url('assets/ui/btn_peek_ivy_down.svg'); }
+  .peek-aqua  { --peek-down: url('assets/ui/btn_peek_aqua_down.svg'); }
+  .peek-shade { --peek-down: url('assets/ui/btn_peek_shade_down.svg'); }
+  .peek-luna  { --peek-down: url('assets/ui/btn_peek_luna_down.svg'); }
+  @media (hover: hover) {
+    .btn[class*="peek-"]:hover:not(:disabled)::after { background-image: var(--peek-hi); animation: peekHop 0.4s cubic-bezier(.3,1.6,.5,1), peekJiggle 1.1s ease-in-out 0.4s infinite; }
+  }
+  .btn[class*="peek-"]:focus-visible::after { background-image: var(--peek-hi); animation: peekHop 0.4s cubic-bezier(.3,1.6,.5,1), peekJiggle 1.1s ease-in-out 0.4s infinite; }
+  .btn[class*="peek-"]:active:not(:disabled)::after { background-image: var(--peek-down); animation: none; transform: skewX(calc(var(--skew) * -1)) translateY(5px) scale(1.08, 0.86); }
+  @keyframes peekJiggle { 0%, 100% { translate: 0 0; rotate: 0deg; } 25% { translate: 0 -2px; rotate: -4deg; } 75% { translate: 0 -2px; rotate: 4deg; } }
+
+  /* a burst of little sparkles where a button is pressed */
+  .tap-burst { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 9999; pointer-events: none; }
+  .tap-burst i {
+    position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; background: var(--bc, #fff6cf);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: tapBurst 0.55s cubic-bezier(.2,.8,.4,1) forwards;
+  }
+  @keyframes tapBurst { from { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; } to { transform: translate(var(--tx), var(--ty2)) scale(1.3) rotate(140deg); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tab, .pill-btn { transition: none; }
+    .btn.studs::before, #btn-char-go::before, .btn[class*="peek-"]::after { animation: none !important; }
+    .tap-burst { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -2494,7 +2549,7 @@
       <div class="up-art" id="up-art"></div>
       <div class="up-name" id="up-name"></div>
       <div class="up-use" id="up-use"></div>
-      <button class="btn el-gold small" type="button" id="btn-up-ok">NICE!</button>
+      <button class="btn el-gold small peek-volt" type="button" id="btn-up-ok">NICE!</button>
     </div>
   </div>
 
@@ -8699,6 +8754,26 @@ function flashCpuAct(label) {
   setMusicOn(Mus.on);
   document.getElementById('btn-voice').onclick = () => setVoiceOn(!Voc.on);
   setVoiceOn(Voc.on);
+  // a burst of little sparkles where a menu button or card is pressed, in that button's colour
+  (function () {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.addEventListener('pointerdown', function (e) {
+      const b = e.target && e.target.closest ? e.target.closest('.btn, .tab, .pill-btn, .mcard, .dcard') : null;
+      if (!b || b.disabled || b.classList.contains('locked')) return;
+      const col = getComputedStyle(b).getPropertyValue('--c1').trim() || '#fff6cf';
+      const box = document.createElement('div');
+      box.className = 'tap-burst';
+      box.style.left = e.clientX + 'px'; box.style.top = e.clientY + 'px';
+      let h = '';
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + Math.random() * 0.5, d = 26 + Math.random() * 22;
+        h += '<i style="--tx:' + (Math.cos(a) * d).toFixed(1) + 'px;--ty2:' + (Math.sin(a) * d).toFixed(1) + 'px;' + (i % 2 ? '' : '--bc:' + col + ';') + '"></i>';
+      }
+      box.innerHTML = h;
+      document.body.appendChild(box);
+      setTimeout(function () { box.remove(); }, 650);
+    }, true);
+  })();
   // menu sounds for every ordinary button (the battle buttons have their own)
   document.addEventListener('click', e => {
     const b = e.target && e.target.closest ? e.target.closest('button') : null;
