@@ -479,12 +479,51 @@
     display: grid; place-items: center;
   }
   .vs-gem span { transform: rotate(-45deg); font-size: 0.62rem; font-weight: 900; color: #ffe08a; text-shadow: 0 1px 0 #000; font-family: "Cinzel", Georgia, serif; }
+  /* Pause button: a gold-rimmed amethyst gem hanging under the right side of the title plate */
   #pause-fab {
-    position: absolute; top: -2px; right: -12px; z-index: 3;
-    width: 26px; height: 26px; border-radius: 50%; padding: 0;
-    border: 1.5px solid #e2b44c; background: radial-gradient(circle at 35% 30%, #5b2a96, #1a0a2c);
-    color: #ffe08a; font-size: 0.55rem; cursor: pointer;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    position: absolute; z-index: 4; top: calc(100% - 12px); right: 2%;
+    width: 46px; height: 54px; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    --pf: 28px;
+  }
+  #pause-fab::after { content: ''; position: absolute; inset: -4px; }   /* a little extra room for fingers */
+  #pause-fab .pf-gem {
+    width: var(--pf); height: var(--pf); margin-top: calc(var(--pf) * 0.21); flex: none;
+    transform: rotate(45deg); border-radius: 6px; border: 2.5px solid transparent;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(255,255,255,0.9) 0 5%, rgba(255,255,255,0) 12%) padding-box,
+      linear-gradient(135deg, #c9b0ff 0%, #8b4dff 35%, #4a17a0 70%, #24093f 100%) padding-box,
+      linear-gradient(135deg, #fff6cf, #f2cf78 22%, #c08a2c 48%, #6e430e 66%, #f2cf78 86%, #8a5a16) border-box;
+    box-shadow: 0 0 0 1.5px #1e0f03, 0 0 12px rgba(176,38,255,0.8), 0 3px 6px rgba(0,0,0,0.6);
+    display: grid; place-items: center; transition: transform 0.08s, filter 0.08s;
+  }
+  #pause-fab .pf-gem i {
+    display: block; transform: rotate(-45deg); box-sizing: border-box;
+    width: calc(var(--pf) * 0.4); height: calc(var(--pf) * 0.42);
+    border-left: calc(var(--pf) * 0.13) solid #ffe08a; border-right: calc(var(--pf) * 0.13) solid #ffe08a;
+    filter: drop-shadow(0 1px 0 #3a1600);
+  }
+  #pause-fab .pf-lbl {
+    margin-top: calc(var(--pf) * 0.24); font: 900 0.52rem/1 "Cinzel", Georgia, serif; letter-spacing: 0.12em;
+    color: #ffe08a; text-shadow: 0 1px 0 #3a1600, 0 0 4px #000, 0 0 6px #000; pointer-events: none;
+  }
+  #pause-fab:hover .pf-gem { filter: brightness(1.15); }
+  #pause-fab:active .pf-gem { transform: rotate(45deg) scale(0.9); filter: brightness(1.25); }
+  #pause-fab:focus-visible { outline: none; }
+  #pause-fab:focus-visible .pf-gem { box-shadow: 0 0 0 1.5px #1e0f03, 0 0 0 4px #ffe08a, 0 0 16px rgba(255,224,138,0.9); }
+  /* side by side layouts: the gem sits just under the plate's right corner, its label to the right */
+  @media (orientation: landscape) and (min-width: 560px) {
+    #pause-fab { flex-direction: row; align-items: center; gap: 4px; width: auto; height: 46px;
+      top: calc(100% - 30px); right: auto; left: calc(100% - 30px); padding-right: 4px; }
+    #pause-fab .pf-gem { margin: 0 4px 0 6px; }
+    #pause-fab .pf-lbl { margin: 0; }
+  }
+  /* phone on its side: no room for the label beside the HP bar, so just the gem */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #pause-fab { top: calc(100% - 24px); left: calc(100% - 28px); height: 44px; width: 44px; padding: 0; justify-content: center; }
+    #pause-fab .pf-gem { margin: 0; }
+    #pause-fab .pf-lbl { display: none; }
   }
 
   .sp-ring {
@@ -933,7 +972,8 @@
     .dbtn.rise { width: 70px; height: 70px; left: 17%; }
     .plate { padding: 7px 12px 8px; }
     .hp { height: 20px; } .hp > em { font-size: 0.85rem; }
-    #pause-fab { width: 32px; height: 32px; right: -18px; font-size: 0.7rem; }
+    #pause-fab { height: 58px; --pf: 36px; top: calc(100% - 40px); left: calc(100% - 40px); }
+    #pause-fab .pf-lbl { font-size: 0.64rem; }
   }
   /* Phone on its side: short screen */
   @media (orientation: landscape) and (max-height: 500px) {
@@ -1369,7 +1409,7 @@
     .fighter.aura::before, #unlock-pop .up-card, #unlock-pop .up-card::before, .new-tag, #score-pill.bump b, #confirm-ov .tut-card { animation: none !important; }
   }
 
-  /* Ember video clips: special cut-in + win screen (see EMBER_VIDEO in the script) */
+  /* Ember video clip: special cut-in (see EMBER_VIDEO in the script) */
   .ev-card { position: relative; aspect-ratio: 544 / 746; border-radius: 10px; padding: 3px;
     background: linear-gradient(160deg, #fff6cf, #f2cf78 18%, #c08a2c 42%, #6e430e 60%, #f2cf78 82%, #8a5a16);
     box-shadow: 0 0 0 2px #1e0f03, 0 0 26px rgba(255,59,59,0.75), 0 0 60px rgba(255,120,40,0.35), 0 14px 30px rgba(0,0,0,0.7); }
@@ -1387,17 +1427,7 @@
   @keyframes evInL { from { opacity: 0; transform: translateX(-40%) rotate(-6deg) scale(0.8); } to { opacity: 1; transform: none; } }
   @keyframes evInR { from { opacity: 0; transform: translateX(40%) rotate(6deg) scale(0.8); } to { opacity: 1; transform: none; } }
   @keyframes evOut { to { opacity: 0; transform: scale(0.92); } }
-  #ev-win { position: absolute; inset: 0; z-index: 35; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-    background: radial-gradient(ellipse at 50% 45%, rgba(90,20,40,0.55), rgba(8,3,16,0.86) 70%); cursor: pointer; }
-  #ev-win.on { display: flex; animation: evFade 0.25s ease-out both; }
-  #ev-win.out { animation: evOut 0.25s ease-in both; }
-  #ev-win .ev-card { height: min(74%, 118vw); max-width: 86%; animation: evPop 0.35s cubic-bezier(.2,1.4,.4,1) both; }
-  #ev-win .ev-name { font-size: clamp(0.8rem, 3vmin, 1.25rem); bottom: -16px; }
-  #ev-win .ev-skip { font-size: 0.72rem; letter-spacing: 0.2em; opacity: 0.7; color: #ecdcff; }
-  @keyframes evFade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes evPop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
-  @media (max-height: 520px) and (orientation: landscape) { #ev-win { gap: 16px; } #ev-win .ev-card { height: 76%; } }
-  @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out, #ev-win.on, #ev-win.out, #ev-win .ev-card { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out { animation: none !important; } }
   /* ===== Fighting-game screens: character select, versus splash, winner pose =====
      Colours come from each girl's accent, set from the script as --a1 / --a2 / --wacc. */
   @keyframes fgShake { 0%,100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 2px); } }
@@ -2060,7 +2090,7 @@
       </div>
       <div class="hud-mid">
         <div id="title-plate" role="img" aria-label="Monster Girls Mayhem: versus"><svg class="tp-art" viewBox="0 0 320 104" aria-hidden="true"><defs><linearGradient id="tp-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset="0.2" stop-color="#f6d77e"/><stop offset="0.45" stop-color="#c08a2c"/><stop offset="0.62" stop-color="#8a5a16"/><stop offset="0.8" stop-color="#f2cf78"/><stop offset="1" stop-color="#6e430e"/></linearGradient><radialGradient id="tp-plate" cx="0.5" cy="0.35" r="0.7"><stop offset="0" stop-color="#4a1c86"/><stop offset="0.55" stop-color="#24093f"/><stop offset="1" stop-color="#0d0418"/></radialGradient><linearGradient id="tp-mayhem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#efe3ff"/><stop offset="0.75" stop-color="#b892ff"/><stop offset="1" stop-color="#7a3ff0"/></linearGradient><radialGradient id="tp-vsg" cx="0.38" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#c9b0ff"/><stop offset="0.7" stop-color="#5b23b8"/><stop offset="1" stop-color="#1e0846"/></radialGradient><radialGradient id="tp-tglow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b026ff" stop-opacity="0.5"/><stop offset="1" stop-color="#b026ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="160" cy="50" rx="160" ry="52" fill="url(#tp-tglow)"/><path d="M34 4 L286 4 L300 14 L316 44 L300 74 L286 86 L190 86 L172 100 L148 100 L130 86 L34 86 L20 74 L4 44 L20 14 Z" fill="url(#tp-gold)" stroke="#1e0f03" stroke-width="2.4" stroke-linejoin="round"/><path d="M39 11 L281 11 L293 19 L306 44 L293 69 L281 79 L186 79 L168 92 L152 92 L134 79 L39 79 L27 69 L14 44 L27 19 Z" fill="url(#tp-plate)" stroke="#120624" stroke-width="1.6" stroke-linejoin="round"/><path d="M39 11 L281 11 L293 19 L306 44 L293 69 L281 79 L186 79 L168 92 L152 92 L134 79 L39 79 L27 69 L14 44 L27 19 Z" fill="none" stroke="#c9963a" stroke-opacity=".55" stroke-width="1" transform="translate(160 50) scale(.95 .9) translate(-160 -50)"/><path d="M18 30 C6 30 2 40 8 46 C2 50 6 60 18 58" fill="none" stroke="url(#tp-gold)" stroke-width="3" stroke-linecap="round"/><path d="M24 44 L31 37 L38 44 L31 51 Z" fill="url(#tp-vsg)" stroke="#1e0f03" stroke-width="1"/><g transform="translate(320 0) scale(-1 1)"><path d="M18 30 C6 30 2 40 8 46 C2 50 6 60 18 58" fill="none" stroke="url(#tp-gold)" stroke-width="3" stroke-linecap="round"/><path d="M24 44 L31 37 L38 44 L31 51 Z" fill="url(#tp-vsg)" stroke="#1e0f03" stroke-width="1"/></g><path d="M160 0 L170 8 L160 16 L150 8 Z" fill="url(#tp-gold)" stroke="#1e0f03" stroke-width="1.2"/><path d="M160 4 L165 8 L160 12 L155 8 Z" fill="url(#tp-vsg)"/><text x="160" y="30" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="15" letter-spacing="2.6" fill="#ecdcff" stroke="#2a0b4a" stroke-width=".6" textLength="150" lengthAdjust="spacingAndGlyphs">MONSTER GIRLS</text><text x="160" y="69" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="40" fill="#2a0b4a" stroke="#2a0b4a" stroke-width="5" stroke-linejoin="round" textLength="226" lengthAdjust="spacingAndGlyphs">MAYHEM</text><text x="160" y="69" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="40" fill="url(#tp-mayhem)" stroke="#fff" stroke-opacity=".35" stroke-width=".6" textLength="226" lengthAdjust="spacingAndGlyphs">MAYHEM</text><path d="M160 82 L184 104 L160 126 L136 104 Z" fill="url(#tp-gold)" stroke="#1e0f03" stroke-width="2" stroke-linejoin="round"/><path d="M160 88 L178 104 L160 120 L142 104 Z" fill="url(#tp-vsg)" stroke="#120624" stroke-width="1"/><path d="M160 88 L178 104 L160 104 Z" fill="#fff" opacity=".18"/><text x="160" y="109.5" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="14" fill="#ffe08a" stroke="#3a1600" stroke-width="2.4" paint-order="stroke" textLength="22" lengthAdjust="spacingAndGlyphs">VS</text></svg></div>
-        <button type="button" id="pause-fab" aria-label="Pause">❚❚</button>
+        <button type="button" id="pause-fab" aria-label="Pause"><span class="pf-gem"><i></i></span><span class="pf-lbl">PAUSE</span></button>
       </div>
       <div class="chip plate p2" id="h2chip" style="display:none;">
         <img id="h2img" src="" alt="" />
@@ -2530,7 +2560,7 @@
     if (name === 'mode') updateRecDot();
     if (name === 'diff') renderDiff();
     if (name === 'options') renderOptions();
-    if (name === 'results') EV.after(winPoseIn);
+    if (name === 'results') winPoseIn();
     musicUpdate();
     setTimeout(flushUnlocks, name === 'results' ? 1300 : 450);
   }
@@ -2821,15 +2851,18 @@
      Breaking a full row of garbage stops time for both boards (1.4 s, or 2.0 s for a double row).
      A big combo (4+) or a chain (x2+) stops your own clock: your board stops rising and garbage
      waiting for you holds still, while you can still move, swap and raise by hand. Longer combos and
-     chains stop it longer. One stop can be stretched by more combos and chain links, but never past
-     TS_CAP_MS in total, and after a combo stop runs out the next one waits TS_COOL_MS, so you can't
-     keep the clock frozen forever. The CPU's big combos and chains stop its own rising the same way. */
-  const TS_CAP_MS = 4000, TS_COOL_MS = 2000;
+     chains stop it longer: a combo of 4 / 5 / 6 / 7 / 8+ gives 1.2 / 1.6 / 2.0 / 2.4 / 2.8 s, a chain of
+     x2 / x3 / x4 / x5 / x6+ gives 1.5 / 2.1 / 2.7 / 3.3 / 3.9 s, and both at once add 0.3 s. One stop can
+     be stretched by more combos and chain links, but never past TS_CAP_MS in total, and after a combo
+     stop runs out the next one waits TS_COOL_MS, so you can't keep the clock frozen forever.
+     A new stop plays the cute "Stop!" voice (assets/sfx/stop.mp3, see voiceTimeStop).
+     The CPU's big combos and chains stop its own rising the same way, without the banner or voice. */
+  const TS_CAP_MS = 6000, TS_COOL_MS = 2000;
   function comboStopSec(count, step) {
-    const c = count >= 4 ? Math.min(2.0, 0.8 + 0.3 * (count - 4)) : 0;
-    const ch = step >= 2 ? Math.min(2.6, 1.0 + 0.4 * (step - 2)) : 0;
+    const c = count >= 4 ? Math.min(2.8, 1.2 + 0.4 * (count - 4)) : 0;
+    const ch = step >= 2 ? Math.min(3.9, 1.5 + 0.6 * (step - 2)) : 0;
     if (!c && !ch) return 0;
-    return Math.max(c, ch) + (c && ch ? 0.2 : 0);
+    return Math.max(c, ch) + (c && ch ? 0.3 : 0);
   }
   /* your stops are a little longer on easy and shorter on the harder levels */
   function comboStopMul() {
@@ -2877,6 +2910,7 @@
     }
     S.timeStopT = Math.max(S.timeStopT || 0, s * 1000);
     S.timeStopMax = S.timeStopT;
+    if (!running) voiceTimeStop();
     const el = document.getElementById('time-tag');
     if (el) {
       el.textContent = 'TIME STOP';
@@ -3818,7 +3852,7 @@
      Audio starts on the first tap or key press, as browsers require. */
   const SFX_NAMES = ['click', 'back', 'select', 'fight', 'pause', 'move', 'swap', 'blocked', 'match', 'match_big',
     'chain', 'mayhem', 'incoming', 'garb_land', 'garb_break', 'rise', 'attack', 'bolt', 'bolt_big', 'hit',
-    'sp_ready', 'special', 'danger', 'win', 'lose', 'garb_thud', 'garb_pop', 'counter'];
+    'sp_ready', 'special', 'danger', 'win', 'lose', 'garb_thud', 'garb_pop', 'counter', 'stop'];
   const SOUND_KEY = 'mgm_sound';
   const Snd = { ctx: null, master: null, muted: false, files: {}, probed: false, last: {}, noise: null };
   try { Snd.muted = localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) {}
@@ -4039,6 +4073,11 @@
       [1047, 1319, 1568].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'triangle', vol: 0.08 }); });
       [523, 784].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'square', vol: 0.04, lp: 2000 }); });
       noise(t + 0.38, 0.8, { filter: 'highpass', f: 7000, vol: 0.05 });
+    },
+    // the "Stop!" voice's stand-in when assets/sfx/stop.mp3 can't load: two bright blips stepping down
+    stop: function (t) {
+      tone(t, 1319, 0.09, { type: 'square', vol: 0.05, lp: 3500 });
+      tone(t + 0.1, 988, 0.16, { type: 'square', vol: 0.05, lp: 3000 });
     },
     lose: function (t) {
       [392, 370, 349].forEach(function (f, i) { tone(t + i * 0.28, f, 0.3, { type: 'sawtooth', vol: 0.07, lp: 1200 }); });
@@ -4325,6 +4364,32 @@
       }
     } catch (e) {}
   }
+  /* The cute "Stop!" when your clock stops (time stop banner). The file is listed in
+     assets/sfx/sounds.js as "stop" but plays as a voice: VOICES OFF silences it, it cuts off a
+     girl's small attack, hurt or chain cry, and those wait while it plays. */
+  function voiceTimeStop() {
+    if (!Snd.ctx || Snd.muted || !Voc.on) return;
+    const now = performance.now();
+    if (now - (Snd.last.stop || 0) < 1500) return;
+    Snd.last.stop = now;
+    if (Voc.cur && now < Voc.cur.until && Voc.cur.rank < 3) voiceStop();
+    const f = Snd.files.stop;
+    try {
+      if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
+      if (f && f.buf) {
+        const s = Snd.ctx.createBufferSource();
+        s.buffer = f.buf;
+        s.connect(Voc.gain || Snd.master);
+        s.start(Snd.ctx.currentTime + 0.01);
+        if (!Voc.cur || now >= Voc.cur.until) Voc.cur = { rank: 2, until: now + f.buf.duration * 1000, stop: function () { s.stop(); } };
+      } else if (f && f.el) {
+        const a = f.el.cloneNode();
+        a.volume = 0.8;
+        a.play().catch(function () {});
+        if (!Voc.cur || now >= Voc.cur.until) Voc.cur = { rank: 2, until: now + 1000, stop: function () { a.pause(); } };
+      } else if (SYNTH.stop) SYNTH.stop(Snd.ctx.currentTime + 0.005);
+    } catch (e) {}
+  }
   function setVoiceOn(on) {
     Voc.on = !!on;
     try { localStorage.setItem(VOICE_KEY, Voc.on ? 'on' : 'off'); } catch (e) {}
@@ -4333,7 +4398,7 @@
     const b = document.getElementById('btn-voice');
     if (b) b.textContent = Voc.on ? 'VOICES: ON' : 'VOICES: OFF';
   }
-  window.__mgmVoice = { state: Voc, play: voice, stop: voiceStop, setOn: setVoiceOn };
+  window.__mgmVoice = { state: Voc, play: voice, stop: voiceStop, setOn: setVoiceOn, timeStop: voiceTimeStop };
 
   /* ---- Score, records and unlocks ----
      Records are kept in localStorage under mgm_records and unlocks under mgm_unlocks.
@@ -4570,7 +4635,6 @@
   let popTimer = null;
   function flushUnlocks() {
     if (!unlockQueue.length || popEl.classList.contains('on')) return;
-    if (EV.busy()) return;   // Ember video: wait for the win clip
     if (/^(battle|count|vs|ko|scene)$/.test(S.screen)) return;
     const u = unlockQueue.shift();
     unlockArt(u, document.getElementById('up-art'));
@@ -5645,27 +5709,24 @@ function flashCpuAct(label) {
     screenFlash(col, true);
   }
 
-  /* ---- Ember video clips ------------------------------------------------------------
-     Ember's special plays a short framed cut-in beside her (the match keeps running), and
-     when she wins her win clip plays over the K.O./results screens (tap or any key skips).
-     The clips have no sound: the game's own sound effects, music and voice lines play over them.
-     Only Ember uses them; if a clip can't load or play, the game carries on as before.
-     To turn both off set EMBER_VIDEO.on = false. To remove them, delete this block, the
-     "Ember video clips" CSS block and the lines marked "Ember video" (and assets/video/). */
+  /* ---- Ember video clip --------------------------------------------------------------
+     Ember's special plays a short framed cut-in beside her (the match keeps running).
+     The clip has no sound: the game's own sound effects, music and voice lines play over it.
+     Only Ember uses it; if the clip can't load or play, the game carries on as before.
+     (Her win clip was taken out: it covered the winner pose on the results screen.)
+     To turn it off set EMBER_VIDEO.on = false. To remove it, delete this block, the
+     "Ember video clip" CSS block and the lines marked "Ember video" (and assets/video/). */
   const EMBER_VIDEO = {
     on: true,
     char: 0,                                    // Ember
     special: 'assets/video/ember_special.mp4',  // 2.9 s
-    victory: 'assets/video/ember_victory.mp4',  // 4.2 s
-    specialRate: 1.25,                          // plays the special in about 2.3 s
-    victoryRate: 1
+    specialRate: 1.25                           // plays the special in about 2.3 s
   };
   const EV = (function () {
     const app = document.getElementById('app');
     const battle = document.getElementById('s-battle');
     const vids = {}, bad = {};
     let cut = null, cutTimer = 0, cutOutTimer = 0, cutSide = 'left';
-    let win = null, winTimer = 0, winOutTimer = 0, winUp = false, afterWin = [];
     function wanted(id) { return EMBER_VIDEO.on && id === EMBER_VIDEO.char && S.mode !== 'tutorial'; }
     function vid(kind) {
       if (vids[kind]) return vids[kind];
@@ -5673,7 +5734,7 @@ function flashCpuAct(label) {
       v.muted = true; v.defaultMuted = true; v.playsInline = true;
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
       v.preload = 'auto';
-      v.addEventListener('error', function () { bad[kind] = true; if (kind === 'special') hideCut(true); else closeWin(true); });
+      v.addEventListener('error', function () { bad[kind] = true; hideCut(true); });
       v.src = EMBER_VIDEO[kind];
       vids[kind] = v;
       return v;
@@ -5684,7 +5745,7 @@ function flashCpuAct(label) {
       c.appendChild(vid(kind));
       const n = document.createElement('div');
       n.className = 'ev-name';
-      n.textContent = kind === 'special' ? (CHARS[EMBER_VIDEO.char].special || 'Special').toUpperCase() + '!' : (CHARS[EMBER_VIDEO.char].name || '').toUpperCase() + ' WINS!';
+      n.textContent = (CHARS[EMBER_VIDEO.char].special || 'Special').toUpperCase() + '!';
       c.appendChild(n);
       return c;
     }
@@ -5763,61 +5824,15 @@ function flashCpuAct(label) {
       if (on) { clearTimeout(cutTimer); try { v.pause(); } catch (e) {} }
       else { const p = v.play(); if (p && p.catch) p.catch(function () { hideCut(true); }); cutTimer = setTimeout(hideCut, 5000); }
     }
-    function closeWin(now) {
-      clearTimeout(winTimer);
-      if (!winUp) return;
-      winUp = false;
-      const done = function () {
-        if (win) win.className = '';
-        if (vids.victory) try { vids.victory.pause(); } catch (e) {}
-        const q = afterWin; afterWin = [];
-        q.forEach(function (fn) { try { fn(); } catch (e) {} });
-        setTimeout(flushUnlocks, 120);
-      };
-      if (now || !win || !win.classList.contains('on')) { done(); return; }
-      win.classList.add('out');
-      clearTimeout(winOutTimer);
-      winOutTimer = setTimeout(done, 260);
-    }
-    function victory(id) {
-      if (!wanted(id) || bad.victory) return false;
-      if (!win) {
-        win = document.createElement('div');
-        win.id = 'ev-win';
-        win.appendChild(card('victory'));
-        const s = document.createElement('div');
-        s.className = 'ev-skip';
-        s.textContent = 'TAP TO SKIP';
-        win.appendChild(s);
-        win.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); closeWin(); });
-        win.addEventListener('click', function (e) { e.stopPropagation(); });
-        vid('victory').addEventListener('ended', function () { closeWin(); });
-        app.appendChild(win);
-      }
-      winUp = true;
-      clearTimeout(winOutTimer);
-      win.className = '';
-      start('victory', EMBER_VIDEO.victoryRate, function (v) {
-        if (!winUp) { try { v.pause(); } catch (e) {} return; }
-        win.className = 'on';
-        winTimer = setTimeout(closeWin, ((v.duration || 4.2) / (v.playbackRate || 1)) * 1000 + 1500);
-      }, function () { closeWin(true); });
-      return true;
-    }
-    // a clip problem must never break the special or the win screen
+    // a clip problem must never break the special
     function safe(fn, undo) { return function () { try { return fn.apply(null, arguments); } catch (e) { try { undo(); } catch (e2) {} return false; } }; }
     return {
-      // load the clips when Ember is in the match so they start at once
-      prime: function (a, b) { if (wanted(a) || wanted(b)) { if (!bad.special) vid('special'); if (!bad.victory) vid('victory'); } },
+      // load the clip when Ember is in the match so it starts at once
+      prime: function (a, b) { if ((wanted(a) || wanted(b)) && !bad.special) vid('special'); },
       special: safe(special, function () { hideCut(true); }),
       pause: safe(pause, function () { hideCut(true); }),
-      victory: safe(victory, function () { closeWin(true); }),
-      // run fn now, or once the win clip has finished
-      after: function (fn) { if (winUp) afterWin.push(fn); else fn(); },
-      busy: function () { return winUp; },
-      leave: function (name) { if (name !== 'battle') hideCut(true); if (name !== 'ko' && name !== 'results') closeWin(true); },
-      key: function (e) { if (!winUp) return false; closeWin(); e.preventDefault(); return true; },
-      reset: function () { hideCut(true); closeWin(true); }
+      leave: function (name) { if (name !== 'battle') hideCut(true); },
+      reset: function () { hideCut(true); }
     };
   })();
 
@@ -6189,8 +6204,6 @@ function flashCpuAct(label) {
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     setTimeout(function () { if (S.over) voice(won ? 'p1' : 'cpu', 'win'); }, 450);
-    const evWinner = won ? (S.playerChar != null ? S.playerChar : S.p1) : (S.cpuChar != null ? S.cpuChar : S.p2);   // Ember video
-    setTimeout(function () { if (S.over && (S.screen === 'ko' || S.screen === 'results')) EV.victory(evWinner); }, 300);   // Ember video
     document.getElementById('ko-title').textContent = won ? 'YOU WIN!' : 'K.O.!';
     document.getElementById('ko-title').style.color = won ? '#39ff14' : varPink();
     document.getElementById('ko-sub').textContent = won ? 'Opponent topped out' : 'Stack reached the top';
@@ -6232,8 +6245,8 @@ function flashCpuAct(label) {
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY';
       }
-      if (S.mode === 'story' && won && S.frost) EV.after(function () { storyFrostOutro(function () { show('results'); }); });   // Ember video: scene waits for the clip
-      else if (S.mode === 'story' && won && S.storyStage >= 5) EV.after(function () { storyEnding(function () { show('results'); }); });
+      if (S.mode === 'story' && won && S.frost) storyFrostOutro(function () { show('results'); });
+      else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(function () { show('results'); });
       else show('results');
     }, 1400);
   }
@@ -8474,7 +8487,6 @@ function flashCpuAct(label) {
   }
 
   window.addEventListener('keydown', e => {
-    if (EV.key(e)) return;   // Ember video: any key skips the win clip
     if (S.screen === 'scene') { sceneKey(e); return; }
     if (S.screen === 'vs') { e.preventDefault(); vsDone(); return; }
     if (menuKey(e)) return;
