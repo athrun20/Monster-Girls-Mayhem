@@ -2508,14 +2508,64 @@
     if (gem < 0 || gem >= n || gem >= 100) gem = (r + c) % n;
     return gem;
   }
-  function startTimeStop(sec) {
-    const s = Math.max(0.6, sec || 2);
+  /* ---- Time stop ----
+     Breaking a full row of garbage stops time for both boards (1.4 s, or 2.0 s for a double row).
+     A big combo (4+) or a chain (x2+) stops your own clock: your board stops rising and garbage
+     waiting for you holds still, while you can still move, swap and raise by hand. Longer combos and
+     chains stop it longer. One stop can be stretched by more combos and chain links, but never past
+     TS_CAP_MS in total, and after a combo stop runs out the next one waits TS_COOL_MS, so you can't
+     keep the clock frozen forever. The CPU's big combos and chains stop its own rising the same way. */
+  const TS_CAP_MS = 4000, TS_COOL_MS = 2000;
+  function comboStopSec(count, step) {
+    const c = count >= 4 ? Math.min(2.0, 0.8 + 0.3 * (count - 4)) : 0;
+    const ch = step >= 2 ? Math.min(2.6, 1.0 + 0.4 * (step - 2)) : 0;
+    if (!c && !ch) return 0;
+    return Math.max(c, ch) + (c && ch ? 0.2 : 0);
+  }
+  /* your stops are a little longer on easy and shorter on the harder levels */
+  function comboStopMul() {
+    return S.diff === 'easy' ? 1.15 : S.diff === 'hard' ? 0.9 : S.diff === 'mayhem' ? 0.8 : 1;
+  }
+  function comboTimeStop(count, step) {
+    if (S.mode === 'tutorial') return false;
+    const sec = comboStopSec(count, step);
+    return sec ? startTimeStop(sec * comboStopMul(), true) : false;
+  }
+  function cpuComboTimeStop(count, step) {
+    const sec = comboStopSec(count, step);
+    if (!sec) return false;
+    const running = (S.cpuTsT || 0) > 0;
+    if (!running && (S.cpuTsCool || 0) > 0) return false;
+    if (!running) S.cpuTsElapsed = 0;
+    const ms = Math.min(sec * 1000, TS_CAP_MS - (S.cpuTsElapsed || 0));
+    if (ms <= (S.cpuTsT || 0)) return false;
+    S.cpuTsT = ms;
+    return true;
+  }
+  function tickCpuTimeStop(dt) {
+    if ((S.cpuTsT || 0) > 0) {
+      S.cpuTsT -= dt;
+      S.cpuTsElapsed = (S.cpuTsElapsed || 0) + dt;
+      if (S.cpuTsT <= 0) { S.cpuTsT = 0; S.cpuTsCool = TS_COOL_MS; }
+    } else if ((S.cpuTsCool || 0) > 0) S.cpuTsCool -= dt;
+  }
+  function startTimeStop(sec, selfOnly) {
+    let s = Math.max(0.6, sec || 2);
+    const running = (S.timeStopT || 0) > 0;
+    if (selfOnly) {
+      if (!running && (S.tsCool || 0) > 0) return false;
+      if (!running) S.tsElapsed = 0;
+      s = Math.min(s, (TS_CAP_MS - (S.tsElapsed || 0)) / 1000);
+      if (s * 1000 <= (S.timeStopT || 0)) return false;
+    } else if (!running) S.tsElapsed = 0;
     const ticks = s * 62.5;
     S.freeze = Math.max(S.freeze || 0, ticks);
-    S.stop = Math.max(S.stop || 0, ticks);
-    S.cpuStop = Math.max(S.cpuStop || 0, ticks);
-    S.cpuFreeze = Math.max(S.cpuFreeze || 0, ticks);
-    S.garbRecover = Math.max(S.garbRecover || 0, ticks);
+    if (!selfOnly) {
+      S.stop = Math.max(S.stop || 0, ticks);
+      S.cpuStop = Math.max(S.cpuStop || 0, ticks);
+      S.cpuFreeze = Math.max(S.cpuFreeze || 0, ticks);
+      S.garbRecover = Math.max(S.garbRecover || 0, ticks);
+    }
     S.timeStopT = Math.max(S.timeStopT || 0, s * 1000);
     S.timeStopMax = S.timeStopT;
     const el = document.getElementById('time-tag');
@@ -2526,28 +2576,33 @@
     const ico = document.getElementById('time-ico');
     if (ico) ico.classList.add('on');
     setTimeArc(1);
+    return true;
   }
   function setTimeArc(frac) {
     const arc = document.getElementById('time-arc');
     if (arc) arc.style.strokeDashoffset = String(100 * (1 - Math.max(0, Math.min(1, frac))));
   }
-  function endTimeStop() {
+  function endTimeStop(reset) {
+    if ((S.timeStopT || 0) > 0 && !reset) S.tsCool = TS_COOL_MS;
     S.timeStopT = 0;
+    if (reset) { S.tsCool = 0; S.tsElapsed = 0; S.cpuTsT = 0; S.cpuTsCool = 0; S.cpuTsElapsed = 0; }
     const el = document.getElementById('time-tag');
     if (el) el.classList.remove('on');
     const ico = document.getElementById('time-ico');
     if (ico) ico.classList.remove('on');
   }
   function tickTimeStop(dt) {
+    if ((S.timeStopT || 0) <= 0 && (S.tsCool || 0) > 0) S.tsCool -= dt;
     if ((S.timeStopT || 0) > 0) {
       S.timeStopT -= dt;
+      S.tsElapsed = (S.tsElapsed || 0) + dt;
       const el = document.getElementById('time-tag');
       if (el) {
         const left = Math.max(0, S.timeStopT / 1000);
         el.textContent = left > 0.05 ? ('TIME STOP  ' + left.toFixed(1)) : 'TIME STOP';
       }
       setTimeArc(S.timeStopT / (S.timeStopMax || 1));
-      if (S.timeStopT <= 0) endTimeStop();
+      if (S.timeStopT <= 0) { S.timeStopT = 1; endTimeStop(); }
     }
   }
   /* ---- Breaking garbage ----
@@ -3406,6 +3461,7 @@
       setSpUi('p1', S.sp);
       updateSpecial();
       if (S.chain >= 2) showChain(S.chain);
+      comboTimeStop(count, S.chain);
       const breaking = S.garbBreak && S.garbBreak.length;
       S.stop = Math.max(S.stop, 3);
       if (count >= 4 && S.chain === 1) {
@@ -3430,6 +3486,7 @@
       S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
       setSpUi('cpu', S.cpuSp);
       S.cpuStop = Math.max(S.cpuStop, 8);
+      cpuComboTimeStop(count, S.cpuChain);
       const pieces = comboPieces(count);
       if (pieces.length) sendGarbage(true, pieces);
       if (S.cpuChain >= 2 || count >= 4) {
@@ -6860,7 +6917,8 @@ function flashCpuAct(label) {
       if (S.cpu && S.mode !== 'tutorial') {
         if (S.cpuFreeze > 0) S.cpuFreeze -= dt / 16;
         if (S.cpuStop > 0) S.cpuStop -= dt / 16;
-        if (S.cpuFreeze <= 0 && S.cpuStop <= 0) {
+        tickCpuTimeStop(dt);
+        if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0)) {
           if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
           else {
             S.cpuRising = (S.cpuRising || 0) + currentRise() * (dt / 16);
@@ -6926,7 +6984,7 @@ function flashCpuAct(label) {
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
-    endTimeStop();
+    endTimeStop(true);
     voiceStop();
     EV.reset();   // Ember video
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
@@ -7559,7 +7617,7 @@ function flashCpuAct(label) {
     S.stop = 0; S.freeze = 0; S.chain = 0;
     S.garbXform = []; S.garbNext = []; S.garbBreak = []; S.garbHits = {}; S.garbMax = {}; S.garbFx = [];
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null;
-    endTimeStop();
+    endTimeStop(true);
     if (L.cell) S.cur = { c: L.cell.c, r: L.cell.r };
     else S.cur = { c: 2, r: ROWS - 2 };
     S.curDraw = null;
@@ -8021,6 +8079,7 @@ function flashCpuAct(label) {
     scoreSwap: scoreSwap,
     raise: function () { return commitRise('manual'); },
     getTut: function () { return TUT; },
+    ts: { sec: comboStopSec, mul: comboStopMul, combo: comboTimeStop, cpu: cpuComboTimeStop },
     fx: {
       chain: function (n) { showChain(n || 3); },
       combo: function (chain, n) {
