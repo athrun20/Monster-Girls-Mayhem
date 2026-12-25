@@ -33,7 +33,7 @@
     #app { max-width: min(1280px, 100%); }
   }
   @media (orientation: landscape) and (min-width: 560px) {
-    #app:has(#s-battle.on) { max-width: min(1280px, 100%); }
+    #app:has(#s-battle.on), #app:has(#s-mode.on), #app:has(#s-diff.on) { max-width: min(1280px, 100%); }
   }
 
   .screen {
@@ -203,61 +203,6 @@
     font-size: 1.1rem;
   }
 
-  /* MODE — full-bleed group art, cards under */
-  /* the whole group picture always shows (contain); a blurred copy fills the space around it */
-  #s-mode { padding: 0; overflow: hidden; background: #0a0614; }
-  #s-mode::before, #s-diff::before {
-    content: ''; position: absolute; inset: 0; z-index: 0;
-    background: url('assets/mode.jpg') center / cover no-repeat;
-    filter: blur(18px) brightness(0.42) saturate(1.25);
-    transform: scale(1.15);
-    pointer-events: none;
-  }
-  #s-mode > *, #s-diff > * { position: relative; z-index: 1; }
-  #s-mode .hero {
-    flex: 1; min-height: 0;
-    background: url('assets/mode.jpg') center / contain no-repeat transparent;
-  }
-  #s-mode .panel {
-    flex-shrink: 0; padding: 10px 12px 14px;
-    background: transparent;
-  }
-  .modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 420px; margin: 0 auto; }
-  .modes .btn {
-    max-width: none; margin: 0;
-    min-height: 52px; padding: 8px 10px;
-    font-size: 0.8rem; letter-spacing: 1px;
-    text-align: left;
-    display: flex; flex-direction: column; justify-content: center; gap: 2px;
-  }
-  .modes .btn span { font-size: 0.6rem; font-weight: 600; opacity: 0.8; letter-spacing: 0; }
-  .modes .btn.wide { grid-column: auto; }
-
-  /* DIFF — full-bleed art, controls under faces */
-  #s-diff {
-    padding: 0;
-    justify-content: flex-end;
-    background: url('assets/diff.png') center top / cover no-repeat #0a0614;
-  }
-  #s-diff h1 { display: none; }
-  #s-diff { overflow: hidden; }
-  #s-diff::before { display: none; background-image: url('assets/diff.png'); }
-  #s-diff .hero { display: none; background: url('assets/diff.png') center / contain no-repeat transparent; }
-  #s-diff .diff-bar {
-    width: 100%;
-    padding: 16px 12px 20px;
-    background: transparent;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-  }
-  .diffs { display: flex; gap: 8px; width: 100%; max-width: 340px; }
-  .diffs .btn {
-    flex: 1; margin: 0; max-width: none; font-size: 0.72rem;
-    min-height: 58px; padding: 8px 6px;
-    display: flex; flex-direction: column; gap: 2px;
-  }
-  .diffs .btn span { font-size: 0.56rem; font-weight: 600; opacity: 0.8; }
-
-
   /* Phone: pin action bars so Chrome/Grok chrome cannot eat TAP / SELECT / SWAP */
   @media (max-width: 700px) {
     html, body, #app {
@@ -276,55 +221,6 @@
       min-height: 48px;
       margin-bottom: 0;
     }
-    #s-mode .panel {
-      padding: 8px 10px max(10px, env(safe-area-inset-bottom, 0px));
-    }
-  }
-
-  /* Upright phones: the mode and difficulty pictures are wide, so show them whole
-     across the screen instead of cropping to the middle, and stack big buttons under them */
-  @media (orientation: portrait) and (max-width: 700px) {
-    #s-mode, #s-diff {
-      justify-content: center; gap: 12px;
-      padding: max(10px, env(safe-area-inset-top, 0px)) 0 max(12px, env(safe-area-inset-bottom, 0px));
-    }
-    #s-mode .hero, #s-diff .hero {
-      display: block; flex: 0 1 auto; width: 100%;
-      min-height: 120px;
-      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-      mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
-    }
-    #s-mode .hero { aspect-ratio: 1792 / 1008; max-height: 44svh; }
-    #s-diff .hero { aspect-ratio: 1536 / 1024; max-height: 48svh; }
-    #s-diff { background: #0a0614; }
-    #s-diff::before { display: block; }
-    #s-mode .panel { padding: 0 14px; flex-shrink: 0; }
-    .modes { grid-template-columns: 1fr; gap: 10px; max-width: 360px; }
-    .modes .btn { min-height: 62px; padding: 10px 16px; font-size: 1.05rem; letter-spacing: 2px; }
-    .modes .btn span { font-size: 0.74rem; }
-    #btn-mode-back { margin-top: 12px; }
-    #s-diff .diff-bar { padding: 0 14px; gap: 12px; }
-    .diffs { max-width: 360px; }
-    .diffs .btn { min-height: 66px; font-size: 0.92rem; }
-    .diffs .btn span { font-size: 0.66rem; }
-    #btn-diff-next, #btn-diff-back { margin: 0 auto; }
-  }
-  /* Phones on their side: picture on the left at full height, buttons stacked on the right */
-  @media (orientation: landscape) and (max-height: 520px) {
-    #s-mode { flex-direction: row; align-items: stretch;
-      padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px)); gap: 10px; }
-    #s-mode .hero { flex: 1 1 auto; }
-    #s-mode .panel { width: clamp(190px, 30vw, 260px); padding: 0; display: flex; flex-direction: column; justify-content: center; }
-    .modes { grid-template-columns: 1fr; gap: 8px; }
-    .modes .btn { min-height: 54px; font-size: 0.9rem; }
-    .modes .btn span { font-size: 0.66rem; }
-    #btn-mode-back { margin: 10px auto 0; }
-  }
-  /* very short upright screens */
-  @media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) {
-    .modes .btn { min-height: 50px; padding: 6px 14px; }
-    .diffs .btn { min-height: 54px; }
-    #s-mode, #s-diff { gap: 8px; }
   }
 
   /* VS / COUNT */
@@ -1096,7 +992,6 @@
     .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on { animation: none !important; }
   }
   /* ===== TUTORIAL — Ember's hint bubble, a ring on the target, and the first-launch offer ===== */
-  .modes .btn.tut-btn { grid-column: 1 / -1; min-height: 42px; flex-direction: row; align-items: baseline; gap: 10px; }
   #tut { position: absolute; z-index: 15; left: 0; top: 0; width: 300px; display: none; pointer-events: auto; }
   #tut.on { display: block; }
   #tut .tut-box {
@@ -1149,11 +1044,7 @@
   #tut-offer h3 { margin: 8px 0 4px; color: var(--yellow); letter-spacing: 1px; font-size: 1.05rem; }
   #tut-offer p { margin: 0 0 8px; font-size: 0.92rem; line-height: 1.35; opacity: 0.92; }
   #tut-offer .btn { margin: 6px auto; min-height: 46px; padding: 10px; }
-  @media (orientation: portrait) and (max-width: 700px) {
-    .modes .btn.tut-btn { min-height: 46px; padding: 6px 16px; font-size: 0.95rem; }
-  }
   @media (orientation: landscape) and (max-height: 520px) {
-    .modes .btn.tut-btn { min-height: 40px; font-size: 0.85rem; }
     #tut .tut-face { width: 42px; height: 42px; }
     #tut p { font-size: 0.84rem; margin: 2px 0 4px; }
     #tut .tut-box { padding: 8px 10px 8px 8px; }
@@ -1166,18 +1057,8 @@
   .mode-foot .btn.small { margin: 0; flex: 1; max-width: 140px; min-height: 42px; font-size: 0.78rem; padding: 8px 6px; position: relative; }
   .mode-foot .dot { position: absolute; top: 4px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 8px #ffd23c; }
   .mode-foot .dot[hidden] { display: none; }
-  @media (orientation: portrait) and (max-width: 700px) { #btn-mode-back { margin-top: 0; } .mode-foot { margin-top: 12px; } }
-  @media (orientation: landscape) and (max-height: 520px) { #btn-mode-back { margin: 0; } .mode-foot { margin-top: 8px; gap: 6px; } .mode-foot .btn.small { min-height: 38px; font-size: 0.7rem; padding: 6px 2px; } }
-
-  .diffs .btn { position: relative; }
   .diff-hint { min-height: 1.1em; font-size: 0.78rem; color: #ffe9a8; text-align: center; text-shadow: 0 1px 3px #000; max-width: 340px; }
   .diff-hint:empty { display: none; }
-  @media (orientation: portrait) and (max-width: 700px) {
-    .diffs { display: grid; grid-template-columns: 1fr 1fr; }
-    .diffs .btn { min-height: 56px; }
-  }
-  @media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) { .diffs .btn { min-height: 46px; } }
-
   .aura-chip {
     position: absolute; right: 6px; top: 6px; z-index: 3; max-width: 62%;
     padding: 6px 10px; border-radius: 999px; font: 800 0.68rem/1.15 system-ui, sans-serif; letter-spacing: 0.5px;
@@ -1887,21 +1768,6 @@
   @keyframes peekBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
   @keyframes peekHop { 0% { translate: 0 0; } 45% { translate: 0 -7px; } 100% { translate: 0 0; } }
 
-  /* mode + difficulty cards: rounded tiles, every one colourful */
-  .modes .btn, .diffs .btn { border-radius: 14px; }
-  .modes .btn { letter-spacing: 1.5px; }
-  .diffs .btn { --rimw: 2.5px; --base: 4px; text-align: center; justify-content: center; align-items: center; }
-  .diffs .btn.ico { --deco: var(--icon) center 6px / 24px no-repeat padding-box; padding: 32px 4px 6px !important; }
-  /* the picked difficulty glows; the others step back */
-  .diffs .btn.secondary { filter: saturate(0.55) brightness(0.78); }
-  .diffs .btn:not(.secondary) { --ty: -3px; box-shadow: 0 0 0 2px #241003, 0 7px 0 0 #241003, 0 0 0 5px rgba(255,230,120,0.9), 0 0 22px var(--glow),
-    inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45); }
-  .diffs .btn:not(.secondary)::after { content: ''; position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; z-index: 2;
-    background: url('assets/ui/btn_stud.svg') center / contain no-repeat; pointer-events: none; }
-  .diffs .btn.locked { filter: grayscale(0.9) brightness(0.62); }
-  .diffs .btn.locked::after { content: '🔒'; position: absolute; top: 3px; right: 5px; font-size: 0.7rem; background: none; width: auto; height: auto; }
-  @media (hover: hover) { .diffs .btn.secondary:hover:not(.locked) { filter: saturate(0.85) brightness(0.95); } }
-
   /* small buttons (BACK, RECORDS, OPTIONS ...) */
   .btn.small { --rimw: 2.5px; --base: 4px; border-radius: 13px; letter-spacing: 1px; }
   /* tabs and option pills share the look, a little slimmer */
@@ -1915,14 +1781,302 @@
   #btn-diff-next { margin-top: 14px; }
   #pause-ov #btn-resume { margin-top: 18px; }
   .wp-btns { margin-top: 12px; }
-  @media (min-width: 800px) and (min-height: 600px) {
-    .modes, .mode-foot { max-width: 600px; }
-    .modes .btn { font-size: 0.95rem; min-height: 64px; }
-    .modes .btn span { font-size: 0.7rem; }
-  }
   @media (prefers-reduced-motion: reduce) {
     .btn, .tab, .pill-btn { transition: none; }
     .btn::before, .tab::before, .pill-btn::before, .btn[class*="peek-"]::after { animation: none !important; }
+  }
+  /* ===== MODE + DIFFICULTY screens: stage backdrops, drifting sparks, illustrated gold-rimmed cards ===== */
+  #s-mode, #s-diff {
+    padding: max(10px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+    align-items: center; justify-content: center; gap: clamp(6px, 1.6vh, 14px);
+    overflow: hidden; background: #0a0614;
+    --fx: #ffd86b; --fxs: 1;
+  }
+  #s-mode > .mm-head, #s-mode > .mm-cards, #s-mode > .mode-foot,
+  #s-diff > .mm-head, #s-diff > .diffs, #s-diff > .diff-hint, #s-diff > .dd-foot { position: relative; z-index: 1; }
+  .mm-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .mm-bgl {
+    position: absolute; inset: -5%; opacity: 0;
+    background: var(--img) center / cover no-repeat;
+    filter: brightness(0.5) saturate(1.2);
+    transition: opacity 0.55s ease;
+    animation: mmDrift 26s ease-in-out infinite alternate;
+  }
+  .mm-bgl.base { --img: url('assets/mode.jpg'); opacity: 1; filter: brightness(0.46) saturate(1.2); }
+  .mm-bg::before {   /* slow light rays */
+    content: ''; position: absolute; left: 50%; top: 38%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; z-index: 1;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 214, 110, 0.07) 0deg 6deg, rgba(0,0,0,0) 6deg 20deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,0.5) 20%, transparent 46%);
+    mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,0.5) 20%, transparent 46%);
+    animation: mmSpin 90s linear infinite;
+  }
+  .mm-bg::after {
+    content: ''; position: absolute; inset: 0; z-index: 2;
+    background: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(10,4,24,0) 35%, rgba(10,4,24,0.82) 100%),
+      linear-gradient(180deg, rgba(14,5,30,0.55), rgba(14,5,30,0) 28%, rgba(14,5,30,0) 62%, rgba(10,4,22,0.92));
+  }
+  #s-mode[data-focus="story"] .mm-bgl[data-k="story"], #s-mode[data-focus="vscpu"] .mm-bgl[data-k="vscpu"],
+  #s-mode[data-focus="training"] .mm-bgl[data-k="training"], #s-mode[data-focus="tutorial"] .mm-bgl[data-k="tutorial"],
+  #s-diff[data-level="easy"] .mm-bgl[data-k="easy"], #s-diff[data-level="normal"] .mm-bgl[data-k="normal"],
+  #s-diff[data-level="hard"] .mm-bgl[data-k="hard"], #s-diff[data-level="mayhem"] .mm-bgl[data-k="mayhem"] { opacity: 1; }
+  #s-mode[data-focus="story"] { --fx: #ff9a4a; } #s-mode[data-focus="vscpu"] { --fx: #ffe14a; }
+  #s-mode[data-focus="training"] { --fx: #9dff7a; } #s-mode[data-focus="tutorial"] { --fx: #8fe3ff; }
+  @keyframes mmDrift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
+  @keyframes mmSpin { to { transform: rotate(360deg); } }
+
+  /* sparks drifting up from the bottom */
+  .mm-fx { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .mm-fx i {
+    position: absolute; left: var(--x); bottom: -24px; width: var(--s); height: var(--s); border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 18%, var(--fx) 42%, rgba(0,0,0,0) 70%);
+    opacity: 0; animation: mmRise calc(var(--t) * var(--fxs)) linear var(--d) infinite;
+    transition: background 0.4s;
+  }
+  @keyframes mmRise {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    12% { opacity: 0.95; }
+    70% { opacity: 0.7; }
+    100% { transform: translate(var(--dx), -108vh) scale(1.15); opacity: 0; }
+  }
+
+  /* heading: the logo and a purple-and-gold ribbon */
+  .mm-head { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; z-index: 2 !important; }
+  .mm-logo { display: block; height: clamp(64px, 17vh, 150px); width: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); animation: mmFloat 4.4s ease-in-out infinite; }
+  @keyframes mmFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .mm-ribbon {
+    position: relative; isolation: isolate; margin: -4px 0 0; padding: 7px 38px 8px;
+    font: 900 min(clamp(0.82rem, 2.3vh, 1.15rem), 4.3vw)/1.1 Cinzel, Georgia, serif; letter-spacing: min(4px, 0.7vw); color: #ffe9a8; white-space: nowrap;
+    text-shadow: 0 2px 0 #2a0a00, 0 0 10px rgba(255, 200, 90, 0.45);
+    background: linear-gradient(180deg, #fff6cf, #f6d77e 22%, #c08a2c 48%, #8a5a16 64%, #f2cf78 84%, #6e430e);
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.55));
+  }
+  .mm-ribbon::before {
+    content: ''; position: absolute; inset: 2.5px; z-index: -1;
+    background: radial-gradient(120% 140% at 50% 0%, #6a2cb0, #34105e 55%, #170532);
+    clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+  }
+  .mm-ribbon::after {   /* small gems at the ribbon's points */
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: url('assets/ui/btn_stud.svg') left 9px center / 11px no-repeat, url('assets/ui/btn_stud.svg') right 9px center / 11px no-repeat;
+  }
+  .dd-mode { margin-top: 6px; font: 800 0.7rem/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 3px; color: #ffe9a8; text-shadow: 0 1px 3px #000; opacity: 0.9; }
+
+  /* element colours for the cards */
+  .mcard, .dcard {
+    --c1: #ff9ae0; --c2: #f02aa0; --c3: #8a12c8; --ink: #4a0838; --glow: rgba(255,79,192,0.6); --tint: rgba(120,20,90,0.55);
+    --rim: linear-gradient(180deg, #fff6cf, #f6d77e 20%, #c08a2c 45%, #8a5a16 62%, #f2cf78 82%, #6e430e);
+  }
+  .mcard.el-flame, .dcard.el-flame       { --c1: #ffe08a; --c2: #ff6a2b; --c3: #b3170e; --ink: #5a0c02; --glow: rgba(255,120,40,0.7);  --tint: rgba(150,30,8,0.62); }
+  .mcard.el-electric, .dcard.el-electric { --c1: #fff7a8; --c2: #ffbf1a; --c3: #c56500; --ink: #5a2600; --glow: rgba(255,210,40,0.7);  --tint: rgba(130,70,0,0.6); }
+  .mcard.el-nature, .dcard.el-nature     { --c1: #c4ff98; --c2: #3cc94e; --c3: #0f6a28; --ink: #073614; --glow: rgba(80,220,90,0.65);  --tint: rgba(10,90,36,0.6); }
+  .mcard.el-water, .dcard.el-water       { --c1: #a8f2ff; --c2: #2aa2ff; --c3: #0b48b0; --ink: #062a66; --glow: rgba(60,170,255,0.7);  --tint: rgba(8,60,150,0.6); }
+  .mcard.el-shadow, .dcard.el-shadow     { --c1: #d29cff; --c2: #7330d8; --c3: #250850; --ink: #15032e; --glow: rgba(190,80,255,0.7);  --tint: rgba(60,12,110,0.62); }
+  .dcard.dc-mayhem { --c1: #ffb0c4; --c2: #e0163f; --c3: #3a0214; --ink: #2a0010; --glow: rgba(255,30,70,0.8); --tint: rgba(110,0,36,0.6); }
+
+  /* shared card frame */
+  .mcard, .dcard {
+    position: relative; isolation: isolate; container-type: size;
+    width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0;
+    border: 3px solid transparent; border-radius: 18px; cursor: pointer;
+    background: linear-gradient(#170828, #170828) padding-box, var(--rim) border-box;
+    box-shadow: 0 0 0 2px #241003, 0 10px 22px rgba(0,0,0,0.55);
+    color: #fff; font: inherit; text-align: left;
+    transition: transform 0.2s cubic-bezier(.3,1.5,.5,1), box-shadow 0.2s, filter 0.2s;
+  }
+  .mcard::before, .dcard::before {   /* glint */
+    content: ''; position: absolute; inset: 0; z-index: 6; border-radius: 15px; pointer-events: none;
+    background: linear-gradient(105deg, transparent 0 38%, rgba(255,255,255,0.42) 46%, rgba(255,255,255,0.08) 54%, transparent 62%) no-repeat;
+    background-size: 250% 100%; background-position: 160% 0; opacity: 0;
+  }
+  .mcard::after, .dcard::after {     /* gem at the top of the frame */
+    content: ''; position: absolute; top: -12px; left: 50%; width: 22px; height: 22px; margin-left: -11px; z-index: 7; pointer-events: none;
+    background: url('assets/ui/btn_stud.svg') center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+  }
+  .mcard:focus-visible, .dcard:focus-visible { outline: 3px solid #fff3b0; outline-offset: 4px; }
+  @media (hover: hover) {
+    .mcard:hover { transform: translateY(-6px); box-shadow: 0 0 0 2px #241003, 0 18px 30px rgba(0,0,0,0.6), 0 0 28px var(--glow); }
+    .mcard:hover::before, .dcard:hover::before { opacity: 1; animation: candyGlint 0.8s ease-out; }
+  }
+  .mcard:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 2px #241003, 0 18px 30px rgba(0,0,0,0.6), 0 0 28px var(--glow); }
+  .mcard:focus-visible::before, .dcard:focus-visible::before { opacity: 1; animation: candyGlint 0.8s ease-out; }
+  .mcard:active { transform: translateY(1px) scale(0.985); transition-duration: 0.05s; }
+  .screen.on .mcard, .screen.on .dcard { animation: mcIn 0.5s cubic-bezier(.2,1.35,.4,1) backwards; }
+  .mcard:nth-child(2), .dcard:nth-child(2) { animation-delay: 0.07s !important; }
+  .mcard:nth-child(3), .dcard:nth-child(3) { animation-delay: 0.14s !important; }
+  .mcard:nth-child(4), .dcard:nth-child(4) { animation-delay: 0.21s !important; }
+  @keyframes mcIn { from { opacity: 0; transform: translateY(26px) scale(0.94); } to { opacity: 1; transform: none; } }
+
+  /* MODE cards */
+  .mm-cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
+    gap: clamp(10px, 1.7vw, 22px); width: min(100%, 1060px);
+    flex: 1 1 0; min-height: 0; max-height: 560px; padding-top: 18px;
+  }
+  .mc-bg { position: absolute; inset: 0; z-index: 0; border-radius: 15px; overflow: hidden; background: var(--img) center / cover no-repeat; }
+  .mc-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,4,20,0.25) 0%, rgba(10,4,20,0) 30%, var(--tint) 66%, rgba(8,3,16,0.96) 100%);
+  }
+  .mc-art { position: absolute; left: 0; right: 0; bottom: 0; top: -14%; z-index: 1; pointer-events: none; clip-path: inset(0 0 0 0 round 0 0 15px 15px); }
+  .mc-art img {
+    position: absolute; left: 50%; top: 0; height: var(--h, 150%); width: auto; max-width: none;
+    transform: translateX(-50%) translateX(var(--x, 0%)); transform-origin: 50% 0;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.55));
+    transition: transform 0.35s cubic-bezier(.3,1.4,.5,1);
+  }
+  .mcard[data-mode="story"] .mc-art img { --h: 150%; --x: 4%; }
+  .mcard[data-mode="training"] .mc-art img { --h: 152%; --x: 2%; }
+  .mc-cycle .mc-art img { --h: 150%; }
+  @media (hover: hover) { .mcard:hover .mc-art img { transform: translateX(-50%) translateX(var(--x, 0%)) scale(1.05); } }
+  .mcard:focus-visible .mc-art img { transform: translateX(-50%) translateX(var(--x, 0%)) scale(1.05); }
+  .mc-cycle .mc-bg, .mc-cycle .mc-art img { opacity: 0; animation: mcCycle 10s ease-in-out infinite; }
+  .mc-cycle .mc-bg.c2, .mc-cycle .mc-art img.c2 { animation-delay: 2.5s; } .mc-cycle .mc-bg.c3, .mc-cycle .mc-art img.c3 { animation-delay: 5s; }
+  .mc-cycle .mc-bg.c4, .mc-cycle .mc-art img.c4 { animation-delay: 7.5s; }
+  @keyframes mcCycle { 0% { opacity: 0; translate: 6% 0; } 5% { opacity: 1; translate: 0 0; } 25% { opacity: 1; translate: 0 0; } 30% { opacity: 0; translate: -4% 0; } 100% { opacity: 0; } }
+  .mc-ico { position: absolute; top: 9px; left: 9px; z-index: 3; width: clamp(28px, 17cqw, 44px); aspect-ratio: 1; background: var(--icon) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
+  .mc-tag {
+    position: absolute; top: 12px; right: 9px; z-index: 3; padding: 5px 8px; border-radius: 999px;
+    font: 900 clamp(0.52rem, 5.4cqw, 0.66rem)/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 1px; color: #3a2000; white-space: nowrap;
+    background: linear-gradient(180deg, #fff6cf, #f6d77e 45%, #c08a2c); box-shadow: 0 0 0 1.5px #241003, 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .mc-plate {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 18px 12px 12px;
+    display: flex; flex-direction: column; gap: 3px; border-radius: 0 0 15px 15px;
+    background: linear-gradient(180deg, rgba(8,3,16,0), rgba(8,3,16,0.7) 45%, rgba(8,3,16,0.9));
+  }
+  .mc-plate::before { content: ''; display: block; width: 52%; height: 2px; margin-bottom: 5px; background: linear-gradient(90deg, #f6d77e, rgba(246,215,126,0)); }
+  .mc-plate b {
+    font: 900 clamp(0.72rem, 12cqw, 1.6rem)/1.05 Cinzel, Georgia, serif; letter-spacing: 2px; color: #fff;
+    text-shadow: 0 2px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink), 0 0 14px var(--glow);
+  }
+  .mc-plate small { font: 700 clamp(0.64rem, 6.6cqw, 0.84rem)/1.25 system-ui, "Segoe UI", Arial, sans-serif; color: #fff; opacity: 0.93; text-shadow: 0 1px 2px #000; }
+  /* tutorial: Ember's face in a gold ring with a speech bubble */
+  .mc-tut .mc-art { top: 0; }
+  .mc-tut .mc-art img {
+    top: auto; bottom: 34%; height: auto; width: min(68cqw, 46cqh); aspect-ratio: 1; object-fit: cover; border-radius: 50%;
+    border: 4px solid #f6d77e; background: #2a0f12;
+    box-shadow: 0 0 0 3px #241003, 0 0 0 7px var(--c2), 0 0 26px var(--glow), 0 10px 20px rgba(0,0,0,0.5);
+    filter: none; transform-origin: 50% 50%;
+  }
+  .mc-bubble {
+    position: absolute; left: 50%; bottom: calc(34% + min(68cqw, 46cqh) + 12px); translate: -50% 0; z-index: 2; width: max-content; max-width: 86cqw; text-align: center;
+    padding: 6px 11px; border-radius: 12px; background: #fff; color: #3a1060;
+    font: 800 clamp(0.6rem, 6.4cqw, 0.8rem)/1.1 system-ui, "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 0 0 2px #241003, 0 4px 10px rgba(0,0,0,0.45); animation: mmFloat 3s ease-in-out infinite;
+  }
+  @container (max-height: 290px) { .mc-bubble { display: none; } }
+  @container (max-width: 135px) { .mc-plate small, .mc-tag { display: none; } .mc-plate { padding: 12px 8px 9px; } }
+  .mc-bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+
+  .mode-foot { display: flex; gap: 10px; justify-content: center; width: min(100%, 480px); margin: 0; flex-shrink: 0; }
+  .mode-foot .btn.small { margin: 0; flex: 1; max-width: 150px; min-height: 42px; font-size: 0.78rem; padding: 8px 6px; position: relative; }
+  .mode-foot .dot { position: absolute; top: 4px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 8px #ffd23c; }
+  .mode-foot .dot[hidden] { display: none; }
+
+  /* DIFFICULTY cards: a rival who gets fiercer, threat gems, and honest meters */
+  #s-diff[data-level="easy"] { --fx: #b8ff9a; --fxs: 1.3; }
+  #s-diff[data-level="normal"] { --fx: #9fe8ff; --fxs: 1; }
+  #s-diff[data-level="hard"] { --fx: #ffb04a; --fxs: 0.72; }
+  #s-diff[data-level="mayhem"] { --fx: #ff4a7a; --fxs: 0.48; }
+  #s-diff[data-level="easy"] .mm-fx i:nth-child(n+9), #s-diff[data-level="normal"] .mm-fx i:nth-child(n+13),
+  #s-diff[data-level="hard"] .mm-fx i:nth-child(n+19) { display: none; }
+  .dd-heat {
+    position: absolute; inset: 0; z-index: 2; opacity: 0; transition: opacity 0.5s;
+    background: radial-gradient(ellipse 90% 55% at 50% 112%, rgba(255,30,60,0.6), rgba(255,30,60,0) 70%),
+      radial-gradient(ellipse 80% 50% at 50% -12%, rgba(150,0,255,0.4), rgba(150,0,255,0) 70%);
+  }
+  #s-diff[data-level="hard"] .dd-heat { opacity: 0.4; }
+  #s-diff[data-level="mayhem"] .dd-heat { opacity: 1; animation: ddHeat 1.6s ease-in-out infinite; }
+  @keyframes ddHeat { 0%, 100% { filter: brightness(0.85); } 50% { filter: brightness(1.35); } }
+  .diffs {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr);
+    gap: clamp(10px, 1.6vw, 20px); width: min(100%, 940px);
+    flex: 1 1 0; min-height: 0; max-height: 400px; padding-top: 16px;
+  }
+  .dcard { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2.4cqh; padding: 7cqh 8px 8px; text-align: center; }
+  .dcard > * { position: relative; z-index: 2; }
+  .dcard > .dc-bg { position: absolute; inset: 0; z-index: 0; border-radius: 15px; overflow: hidden; background: var(--img) center / cover no-repeat; }
+  .dc-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, var(--tint) 0%, rgba(8,3,16,0.78) 55%, rgba(8,3,16,0.95) 100%); }
+  .dc-face {
+    flex-shrink: 0; width: min(54cqw, 31cqh); aspect-ratio: 1; border-radius: 50%; padding: 3px;
+    background: linear-gradient(180deg, #fff6cf, #f6d77e 20%, #c08a2c 45%, #8a5a16 62%, #f2cf78 82%, #6e430e);
+    box-shadow: 0 0 0 2px #241003, 0 0 0 5px var(--c2), 0 0 18px var(--glow);
+  }
+  .dc-face img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: radial-gradient(circle at 50% 35%, var(--c2), var(--c3)); }
+  .dc-name {
+    font: 900 clamp(0.9rem, 12cqw, 1.5rem)/1 Cinzel, Georgia, serif; letter-spacing: 2px; color: #fff;
+    text-shadow: 0 2px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink), 0 0 14px var(--glow);
+  }
+  .dc-pips { display: flex; gap: 7px; margin-top: -1cqh; }
+  .dc-pips i { width: 9px; height: 9px; transform: rotate(45deg); background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,240,200,0.45); }
+  .dc-pips i.on { background: linear-gradient(135deg, #fff6cf, var(--c1) 40%, var(--c2)); border-color: #fff3c0; box-shadow: 0 0 8px var(--glow); }
+  .dc-sub { font: 700 clamp(0.62rem, 7cqw, 0.82rem)/1.2 system-ui, "Segoe UI", Arial, sans-serif; opacity: 0.94; text-shadow: 0 1px 2px #000; }
+  .dc-bars { width: 88%; display: flex; flex-direction: column; gap: 1.6cqh; margin-top: auto; }
+  .dc-bar { display: grid; grid-template-columns: 3.5em 1fr; align-items: center; gap: 6px; }
+  .dc-bar em { font: 800 clamp(0.5rem, 5cqw, 0.6rem)/1 system-ui, "Segoe UI", Arial, sans-serif; font-style: normal; letter-spacing: 1px; text-align: left; opacity: 0.85; }
+  .dc-bar i { position: relative; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,0.14); box-shadow: inset 0 1px 2px rgba(0,0,0,0.5); }
+  .dc-bar i::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: inherit; background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: 0 0 6px var(--glow); }
+  .dcard:not(.secondary) .dc-bar i::after { animation: ddFill 0.6s cubic-bezier(.2,1,.4,1); }
+  @keyframes ddFill { from { width: 0; } }
+  .dc-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .dc-chips span { padding: 3px 7px; border-radius: 999px; font: 800 clamp(0.5rem, 5.2cqw, 0.62rem)/1.1 system-ui, "Segoe UI", Arial, sans-serif; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,230,160,0.45); white-space: nowrap; }
+  @container (max-height: 236px) { .dc-chips { display: none; } }
+  @container (max-height: 200px) { .dc-sub { display: none; } .dc-face { width: min(54cqw, 36cqh); } }
+  /* the picked level glows; the rest step back */
+  .dcard.secondary { filter: saturate(0.5) brightness(0.68); transform: scale(0.96); }
+  @media (hover: hover) { .dcard.secondary:hover:not(.locked) { filter: saturate(0.85) brightness(0.92); transform: scale(0.98); } }
+  .dcard:not(.secondary) { transform: translateY(-6px) scale(1.03); box-shadow: 0 0 0 2px #241003, 0 0 0 5px rgba(255,230,120,0.92), 0 0 32px var(--glow), 0 18px 30px rgba(0,0,0,0.6); }
+  .dcard:not(.secondary) .dc-face { animation: ddRing 1.8s ease-in-out infinite; }
+  @keyframes ddRing { 0%, 100% { box-shadow: 0 0 0 2px #241003, 0 0 0 5px var(--c2), 0 0 14px var(--glow); } 50% { box-shadow: 0 0 0 2px #241003, 0 0 0 6px var(--c1), 0 0 30px var(--glow); } }
+  .dcard:not(.secondary):active { transform: translateY(-4px) scale(1.01); }
+  /* MAYHEM looks dangerous */
+  .dc-mayhem .dc-name { color: #ffe0e6; }
+  .dc-mayhem .dc-face img { animation: ddFlicker 2.6s steps(1) infinite; }
+  @keyframes ddFlicker { 0%, 100% { filter: none; } 82% { filter: brightness(1.5) saturate(1.6) hue-rotate(-25deg); } 85% { filter: none; } 88% { filter: brightness(1.7) contrast(1.2) hue-rotate(-30deg); } 90% { filter: none; } }
+  .dc-mayhem:not(.locked) { animation: none; }
+  .dc-mayhem:not(.secondary):not(.locked) { animation: ddPulse 1.4s ease-in-out infinite, ddShake 3.2s linear infinite; }
+  @keyframes ddPulse { 0%, 100% { box-shadow: 0 0 0 2px #241003, 0 0 0 5px rgba(255,120,140,0.95), 0 0 22px rgba(255,30,70,0.6), 0 18px 30px rgba(0,0,0,0.6); }
+    50% { box-shadow: 0 0 0 2px #241003, 0 0 0 5px rgba(255,200,210,1), 0 0 46px rgba(255,30,70,1), 0 18px 30px rgba(0,0,0,0.6); } }
+  @keyframes ddShake { 0%, 88%, 100% { translate: 0 0; } 90% { translate: -2px 1px; } 92% { translate: 2px -1px; } 94% { translate: -1px -1px; } 96% { translate: 1px 1px; } }
+  .dcard.locked { filter: grayscale(0.92) brightness(0.55); transform: scale(0.96); cursor: not-allowed; }
+  .dc-lock { display: none; position: absolute !important; top: 7cqh; left: 50%; transform: translateX(-50%); width: min(54cqw, 31cqh); aspect-ratio: 1; border-radius: 50%; z-index: 4 !important;
+    place-items: center; font-size: clamp(1.3rem, 16cqw, 2.4rem); background: rgba(0,0,0,0.45); }
+  .dc-lock::before { content: '\1F512'; }
+  .dcard.locked .dc-lock { display: grid; }
+  .diff-hint { min-height: 1.1em; font-size: 0.82rem; color: #ffe9a8; text-align: center; text-shadow: 0 1px 3px #000; max-width: 360px; flex-shrink: 0; }
+  .diff-hint:empty { display: none; }
+  .dd-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; flex-shrink: 0; }
+  .dd-foot .btn { margin: 0 auto; }
+  #btn-diff-next { margin-top: 14px; width: min(340px, 92%); }
+
+  /* upright phones: two by two */
+  @media (orientation: portrait) and (max-width: 760px) {
+    .mm-logo { height: clamp(70px, 15svh, 140px); }
+    .mm-cards, .diffs { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: 20px; max-height: none; }
+    .mm-cards { width: min(100%, 460px); padding-top: 14px; }
+    .diffs { width: min(100%, 440px); }
+    .mode-foot .btn.small { min-height: 44px; }
+  }
+  /* phones on their side: low heading in a row, four short cards */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #s-mode, #s-diff { gap: 6px; padding-top: max(6px, env(safe-area-inset-top, 0px)); padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)); }
+    .mm-head { flex-direction: row; gap: 10px; }
+    .mm-logo { height: clamp(40px, 14vh, 62px); }
+    .mm-ribbon { margin: 0; padding: 5px 30px 6px; font-size: 0.8rem; }
+    .dd-mode { margin: 0 0 0 4px; }
+    .mm-cards, .diffs { padding-top: 12px; max-height: none; }
+    .mode-foot .btn.small { min-height: 36px; font-size: 0.7rem; padding: 5px 4px; }
+    .dd-foot { flex-direction: row; justify-content: center; gap: 12px; }
+    .dd-foot .btn { margin: 0; }
+    #btn-diff-next { margin-top: 10px; width: min(280px, 45%); min-height: 42px; }
+    #btn-diff-back { margin-top: 10px; min-height: 40px; }
+    .mcard::after, .dcard::after { width: 18px; height: 18px; margin-left: -9px; top: -10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mm-bgl, .mm-bg::before, .mm-fx i, .mm-logo, .mc-bubble, .dd-heat, .dc-face, .dc-face img, .dcard, .mcard, .dc-bar i::after { animation: none !important; }
+    .mm-fx { display: none; }
+    .mc-cycle .mc-bg.c1, .mc-cycle .mc-art img.c1 { opacity: 1 !important; }
   }
 </style>
 </head>
@@ -1956,19 +2110,55 @@
   </div>
 
   <div id="s-mode" class="screen">
-    <div class="hero" id="mode-hero"></div>
-    <div class="panel">
-      <div class="modes">
-        <button class="btn el-flame ico" type="button" data-mode="story">STORY<span>Play the campaign</span></button>
-        <button class="btn el-electric ico" type="button" data-mode="vscpu">VS CPU<span>Challenge a Monster Girl</span></button>
-        <button class="btn el-nature ico" type="button" data-mode="training">TRAINING<span>Practice chains</span></button>
-        <button class="btn el-water ico tut-btn" type="button" data-mode="tutorial">TUTORIAL<span>Learn the basics with Ember</span></button>
-      </div>
-      <div class="mode-foot">
-        <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
-        <button class="btn el-gold small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
-        <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
-      </div>
+    <div class="mm-bg" aria-hidden="true">
+      <i class="mm-bgl base"></i>
+      <i class="mm-bgl" data-k="story" style="--img:url(assets/bg_ember.jpg)"></i>
+      <i class="mm-bgl" data-k="vscpu" style="--img:url(assets/bg_volt.jpg)"></i>
+      <i class="mm-bgl" data-k="training" style="--img:url(assets/bg_ivy.jpg)"></i>
+      <i class="mm-bgl" data-k="tutorial" style="--img:url(assets/bg_aqua.jpg)"></i>
+    </div>
+    <div class="mm-fx" aria-hidden="true"></div>
+    <header class="mm-head">
+      <img class="mm-logo" src="assets/title.png" alt="Monster Girls Mayhem" />
+      <h2 class="mm-ribbon">SELECT MODE</h2>
+    </header>
+    <div class="mm-cards">
+      <button class="mcard el-flame" type="button" data-mode="story">
+        <span class="mc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
+        <span class="mc-art"><img src="assets/fighters/ember.webp" alt="" /></span>
+        <span class="mc-ico"></span>
+        <span class="mc-tag" id="mc-story-tag">6 STAGES</span>
+        <span class="mc-plate"><b>STORY</b><small>Fight your way through six rivals</small></span>
+      </button>
+      <button class="mcard el-electric mc-cycle" type="button" data-mode="vscpu">
+        <span class="mc-bg c1" style="--img:url(assets/bg_volt.jpg)"></span>
+        <span class="mc-bg c2" style="--img:url(assets/bg_luna.jpg)"></span>
+        <span class="mc-bg c3" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="mc-bg c4" style="--img:url(assets/bg_shade.jpg)"></span>
+        <span class="mc-art"><img class="c1" src="assets/fighters/volt.webp" alt="" /><img class="c2" src="assets/fighters/luna.webp" alt="" /><img class="c3" src="assets/fighters/aqua.webp" alt="" /><img class="c4" src="assets/fighters/shade.webp" alt="" /></span>
+        <span class="mc-ico"></span>
+        <span class="mc-tag">ANY RIVAL</span>
+        <span class="mc-plate"><b>VS CPU</b><small>Challenge a Monster Girl</small></span>
+      </button>
+      <button class="mcard el-nature" type="button" data-mode="training">
+        <span class="mc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
+        <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /></span>
+        <span class="mc-ico"></span>
+        <span class="mc-tag">NO RIVAL</span>
+        <span class="mc-plate"><b>TRAINING</b><small>Practice chains at your pace</small></span>
+      </button>
+      <button class="mcard el-water mc-tut" type="button" data-mode="tutorial">
+        <span class="mc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="mc-art"><span class="mc-bubble">Let me show you!</span><img src="assets/ember/face_taunt.webp" alt="" /></span>
+        <span class="mc-ico"></span>
+        <span class="mc-tag">1 MINUTE</span>
+        <span class="mc-plate"><b>TUTORIAL</b><small>Learn the basics with Ember</small></span>
+      </button>
+    </div>
+    <div class="mode-foot">
+      <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
+      <button class="btn el-gold small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
+      <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
     </div>
     <div id="tut-offer" role="dialog" aria-labelledby="tut-offer-h">
       <div class="tut-card">
@@ -1981,16 +2171,61 @@
     </div>
   </div>
 
-  <div id="s-diff" class="screen">
-    <div class="hero" id="diff-hero" aria-hidden="true"></div>
-    <div class="diff-bar">
-      <div class="diffs">
-        <button class="btn el-nature ico secondary" type="button" data-diff="easy">EASY<span>Slower rise</span></button>
-        <button class="btn el-water ico" type="button" data-diff="normal">NORMAL<span>Arcade pace</span></button>
-        <button class="btn el-flame ico secondary" type="button" data-diff="hard">HARD<span>Fast + 6 colors</span></button>
-        <button class="btn el-shadow ico secondary" type="button" data-diff="mayhem" id="diff-mayhem">MAYHEM<span>Fastest of all</span></button>
-      </div>
-      <div class="diff-hint" id="diff-hint" aria-live="polite"></div>
+
+  <div id="s-diff" class="screen" data-level="normal">
+    <div class="mm-bg" aria-hidden="true">
+      <i class="mm-bgl" data-k="easy" style="--img:url(assets/bg_ivy.jpg)"></i>
+      <i class="mm-bgl" data-k="normal" style="--img:url(assets/bg_aqua.jpg)"></i>
+      <i class="mm-bgl" data-k="hard" style="--img:url(assets/bg_ember.jpg)"></i>
+      <i class="mm-bgl" data-k="mayhem" style="--img:url(assets/bg_shade.jpg)"></i>
+      <i class="dd-heat"></i>
+    </div>
+    <div class="mm-fx" aria-hidden="true"></div>
+    <header class="mm-head">
+      <h2 class="mm-ribbon">CHOOSE DIFFICULTY</h2>
+      <div class="dd-mode" id="dd-mode">VS CPU</div>
+    </header>
+    <div class="diffs">
+      <button class="dcard el-nature secondary" type="button" data-diff="easy" aria-pressed="false">
+        <span class="dc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
+        <span class="dc-face"><img src="assets/fighters/ivy_face.webp" alt="" /></span>
+        <span class="dc-name">EASY</span>
+        <span class="dc-pips" aria-label="Level 1 of 4"><i class="on"></i><i></i><i></i><i></i></span>
+        <span class="dc-sub">Slower rise, gentle rival</span>
+        <span class="dc-bars"><span class="dc-bar"><em>SPEED</em><i style="--v:32%"></i></span><span class="dc-bar"><em>RIVAL</em><i style="--v:29%"></i></span></span>
+        <span class="dc-chips"><span>5 colors</span><span>Score &times;0.75</span></span>
+      </button>
+      <button class="dcard el-water" type="button" data-diff="normal" aria-pressed="true">
+        <span class="dc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="dc-face"><img src="assets/fighters/aqua_face.webp" alt="" /></span>
+        <span class="dc-name">NORMAL</span>
+        <span class="dc-pips" aria-label="Level 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span>
+        <span class="dc-sub">Arcade pace</span>
+        <span class="dc-bars"><span class="dc-bar"><em>SPEED</em><i style="--v:50%"></i></span><span class="dc-bar"><em>RIVAL</em><i style="--v:55%"></i></span></span>
+        <span class="dc-chips"><span>5 colors</span><span>Score &times;1</span></span>
+      </button>
+      <button class="dcard el-flame secondary" type="button" data-diff="hard" aria-pressed="false">
+        <span class="dc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
+        <span class="dc-face"><img src="assets/ember/face_attacking.webp" alt="" /></span>
+        <span class="dc-name">HARD</span>
+        <span class="dc-pips" aria-label="Level 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+        <span class="dc-sub">Fast, with a 6th color</span>
+        <span class="dc-bars"><span class="dc-bar"><em>SPEED</em><i style="--v:80%"></i></span><span class="dc-bar"><em>RIVAL</em><i style="--v:81%"></i></span></span>
+        <span class="dc-chips"><span>6 colors</span><span>Score &times;1.5</span></span>
+      </button>
+      <button class="dcard el-shadow dc-mayhem secondary" type="button" data-diff="mayhem" id="diff-mayhem" aria-pressed="false">
+        <span class="dc-bg" style="--img:url(assets/bg_shade.jpg)"></span>
+        <span class="dc-face"><img src="assets/poses/shade/face_attacking.webp" alt="" /></span>
+        <span class="dc-name">MAYHEM</span>
+        <span class="dc-pips" aria-label="Level 4 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+        <span class="dc-sub" id="dc-mayhem-sub">Fastest of all</span>
+        <span class="dc-bars"><span class="dc-bar"><em>SPEED</em><i style="--v:100%"></i></span><span class="dc-bar"><em>RIVAL</em><i style="--v:100%"></i></span></span>
+        <span class="dc-chips"><span>6 colors</span><span>Score &times;2</span></span>
+        <span class="dc-lock" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="diff-hint" id="diff-hint" aria-live="polite"></div>
+    <div class="dd-foot">
       <button class="btn studs peek-aqua" type="button" id="btn-diff-next">NEXT</button>
       <button class="btn secondary small back" type="button" id="btn-diff-back">BACK</button>
     </div>
@@ -2557,7 +2792,7 @@
     if (name === 'vs' || name === 'battle') musicResetDanger();
     if (name !== 'options') { Mus.test = null; stEl.classList.remove('on'); confirmEl.classList.remove('on'); }
     if (name !== 'mode') { const so = document.getElementById('story-ov'); if (so) so.classList.remove('on'); }
-    if (name === 'mode') updateRecDot();
+    if (name === 'mode') { updateRecDot(); renderMode(); }
     if (name === 'diff') renderDiff();
     if (name === 'options') renderOptions();
     if (name === 'results') winPoseIn();
@@ -4899,13 +5134,55 @@
     const ok = isUnlocked('diff_mayhem');
     if (b) {
       b.classList.toggle('locked', !ok);
-      b.querySelector('span').textContent = ok ? 'Fastest · score x2' : 'Clear Story';
+      b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+      const sub = document.getElementById('dc-mayhem-sub');
+      if (sub) sub.textContent = ok ? 'Fastest of all' : 'Clear Story to unlock';
     }
     if (!ok && S.diff === 'mayhem') S.diff = 'hard';
-    document.querySelectorAll('[data-diff]').forEach(function (x) { x.classList.toggle('secondary', x.getAttribute('data-diff') !== S.diff); });
+    diffLook();
+    const dm = document.getElementById('dd-mode');
+    if (dm) {
+      const st = Math.min(loadProg(), 5) + 1;
+      dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : 'VS CPU';
+    }
     const hint = document.getElementById('diff-hint');
     if (hint) hint.textContent = '';
   }
+  // the picked level glows, and the screen's backdrop and sparks follow it
+  function diffLook() {
+    document.querySelectorAll('[data-diff]').forEach(function (x) {
+      const on = x.getAttribute('data-diff') === S.diff;
+      x.classList.toggle('secondary', !on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const sd = document.getElementById('s-diff');
+    if (sd) sd.setAttribute("data-level", S.diff);
+  }
+  // the mode screen: Story shows how far the saved run got
+  function renderMode() {
+    const t = document.getElementById('mc-story-tag');
+    if (t) { const p = loadProg(); t.textContent = p > 0 && p < 6 ? 'STAGE ' + (p + 1) + ' OF 6' : '6 STAGES'; }
+    const sm = document.getElementById('s-mode');
+    if (sm) sm.removeAttribute('data-focus');
+  }
+  // sparks for the mode and difficulty backdrops
+  document.querySelectorAll('#s-mode .mm-fx, #s-diff .mm-fx').forEach(function (fx) {
+    let h = '';
+    for (let i = 0; i < 26; i++) {
+      const r = function (a, b) { return (a + Math.random() * (b - a)).toFixed(2); };
+      h += '<i style="--x:' + r(0, 100) + '%;--s:' + r(4, 11) + 'px;--t:' + r(7, 13) + 's;--d:-' + r(0, 13) + 's;--dx:' + r(-60, 60) + 'px"></i>';
+    }
+    fx.innerHTML = h;
+  });
+  // pointing at (or tabbing to) a mode card brings up that card's stage behind everything
+  document.querySelectorAll('.mcard').forEach(function (c) {
+    const k = c.getAttribute('data-mode'), sm = document.getElementById('s-mode');
+    const on = function () { sm.setAttribute('data-focus', k); };
+    const off = function () { if (sm.getAttribute('data-focus') === k) sm.removeAttribute('data-focus'); };
+    c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') on(); });
+    c.addEventListener('pointerleave', off);
+    c.addEventListener('focus', on); c.addEventListener('blur', off);
+  });
   window.__mgmProg = { end: function (w) { endGame(!!w); }, rec: function () { return REC; }, unl: UNL, UNLOCKS: UNLOCKS, commit: commitMatch, check: checkUnlocks, queue: unlockQueue, flush: flushUnlocks };
 
   function reactHud(who) {
@@ -8260,7 +8537,6 @@ function flashCpuAct(label) {
 
   // --- UI bindings ---
   document.getElementById('btn-start').onclick = () => {
-    document.getElementById('mode-hero').style.backgroundImage = 'url(assets/mode.jpg)';
     show('mode');
     tutOffer();
   };
@@ -8317,12 +8593,8 @@ function flashCpuAct(label) {
         return;
       }
       document.getElementById('diff-hint').textContent = '';
-      document.querySelectorAll('[data-diff]').forEach(b => {
-        b.classList.toggle('secondary', b !== btn);
-        if (b === btn) b.classList.remove('secondary');
-        else b.classList.add('secondary');
-      });
       S.diff = btn.getAttribute('data-diff');
+      diffLook();
     };
   });
   document.getElementById('btn-diff-next').onclick = () => {
@@ -8468,7 +8740,7 @@ function flashCpuAct(label) {
     e.preventDefault();
     const cur = list.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
     if (!cur) {
-      const first = list.find(function (b) { return b.classList.contains('btn') && !b.classList.contains('secondary') && !b.classList.contains('back'); }) || list[0];
+      const first = list.find(function (b) { return (b.classList.contains('btn') || b.classList.contains('mcard') || b.classList.contains('dcard')) && !b.classList.contains('secondary') && !b.classList.contains('back'); }) || list[0];
       first.focus();
       return true;
     }
