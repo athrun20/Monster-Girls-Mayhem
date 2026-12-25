@@ -5,7 +5,7 @@
 
    click, back, select, fight, pause, move, swap, blocked, match, match_big, chain,
    mayhem, incoming, garb_land, garb_break, rise, attack, bolt, bolt_big, hit,
-   sp_ready, special, danger, win, lose
+   sp_ready, special, danger, win, lose, garb_thud, garb_pop, counter
 
    "chain" is sped up a little for each step of a chain, so one file covers them all. */
 window.MGM_SFX_FILES = {
