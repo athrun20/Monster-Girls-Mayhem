@@ -64,17 +64,133 @@
     gap: 10px; text-align: center;
     padding: 12px 12px 20px;
   }
+  #s-title { overflow: hidden; }
   #s-title .art {
     flex: 1; min-height: 0; width: 100%;
     display: flex; align-items: center; justify-content: center;
+    container-type: size; position: relative; z-index: 1;
   }
-  #s-title img {
-    max-width: 96%; max-height: 100%;
-    width: auto; height: auto;
+  /* the logo box keeps the art's shape and fits the space left above the button */
+  #s-title .t-logo {
+    position: relative;
+    width: 90%;
+    width: min(96cqw, 100cqh * 1.302);
+    aspect-ratio: 1353 / 1039;
+    animation: tDrop 0.95s cubic-bezier(0.22, 1.45, 0.42, 1) both;
+  }
+  #s-title .t-float { position: absolute; inset: 0; animation: tFloat 4.2s ease-in-out 1s infinite; }
+  #s-title .t-float img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
     object-fit: contain;
-    background: transparent;
-    border: none; border-radius: 0;
-    mix-blend-mode: normal;
+    background: transparent; border: none; border-radius: 0;
+  }
+  /* shine: a brightened copy of the logo, shown only inside a moving diagonal band */
+  #s-title .t-shine {
+    filter: brightness(1.9) saturate(1.3);
+    clip-path: polygon(-30% 0, -18% 0, -38% 100%, -50% 100%);
+    animation: tShine 4.8s ease-in-out 1.3s infinite;
+    pointer-events: none;
+  }
+  #s-title .t-star {
+    position: absolute; left: var(--x); top: var(--y);
+    width: 22px; height: 22px; margin: -11px 0 0 -11px;
+    background: radial-gradient(circle, #fff 0 18%, rgba(255,255,255,0) 19%),
+      linear-gradient(0deg, transparent 44%, #fff 44% 56%, transparent 56%),
+      linear-gradient(90deg, transparent 44%, #fff 44% 56%, transparent 56%);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    opacity: 0; transform: scale(0);
+    animation: tTwinkle 3.6s ease-in-out calc(1.2s + var(--d)) infinite;
+    pointer-events: none;
+  }
+  #s-title .t-burst {
+    position: absolute; left: 50%; top: 55%;
+    width: 60%; aspect-ratio: 1; margin-left: -30%; margin-top: -30%;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 238, 0, 0.9);
+    box-shadow: 0 0 24px rgba(255, 45, 149, 0.8), inset 0 0 24px rgba(0, 240, 255, 0.6);
+    opacity: 0; transform: scale(0.3);
+    animation: tBurst 0.7s ease-out 0.62s both;
+    pointer-events: none;
+  }
+  #s-title .t-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  #s-title .t-rays {
+    position: absolute; left: 50%; top: 42%;
+    width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 45, 149, 0.16) 0deg 7deg, rgba(0, 0, 0, 0) 7deg 22deg);
+    -webkit-mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 18%, transparent 42%);
+    mask-image: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 18%, transparent 42%);
+    animation: tSpin 70s linear infinite, tFade 1.2s ease-out 0.5s both;
+    will-change: transform;
+  }
+  #s-title .t-glow {
+    position: absolute; left: 50%; top: 42%;
+    width: 120vmin; height: 120vmin; margin: -60vmin 0 0 -60vmin;
+    background: radial-gradient(circle, rgba(176, 38, 255, 0.45) 0%, rgba(255, 45, 149, 0.22) 32%, rgba(20, 10, 34, 0) 66%);
+    animation: tGlow 4.2s ease-in-out 1s infinite, tFade 1s ease-out 0.4s both;
+  }
+  #s-title .t-gem {
+    position: absolute; bottom: -60px; left: var(--x);
+    width: var(--s); height: var(--s);
+    opacity: 0;
+    animation: tRise var(--t) linear var(--d) infinite;
+    will-change: transform, opacity;
+  }
+  #s-title #btn-start {
+    position: relative; z-index: 1;
+    animation: tBtnIn 0.5s ease-out 0.9s both, tPulse 1.6s ease-in-out 1.6s infinite;
+  }
+  /* hold the intro until the logo picture has loaded, so the drop is never missed */
+  #s-title:not(.ready) * { animation-play-state: paused !important; }
+  @keyframes tDrop {
+    0% { transform: translateY(-75vh) scale(0.55) rotate(-10deg); opacity: 0; }
+    55% { opacity: 1; }
+    72% { transform: translateY(4%) scale(1.06, 0.92) rotate(2deg); }
+    86% { transform: translateY(-2%) scale(0.98, 1.03) rotate(-1deg); }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes tFloat {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-2.2%) rotate(-0.8deg); }
+  }
+  @keyframes tShine {
+    0% { clip-path: polygon(-30% 0, -18% 0, -38% 100%, -50% 100%); }
+    45%, 100% { clip-path: polygon(138% 0, 150% 0, 130% 100%, 118% 100%); }
+  }
+  @keyframes tTwinkle {
+    0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+    12% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+    26% { opacity: 0; transform: scale(0) rotate(90deg); }
+  }
+  @keyframes tBurst {
+    0% { opacity: 0; transform: scale(0.3); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.9); }
+  }
+  @keyframes tSpin { to { transform: rotate(360deg); } }
+  @keyframes tFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  @keyframes tRise {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+    10% { opacity: var(--o); }
+    50% { transform: translate(var(--sw), -55vh) rotate(180deg); }
+    85% { opacity: var(--o); }
+    100% { transform: translate(0, calc(-100vh - 80px)) rotate(360deg); opacity: 0; }
+  }
+  @keyframes tBtnIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.9); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes tPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.05); filter: brightness(1.18); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #s-title .t-logo, #s-title .t-float, #s-title .t-rays, #s-title .t-glow, #s-title #btn-start { animation: none !important; }
+    #s-title .t-shine, #s-title .t-star, #s-title .t-burst, #s-title .t-gems { display: none !important; }
   }
   #s-title .logo {
     font-size: 0.95rem; font-weight: 900; color: var(--pink); letter-spacing: 2px;
@@ -90,10 +206,19 @@
   }
 
   /* MODE — full-bleed group art, cards under */
-  #s-mode { padding: 0; }
+  /* the whole group picture always shows (contain); a blurred copy fills the space around it */
+  #s-mode { padding: 0; overflow: hidden; background: #0a0614; }
+  #s-mode::before, #s-diff::before {
+    content: ''; position: absolute; inset: 0; z-index: 0;
+    background: url('assets/mode.jpg') center / cover no-repeat;
+    filter: blur(18px) brightness(0.42) saturate(1.25);
+    transform: scale(1.15);
+    pointer-events: none;
+  }
+  #s-mode > *, #s-diff > * { position: relative; z-index: 1; }
   #s-mode .hero {
     flex: 1; min-height: 0;
-    background: url('assets/mode.jpg') center top / cover no-repeat #0a0614;
+    background: url('assets/mode.jpg') center / contain no-repeat transparent;
   }
   #s-mode .panel {
     flex-shrink: 0; padding: 10px 12px 14px;
@@ -123,6 +248,9 @@
     background: url('assets/diff.png') center top / cover no-repeat #0a0614;
   }
   #s-diff h1 { display: none; }
+  #s-diff { overflow: hidden; }
+  #s-diff::before { display: none; background-image: url('assets/diff.png'); }
+  #s-diff .hero { display: none; background: url('assets/diff.png') center / contain no-repeat transparent; }
   #s-diff .diff-bar {
     width: 100%;
     padding: 16px 12px 20px;
@@ -256,7 +384,7 @@
       padding: 8px 10px max(12px, env(safe-area-inset-bottom, 0px));
     }
     #s-title .art { flex: 1 1 0; min-height: 0; }
-    #s-title img { max-height: 52svh; }
+    #s-title .t-logo { width: min(96cqw, 100cqh * 1.302, 52svh * 1.302); }
     #s-title #btn-start {
       flex-shrink: 0;
       min-height: 48px;
@@ -277,6 +405,79 @@
     .char-info .blurb { font-size: 0.72rem; }
     .char-actions { flex-shrink: 0; }
     #btn-char-go { min-height: 46px; }
+  }
+
+  /* Upright phones: the mode and difficulty pictures are wide, so show them whole
+     across the screen instead of cropping to the middle, and stack big buttons under them */
+  @media (orientation: portrait) and (max-width: 700px) {
+    #s-mode, #s-diff {
+      justify-content: center; gap: 12px;
+      padding: max(10px, env(safe-area-inset-top, 0px)) 0 max(12px, env(safe-area-inset-bottom, 0px));
+    }
+    #s-mode .hero, #s-diff .hero {
+      display: block; flex: 0 1 auto; width: 100%;
+      min-height: 120px;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    }
+    #s-mode .hero { aspect-ratio: 1792 / 1008; max-height: 44svh; }
+    #s-diff .hero { aspect-ratio: 1536 / 1024; max-height: 48svh; }
+    #s-diff { background: #0a0614; }
+    #s-diff::before { display: block; }
+    #s-mode .panel { padding: 0 14px; flex-shrink: 0; }
+    .modes { grid-template-columns: 1fr; gap: 10px; max-width: 360px; }
+    .modes .btn { min-height: 62px; padding: 10px 16px; font-size: 1.05rem; letter-spacing: 2px; }
+    .modes .btn span { font-size: 0.74rem; }
+    #btn-mode-back { margin-top: 12px; }
+    #s-diff .diff-bar { padding: 0 14px; gap: 12px; }
+    .diffs { max-width: 360px; }
+    .diffs .btn { min-height: 66px; font-size: 0.92rem; }
+    .diffs .btn span { font-size: 0.66rem; }
+    #btn-diff-next, #btn-diff-back { margin: 0 auto; }
+    /* fighter roster: all six fit in one row, no sideways scrolling */
+    .char-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; overflow: visible; }
+    .char-item { min-width: 0; padding: 3px 2px 4px; border-radius: 10px; }
+    .char-item img { width: 100%; height: auto; aspect-ratio: 1; max-width: 52px; margin-bottom: 2px; }
+    .char-item span { font-size: 0.58rem; }
+    .char-item small { white-space: nowrap; }
+  }
+  @media (orientation: portrait) and (max-width: 440px) {
+    .char-item small em { display: none; }
+    .char-item small { font-size: 0.7rem; line-height: 1; }
+  }
+  /* Phones on their side: picture on the left at full height, buttons stacked on the right */
+  @media (orientation: landscape) and (max-height: 520px) {
+    #s-mode { flex-direction: row; align-items: stretch;
+      padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px)); gap: 10px; }
+    #s-mode .hero { flex: 1 1 auto; }
+    #s-mode .panel { width: clamp(190px, 30vw, 260px); padding: 0; display: flex; flex-direction: column; justify-content: center; }
+    .modes { grid-template-columns: 1fr; gap: 8px; }
+    .modes .btn { min-height: 54px; font-size: 0.9rem; }
+    .modes .btn span { font-size: 0.66rem; }
+    #btn-mode-back { margin: 10px auto 0; }
+  }
+  @media (min-width: 800px) and (max-height: 520px) {
+    #s-char .char-shell { padding: 8px 12px 10px; gap: 8px; grid-template-columns: 190px minmax(0, 1fr) 270px; }
+    #s-char .char-row { gap: 4px; }
+    #s-char .char-item { padding: 3px 6px; border-radius: 10px; min-height: 0; }
+    #s-char .char-item img { width: 34px; height: 34px; }
+    #s-char .char-info { padding: 6px 10px; }
+    #s-char .char-info h3 { font-size: 1.05rem; }
+    #s-char .char-info .blurb { font-size: 0.72rem; }
+    #s-char #btn-char-go { min-height: 46px; }
+    #s-char .char-preview { position: relative; max-height: none; }
+    #s-char .char-preview img#char-big { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 100%; max-width: 100%; }
+    #s-char .char-preview img#char-big.swap { transform: translate(-50%, -46%); }
+  }
+  @media (min-width: 800px) and (max-height: 380px) {
+    #s-char .char-item { padding: 2px 6px; }
+    #s-char .char-item img { width: 30px; height: 30px; }
+  }
+  /* very short upright screens */
+  @media (orientation: portrait) and (max-width: 700px) and (max-height: 640px) {
+    .modes .btn { min-height: 50px; padding: 6px 14px; }
+    .diffs .btn { min-height: 54px; }
+    #s-mode, #s-diff { gap: 8px; }
   }
 
   @media (min-width: 800px) {
@@ -321,6 +522,16 @@
   }
   #s-vs, #s-count {
     background-size: cover; background-position: center;
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #s-vs, #s-results { gap: 6px; padding: 8px 12px; }
+    .vs-row img { height: 58vh; max-height: none; width: auto; aspect-ratio: 3 / 4; }
+    #s-results h1 { margin: 0; font-size: 1.05rem; }
+    #s-results .res-art { margin: 0; }
+    #s-results .res-art img { width: 64px; height: 64px; }
+    #s-results .res-stats { line-height: 1.4; font-size: 0.8rem; }
+    #s-results #res-winner { margin-bottom: 0 !important; }
+    #s-results .btn { margin: 0 auto; min-height: 42px; padding: 8px 16px; font-size: 0.9rem; }
   }
   #count-num {
     font-size: 4rem; font-weight: 900; color: var(--yellow);
@@ -974,9 +1185,25 @@
 <div id="app">
 
   <div id="s-title" class="screen on">
+    <div class="t-bg" aria-hidden="true">
+      <div class="t-rays"></div>
+      <div class="t-glow"></div>
+      <div class="t-gems" id="t-gems"></div>
+    </div>
     <div class="art">
-      <img id="title-img" src="assets/title.png" alt="Monster Girls Mayhem"
-        onerror="this.style.display='none'; this.parentNode.nextElementSibling.style.display='block';" />
+      <div class="t-logo">
+        <div class="t-float">
+          <img id="title-img" src="assets/title.png" alt="Monster Girls Mayhem"
+            onerror="this.parentNode.parentNode.style.display='none'; document.querySelector('#s-title .logo').style.display='block'; document.querySelector('#s-title .logo2').style.display='block';" />
+          <img class="t-shine" src="assets/title.png" alt="" aria-hidden="true" onerror="this.remove()" />
+          <i class="t-star" style="--x:8%;--y:22%;--d:0s"></i>
+          <i class="t-star" style="--x:90%;--y:14%;--d:0.9s"></i>
+          <i class="t-star" style="--x:94%;--y:62%;--d:1.7s"></i>
+          <i class="t-star" style="--x:4%;--y:70%;--d:2.4s"></i>
+          <i class="t-star" style="--x:52%;--y:4%;--d:3.1s"></i>
+        </div>
+        <span class="t-burst" aria-hidden="true"></span>
+      </div>
     </div>
     <div class="logo" style="display:none;">MONSTER GIRLS</div>
     <div class="logo2" style="display:none;">MAYHEM</div>
@@ -996,6 +1223,7 @@
   </div>
 
   <div id="s-diff" class="screen">
+    <div class="hero" id="diff-hero" aria-hidden="true"></div>
     <div class="diff-bar">
       <div class="diffs">
         <button class="btn secondary" type="button" data-diff="easy">EASY<span>Slower rise</span></button>
@@ -4932,7 +5160,7 @@ function flashCpuAct(label) {
       d.type = 'button';
       d.className = 'char-item' + (cur === i ? ' on' : '');
       d.style.borderColor = cur === i ? ch.accent : '';
-      const badge = (S.pickPhase === 'cpu') ? '<small>CPU · ' + ch.icon + ' ' + ch.el + '</small>' : '<small>' + ch.icon + ' ' + ch.el + '</small>';
+      const badge = '<small>' + (S.pickPhase === 'cpu' ? '<em>CPU · </em>' : '') + ch.icon + '<em> ' + ch.el + '</em></small>';
       d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span>' + badge;
       d.onclick = () => selectChar(i);
       row.appendChild(d);
@@ -4978,6 +5206,35 @@ function flashCpuAct(label) {
         '<div class="world-name" style="margin-top:8px">OPPONENT · ' + boss.icon + ' ' + boss.name.toUpperCase() + ' — LOCKED</div>';
     }
   }
+
+  // --- Title screen: gems drifting up behind the logo (CSS does the moving) ---
+  (function titleGems() {
+    const box = document.getElementById('t-gems');
+    if (!box) return;
+    const kinds = ['flame', 'water', 'leaf', 'moon', 'star', 'heart'];
+    const small = Math.min(window.innerWidth, window.innerHeight) < 500;
+    const n = small ? 9 : 14;
+    for (let i = 0; i < n; i++) {
+      const g = document.createElement('img');
+      g.className = 't-gem';
+      g.alt = '';
+      g.src = 'assets/ui/gem_' + kinds[i % kinds.length] + '.svg';
+      g.onerror = function () { this.remove(); };
+      const size = (small ? 22 : 26) + Math.round(Math.random() * (small ? 20 : 26));
+      const t = 9 + Math.random() * 8;
+      g.style.setProperty('--x', (4 + (i / n) * 88 + Math.random() * 6).toFixed(1) + '%');
+      g.style.setProperty('--s', size + 'px');
+      g.style.setProperty('--t', t.toFixed(1) + 's');
+      g.style.setProperty('--d', (-Math.random() * t).toFixed(1) + 's');
+      g.style.setProperty('--sw', Math.round((Math.random() - 0.5) * 80) + 'px');
+      g.style.setProperty('--o', Math.min(0.9, 0.5 + (size - 22) / 50).toFixed(2));
+      box.appendChild(g);
+    }
+    const ti = document.getElementById('title-img');
+    const go = () => document.getElementById('s-title').classList.add('ready');
+    if (!ti || (ti.complete && ti.naturalWidth)) go();
+    else { ti.addEventListener('load', go); ti.addEventListener('error', go); setTimeout(go, 3000); }
+  })();
 
   // --- UI bindings ---
   document.getElementById('btn-start').onclick = () => {
