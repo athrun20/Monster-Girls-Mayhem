@@ -2137,6 +2137,38 @@
     .btn.studs::before, #btn-char-go::before, .btn[class*="peek-"]::after { animation: none !important; }
     .tap-burst { display: none; }
   }
+
+  /* ===== Element matchups and girls' rules ===== */
+  .pop-word.el-super { --rot: -6deg; font-size: clamp(1.2rem, 5.6vmin, 2.8rem); }
+  .pop-word.el-super > b { background: linear-gradient(180deg, #fff 0%, #fff27a 35%, #ff9d00 70%, #ff2b2b 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.5px #4a0600; }
+  .pop-word.el-resist { --rot: 5deg; font-size: clamp(1rem, 4.4vmin, 2.2rem); }
+  .pop-word.el-resist > b { background: linear-gradient(180deg, #fff 0%, #cfe6ff 45%, #6f8fb8 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.2px #0d1b33; filter: drop-shadow(2px 2px 0 #06101f) drop-shadow(0 0 8px rgba(120,170,255,0.8)); }
+  .pop-word.el-resist::before { display: none; }
+  .pop-word.rule { --rot: 0deg; font-size: clamp(0.8rem, 3.4vmin, 1.5rem); letter-spacing: 0.06em; }
+  .pop-word.rule > b { background: none; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 8px var(--rc, #9fdcff), 0 0 2px var(--rc, #9fdcff), 0 2px 0 #000; filter: none;
+    padding: 3px 10px; border-radius: 999px; border: 2px solid var(--rc, #9fdcff); background-color: rgba(10,6,22,0.82); font-style: normal; }
+  .pop-word.rule::before { display: none; }
+  .char-info .rule-line b, .char-info .mu b { letter-spacing: 1px; }
+  .char-info .mu { font-size: 0.62rem; margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+  .mu-up { color: #8dffb0; }
+  .mu-dn { color: #ff8aa0; margin-left: 4px; }
+  .el-tag { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 0.95em; letter-spacing: 0.5px; padding: 1px 6px 1px 2px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); }
+  .el-tag img { width: 1.35em; height: 1.35em; object-fit: contain; }
+  .mu-vs { font-size: 0.64rem; font-weight: 900; letter-spacing: 1px; margin-top: 3px; padding: 2px 8px; border-radius: 6px; display: inline-block; }
+  .mu-vs.super { color: #0b2a12; background: linear-gradient(90deg, #8dffb0, #39ff14); }
+  .mu-vs.resist { color: #2a0610; background: linear-gradient(90deg, #ffb0c0, #ff4466); }
+  .mu-vs.even { color: #fff; background: rgba(255,255,255,0.16); }
+  .cs-tile u.mu-b { position: absolute; top: 2px; right: 3px; z-index: 2; text-decoration: none; font: 900 0.7rem/1 system-ui, sans-serif; transform: skewX(6deg); text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+  .cs-tile u.mu-b.super { color: #39ff14; }
+  .cs-tile u.mu-b.resist { color: #ff4466; }
+  #vs-mu { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 0.74rem; padding: 5px 10px; border-radius: 10px; background: rgba(8,4,18,0.82); border: 1px solid rgba(255,255,255,0.2); }
+  #vs-mu.on { display: flex; }
+  #vs-mu b { font-weight: 900; letter-spacing: 2px; color: #ffd24a; }
+  #vs-mu em { flex-basis: 100%; text-align: center; font-style: normal; font-weight: 900; letter-spacing: 2px; font-size: 0.7rem; }
+  #vs-mu.super em { color: #8dffb0; }
+  #vs-mu.resist em { color: #ff8aa0; }
+  #vs-mu.even em { color: #cfd8ff; }
+  #s-vs.go #vs-mu { animation: vsFade 0.3s 0.85s ease-out both; }
 </style>
 </head>
 <body>
@@ -2340,6 +2372,7 @@
       <div id="vs-label"></div>
       <div class="vs-big" id="vs-big">VS</div>
       <div id="vs-line"></div>
+      <div id="vs-mu"></div>
     </div>
     <div class="vs-flash" aria-hidden="true"></div>
     <div class="vs-skip">TAP TO SKIP</div>
@@ -2569,14 +2602,14 @@
   const COLS = 6, ROWS = 12;
   const COLORS = ['#ff3b3b', '#ffd700', '#c084fc', '#4ade80', '#22d3ee', '#7c3aed'];
   const CHARS = [
-    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Inferno Momentum — long chains add extra garbage power.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!", winQuote:'Too hot for you!' },
-    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Live Current — small stun nudge when Special fires.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink.", winQuote:'Told you not to blink!' },
-    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — rise freezes briefly on Special.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.', winQuote:'Sweet dreams.' },
-    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Overgrowth — extra garbage clear on Special.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.', winQuote:'Hehe, I win!' },
-    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — washes bottom-row pressure.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.', winQuote:'All washed away!' },
-    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Eclipse — top-row relief when Special hits.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.', winQuote:'Stay in the dark.' },
+    { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Slow Burn — while garbage sits on her board, a row of it burns into gems every 9 s.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!", winQuote:'Too hot for you!' },
+    { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Quick Link — after a chain of 2+, a new match within 0.6 s keeps the chain going.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink.", winQuote:'Told you not to blink!' },
+    { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — combos of 4+ and chains pause her rising stack for a moment.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.', winQuote:'Sweet dreams.' },
+    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Regrowth — chains of 2+ heal her: +2 HP at ×2, up to +6.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.', winQuote:'Hehe, I win!' },
+    { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — every 10 s the tide washes 2 gems off her tallest column.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.', winQuote:'All washed away!' },
+    { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Shadow Step — garbage she sends drops 25% sooner, so it is harder to counter.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.', winQuote:'Stay in the dark.' },
     // Secret boss (Story only, never in the roster). Art: assets/fighters/frost.webp and frost_face.webp.
-    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — freezes columns of your board.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', winQuote:'Bundle up next time!', secret: true }
+    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — now and then one of your columns freezes so its gems can’t be swapped.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', winQuote:'Bundle up next time!', secret: true }
   ];
   const ROSTER = 6;          // CHARS[0..5] are the playable girls
   const FROST_ID = 6;        // the secret boss
@@ -2590,6 +2623,271 @@
     { boss: 6, title: 'Secret · Frost', line: 'A snowstorm blows into the arcade.' }
   ];
   const STORY_KEY = 'mgm_clean_story';
+
+  /* ---- Element matchups and each girl's own rule ----
+     Every girl has an element, and every element beats two others and loses to two (Frost too).
+     Garbage and hits sent to a weak element are 20% bigger ("SUPER!"); sent to a strong one they
+     are 15% smaller ("RESIST"). Fractions carry over to the next attack, so it evens out.
+     Each girl also has one rule that changes how her board plays (RULES below). The CPU's girl
+     plays by her rule too. Rules are off in the tutorial; matchups only count against an opponent. */
+  const EL_BEATS = {
+    FLAME: ['NATURE', 'ICE'],
+    WATER: ['FLAME', 'MOON'],
+    NATURE: ['WATER', 'ELECTRIC'],
+    ELECTRIC: ['WATER', 'SHADOW'],
+    SHADOW: ['FLAME', 'ICE'],
+    MOON: ['ELECTRIC', 'SHADOW'],
+    ICE: ['NATURE', 'MOON']
+  };
+  const EL_SUPER = 1.2, EL_RESIST = 0.85;
+  const EL_ICON = { FLAME: '🔥', WATER: '💧', NATURE: '🌿', ELECTRIC: '⚡', SHADOW: '🌑', MOON: '🌙', ICE: '❄️' };
+  function elOf(id) { const ch = CHARS[id]; return ch ? ch.el : ''; }
+  function elBeats(a, d) { const l = EL_BEATS[elOf(a)]; return !!(l && l.indexOf(elOf(d)) >= 0); }
+  function elRel(a, d) {
+    /* how an attack from girl a lands on girl d: 'super', 'resist' or '' */
+    if (a == null || d == null || a === d) return '';
+    if (elBeats(a, d)) return 'super';
+    if (elBeats(d, a)) return 'resist';
+    return '';
+  }
+  function elMult(a, d) { const r = elRel(a, d); return r === 'super' ? EL_SUPER : r === 'resist' ? EL_RESIST : 1; }
+  function elWeakTo(el) { return Object.keys(EL_BEATS).filter(function (k) { return EL_BEATS[k].indexOf(el) >= 0; }); }
+  function sideChar(isPlayer) {
+    if (isPlayer) return (S.playerChar != null ? S.playerChar : S.p1) | 0;
+    return (S.cpuChar != null ? S.cpuChar : S.p2) | 0;
+  }
+  function elOn() { return !!(S.cpu && S.mode !== 'tutorial' && S.mode !== 'training'); }
+  function elScale(send, fromCpu) {
+    /* grows or shrinks a list of garbage pieces for the matchup; returns 'super', 'resist' or '' */
+    if (!elOn()) return '';
+    const rel = elRel(sideChar(!fromCpu), sideChar(fromCpu));
+    if (!rel) return '';
+    const key = fromCpu ? 'elCarryC' : 'elCarryP';
+    const exact = cellsOf(send) * ((rel === 'super' ? EL_SUPER : EL_RESIST) - 1) + (S[key] || 0);
+    let d = exact > 0 ? Math.floor(exact) : Math.ceil(exact);
+    let rest = exact - d;
+    if (d > 0) {
+      for (let i = 0; i < send.length && d > 0; i++) {
+        const p = send[i];
+        while (p.h === 1 && p.w < 6 && d > 0) { p.w++; d--; }
+      }
+      while (d >= 2) { const w = Math.min(6, d); send.push({ w: w, h: 1, kind: 'combo' }); d -= w; }
+      rest += d;
+    } else if (d < 0) {
+      let r = -d;
+      for (let i = send.length - 1; i >= 0 && r > 0; i--) {
+        const p = send[i];
+        let moved = true;
+        while (r > 0 && moved) {
+          moved = false;
+          /* trim a column (or a row) when that is the nearest whole step; the rest carries over */
+          if (p.w > 2 && p.h <= r + p.h / 2) { p.w--; r -= p.h; moved = true; }
+          else if (p.h > 1 && p.w <= r + p.w / 2) { p.h--; r -= p.w; moved = true; }
+        }
+      }
+      rest -= r;
+    }
+    S[key] = Math.max(-6, Math.min(6, rest));
+    return rel;
+  }
+  function elPop(fromCpu, rel) {
+    /* "SUPER!" or "RESIST" over the girl who was hit, at most once a second per attacker */
+    if (!rel) return;
+    const k = fromCpu ? '_elC' : '_elP', now = performance.now();
+    if (elPop[k] && now - elPop[k] < 1000) return;
+    elPop[k] = now;
+    popWordAt(fromCpu ? 'p1' : 'cpu', rel === 'super' ? 'SUPER!' : 'RESIST', 'el-' + rel, 0.47);
+    if (rel === 'super') sfx('bolt_big');
+  }
+
+  const RULES = [
+    { key: 'burn', name: 'Slow Burn', text: 'While garbage sits on her board, a row of it burns into gems every 9 s.' },
+    { key: 'link', name: 'Quick Link', text: 'After a chain of 2+, a new match within 0.6 s keeps the chain going.' },
+    { key: 'still', name: 'Still Moon', text: 'Combos of 4+ and chains pause her rising stack for a moment.' },
+    { key: 'grow', name: 'Regrowth', text: 'Chains of 2+ heal her: +2 HP at ×2, up to +6.' },
+    { key: 'wash', name: 'Undertow', text: 'Every 10 s the tide washes 2 gems off her tallest column.' },
+    { key: 'step', name: 'Shadow Step', text: 'Garbage she sends drops 25% sooner, so it is harder to counter.' },
+    { key: 'frost', name: 'Permafrost', text: 'Now and then one of your columns freezes so its gems can\u2019t be swapped.' }
+  ];
+  const BURN_MS = 9000, WASH_MS = 10000, LINK_MS = 600, STEP_MUL = 0.75, STILL_CAP = 150;
+  function ruleOf(isPlayer) {
+    if (S.mode === 'tutorial') return '';
+    if (!isPlayer && !S.cpu) return '';
+    const r = RULES[sideChar(isPlayer)];
+    return r ? r.key : '';
+  }
+  function ruleState(isPlayer) {
+    if (!S.rules) S.rules = { p: { t: 0, link: null, still: 0 }, c: { t: 0, link: null, still: 0 } };
+    return isPlayer ? S.rules.p : S.rules.c;
+  }
+  function rulePop(isPlayer, text) {
+    const k = isPlayer ? '_p' : '_c', now = performance.now();
+    if (rulePop[k + text] && now - rulePop[k + text] < 700) return;
+    rulePop[k + text] = now;
+    popWordAt(isPlayer ? 'p1' : 'cpu', text, 'rule', 0.8, COLORS[sideChar(isPlayer)] || '#9fdcff');
+  }
+  function popWordAt(who, text, cls, fy, col) {
+    const host = document.getElementById('fx-layer');
+    if (!host) return;
+    const p = sideSpot(who, fy);
+    const el = document.createElement('div');
+    el.className = 'pop-word ' + cls;
+    if (col) el.style.setProperty('--rc', col);
+    const b = document.createElement('b');
+    b.textContent = text;
+    el.appendChild(b);
+    el.style.left = p.x + 'px';
+    el.style.top = p.y + 'px';
+    host.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1050);
+  }
+  function linking(isPlayer) {
+    const L = S.rules && (isPlayer ? S.rules.p : S.rules.c);
+    return !!(L && L.link != null && L.link > 0);
+  }
+  function linkHold(isPlayer) {
+    /* Volt: keep a finished chain open for a moment so one more match can carry it on */
+    if (ruleOf(isPlayer) !== 'link') return false;
+    const L = ruleState(isPlayer);
+    if (L.link == null) L.link = LINK_MS;
+    return L.link > 0;
+  }
+  function linkHit(isPlayer) {
+    const L = S.rules && (isPlayer ? S.rules.p : S.rules.c);
+    if (!L || L.link == null) return;
+    const live = L.link > 0;
+    L.link = null;
+    if (live) { rulePop(isPlayer, 'LINK!'); if (isPlayer) sfx('bolt'); }
+  }
+  function linkEnd(isPlayer) { const L = S.rules && (isPlayer ? S.rules.p : S.rules.c); if (L) L.link = null; }
+  function stillMoon(isPlayer, frames) {
+    if (ruleOf(isPlayer) !== 'still' || frames <= 0) return;
+    const L = ruleState(isPlayer);
+    L.still = Math.min(STILL_CAP, Math.max(L.still, 0) + frames);
+    rulePop(isPlayer, 'STILL MOON');
+  }
+  function stillOn(isPlayer) { const L = S.rules && (isPlayer ? S.rules.p : S.rules.c); return !!(L && L.still > 0); }
+  function ruleChainEnd(isPlayer, chain) {
+    if (chain < 2) return;
+    const k = ruleOf(isPlayer);
+    if (k === 'still') stillMoon(isPlayer, 50 * (chain - 1));
+    if (k === 'grow' && elOn() && !S.over) {
+      const h = Math.min(6, chain);
+      if (isPlayer) { S.pHp = Math.min(100, (S.pHp == null ? 100 : S.pHp) + h); setHpUi('p1', S.pHp); }
+      else { S.cpuHp = Math.min(100, (S.cpuHp == null ? 100 : S.cpuHp) + h); setHpUi('cpu', S.cpuHp); }
+      rulePop(isPlayer, '+' + h + ' HP');
+    }
+  }
+  function ruleCombo(isPlayer, count) {
+    if (count >= 4) stillMoon(isPlayer, 20 * (count - 3));
+  }
+  function ruleBusy(isPlayer) {
+    if (isPlayer) return S.fallT > 0 || !!S.swapAnim || garbBusy(true) || (S.garbBreak && S.garbBreak.length > 0);
+    return garbBusy(false) || (S.cpuStop || 0) > 0;
+  }
+  function ruleBurn(isPlayer) {
+    /* Ember: the lowest row of the highest garbage block on her board burns into gems */
+    const b = isPlayer ? S.board : S.cpu;
+    const masses = garbMassesOn(b).filter(function (m) { return !massIsBusy(m); });
+    if (!masses.length) return false;
+    let best = null, top = 99;
+    masses.forEach(function (m) {
+      let t = 99;
+      for (let i = 0; i < m.length; i++) t = Math.min(t, m[i].r);
+      if (t < top) { top = t; best = m; }
+    });
+    const layer = bottomLayerCells(b, best);
+    if (!layer.length) return false;
+    if (!queueGarbLayer(b, layer, best.length, 0, 1, layer[0].c)) return false;
+    if (isPlayer) {
+      for (let i = 0; i < layer.length; i++) burstParts((layer[i].c + 0.5) * panel, (layer[i].r + 0.5) * panel - S.rising * panel, 0, 5, 1.2);
+      sfx('special');
+    }
+    rulePop(isPlayer, 'SLOW BURN');
+    return true;
+  }
+  function ruleWash(isPlayer) {
+    /* Aqua: the top two gems of her tallest column wash away (garbage stays) */
+    const b = isPlayer ? S.board : S.cpu;
+    let bestC = -1, bestH = 3;
+    for (let c = 0; c < COLS; c++) {
+      const h = colHeight(b, c);
+      const top = ROWS - h;
+      if (h > bestH && b[top] && !isGarb(b[top][c]) && !(isPlayer && frostFight() && S.iceCol[c] > 0)) { bestH = h; bestC = c; }
+    }
+    if (bestC < 0) return false;
+    let r = ROWS - bestH, n = 0;
+    while (n < 2 && r < ROWS && b[r][bestC] != null && !isGarb(b[r][bestC])) {
+      const v = b[r][bestC];
+      b[r][bestC] = null;
+      if (isPlayer) {
+        if (!S.fx) S.fx = [];
+        S.fx.push({ c: bestC, r: r, v: v, garb: false, id: v, t: 1, chain: 2 });
+        burstParts((bestC + 0.5) * panel, (r + 0.5) * panel - S.rising * panel, 4, 6, 1.1);
+      }
+      r++; n++;
+    }
+    if (!n) return false;
+    if (isPlayer) sfx('match');
+    rulePop(isPlayer, 'UNDERTOW');
+    return true;
+  }
+  function tickRules(dt) {
+    [true, false].forEach(function (isPlayer) {
+      const k = ruleOf(isPlayer);
+      if (!k) return;
+      const b = isPlayer ? S.board : S.cpu;
+      if (!b) return;
+      const L = ruleState(isPlayer);
+      if (L.still > 0) L.still -= dt / 16;
+      if (L.link != null && L.link > 0) L.link -= dt;
+      if (k === 'burn') {
+        let any = false;
+        for (let r = 0; r < ROWS && !any; r++) for (let c = 0; c < COLS; c++) if (isGarb(b[r][c])) { any = true; break; }
+        if (!any) return;
+        L.t = Math.min(BURN_MS, L.t + dt);
+        if (L.t >= BURN_MS && !ruleBusy(isPlayer) && ruleBurn(isPlayer)) L.t = 0;
+      } else if (k === 'wash') {
+        L.t = Math.min(WASH_MS, L.t + dt);
+        if (L.t >= WASH_MS && !ruleBusy(isPlayer) && ruleWash(isPlayer)) L.t = 0;
+      }
+    });
+  }
+  function ruleLinkBar(off) {
+    /* Volt's link window: a draining bolt bar across the top of the board */
+    const L = S.rules && S.rules.p;
+    if (!L || L.link == null || L.link <= 0) return;
+    const u = Math.max(0, L.link / LINK_MS);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(0, 0, W, Math.max(6, panel * 0.22));
+    ctx.fillStyle = '#ffd700';
+    ctx.shadowColor = '#ffd700'; ctx.shadowBlur = 10;
+    ctx.fillRect(0, 0, W * u, Math.max(6, panel * 0.22));
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 ' + Math.round(panel * 0.42) + 'px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    ctx.fillText('⚡ LINK ×' + ((S.chain | 0) + 1) + '?', W / 2, Math.max(40, panel * 2.05));
+    ctx.restore();
+  }
+  window.__mgmEl = { send: function (fromCpu, p) { return sendGarbage(fromCpu, p); }, rel: elRel, mult: elMult, scale: elScale, rules: RULES, ruleOf: ruleOf, state: ruleState, burn: ruleBurn, wash: ruleWash, side: sideChar, linking: linking, still: stillOn };
+  function elTag(el) { return '<span class="el-tag"><img src="assets/ui/el_' + el.toLowerCase() + '.svg" alt="">' + el + '</span>'; }
+  function matchupHtml(id) {
+    /* "Strong vs ... / Weak to ..." with element icons */
+    const ch = CHARS[id];
+    if (!ch || !EL_BEATS[ch.el]) return '';
+    return '<div class="mu"><b class="mu-up">▲ STRONG VS</b> ' + EL_BEATS[ch.el].map(elTag).join('') +
+      ' <b class="mu-dn">▼ WEAK TO</b> ' + elWeakTo(ch.el).map(elTag).join('') + '</div>';
+  }
+  function muVsLine(me, foe) {
+    /* how your girl fares against a known opponent */
+    if (me == null || foe == null || !CHARS[me] || !CHARS[foe]) return '';
+    const r = elRel(me, foe);
+    return '<div class="mu-vs ' + (r || 'even') + '">' + CHARS[me].name.toUpperCase() + ' VS ' + CHARS[foe].name.toUpperCase() + ' · ' +
+      (r === 'super' ? '▲ ADVANTAGE' : r === 'resist' ? '▼ TOUGH MATCH' : 'EVEN MATCH') + '</div>';
+  }
 
   const gemImgs = COLORS.map((_, i) => {
     const im = new Image();
@@ -3771,6 +4069,7 @@
       send.push({ w: w, h: Math.max(1, Math.min(capH, p.h)), kind: p.kind || 'combo' });
     }
     if (!send.length) return 0;
+    const rel = elScale(send, fromCpu);   // element matchup
     const atMe = fromCpu ? S.pendingOut : S.pendingIn;
     const toThem = fromCpu ? S.pendingIn : S.pendingOut;
     const power = cellsOf(send);
@@ -3790,7 +4089,8 @@
       while (p.w * p.h > room && p.h > 1) p.h--;
       if (p.w * p.h > room) p.w = room;
       if (p.w < 2) break;
-      const ms = garbDelay(p, !fromCpu);
+      let ms = garbDelay(p, fromCpu);
+      if (ruleOf(!fromCpu) === 'step') ms *= STEP_MUL;   // Shade: Shadow Step
       toThem.push({ id: garbQSeq++, w: p.w, h: p.h, kind: p.kind, charId: owner, t: ms, max: ms, born: 1 });
       room -= p.w * p.h;
       sent += p.w * p.h;
@@ -3799,11 +4099,14 @@
       if (!S.garbStats) S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 };
       if (fromCpu) S.garbStats.sentC += sent; else S.garbStats.sentP += sent;
       sendFx(fromCpu, send.filter(function (p) { return p.w >= 2; }), sent);
+      if (ruleOf(!fromCpu) === 'step') rulePop(!fromCpu, 'SHADOW STEP');
     }
+    if (rel && (sent || cancelled)) elPop(fromCpu, rel);
     garbTrayDirty = true;
     return sent;
   }
   function chainEnded(fromCpu, chain) {
+    ruleChainEnd(!fromCpu, chain);
     const p = chainPiece(chain);
     if (p) sendGarbage(fromCpu, [p]);
   }
@@ -4069,6 +4372,9 @@
     if (!m) {
       /* garbage still popping into gems keeps the chain alive: gems it frees can carry it on */
       if (garbBusy(isPlayer)) return false;
+      /* Volt: Quick Link keeps a finished chain open for a moment */
+      if ((isPlayer ? S.chain : S.cpuChain) >= 2 && linkHold(isPlayer)) return false;
+      linkEnd(isPlayer);
       if (isPlayer) {
         if (S.chain >= 2) chainEnded(false, S.chain);
         S.chain = 0;
@@ -4082,9 +4388,11 @@
       spawnPops(b, m);
       spawnTrail(m);
     }
+    linkHit(isPlayer);
     const cleared = clearMatched(b, m);
     if (isPlayer) iceThaw(m);
     const count = cleared.n;
+    ruleCombo(isPlayer, count);
     const garbN = cleared.g || 0;
     if (isPlayer) beginFall(b, FALL_HANG);
     else gravity(b);
@@ -5681,7 +5989,9 @@
   function beginAttack(job) {
     if (!job || S.over) return;
     const fromCpu = job.fromCpu, count = job.count, chain = job.chain, special = job.special;
-    const dmg = combatDmg(count, chain, special);
+    const elR = elOn() ? elRel(sideChar(!fromCpu), sideChar(fromCpu)) : '';
+    let dmg = combatDmg(count, chain, special);
+    if (elR && dmg > 0) dmg = Math.max(1, Math.round(dmg * (elR === 'super' ? EL_SUPER : EL_RESIST)));
     const pwr = combatPower(count, chain, special);
     if (!special && dmg <= 0) { pumpAttacks(fromCpu); return; }
     if (fromCpu) S.cpuAtkBusy = true;
@@ -5717,6 +6027,7 @@
         hitBurst(hit.vic);
         setPose(hit.vic, 'HURT', 360);
         popWord(hit.vic, 'HIT!', 'hit');
+        elPop(fromCpu, elR);
         if (hit.dmg >= 5 || hit.special || Math.random() < 0.5) {
           speech(hit.vic, HURT_LINES[Math.floor(Math.random() * HURT_LINES.length)]);
           voice(hit.vic, 'hurt');
@@ -5892,8 +6203,8 @@ function flashCpuAct(label) {
     if (!S.pendingIn) S.pendingIn = [];
     if (!S.pendingOut) S.pendingOut = [];
     /* waiting garbage counts down; it holds still while that side is mid-chain or time is stopped */
-    const pHold = S.chain > 0 || S.fallT > 0 || S.freeze > 0 || garbBusy(true) || (S.timeStopT || 0) > 0;
-    const cHold = S.cpuChain > 0 || S.cpuFreeze > 0 || garbBusy(false);
+    const pHold = (S.chain > 0 && !linking(true)) || S.fallT > 0 || S.freeze > 0 || garbBusy(true) || (S.timeStopT || 0) > 0;
+    const cHold = (S.cpuChain > 0 && !linking(false)) || S.cpuFreeze > 0 || garbBusy(false);
     for (let i = 0; i < S.pendingIn.length; i++) {
       const p = S.pendingIn[i];
       if (!pHold) p.t -= dt;
@@ -7513,6 +7824,7 @@ function flashCpuAct(label) {
     drawGarbGhost();
     drawFx(off);
     drawIce();
+    ruleLinkBar(off);
     // two-cell cursor: same grid + rise offset as gems
     const cr = Math.max(0, Math.min(ROWS - 1, S.cur.r | 0));
     const cc = Math.max(0, Math.min(COLS - 2, S.cur.c | 0));
@@ -7585,6 +7897,7 @@ function flashCpuAct(label) {
     if (S.screen === 'battle' && S.board && !S.over && !S.paused) {
       S.battleMs = (S.battleMs || 0) + dt;
       tickIce(dt);
+      tickRules(dt);
       if (S.cpuAtkCool > 0) S.cpuAtkCool -= dt / 16;
       if (S.pAtkCool > 0) S.pAtkCool -= dt / 16;
       if (S.garbRecover > 0) S.garbRecover -= dt / 16;
@@ -7606,7 +7919,7 @@ function flashCpuAct(label) {
       } else if (S.riseQueued && S.fallT <= 0) {
         S.riseQueued = false;
         startManualRise();
-      } else if (S.mode !== 'training' && S.mode !== 'tutorial' && S.freeze <= 0 && S.stop <= 0 && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
+      } else if (S.mode !== 'training' && S.mode !== 'tutorial' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
         S.rising += currentRise() * (dt / 16);
         /* Wait at the top of the step while gems fall or slide, instead of snapping back down. */
         if (S.rising >= 1 && holdRise) S.rising = 1;
@@ -7653,7 +7966,7 @@ function flashCpuAct(label) {
         if (S.cpuFreeze > 0) S.cpuFreeze -= dt / 16;
         if (S.cpuStop > 0) S.cpuStop -= dt / 16;
         tickCpuTimeStop(dt);
-        if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0)) {
+        if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0) && !stillOn(false)) {
           if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
           else {
             S.cpuRising = (S.cpuRising || 0) + currentRise() * (dt / 16);
@@ -7719,6 +8032,7 @@ function flashCpuAct(label) {
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
+    S.rules = null; S.elCarryP = 0; S.elCarryC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop(true);
     voiceStop();
@@ -8197,6 +8511,15 @@ function flashCpuAct(label) {
       document.getElementById('vs-label').textContent = 'VS CPU';
       document.getElementById('vs-line').textContent = b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
+    const vm = document.getElementById('vs-mu');
+    if (vm) {
+      const r = solo ? 'none' : elRel(S.playerChar, S.cpuChar);
+      if (r === 'none') vm.innerHTML = '';
+      else if (r === 'super') vm.innerHTML = elTag(a.el) + '<b>BEATS</b>' + elTag(b.el) + '<em>' + a.name.toUpperCase() + ' HAS THE EDGE</em>';
+      else if (r === 'resist') vm.innerHTML = elTag(b.el) + '<b>BEATS</b>' + elTag(a.el) + '<em>' + b.name.toUpperCase() + ' HAS THE EDGE</em>';
+      else vm.innerHTML = elTag(a.el) + '<b>VS</b>' + elTag(b.el) + '<em>EVEN MATCH</em>';
+      vm.className = r === 'none' ? '' : 'on ' + (r || 'even');
+    }
     const stageBg = solo ? a.bg : b.bg;
     document.getElementById('vs-bg').style.backgroundImage = 'url("' + stageBg + '")';
     document.getElementById('s-count').style.backgroundImage = 'url("' + stageBg + '")';
@@ -8280,7 +8603,7 @@ function flashCpuAct(label) {
       d.className = 'cs-tile char-item';
       d.style.setProperty('--acc', ch.accent);
       d.setAttribute('aria-label', ch.name + ', ' + ch.el);
-      d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span><i></i>';
+      d.innerHTML = '<img src="' + ch.face + '" alt="" /><span>' + ch.name.toUpperCase() + '</span><i></i><u class="mu-b"></u>';
       d.onclick = () => selectChar(i, true);
       row.appendChild(d);
     });
@@ -8319,6 +8642,10 @@ function flashCpuAct(label) {
       el.setAttribute('aria-selected', idx === i ? 'true' : 'false');
       const tag = el.querySelector('i');
       if (tag) tag.textContent = idx === i ? (cpuPhase ? 'CPU' : 'P1') : (cpuPhase && idx === S.p1 ? 'P1' : '');
+      /* matchup hint: ▲ this pick has the edge, ▼ it is a tough match (from P1's side) */
+      const mu = el.querySelector('u');
+      const r = S.mode === 'story' ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
+      if (mu) { mu.className = r ? 'mu-b ' + r : 'mu-b'; mu.textContent = r === 'super' ? '▲' : r === 'resist' ? '▼' : ''; }
     });
     document.getElementById('char-world').style.backgroundImage = 'url("' + ch.bg + '")';
     scr.style.setProperty('--a1', ch.accent);
@@ -8335,7 +8662,9 @@ function flashCpuAct(label) {
       '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
       '<div class="blurb">' + ch.desc + '</div>' +
       '<div class="tags">' + ch.play + '</div>' +
-      '<div><b>PASSIVE</b> · ' + ch.passive + '</div>' +
+      '<div class="rule-line"><b>RULE</b> · ' + ch.passive + '</div>' +
+      matchupHtml(i) +
+      (S.mode === 'story' ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) : '') +
       '<div><b>SPECIAL</b> · ' + ch.special + '</div>' +
       '<div class="statline">' + ch.stats + '</div>' +
       '<div class="world-name">WORLD · ' + ch.world + '</div>' +
