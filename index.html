@@ -541,10 +541,32 @@
   .jewel.l { left: -19px; } .jewel.r { right: -19px; }
 
   #chain {
-    position: absolute; left: 50%; top: 50%; z-index: 4; pointer-events: none;
-    transform: translate(-50%,-50%) scale(0.5); text-align: center; line-height: 0.9;
-    opacity: 0; transition: opacity 0.1s, transform 0.2s cubic-bezier(.2,1.6,.3,1);
+    position: absolute; left: 50%; top: 34%; z-index: 4; pointer-events: none;
+    transform: translate(-50%,-50%) scale(calc(var(--cs, 1) * 0.5)); text-align: center; line-height: 0.9;
+    opacity: 0; transition: opacity 0.12s, transform 0.22s cubic-bezier(.2,1.6,.3,1);
     white-space: nowrap;
+  }
+  #chain.mega small { font-size: calc(var(--pn, 40px) * 0.4); }
+  #chain b i { font-style: normal; font-size: 0.5em; vertical-align: 0.42em; margin-right: 0.04em; }
+  #chain.pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1); }
+  #chain.pop small { animation: chainTag 0.34s ease-out; }
+  @keyframes chainPunch {
+    0% { transform: scale(1.9) rotate(-8deg); }
+    45% { transform: scale(0.9) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes chainTag { 0% { letter-spacing: 0.5em; opacity: 0.3; } 100% { letter-spacing: 0.06em; opacity: 1; } }
+  #chain.mega b {
+    background-image: linear-gradient(100deg, #fff6b0, #ffb347 20%, #ff2bd6 40%, #00e5ff 60%, #b6ff5c 80%, #fff6b0);
+    background-size: 220% 100%;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px #ff9a1f) drop-shadow(0 3px 0 #4a0b3a);
+  }
+  #chain.mega.pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1), chainShine 0.9s linear infinite; }
+  @keyframes chainShine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+  #scr-flash {
+    position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; display: none;
+    background: radial-gradient(circle at 50% 46%, #fff 0%, var(--flc, #ff2bd6) 26%, transparent 70%);
+    mix-blend-mode: screen;
   }
   #chain small {
     display: block; font-size: calc(var(--pn, 40px) * 0.55); font-weight: 900; letter-spacing: 0.06em;
@@ -556,7 +578,7 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px #b026ff) drop-shadow(0 3px 0 #2a0b4a);
   }
-  #chain.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  #chain.show { opacity: 0.94; transform: translate(-50%,-50%) scale(var(--cs, 1)); }
   #chain.big b { background-image: linear-gradient(180deg, #fff, #ffd1ec 40%, #ff2bd6); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #ff2bd6) drop-shadow(0 3px 0 #4a0b3a); }
   #mayhem-tag {
     position: absolute; top: 44%; left: 50%; z-index: 9; transform: translate(-50%,-50%) scale(0.6);
@@ -939,6 +961,7 @@
     .hp > em { font-size: 0.56rem; }
   }
   @media (prefers-reduced-motion: reduce) {
+    #chain.pop b, #chain.pop small, #chain.mega.pop b { animation: none !important; }
     .rx, .rx-sp::before, .rx-sp::after, .rx-face::after { animation: none !important; }
     .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on { animation: none !important; }
   }
@@ -1061,6 +1084,7 @@
       </div>
     </div>
     <div id="fx-layer" aria-hidden="true"></div>
+    <div id="scr-flash" aria-hidden="true"></div>
     <div id="dock">
       <div class="dock-row main">
         <button class="dbtn round rise art" type="button" id="b-raise" aria-label="Rise"><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v7H9v-7H5z"/></svg><small>RISE</small></span></button>
@@ -1405,7 +1429,8 @@
     pendingIn: [], pendingOut: [], incomingHold: null, incomingWait: 0,
     cpuCur: { c: 2, r: 8 }, cpuRising: 0, cpuStop: 0, cpuChain: 0,
     aiT: 0, aiPhase: 'think', aiTarget: null,
-    freeze: 0, cpuFreeze: 0, fx: [], parts: [], trails: [], lastClear: null, shake: 0, fallY: null, fallT: 0, cascade: false, landPop: 0
+    freeze: 0, cpuFreeze: 0, fx: [], parts: [], trails: [], lastClear: null, shake: 0, fallY: null, fallT: 0, cascade: false, landPop: 0,
+    fallD: null, fallMs: 0, fallHang: 0, fallEnd: 0, land: null, swapAnim: null, rings: [], flash: null, rays: null, fxK: 0, fxDt: 0, curDraw: null
   };
 
   const canvas = document.getElementById('board');
@@ -1884,7 +1909,7 @@
     });
     return masses;
   }
-  function dropGarbMasses(b) {
+  function dropGarbMasses(b, from) {
     let moved = 0;
     const masses = garbMassesOn(b);
     for (let m = 0; m < masses.length; m++) {
@@ -1896,6 +1921,7 @@
       if (locked) continue;
       const inMass = {};
       for (let i = 0; i < cells.length; i++) inMass[cells[i].r + ',' + cells[i].c] = 1;
+      let steps = 0;
       while (true) {
         let ok = true;
         for (let i = 0; i < cells.length; i++) {
@@ -1915,7 +1941,9 @@
           inMass[p.r + ',' + p.c] = 1;
         }
         moved += cells.length;
+        steps++;
       }
+      if (steps && from) for (let i = 0; i < cells.length; i++) from.push({ c: cells[i].c, r: cells[i].r, dist: steps });
     }
     return moved;
   }
@@ -1941,17 +1969,54 @@
         }
       }
     }
-    moved += dropGarbMasses(b);
+    moved += dropGarbMasses(b, from);
     return { moved: moved, from: from };
   }
-  function beginFall(b) {
+  /* Falls are timed in ms, so they look the same at 30, 60 or 120 frames a second.
+     Each piece accelerates like it has weight, and a short hang after a clear lets the pop read. */
+  const FALL_HANG = 70;
+  function fallDur(rows) { return 45 + 52 * Math.sqrt(rows); }
+  function grid0() { return Array.from({ length: ROWS }, () => Array(COLS).fill(0)); }
+  function beginFall(b, hang) {
     const g = gravity(b);
-    if (!g.moved) { S.fallY = null; S.fallT = 0; return false; }
-    S.fallY = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-    g.from.forEach(f => { S.fallY[f.r][f.c] = -f.dist * panel; });
+    if (!g.moved) { S.fallY = null; S.fallD = null; S.fallT = 0; return false; }
+    S.fallY = grid0();
+    S.fallD = grid0();
+    let longest = 0;
+    g.from.forEach(f => {
+      S.fallY[f.r][f.c] = -f.dist * panel;
+      S.fallD[f.r][f.c] = f.dist;
+      longest = Math.max(longest, fallDur(f.dist));
+    });
+    S.fallHang = hang || 0;
+    S.fallMs = 0;
+    S.fallEnd = S.fallHang + longest;
     S.fallT = 1;
     S.cascade = true;
     return true;
+  }
+  function tickFall(dt) {
+    S.fallMs += dt;
+    const ms = S.fallMs - S.fallHang;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const d = S.fallD[r][c];
+      if (!d) continue;
+      const p = ms <= 0 ? 0 : Math.min(1, ms / fallDur(d));
+      S.fallY[r][c] = -d * panel * (1 - p * p);
+      if (p >= 1) { S.fallD[r][c] = 0; S.fallY[r][c] = 0; landCell(r, c, d); }
+    }
+    return S.fallMs >= S.fallEnd;
+  }
+  function landCell(r, c, d) {
+    if (!S.land) S.land = grid0();
+    S.land[r][c] = Math.min(1, 0.55 + d * 0.15);
+  }
+  /* Swaps slide the two gems past each other; the match check waits for the slide to finish. */
+  const SWAP_MS = 75;
+  function flushSwap() {
+    if (!S.swapAnim) return;
+    S.swapAnim = null;
+    if (!process(S.board, true)) beginFall(S.board);
   }
 
   function rollGem(b, r, c, fromGarb) {
@@ -2261,6 +2326,7 @@
   }
   function commitRise(reason) {
     if (!S.board) return false;
+    flushSwap();
     if (S.fallT > 0) return false;
     console.log('[RISE] Adding row (' + reason + ')');
     if (topOccupied(S.board)) {
@@ -2301,7 +2367,7 @@
     const cleared = clearMatched(b, m);
     const count = cleared.n;
     const garbN = cleared.g || 0;
-    if (isPlayer) beginFall(b);
+    if (isPlayer) beginFall(b, FALL_HANG);
     else gravity(b);
     if (isPlayer) {
       S.cleared += count;
@@ -2757,6 +2823,7 @@
     el.classList.add('on');
     pulseShake(6.2);
     burstParts(W / 2, H * 0.4, garbageOwner(), 22, 1.7);
+    screenFlash(playerColor(), false);
     sfx('mayhem');
     reactHud('p1');
     clearTimeout(showMayhem._t);
@@ -2764,8 +2831,14 @@
   }
   function showChain(n) {
     const el = document.getElementById('chain');
-    el.innerHTML = '<small>' + (n >= 5 ? 'MAYHEM CHAIN' : 'CHAIN') + '</small><b>' + (n | 0) + '</b>';
+    el.innerHTML = '<small>' + (n >= 5 ? 'MAYHEM CHAIN' : 'CHAIN') + '</small><b><i>×</i>' + (n | 0) + '</b>';
     el.classList.toggle('big', n >= 3);
+    el.classList.toggle('mega', n >= 5);
+    // the counter grows with every step and punches in again each time
+    el.style.setProperty('--cs', String(Math.min(1.5, 0.92 + (n - 2) * 0.1)));
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
     el.classList.add('show');
     reactHud('p1');
     if (n >= 5) showMayhem();
@@ -3207,12 +3280,13 @@ function flashCpuAct(label) {
     clearTimeout(flashIncoming._t);
     flashIncoming._t = setTimeout(() => el.classList.remove('show'), 800);
   }
-  function applyPending() {
+  function applyPending(dt) {
     if (S.incomingHold && S.incomingWait > 0) {
-      S.incomingWait--;
+      S.incomingWait -= (dt || 16) / 16;
       return;
     }
     if (S.incomingHold && S.incomingWait <= 0) {
+      flushSwap();
       const p = S.incomingHold.shift();
       if (p && !placeGarbage(S.board, p)) S.pendingIn.unshift(p);
       else if (p) sfx('garb_land');
@@ -3268,9 +3342,11 @@ function flashCpuAct(label) {
   function doSwap() {
     if (S.screen !== 'battle' || S.over || S.paused) return;
     if (resolving()) return;
+    flushSwap();
+    if (resolving()) return;
     if (!swap(S.board, S.cur)) return;
     sfx('swap');
-    if (!process(S.board, true)) beginFall(S.board);
+    S.swapAnim = { c: S.cur.c, r: S.cur.r, t: 0 };
     draw();
   }
   function startManualRise() {
@@ -3301,7 +3377,7 @@ function flashCpuAct(label) {
     startManualRise();
   }
 
-  function clearRandom(b, n) {
+  function clearRandom(b, n, noFall) {
     const cells = [];
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (b[r][c] !== null && !isGarb(b[r][c])) cells.push({ r, c });
@@ -3311,16 +3387,37 @@ function flashCpuAct(label) {
     for (let i = 0; i < Math.min(n, cells.length); i++) {
       b[cells[i].r][cells[i].c] = null; k++;
     }
-    gravity(b);
+    if (!noFall) gravity(b);
     return k;
   }
-  function clearGarb(b) {
+  function clearGarb(b, noFall) {
     let n = 0;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (isGarb(b[r][c])) { b[r][c] = null; n++; }
     }
-    gravity(b);
+    if (!noFall) gravity(b);
     return n;
+  }
+  function specialFlourish(id, before) {
+    // pop every gem the Special removed, then let the rest fall in with the normal animation
+    const b = S.board;
+    if (!S.fx) S.fx = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = before[r][c];
+      if (v == null || b[r][c] != null) continue;
+      const gid = isGarb(v) ? unpackG(v).charId : v;
+      S.fx.push({ c: c, r: r, v: v, garb: isGarb(v), id: gid, t: 1, chain: 4 });
+      burstParts((c + 0.5) * panel, (r + 0.5) * panel, gid, 6, 1.3);
+    }
+    beginFall(b, FALL_HANG + 40);
+    const col = COLORS[id] || '#fff';
+    const off = S.rising * panel;
+    addRing(W / 2, H * 0.5 + off, Math.max(W, H) * 0.75, col, 7, 520);
+    addRing(W / 2, H * 0.5 + off, Math.max(W, H) * 0.55, '#ffffff', 3, 480, 90);
+    addFlash(W / 2, H * 0.5 + off, col, 0.5, 520);
+    addRays(W / 2, H * 0.5 + off, col, 8);
+    frameShake(12, 420);
+    screenFlash(col, true);
   }
 
   function fireSpecial(isPlayer) {
@@ -3349,28 +3446,32 @@ function flashCpuAct(label) {
       S.cpuSp = 0;
       setSpUi('cpu', 0);
     }
+    if (isPlayer) flushSwap();
+    const before = isPlayer ? b.map(row => row.slice()) : null;
+    const nf = !!isPlayer;
     switch (id) {
-      case 0: clearGarb(b); clearRandom(b, 5); break;
+      case 0: clearGarb(b, nf); clearRandom(b, 5, nf); break;
       case 1:
-        clearRandom(b, 8);
+        clearRandom(b, 8, nf);
         if (isPlayer) S.cpuStop = Math.max(S.cpuStop, 40);
         else S.stop = Math.max(S.stop, 36);
         break;
       case 2:
-        clearRandom(b, 4);
+        clearRandom(b, 4, nf);
         if (isPlayer) S.freeze = Math.max(S.freeze, 150);
         else S.cpuFreeze = Math.max(S.cpuFreeze, 140);
         break;
-      case 3: clearGarb(b); clearRandom(b, 6); break;
+      case 3: clearGarb(b, nf); clearRandom(b, 6, nf); break;
       case 4:
         for (let r = ROWS - 2; r < ROWS; r++) for (let c = 0; c < COLS; c++) b[r][c] = null;
-        gravity(b);
+        if (!nf) gravity(b);
         break;
       case 5:
         for (let r = 0; r < 2; r++) for (let c = 0; c < COLS; c++) b[r][c] = null;
-        gravity(b);
+        if (!nf) gravity(b);
         break;
     }
+    if (isPlayer) specialFlourish(id, before);
     draw();
   }
 
@@ -3633,15 +3734,17 @@ function flashCpuAct(label) {
   }
   function varPink() { return '#ff2d95'; }
 
-  function drawPanel(x, y, id) {
+  function drawPanel(x, y, id, land) {
     const pad = 1;
     ctx.save();
-    if (S.landPop > 0) {
-      const cx = x + panel / 2, cy = y + panel / 2;
-      const s = 1 + S.landPop * 0.06;
-      ctx.translate(cx, cy);
-      ctx.scale(s, 2 - s);
-      ctx.translate(-cx, -cy);
+    if (land > 0) {
+      // little squash-and-stretch as a gem lands, anchored on its bottom edge
+      const u = 1 - land;
+      const amt = Math.sin(u * Math.PI * 1.5) * (1 - u) * 0.17 * Math.min(1, land * 2.2);
+      const cx = x + panel / 2, by = y + panel;
+      ctx.translate(cx, by);
+      ctx.scale(1 + amt, 1 - amt);
+      ctx.translate(-cx, -by);
     }
     const im = gemSprite(id);
     if (gemStyle === 'critters' && im && im.naturalWidth) {
@@ -3962,6 +4065,170 @@ function flashCpuAct(label) {
     ctx.closePath();
   }
 
+  /* ---- Combo effects ----
+     Everything here scales with the chain step and the number of gems cleared:
+     a shockwave ring, a flash of light from the match, light rays behind the gems on long chains,
+     and a shake of the whole board frame. Effects are drawn under the gems where they could hide them,
+     and they are toned down when the device asks for reduced motion. */
+  const RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function lowFx() { return !!(RM && RM.matches); }
+  const PART_CAP = 180;
+  function playerColor() {
+    return COLORS[(S.playerChar != null ? S.playerChar : S.p1) | 0] || '#ffd24a';
+  }
+  function drawClearGhost(p, x, y) {
+    // the cleared gem swells, flashes white and fades, so a clear reads as a pop instead of a blink
+    const u = 1 - Math.max(0, p.t);
+    const im = gemSprite(p.id);
+    const sz = panel * (1 + u * 0.38);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - u * 1.25);
+    if (im) ctx.drawImage(im, x - sz / 2, y - sz / 2, sz, sz);
+    const wa = Math.max(0, 1 - u * 2.4);
+    if (wa > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = wa * 0.9;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, sz * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function comboFx(b, m, n, chain) {
+    let sx = 0, sy = 0, k = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!m[r][c]) continue;
+      sx += c; sy += r; k++;
+    }
+    if (!k) return;
+    const x = (sx / k + 0.5) * panel, y = (sy / k + 0.5) * panel;
+    let id = 0;
+    for (let r = 0; r < ROWS && !id; r++) for (let c = 0; c < COLS; c++) {
+      if (m[r][c] && !isGarb(b[r][c])) { id = b[r][c] | 0; break; }
+    }
+    const col = COLORS[id] || '#fff';
+    const big = chain >= 2 || n >= 4;
+    addRing(x, y, panel * (1.1 + n * 0.18 + (chain - 1) * 0.45), col, 2 + Math.min(6, chain + n * 0.3), 300 + chain * 30);
+    if (chain >= 2) addRing(x, y, panel * (1.8 + chain * 0.55), '#ffffff', 2, 380 + chain * 30, 70);
+    if (big) addFlash(x, y, col, Math.min(0.42, 0.08 + (chain - 1) * 0.07 + Math.max(0, n - 3) * 0.03), 200 + chain * 30);
+    if (chain >= 4) addRays(x, y, chain >= 6 ? '#ffffff' : col, chain);
+    if (chain >= 3) frameShake(Math.min(11, 2 + chain * 1.3), 220 + chain * 25);
+    if (chain >= 3 || n >= 6) burstParts(x, y, id, Math.min(24, 6 + chain * 3 + n), 1 + Math.min(1.2, chain * 0.15));
+  }
+  function addRing(x, y, R, col, w, ms, delay) {
+    if (!S.rings) S.rings = [];
+    S.rings.push({ x: x, y: y, R: R, col: col, w: w, ms: ms, age: -(delay || 0) });
+    if (S.rings.length > 10) S.rings.shift();
+  }
+  function drawRings(off) {
+    if (!S.rings || !S.rings.length) return;
+    const keep = [];
+    for (const g of S.rings) {
+      g.age += S.fxDt;
+      if (g.age >= g.ms) continue;
+      keep.push(g);
+      if (g.age < 0) continue;
+      const u = g.age / g.ms;
+      const e = 1 - Math.pow(1 - u, 3);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (1 - u) * 0.9;
+      ctx.strokeStyle = g.col;
+      ctx.lineWidth = Math.max(1, g.w * (1 - u * 0.7));
+      ctx.beginPath();
+      ctx.arc(g.x, g.y - off, Math.max(1, g.R * (0.2 + e * 0.8)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    S.rings = keep;
+  }
+  function addFlash(x, y, col, a, ms) {
+    if (lowFx()) a *= 0.4;
+    if (S.flash && S.flash.a * (1 - S.flash.age / S.flash.ms) > a) return;
+    S.flash = { x: x, y: y, col: col, a: a, ms: ms, age: 0 };
+  }
+  function drawFlash() {
+    const f = S.flash;
+    if (!f) return;
+    f.age += S.fxDt;
+    if (f.age >= f.ms) { S.flash = null; return; }
+    const u = f.age / f.ms;
+    const off = S.rising * panel;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = f.a * (1 - u) * (1 - u);
+    const g = ctx.createRadialGradient(f.x, f.y - off, 0, f.x, f.y - off, Math.max(W, H) * 0.75);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.18, f.col);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  function addRays(x, y, col, chain) {
+    if (lowFx()) return;
+    S.rays = { x: x, y: y, col: col, n: Math.min(18, 8 + chain), ms: 520 + chain * 60, age: 0, spin: Math.random() * Math.PI };
+  }
+  function drawRays(off) {
+    const R = S.rays;
+    if (!R) return;
+    R.age += S.fxDt;
+    if (R.age >= R.ms) { S.rays = null; return; }
+    const u = R.age / R.ms;
+    const len = Math.max(W, H) * (0.5 + u * 0.7);
+    const a = (u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85) * 0.42;
+    ctx.save();
+    ctx.translate(R.x, R.y - off);
+    ctx.rotate(R.spin + u * 0.6);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0, a);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+    g.addColorStop(0, R.col);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    const step = (Math.PI * 2) / R.n, half = step * 0.22;
+    for (let i = 0; i < R.n; i++) {
+      const t = i * step;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(t - half) * len, Math.sin(t - half) * len);
+      ctx.lineTo(Math.cos(t + half) * len, Math.sin(t + half) * len);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+  function frameShake(px, ms) {
+    if (lowFx()) return;
+    const el = document.querySelector('#s-battle .board-frame');
+    if (!el || !el.animate) return;
+    const frames = [];
+    const n = 7;
+    for (let i = 0; i <= n; i++) {
+      const d = px * (1 - i / n);
+      const dx = i === n ? 0 : (Math.random() - 0.5) * 2 * d;
+      const dy = i === n ? 0 : (Math.random() - 0.5) * 1.4 * d;
+      frames.push({ transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)' });
+    }
+    try {
+      if (frameShake._a) frameShake._a.cancel();
+      frameShake._a = el.animate(frames, { duration: ms, easing: 'linear' });
+    } catch (e) {}
+  }
+  function screenFlash(col, strong) {
+    if (lowFx()) return;
+    const el = document.getElementById('scr-flash');
+    if (!el || !el.animate) return;
+    el.style.setProperty('--flc', col);
+    el.style.display = 'block';
+    try {
+      if (screenFlash._a) screenFlash._a.cancel();
+      const an = el.animate([{ opacity: strong ? 0.85 : 0.55 }, { opacity: 0 }], { duration: strong ? 620 : 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      screenFlash._a = an;
+      an.onfinish = function () { if (screenFlash._a === an) el.style.display = 'none'; };
+    } catch (e) { el.style.display = 'none'; }
+  }
   function spawnTrail(m) {
     let sx = 0, sy = 0, n = 0;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -4005,23 +4272,23 @@ function flashCpuAct(label) {
         hist: [{ x: x, y: y }]
       });
     }
-    if (S.parts.length > 220) S.parts.splice(0, S.parts.length - 220);
+    if (S.parts.length > PART_CAP + 40) S.parts.splice(0, S.parts.length - PART_CAP - 40);
   }
   function pulseShake(amt) {
-    const next = Math.min(7.5, Math.max(S.shake || 0, amt));
+    const next = Math.min(9.5, Math.max(S.shake || 0, amt));
     S.shake = next;
   }
   function shakeFromMatch(n, chain) {
     const base = Math.pow(Math.min(8, Math.max(3, n)) / 3, 1.4) * 1.35;
     const extra = chain >= 2 ? Math.pow(chain - 1, 1.15) * 0.85 : 0;
-    pulseShake(Math.min(7.2, base + extra));
+    pulseShake(Math.min(9.2, base + extra));
   }
   function shakeFromGarb(cells) {
     pulseShake(1.1 + Math.log2(1 + cells) * 1.05);
   }
 
   function spawnPops(b, m) {
-    if (!S.fx) S.fx = []; S.parts = [];
+    if (!S.fx) S.fx = [];
     if (!S.parts) S.parts = [];
     let n = 0;
     const chainBoost = Math.min(2.2, 1 + (S.chain || 0) * 0.25);
@@ -4031,7 +4298,7 @@ function flashCpuAct(label) {
       const v = b[r][c];
       const id = isGarb(v) ? unpackG(v).charId : v;
       S.fx.push({ c, r, v, garb: isGarb(v), id, t: 1, chain: S.chain });
-      const count = Math.min(8, Math.round((isGarb(v) ? 4 : 5) * chainBoost));
+      const count = Math.min(lowFx() ? 5 : 10, Math.round((isGarb(v) ? 4 : 5) * chainBoost));
       const ox = c * panel + panel / 2;
       const oy = r * panel + panel / 2;
       for (let i = 0; i < count; i++) {
@@ -4050,9 +4317,10 @@ function flashCpuAct(label) {
         });
       }
     }
-    if (S.parts.length > 110) S.parts.splice(0, S.parts.length - 110);
+    if (S.parts.length > PART_CAP) S.parts.splice(0, S.parts.length - PART_CAP);
     S.fx._combo = n;
     shakeFromMatch(n, S.chain || 1);
+    comboFx(b, m, n, (S.chain || 0) + 1);
     if (S.fx.some(p => p.garb)) {
       if (!S.garbFx) S.garbFx = [];
       const seen = {};
@@ -4088,6 +4356,7 @@ function flashCpuAct(label) {
     const col = COLORS[p.id] || '#fff';
     ctx.save();
     ctx.globalAlpha = a;
+    ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = col;
     ctx.strokeStyle = col;
     const s = p.size * (0.6 + a);
@@ -4133,12 +4402,13 @@ function flashCpuAct(label) {
     if (S.fx && S.fx.length) {
       const next = [];
       for (const p of S.fx) {
-        p.t -= 0.12;
+        p.t -= 0.085 * S.fxK;
         if (p.t <= 0) continue;
         next.push(p);
         const x = p.c * panel + panel / 2;
         const y = p.r * panel - off + panel / 2;
-        const s = panel * (0.28 + (1 - p.t) * 0.55);
+        const s = panel * (0.28 + (1 - p.t) * (0.55 + Math.min(0.6, (p.chain || 1) * 0.08)));
+        if (!p.garb) drawClearGhost(p, x, y);
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.t);
         ctx.strokeStyle = COLORS[p.id] || '#fff';
@@ -4156,12 +4426,12 @@ function flashCpuAct(label) {
       S.fx = next;
     }
     if (S.garbFx && S.garbFx.length) {
-      S.garbFx = S.garbFx.filter(f => { f.t -= 0.16; return f.t > 0; });
+      S.garbFx = S.garbFx.filter(f => { f.t -= 0.16 * S.fxK; return f.t > 0; });
     }
     if (S.floats && S.floats.length) {
       const keepF = [];
       for (const f of S.floats) {
-        f.t -= 0.022;
+        f.t -= 0.022 * S.fxK;
         if (f.t <= 0) continue;
         keepF.push(f);
         const pop = f.t > 0.85 ? 0.6 + (1 - f.t) * 3.2 : 1 + Math.sin(f.t * 8) * 0.04;
@@ -4198,7 +4468,7 @@ function flashCpuAct(label) {
     if (S.trails && S.trails.length) {
       const keep = [];
       for (const tr of S.trails) {
-        tr.t -= 0.08;
+        tr.t -= 0.08 * S.fxK;
         if (tr.t <= 0) continue;
         keep.push(tr);
         const u = 1 - tr.t;
@@ -4229,22 +4499,25 @@ function flashCpuAct(label) {
         ctx.arc(hx, hy, 3.5 + (tr.chain || 1) * 0.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-        if (Math.random() < 0.45) burstParts(hx, hy + off, tr.id, 2, 0.55);
+        if (Math.random() < 0.45 * S.fxK) burstParts(hx, hy + off, tr.id, 2, 0.55);
       }
       S.trails = keep;
     }
     if (S.parts && S.parts.length) {
       const keep = [];
+      const k = S.fxK;
       for (const p of S.parts) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.12;
-        p.vx *= 0.96;
-        p.life -= p.decay;
+        p.x += p.vx * k;
+        p.y += p.vy * k;
+        p.vy += 0.12 * k;
+        p.vx *= Math.pow(0.96, k);
+        p.life -= p.decay * k;
         if (p.life <= 0) continue;
         if (!p.hist) p.hist = [];
-        p.hist.push({ x: p.x, y: p.y });
-        if (p.hist.length > 6) p.hist.shift();
+        if (k > 0) {
+          p.hist.push({ x: p.x, y: p.y });
+          if (p.hist.length > 6) p.hist.shift();
+        }
         keep.push(p);
         const col = COLORS[p.id] || '#fff';
         if (p.hist.length > 1) {
@@ -4265,6 +4538,8 @@ function flashCpuAct(label) {
       }
       S.parts = keep;
     }
+    drawRings(off);
+    drawFlash();
   }
   function draw() {
     if (S.screen !== 'battle' || !S.board) return;
@@ -4274,13 +4549,14 @@ function flashCpuAct(label) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (S.shake > 0) {
-      const fall = S.shake * S.shake / 7.5;
+      const fall = lowFx() ? 0 : S.shake * S.shake / 7.5;
       ctx.translate((Math.random() - 0.5) * fall * 2.2, (Math.random() - 0.5) * fall * 1.6);
-      S.shake *= 0.78;
+      S.shake *= Math.pow(0.78, S.fxK);
       if (S.shake < 0.18) S.shake = 0;
     }
     ctx.fillStyle = '#07030f';
     ctx.fillRect(0, 0, W, H);
+    drawRays(off);
     const slot = ensureSprites().slot;
     if (slot) {
       for (let r = 0; r <= ROWS; r++) {
@@ -4290,30 +4566,48 @@ function flashCpuAct(label) {
       }
     }
     const seenG = Array.from({ length: ROWS }, function () { return Array(COLS).fill(false); });
+    const sa = S.swapAnim;
+    const se = sa ? 1 - Math.pow(1 - Math.min(1, sa.t / SWAP_MS), 3) : 1;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const v = S.board[r][c];
       if (v === null) continue;
       const fy = (S.fallY && S.fallY[r] && S.fallY[r][c]) ? S.fallY[r][c] : 0;
       if (!isGarb(v)) {
-        drawPanel(c * panel, r * panel - off + fy, v);
+        let sx = 0;
+        if (sa && r === sa.r) {
+          if (c === sa.c) sx = panel * (1 - se);
+          else if (c === sa.c + 1) sx = -panel * (1 - se);
+        }
+        drawPanel(c * panel + sx, r * panel - off + fy, v, S.land ? S.land[r][c] : 0);
         continue;
       }
       if (isXformingAt(r, c)) { seenG[r][c] = true; continue; }
       if (seenG[r][c]) continue;
       const mass = collectGarbMass(c, r, seenG);
-      drawGarbMass(mass, off);
+      if (fy) { ctx.save(); ctx.translate(0, fy); drawGarbMass(mass, off); ctx.restore(); }
+      else drawGarbMass(mass, off);
     }
     drawGarbXform(off);
     drawFx(off);
     // two-cell cursor: same grid + rise offset as gems
     const cr = Math.max(0, Math.min(ROWS - 1, S.cur.r | 0));
     const cc = Math.max(0, Math.min(COLS - 2, S.cur.c | 0));
-    const cx = cc * panel, cy = cr * panel - off;
+    const tx = cc * panel, ty = cr * panel - off;
+    // the cursor glides to its new cell instead of jumping (screen space, so rises don't drag it)
+    if (!S.curDraw || Math.abs(S.curDraw.x - tx) + Math.abs(S.curDraw.y - ty) > panel * 3) S.curDraw = { x: tx, y: ty };
+    else if (S.fxDt > 0) {
+      const a = 1 - Math.exp(-S.fxDt / 28);
+      S.curDraw.x += (tx - S.curDraw.x) * a;
+      S.curDraw.y += (ty - S.curDraw.y) * a;
+      if (Math.abs(tx - S.curDraw.x) < 0.3) S.curDraw.x = tx;
+      if (Math.abs(ty - S.curDraw.y) < 0.3) S.curDraw.y = ty;
+    }
+    const cx = S.curDraw.x, cy = S.curDraw.y;
     const cw = panel * 2, ch = panel;
     const pid = (S.playerChar != null) ? S.playerChar : S.p1;
     const col = COLORS[pid] || '#ffe08a';
     const pulse = 0.62 + Math.sin(performance.now() / 260) * 0.22;
-    if (S.curFlash > 0) S.curFlash -= 0.08;
+    if (S.curFlash > 0) S.curFlash -= 0.08 * S.fxK;
     ctx.save();
     const emptyL = !S.board[cr] || S.board[cr][cc] == null;
     const emptyR = !S.board[cr] || S.board[cr][cc + 1] == null;
@@ -4357,9 +4651,11 @@ function flashCpuAct(label) {
       if (S.manRiseCool > 0) S.manRiseCool -= dt;
       if (S.freeze > 0) S.freeze -= dt / 16;
       if (S.stop > 0) S.stop -= dt / 16;
+      const holdRise = S.fallT > 0 || !!S.swapAnim;
       if (S.riseAnim) {
         S.rising += dt / 180;
-        if (S.rising >= 1) {
+        if (S.rising >= 1 && holdRise) S.rising = 1;
+        else if (S.rising >= 1) {
           const manual = !!S.riseManual;
           S.rising = 0;
           S.riseAnim = false;
@@ -4371,7 +4667,9 @@ function flashCpuAct(label) {
         startManualRise();
       } else if (S.mode !== 'training' && S.freeze <= 0 && S.stop <= 0 && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
         S.rising += currentRise() * (dt / 16);
-        if (S.rising >= 1) {
+        /* Wait at the top of the step while gems fall or slide, instead of snapping back down. */
+        if (S.rising >= 1 && holdRise) S.rising = 1;
+        else if (S.rising >= 1) {
           S.rising = 0;
           S.riseCool = 480;
           tryPlayerRaise();
@@ -4384,20 +4682,27 @@ function flashCpuAct(label) {
       }
       tickGarbXform(dt);
       tickTimeStop(dt);
-      if (S.fallT > 0 && S.fallY) {
-        S.fallT -= dt / 70;
-        const tfall = Math.max(0, S.fallT);
-        const ease = tfall * tfall;
+      if (S.land) {
+        let any = false;
         for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-          if (S.fallY[r][c]) S.fallY[r][c] *= 0.62;
+          if (S.land[r][c] > 0) { S.land[r][c] = Math.max(0, S.land[r][c] - dt / 170); any = true; }
         }
-        if (S.fallT <= 0) {
-          S.fallY = null; S.fallT = 0;
+        if (!any) S.land = null;
+      }
+      if (S.swapAnim) {
+        S.swapAnim.t += dt;
+        if (S.swapAnim.t >= SWAP_MS) flushSwap();
+      }
+      if (S.fallT > 0 && S.fallY && S.fallD) {
+        if (tickFall(dt)) {
+          S.fallY = null; S.fallD = null; S.fallT = 0;
           S.landPop = 1;
           S.stop = 0;
           process(S.board, true);
         }
-      } else if (!(S.fallT > 0)) {
+      } else if (S.fallT > 0) {
+        S.fallY = null; S.fallT = 0;
+      } else if (!S.swapAnim) {
         process(S.board, true);
       }
       if (S.cpu) {
@@ -4420,7 +4725,7 @@ function flashCpuAct(label) {
         }
         runAI(dt);
       }
-      applyPending();
+      applyPending(dt);
       let topFill = 0;
       for (let c = 0; c < COLS; c++) if (S.board[0][c] != null) topFill++;
       const topBusy = topFill >= 2;
@@ -4442,7 +4747,11 @@ function flashCpuAct(label) {
           h1.style.width = (100 - Math.round(((ROWS - filled) / ROWS) * 70)) + '%';
         }
       }
+      S.fxK = dt / 16.667;
+      S.fxDt = dt;
       draw();
+      S.fxK = 0;
+      S.fxDt = 0;
     }
     requestAnimationFrame(tick);
   }
@@ -4459,7 +4768,7 @@ function flashCpuAct(label) {
     S.stop = 0; S.chain = 0; S.maxChain = 0; S.cleared = 0; S.sp = 0;
     S.over = false; S.won = false; S.paused = false;
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
-    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
 
@@ -4812,9 +5121,11 @@ function flashCpuAct(label) {
     if (S.screen !== 'battle' || S.over || S.paused || resolving()) return false;
     S.cur.c = Math.max(0, Math.min(COLS - 2, c));
     S.cur.r = r;
+    flushSwap();
+    if (resolving()) return false;
     if (!swap(S.board, S.cur)) return false;
     sfx('swap');
-    if (!process(S.board, true)) beginFall(S.board);
+    S.swapAnim = { c: S.cur.c, r: S.cur.r, t: 0 };
     draw();
     return true;
   }
@@ -4884,6 +5195,13 @@ function flashCpuAct(label) {
     getS: function () { return S; },
     fx: {
       chain: function (n) { showChain(n || 3); },
+      combo: function (chain, n) {
+        const m = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+        for (let i = 0; i < (n || 3); i++) m[8][Math.min(COLS - 1, 1 + i)] = true;
+        comboFx(S.board, m, n || 3, chain || 3);
+        if ((chain || 3) >= 2) showChain(chain || 3);
+      },
+      special: function () { S.sp = 100; fireSpecial(true); },
       attack: function (fromCpu, chain) { queueAttack(!!fromCpu, 6, chain || 3, false); },
       sp: function (who, n) { if (who === 'cpu') S.cpuSp = n; else S.sp = n; setSpUi(who === 'cpu' ? 'cpu' : 'p1', n); updateSpecial(); },
       float: function (n) { if (!S.floats) S.floats = []; S.floats.push({ x: W * 0.3, y: H * 0.3, n: n || 5, t: 1, id: S.p1 | 0 }); }
