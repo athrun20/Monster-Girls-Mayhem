@@ -49,13 +49,11 @@
   }
   .btn {
     display: block; width: 100%; max-width: 320px; margin: 8px auto;
-    padding: 14px 18px; border-radius: 999px; border: 2px solid #fff;
-    background: linear-gradient(135deg, var(--pink), var(--purple));
+    padding: 14px 18px;
     color: #fff; font-weight: 800; font-size: 1rem; letter-spacing: 1px;
     cursor: pointer; min-height: 52px;
   }
-  .btn.secondary { background: #222; border-color: var(--cyan); }
-  .btn:disabled { opacity: 0.4; }
+  /* the look of every menu button is in "Candy menu buttons" at the end of this style sheet */
   .btn.small { max-width: 160px; min-height: 44px; font-size: 0.85rem; padding: 10px; }
 
   /* TITLE — logo art + TAP TO PLAY, no clutter over faces */
@@ -229,15 +227,9 @@
     max-width: none; margin: 0;
     min-height: 52px; padding: 8px 10px;
     font-size: 0.8rem; letter-spacing: 1px;
-    border-radius: 14px; text-align: left;
+    text-align: left;
     display: flex; flex-direction: column; justify-content: center; gap: 2px;
-    background: rgba(10,6,20,0.42) !important;
-    border: 1px solid rgba(255,255,255,0.28) !important;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
-  .modes .btn.secondary { background: rgba(10,6,20,0.38) !important; }
   .modes .btn span { font-size: 0.6rem; font-weight: 600; opacity: 0.8; letter-spacing: 0; }
   .modes .btn.wide { grid-column: auto; }
 
@@ -260,15 +252,9 @@
   .diffs { display: flex; gap: 8px; width: 100%; max-width: 340px; }
   .diffs .btn {
     flex: 1; margin: 0; max-width: none; font-size: 0.72rem;
-    min-height: 58px; padding: 8px 6px; border-radius: 12px;
+    min-height: 58px; padding: 8px 6px;
     display: flex; flex-direction: column; gap: 2px;
-    background: rgba(10,6,20,0.42) !important;
-    border: 1px solid rgba(255,255,255,0.28) !important;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
-  .diffs .btn.secondary { background: rgba(10,6,20,0.38) !important; }
   .diffs .btn span { font-size: 0.56rem; font-weight: 600; opacity: 0.8; }
 
 
@@ -1143,8 +1129,6 @@
   @media (orientation: portrait) and (max-width: 700px) { #btn-mode-back { margin-top: 0; } .mode-foot { margin-top: 12px; } }
   @media (orientation: landscape) and (max-height: 520px) { #btn-mode-back { margin: 0; } .mode-foot { margin-top: 8px; gap: 6px; } .mode-foot .btn.small { min-height: 38px; font-size: 0.7rem; padding: 6px 2px; } }
 
-  .diffs .btn.locked { opacity: 0.62; }
-  .diffs .btn.locked::after { content: '🔒'; position: absolute; top: 4px; right: 6px; font-size: 0.7rem; }
   .diffs .btn { position: relative; }
   .diff-hint { min-height: 1.1em; font-size: 0.78rem; color: #ffe9a8; text-align: center; text-shadow: 0 1px 3px #000; max-width: 340px; }
   .diff-hint:empty { display: none; }
@@ -1201,9 +1185,7 @@
   .sub-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px 12px max(16px, env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; user-select: none; }
   .sub-body[hidden] { display: none; }
   .tabs { display: flex; gap: 6px; padding: 0 12px 6px; flex-shrink: 0; }
-  .tab { flex: 1; padding: 9px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25); background: rgba(10,6,20,0.5);
-    color: #fff; font: 800 0.8rem/1 system-ui, sans-serif; letter-spacing: 1.5px; cursor: pointer; }
-  .tab.on { background: linear-gradient(135deg, var(--pink), var(--purple)); border-color: #fff; }
+  .tab { flex: 1; padding: 9px 6px; color: #fff; font: 800 0.8rem/1 system-ui, sans-serif; letter-spacing: 1.5px; cursor: pointer; }
   .tab small { font-weight: 700; opacity: 0.85; letter-spacing: 0; }
   .wrapw { max-width: 760px; margin: 0 auto; }
   .sec-h { margin: 12px 2px 6px; font-size: 0.7rem; letter-spacing: 2px; color: var(--cyan); font-weight: 800; }
@@ -1252,11 +1234,8 @@
   .opt-row + .opt-row { border-top: 1px solid rgba(255,255,255,0.08); }
   .opt-row > span { font-weight: 700; font-size: 0.9rem; }
   .opt-row > span small { display: block; font-weight: 500; font-size: 0.7rem; opacity: 0.7; }
-  .pill-btn { min-width: 92px; padding: 9px 12px; border-radius: 999px; border: 1px solid var(--cyan); background: #1c1030; color: #fff;
+  .pill-btn { min-width: 92px; padding: 9px 12px; color: #fff;
     font: 800 0.78rem/1 system-ui, sans-serif; letter-spacing: 1px; cursor: pointer; }
-  .pill-btn.on { background: linear-gradient(135deg, var(--pink), var(--purple)); border-color: #fff; }
-  .pill-btn.danger { border-color: #ff5a7a; color: #ffd3dc; }
-  .pill-btn:disabled { opacity: 0.45; cursor: default; }
   .stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 0 12px 12px; }
   .stage-opt { position: relative; height: 62px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.2); background: #1a0b2e center / cover no-repeat;
     color: #fff; font: 800 0.62rem/1.1 system-ui, sans-serif; letter-spacing: 0.5px; cursor: pointer; display: flex; align-items: flex-end; padding: 0; overflow: hidden; }
@@ -1535,7 +1514,7 @@
   .char-info .tags { font-size: 0.6rem; letter-spacing: 1px; opacity: 0.8; margin: 2px 0; }
   .char-info .statline { font-size: 0.62rem; opacity: 0.8; margin-top: 2px; }
   .char-info .world-name { font-size: 0.6rem; color: var(--cyan); letter-spacing: 1px; margin-top: 2px; }
-  #btn-char-go { width: 100%; max-width: none; margin: 0; min-height: 50px; letter-spacing: 3px; transform: skewX(-8deg); border-radius: 10px; }
+  #btn-char-go { width: 100%; max-width: none; margin: 0; min-height: 50px; letter-spacing: 3px; }
   @media (max-height: 700px) { .char-info .blurb, .char-info .world-name { display: none; } #btn-char-go { min-height: 44px; } }
   @media (max-height: 600px) { .char-info .tags { display: none; } }
 
@@ -1781,6 +1760,140 @@
   @media (prefers-reduced-motion: reduce) {
     #s-char .cs-streaks, .cs-side.in .cs-art, .cs-side.in .cs-plate, #s-vs.go *, #s-vs.shake, #s-results.go *, #s-results.shake .wp-panel { animation: none !important; }
   }
+  /* ===== Candy menu buttons: gold rim, glossy gem-coloured face, element icons, peeking cat-blobs =====
+     Colours come from the element palette (flame, electric, nature, water, shadow) plus the game's pink.
+     Every button keeps its own size rules above; this block only paints it and gives it states. */
+  .btn, .tab, .pill-btn {
+    --c1: #ff9ae0; --c2: #f02aa0; --c3: #8a12c8; --ink: #4a0838; --glow: rgba(255,79,192,0.6);
+    --rim: linear-gradient(180deg, #fff6cf, #f6d77e 20%, #c08a2c 45%, #8a5a16 62%, #f2cf78 82%, #6e430e);
+    --deco: none; --skew: 0deg; --ty: 0px; --base: 5px; --rimw: 3px;
+    position: relative; isolation: isolate;
+    border: var(--rimw) solid transparent; border-radius: 16px;
+    background:
+      var(--deco),
+      radial-gradient(140% 85% at 50% -30%, rgba(255,255,255,0.7) 0 44%, rgba(255,255,255,0.12) 64%, rgba(255,255,255,0) 65%) padding-box,
+      radial-gradient(120% 70% at 50% 120%, rgba(255,255,255,0.22), rgba(255,255,255,0) 60%) padding-box,
+      linear-gradient(180deg, var(--c1), var(--c2) 52%, var(--c3)) padding-box,
+      var(--rim) border-box;
+    box-shadow: 0 0 0 2px #241003, 0 var(--base) 0 0 #241003, 0 calc(var(--base) + 4px) 14px rgba(0,0,0,0.45),
+      inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45);
+    color: #fff;
+    font-family: Cinzel, Georgia, "Times New Roman", serif; font-weight: 900;
+    text-shadow: 0 2px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink), 0 0 10px rgba(0,0,0,0.3);
+    transform: skewX(var(--skew)) translateY(var(--ty));
+    transition: transform 0.12s ease-out, filter 0.15s, box-shadow 0.12s ease-out;
+    overflow: visible;
+  }
+  .btn span, .btn small, .tab small { font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+  .btn > span { color: #fff; font-weight: 700; opacity: 0.95; text-shadow: 0 1px 0 var(--ink), 0 0 4px var(--ink); }
+  /* a light glint that sweeps across on hover / focus */
+  .btn::before, .tab::before, .pill-btn::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(105deg, transparent 0 38%, rgba(255,255,255,0.55) 46%, rgba(255,255,255,0.1) 54%, transparent 62%) no-repeat;
+    background-size: 250% 100%; background-position: 160% 0; opacity: 0;
+  }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled), .tab:hover:not(.on), .pill-btn:hover:not(:disabled) { --ty: -2px; filter: brightness(1.1) saturate(1.1);
+      box-shadow: 0 0 0 2px #241003, 0 calc(var(--base) + 2px) 0 0 #241003, 0 calc(var(--base) + 8px) 18px rgba(0,0,0,0.45), 0 0 18px var(--glow),
+        inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45); }
+    .btn:hover:not(:disabled)::before, .tab:hover::before, .pill-btn:hover:not(:disabled)::before { opacity: 1; animation: candyGlint 0.7s ease-out; }
+  }
+  .btn:focus-visible, .tab:focus-visible, .pill-btn:focus-visible {
+    outline: 3px solid #fff3b0; outline-offset: 4px; filter: brightness(1.12);
+    box-shadow: 0 0 0 2px #241003, 0 var(--base) 0 0 #241003, 0 0 0 7px rgba(255,214,90,0.35), 0 0 22px var(--glow),
+      inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45);
+  }
+  .btn:focus-visible::before { opacity: 1; animation: candyGlint 0.7s ease-out; }
+  .btn:active:not(:disabled), .tab:active, .pill-btn:active:not(:disabled) { --ty: calc(var(--base) - 1px); filter: brightness(0.95);
+    box-shadow: 0 0 0 2px #241003, 0 1px 0 0 #241003, 0 3px 8px rgba(0,0,0,0.4), inset 0 3px 6px rgba(0,0,0,0.3), inset 0 -1px 0 rgba(255,255,255,0.25);
+    transition-duration: 0.04s; }
+  .btn:disabled, .pill-btn:disabled { filter: grayscale(0.85) brightness(0.7); opacity: 0.7; cursor: default; }
+  @keyframes candyGlint { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+
+  /* colours: primary = candy pink; secondary = royal purple plate (like the title plate) */
+  .btn.secondary, .tab, .pill-btn { --c1: #b27cf6; --c2: #5f27a8; --c3: #24084a; --ink: #14032c; --glow: rgba(176,38,255,0.55); color: #fff4cf; }
+  .tab.on, .pill-btn.on { --c1: #ff9ae0; --c2: #f02aa0; --c3: #8a12c8; --ink: #4a0838; --glow: rgba(255,79,192,0.6); color: #fff; }
+  .btn.el-flame    { --c1: #ffe08a; --c2: #ff6a2b; --c3: #b3170e; --ink: #5a0c02; --glow: rgba(255,120,40,0.65); color: #fff; }
+  .btn.el-electric { --c1: #fff7a8; --c2: #ffbf1a; --c3: #c56500; --ink: #5a2600; --glow: rgba(255,210,40,0.65); color: #fff; }
+  .btn.el-nature   { --c1: #c4ff98; --c2: #3cc94e; --c3: #0f6a28; --ink: #073614; --glow: rgba(80,220,90,0.6); color: #fff; }
+  .btn.el-water    { --c1: #a8f2ff; --c2: #2aa2ff; --c3: #0b48b0; --ink: #062a66; --glow: rgba(60,170,255,0.65); color: #fff; }
+  .btn.el-shadow   { --c1: #d29cff; --c2: #7330d8; --c3: #250850; --ink: #15032e; --glow: rgba(190,80,255,0.65); color: #fff; }
+  .btn.el-ruby, .pill-btn.danger { --c1: #ffa6b4; --c2: #ff3358; --c3: #8e0a24; --ink: #4a0012; --glow: rgba(255,60,100,0.6); color: #fff; }
+  .btn.el-gold     { --c1: #fff8c4; --c2: #ffcc33; --c3: #b07206; --ink: #4f2c00; --glow: rgba(255,210,70,0.7); color: #fff; }
+
+  /* element medallions on the mode and difficulty buttons */
+  .btn[class*="el-"].ico { --deco: var(--icon) left 9px center / 34px no-repeat padding-box; padding-left: 50px !important; }
+  .el-flame    { --icon: url('assets/ui/el_flame.svg'); }
+  .el-electric { --icon: url('assets/ui/el_electric.svg'); }
+  .el-nature   { --icon: url('assets/ui/el_nature.svg'); }
+  .el-water    { --icon: url('assets/ui/el_water.svg'); }
+  .el-shadow   { --icon: url('assets/ui/el_shadow.svg'); }
+  /* gem studs at both ends of the wide buttons */
+  .btn.studs { --deco: url('assets/ui/btn_stud.svg') left 10px center / 16px no-repeat padding-box, url('assets/ui/btn_stud.svg') right 10px center / 16px no-repeat padding-box;
+    padding-left: 34px; padding-right: 34px; }
+  /* a gold arrow on BACK buttons */
+  .btn.back { --deco: url('assets/ui/btn_back.svg') left 9px center / 16px no-repeat padding-box; padding-left: 30px !important; }
+
+  /* cat-blobs peeking over the main buttons: eyes open when you point at them, duck when pressed */
+  .btn[class*="peek-"] { --peek-x: 14px; }
+  .btn[class*="peek-"]::after {
+    content: ''; position: absolute; z-index: 2; pointer-events: none;
+    right: var(--peek-x); bottom: calc(100% - 9px); width: 46px; height: 32px;
+    background: var(--peek) center bottom / contain no-repeat;
+    transform-origin: 50% 100%; transform: skewX(calc(var(--skew) * -1));
+    transition: transform 0.18s cubic-bezier(.3,1.6,.5,1);
+    animation: peekBob 2.8s ease-in-out infinite;
+  }
+  .peek-ember { --peek: url('assets/ui/btn_peek_ember.svg'); --peek-hi: url('assets/ui/btn_peek_ember_hi.svg'); }
+  .peek-volt  { --peek: url('assets/ui/btn_peek_volt.svg');  --peek-hi: url('assets/ui/btn_peek_volt_hi.svg'); }
+  .peek-ivy   { --peek: url('assets/ui/btn_peek_ivy.svg');   --peek-hi: url('assets/ui/btn_peek_ivy_hi.svg'); }
+  .peek-aqua  { --peek: url('assets/ui/btn_peek_aqua.svg');  --peek-hi: url('assets/ui/btn_peek_aqua_hi.svg'); }
+  .peek-shade { --peek: url('assets/ui/btn_peek_shade.svg'); --peek-hi: url('assets/ui/btn_peek_shade_hi.svg'); }
+  .peek-luna  { --peek: url('assets/ui/btn_peek_luna.svg');  --peek-hi: url('assets/ui/btn_peek_luna_hi.svg'); }
+  .btn.peek-l::after { right: auto; left: var(--peek-x); }
+  @media (hover: hover) { .btn[class*="peek-"]:hover:not(:disabled)::after { background-image: var(--peek-hi); animation: peekHop 0.35s cubic-bezier(.3,1.6,.5,1); } }
+  .btn[class*="peek-"]:focus-visible::after { background-image: var(--peek-hi); animation: peekHop 0.35s cubic-bezier(.3,1.6,.5,1); }
+  .btn[class*="peek-"]:active:not(:disabled)::after { background-image: var(--peek); animation: none; transform: skewX(calc(var(--skew) * -1)) translateY(7px) scaleY(0.82); }
+  @keyframes peekBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+  @keyframes peekHop { 0% { translate: 0 0; } 45% { translate: 0 -7px; } 100% { translate: 0 0; } }
+
+  /* mode + difficulty cards: rounded tiles, every one colourful */
+  .modes .btn, .diffs .btn { border-radius: 14px; }
+  .modes .btn { letter-spacing: 1.5px; }
+  .diffs .btn { --rimw: 2.5px; --base: 4px; text-align: center; justify-content: center; align-items: center; }
+  .diffs .btn.ico { --deco: var(--icon) center 6px / 24px no-repeat padding-box; padding: 32px 4px 6px !important; }
+  /* the picked difficulty glows; the others step back */
+  .diffs .btn.secondary { filter: saturate(0.55) brightness(0.78); }
+  .diffs .btn:not(.secondary) { --ty: -3px; box-shadow: 0 0 0 2px #241003, 0 7px 0 0 #241003, 0 0 0 5px rgba(255,230,120,0.9), 0 0 22px var(--glow),
+    inset 0 -3px 0 rgba(0,0,0,0.22), inset 0 2px 0 rgba(255,255,255,0.45); }
+  .diffs .btn:not(.secondary)::after { content: ''; position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; z-index: 2;
+    background: url('assets/ui/btn_stud.svg') center / contain no-repeat; pointer-events: none; }
+  .diffs .btn.locked { filter: grayscale(0.9) brightness(0.62); }
+  .diffs .btn.locked::after { content: '🔒'; position: absolute; top: 3px; right: 5px; font-size: 0.7rem; background: none; width: auto; height: auto; }
+  @media (hover: hover) { .diffs .btn.secondary:hover:not(.locked) { filter: saturate(0.85) brightness(0.95); } }
+
+  /* small buttons (BACK, RECORDS, OPTIONS ...) */
+  .btn.small { --rimw: 2.5px; --base: 4px; border-radius: 13px; letter-spacing: 1px; }
+  /* tabs and option pills share the look, a little slimmer */
+  .tab, .pill-btn { --rimw: 2px; --base: 3px; border-radius: 12px; font-family: Cinzel, Georgia, serif; font-weight: 900; }
+  .pill-btn { border-radius: 999px; }
+  .tab:not(.on) { filter: saturate(0.85) brightness(0.9); }
+  /* the skewed SELECT on the fighter screen */
+  #btn-char-go { --skew: -8deg; border-radius: 10px; }
+  #btn-char-go::before { border-radius: 8px; }
+  /* make room above buttons that have a cat peeking over them */
+  #btn-diff-next { margin-top: 14px; }
+  #pause-ov #btn-resume { margin-top: 18px; }
+  .wp-btns { margin-top: 12px; }
+  @media (min-width: 800px) and (min-height: 600px) {
+    .modes, .mode-foot { max-width: 600px; }
+    .modes .btn { font-size: 0.95rem; min-height: 64px; }
+    .modes .btn span { font-size: 0.7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tab, .pill-btn { transition: none; }
+    .btn::before, .tab::before, .pill-btn::before, .btn[class*="peek-"]::after { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1809,21 +1922,21 @@
     </div>
     <div class="logo" style="display:none;">MONSTER GIRLS</div>
     <div class="logo2" style="display:none;">MAYHEM</div>
-    <button class="btn" id="btn-start" type="button">TAP TO PLAY</button>
+    <button class="btn studs peek-ember" id="btn-start" type="button">TAP TO PLAY</button>
   </div>
 
   <div id="s-mode" class="screen">
     <div class="hero" id="mode-hero"></div>
     <div class="panel">
       <div class="modes">
-        <button class="btn" type="button" data-mode="story">STORY<span>Play the campaign</span></button>
-        <button class="btn" type="button" data-mode="vscpu">VS CPU<span>Challenge a Monster Girl</span></button>
-        <button class="btn secondary" type="button" data-mode="training">TRAINING<span>Practice chains</span></button>
-        <button class="btn secondary tut-btn" type="button" data-mode="tutorial">TUTORIAL<span>Learn the basics with Ember</span></button>
+        <button class="btn el-flame ico" type="button" data-mode="story">STORY<span>Play the campaign</span></button>
+        <button class="btn el-electric ico" type="button" data-mode="vscpu">VS CPU<span>Challenge a Monster Girl</span></button>
+        <button class="btn el-nature ico" type="button" data-mode="training">TRAINING<span>Practice chains</span></button>
+        <button class="btn el-water ico tut-btn" type="button" data-mode="tutorial">TUTORIAL<span>Learn the basics with Ember</span></button>
       </div>
       <div class="mode-foot">
-        <button class="btn secondary small" type="button" id="btn-mode-back">BACK</button>
-        <button class="btn secondary small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
+        <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
+        <button class="btn el-gold small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
         <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
       </div>
     </div>
@@ -1832,7 +1945,7 @@
         <img src="assets/ember/face_taunt.webp" alt="Ember" />
         <h3 id="tut-offer-h">New here?</h3>
         <p>I can show you the basics in about a minute.</p>
-        <button class="btn" type="button" id="btn-tut-yes">SHOW ME</button>
+        <button class="btn peek-ember" type="button" id="btn-tut-yes">SHOW ME</button>
         <button class="btn secondary small" type="button" id="btn-tut-no">NOT NOW</button>
       </div>
     </div>
@@ -1842,14 +1955,14 @@
     <div class="hero" id="diff-hero" aria-hidden="true"></div>
     <div class="diff-bar">
       <div class="diffs">
-        <button class="btn secondary" type="button" data-diff="easy">EASY<span>Slower rise</span></button>
-        <button class="btn" type="button" data-diff="normal">NORMAL<span>Arcade pace</span></button>
-        <button class="btn secondary" type="button" data-diff="hard">HARD<span>Fast + 6 colors</span></button>
-        <button class="btn secondary" type="button" data-diff="mayhem" id="diff-mayhem">MAYHEM<span>Fastest of all</span></button>
+        <button class="btn el-nature ico secondary" type="button" data-diff="easy">EASY<span>Slower rise</span></button>
+        <button class="btn el-water ico" type="button" data-diff="normal">NORMAL<span>Arcade pace</span></button>
+        <button class="btn el-flame ico secondary" type="button" data-diff="hard">HARD<span>Fast + 6 colors</span></button>
+        <button class="btn el-shadow ico secondary" type="button" data-diff="mayhem" id="diff-mayhem">MAYHEM<span>Fastest of all</span></button>
       </div>
       <div class="diff-hint" id="diff-hint" aria-live="polite"></div>
-      <button class="btn" type="button" id="btn-diff-next">NEXT</button>
-      <button class="btn secondary small" type="button" id="btn-diff-back">BACK</button>
+      <button class="btn studs peek-aqua" type="button" id="btn-diff-next">NEXT</button>
+      <button class="btn secondary small back" type="button" id="btn-diff-back">BACK</button>
     </div>
   </div>
 
@@ -1879,13 +1992,13 @@
       </div>
     </div>
     <div class="cs-head">
-      <button class="btn secondary small" type="button" id="btn-char-back">BACK</button>
+      <button class="btn secondary small back" type="button" id="btn-char-back">BACK</button>
       <div class="char-mode" id="char-mode">CHOOSE YOUR FIGHTER</div>
     </div>
     <div class="cs-dock">
       <div class="cs-grid" id="char-row" role="listbox" aria-label="Fighters"></div>
       <div class="char-info" id="char-info"></div>
-      <button class="btn" type="button" id="btn-char-go">SELECT</button>
+      <button class="btn peek-volt" type="button" id="btn-char-go">SELECT</button>
     </div>
   </div>
 
@@ -2013,13 +2126,13 @@
     </div>
     <div id="pause-ov">
       <h1>PAUSED</h1>
-      <button class="btn" type="button" id="btn-resume">RESUME</button>
-      <button class="btn secondary" type="button" id="btn-restart">RESTART</button>
+      <button class="btn studs peek-aqua" type="button" id="btn-resume">RESUME</button>
+      <button class="btn el-gold" type="button" id="btn-restart">RESTART</button>
       <button class="btn secondary" type="button" id="btn-gemstyle">GEMS: ICONS</button>
       <button class="btn secondary" type="button" id="btn-sound">SOUND: ON</button>
       <button class="btn secondary" type="button" id="btn-music">MUSIC: ON</button>
       <button class="btn secondary" type="button" id="btn-voice">VOICES: ON</button>
-      <button class="btn secondary" type="button" id="btn-quit">QUIT</button>
+      <button class="btn el-ruby" type="button" id="btn-quit">QUIT</button>
     </div>
   </div>
 
@@ -2051,8 +2164,8 @@
         <div class="res-new" id="res-new"></div>
       </div>
       <div class="wp-btns">
-        <button class="btn" type="button" id="btn-retry">REMATCH</button>
-        <button class="btn" type="button" id="btn-continue" style="display:none;">CONTINUE</button>
+        <button class="btn studs peek-luna" type="button" id="btn-retry">REMATCH</button>
+        <button class="btn el-nature studs peek-ivy" type="button" id="btn-continue" style="display:none;">CONTINUE</button>
         <button class="btn secondary" type="button" id="btn-modes">MODE SELECT</button>
       </div>
     </div>
@@ -2060,7 +2173,7 @@
 
   <div id="s-records" class="screen">
     <div class="sub-head">
-      <button class="btn secondary small" type="button" id="btn-rec-back">BACK</button>
+      <button class="btn secondary small back" type="button" id="btn-rec-back">BACK</button>
       <h1>RECORDS</h1>
     </div>
     <div class="tabs" role="tablist">
@@ -2075,14 +2188,14 @@
 
   <div id="s-options" class="screen">
     <div class="sub-head">
-      <button class="btn secondary small" type="button" id="btn-opt-back">BACK</button>
+      <button class="btn secondary small back" type="button" id="btn-opt-back">BACK</button>
       <h1>OPTIONS</h1>
     </div>
     <div class="sub-body" id="opt-body"></div>
     <div id="snd-test" role="dialog" aria-labelledby="snd-test-h">
       <div class="st-card">
         <div class="sub-head">
-          <button class="btn secondary small" type="button" id="btn-st-back">BACK</button>
+          <button class="btn secondary small back" type="button" id="btn-st-back">BACK</button>
           <h1 id="snd-test-h">SOUND TEST</h1>
         </div>
         <div class="sub-body" id="st-body"></div>
@@ -2095,9 +2208,9 @@
       <h3 id="story-ov-h">Continue your story?</h3>
       <img id="story-ov-img" alt="" />
       <p id="story-ov-p"></p>
-      <button class="btn" type="button" id="btn-story-cont">CONTINUE</button>
+      <button class="btn peek-shade" type="button" id="btn-story-cont">CONTINUE</button>
       <button class="btn secondary" type="button" id="btn-story-new">NEW STORY</button>
-      <button class="btn secondary small" type="button" id="btn-story-cancel">BACK</button>
+      <button class="btn secondary small back" type="button" id="btn-story-cancel">BACK</button>
     </div>
   </div>
 
@@ -2105,7 +2218,7 @@
     <div class="tut-card">
       <h3 id="confirm-h">Reset records?</h3>
       <p id="confirm-p"></p>
-      <button class="btn" type="button" id="btn-confirm-yes">RESET</button>
+      <button class="btn el-ruby" type="button" id="btn-confirm-yes">RESET</button>
       <button class="btn secondary small" type="button" id="btn-confirm-no">CANCEL</button>
     </div>
   </div>
@@ -2116,7 +2229,7 @@
       <div class="up-art" id="up-art"></div>
       <div class="up-name" id="up-name"></div>
       <div class="up-use" id="up-use"></div>
-      <button class="btn small" type="button" id="btn-up-ok">NICE!</button>
+      <button class="btn el-gold small" type="button" id="btn-up-ok">NICE!</button>
     </div>
   </div>
 
@@ -8309,11 +8422,68 @@ function flashCpuAct(label) {
     else sfx('click');
   }, true);
 
+  /* ---- Keyboard in menus: arrow keys hop between the buttons, Enter or Space presses one,
+     Esc goes back (or pauses / resumes a fight). Tab still works as usual. ---- */
+  function menuRoot() {
+    const ovs = ['#unlock-pop.on', '#confirm-ov.on', '#snd-test.on', '#story-ov.on', '#tut-offer.on'];
+    for (let i = 0; i < ovs.length; i++) { const o = document.querySelector(ovs[i]); if (o) return o; }
+    if (S.screen === 'battle') return S.paused ? document.getElementById('pause-ov') : null;
+    return document.getElementById('s-' + S.screen);
+  }
+  function menuButtons(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('button'), function (b) {
+      if (b.disabled || b.classList.contains('hidden-ctrl') || b.closest('[hidden]')) return false;
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden';
+    });
+  }
+  function menuKey(e) {
+    const root = menuRoot();
+    if (!root) return false;
+    const k = e.key;
+    if (k === 'Escape') {
+      if (S.screen === 'battle' && root.id === 'pause-ov') { sfx('pause'); setPaused(false); e.preventDefault(); return true; }
+      const back = root.querySelector('#btn-up-ok, #btn-confirm-no, #btn-story-cancel, #btn-tut-no, [id$="-back"]');
+      if (back && menuButtons(root).indexOf(back) >= 0) { back.click(); e.preventDefault(); }
+      return true;
+    }
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    if (!dir) return root.id === 'pause-ov';   // while paused the board ignores keys; Enter/Space press the focused button
+    const list = menuButtons(root);
+    if (!list.length) return true;
+    e.preventDefault();
+    const cur = list.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+    if (!cur) {
+      const first = list.find(function (b) { return b.classList.contains('btn') && !b.classList.contains('secondary') && !b.classList.contains('back'); }) || list[0];
+      first.focus();
+      return true;
+    }
+    const c = cur.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+    let best = null, bestScore = Infinity;
+    list.forEach(function (b) {
+      if (b === cur) return;
+      const r = b.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height / 2;
+      const along = (bx - cx) * dir[0] + (by - cy) * dir[1];
+      const across = Math.abs((bx - cx) * dir[1] + (by - cy) * dir[0]);
+      if (along <= 4) return;
+      const score = along + across * 2.2;
+      if (score < bestScore) { bestScore = score; best = b; }
+    });
+    if (best) { best.focus(); sfx('move'); }
+    return true;
+  }
+
   window.addEventListener('keydown', e => {
     if (EV.key(e)) return;   // Ember video: any key skips the win clip
     if (S.screen === 'scene') { sceneKey(e); return; }
     if (S.screen === 'vs') { e.preventDefault(); vsDone(); return; }
+    if (menuKey(e)) return;
     if (S.screen !== 'battle') return;
+    if (e.key === 'Escape' && !S.over && !e.repeat) {   // Esc pauses; RESUME gets the focus so Enter carries on
+      sfx('pause'); setPaused(true); e.preventDefault();
+      const rb = document.getElementById('btn-resume'); if (rb) rb.focus();
+      return;
+    }
     const k = e.key;
     if (k === 'ArrowLeft' || k === 'a') { move(-1, 0); e.preventDefault(); }
     if (k === 'ArrowRight' || k === 'd') { move(1, 0); e.preventDefault(); }
