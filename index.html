@@ -468,6 +468,10 @@
     background: linear-gradient(90deg, #3a1260, #170828 7%, #0b0516 15%, #0b0516 85%, #170828 93%, #3a1260) padding-box;
     box-shadow: 0 0 30px rgba(176,38,255,0.45), 0 12px 30px rgba(0,0,0,0.65);
   }
+  /* the whole board area takes touches (the frame counts for the nearest gem); no long-press menus */
+  #s-battle { -webkit-touch-callout: none; }
+  #s-battle img { -webkit-user-drag: none; }
+  #s-battle #board-wrap { touch-action: none; }
   #board {
     display: block; border-radius: 6px; background: #07030f; touch-action: none;
     box-shadow: 0 0 0 1px rgba(214,170,80,0.4), 0 0 14px rgba(0,0,0,0.8);
@@ -7555,6 +7559,22 @@ function flashCpuAct(label) {
     ctx.lineWidth = 1.15;
     ctx.stroke();
     ctx.restore();
+    // the gem under your finger glows while you hold it, so you can see what you grabbed
+    if (S.hold && S.hold.c != null) {
+      const hc = Math.max(0, Math.min(COLS - 1, S.hold.c | 0));
+      const hx = hc * panel, hy = cr * panel - off;
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(hx + 2, hy + 2, panel - 4, panel - 4);
+      ctx.globalAlpha = 0.95;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = Math.max(2, panel * 0.07);
+      ctx.strokeRect(hx + 1.5, hy + 1.5, panel - 3, panel - 3);
+      ctx.restore();
+    }
   }
 
   let last = performance.now();
@@ -7673,6 +7693,7 @@ function flashCpuAct(label) {
           h1.style.width = (100 - Math.round(((ROWS - filled) / ROWS) * 70)) + '%';
         }
       }
+      touchTick(dt);
       tutTick(dt);
       S.fxK = dt / 16.667;
       S.fxDt = dt;
@@ -7686,7 +7707,7 @@ function flashCpuAct(label) {
   function startBattle() {
     S.board = empty();
     seed(S.board, 6);
-    S.cur = { c: 2, r: 8 }; S.curFlash = 0;
+    S.cur = { c: 2, r: 8 }; S.curFlash = 0; S.hold = null;
     S.rising = 0;
     S.riseSpeed = S.mode === 'training' ? 0 : (S.diff === 'easy' ? 0.0016 : S.diff === 'mayhem' ? 0.005 : S.diff === 'hard' ? 0.004 : 0.0025);
     S.battleMs = 0; S.cpuAtkCool = 0; S.pAtkCool = 0; S.garbRecover = 0;
@@ -8361,7 +8382,7 @@ function flashCpuAct(label) {
   /* Boards list the bottom rows, top to bottom. Gems: 0 flame, 1 star, 2 moon, 3 leaf, 4 water. */
   const TUT_LESSONS = [
     { title: 'Swap and match', face: 'taunt',
-      text: 'Tap the glowing gem. It swaps with the gem on its right. Line up 3 of a kind!',
+      text: 'Tap inside the glowing box to swap its two gems, or drag the glowing gem right. Line up 3 of a kind!',
       board: [[3, 4, 2, 4, 3, 1], [2, 3, 4, 1, 2, 4], [4, 2, 3, 2, 4, 3], [1, 2, 0, 3, 0, 0]],
       cell: { r: 11, c: 2 },
       want: function (ev) { return ev.type === 'match'; },
@@ -8856,77 +8877,135 @@ function flashCpuAct(label) {
     if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
   });
 
-  /* Touch / mouse on the board (replaces the old left and right buttons):
-     - tap a gem: the cursor jumps there and the pair swaps (as before)
-     - press a gem and drag sideways: it swaps along with your finger, one column per cell
-     - press and drag up or down: the cursor follows your finger without swapping;
-       then tap SWAP (or tap a gem) to swap there */
-  let drag = null;
+  /* Touch / mouse on the board:
+     - tap a gem outside the cursor: the cursor moves there, centred on your finger (nothing swaps)
+     - tap inside the cursor: its two gems swap
+     - press a gem and drag sideways: the gem follows your finger, swapping one column per cell
+     - press and drag up or down: the cursor follows your finger; tap inside it to swap
+     Touches are read against the gems as drawn (the board sits S.rising of a cell higher while
+     it rises), a touch on the frame counts for the nearest gem, and a swap asked for while
+     gems are still falling waits a moment instead of being lost. One finger at a time. */
+  const TOUCH_BUFFER_MS = 220;     // how long a tap swap waits for falling gems to land
+  const DRAG_WAIT_MS = 260;        // how long a drag swap waits for them
+  let drag = null;                 // the finger (or mouse button) on the board
+  let pendSwap = null;             // { t }: swap at the cursor as soon as the gems land
+  const boardWrap = document.getElementById('board-wrap');
   function boardCell(e) {
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (W / rect.width);
-    const y = (e.clientY - rect.top) * (H / rect.height);
+    const y = (e.clientY - rect.top) * (H / rect.height) + (S.rising || 0) * panel;
     return {
       x: x, y: y,
       c: Math.max(0, Math.min(COLS - 1, Math.floor(x / panel))),
-      r: Math.max(0, Math.min(ROWS - 1, Math.floor(y / panel)))
+      r: Math.max(0, Math.min(ROWS - 1, Math.floor(y / panel))),
+      // left column of the 2-wide cursor centred on the finger (its middle line is the nearest cell edge)
+      pc: Math.max(0, Math.min(COLS - 2, Math.round(x / panel) - 1))
     };
   }
-  function swapAt(c, r) {
-    if (S.screen !== 'battle' || S.over || S.paused || resolving()) return false;
+  function inCursor(p) {
+    return p.r === S.cur.r && (p.c === S.cur.c || p.c === S.cur.c + 1);
+  }
+  function placeCursor(c, r) {
+    c = Math.max(0, Math.min(COLS - 2, c));
+    if (c === S.cur.c && r === S.cur.r) return;
+    S.cur.c = c; S.cur.r = r;
+    S.curFlash = 1;
+    sfx('move');
+    draw();
+  }
+  // 'ok' swapped, 'busy' gems are still falling (try again soon), 'no' not allowed (garbage, ice, paused)
+  function trySwap(c, r) {
+    if (S.screen !== 'battle' || S.over || S.paused) return 'no';
     S.cur.c = Math.max(0, Math.min(COLS - 2, c));
     S.cur.r = r;
+    if (resolving()) return 'busy';
     flushSwap();
-    if (resolving()) return false;
-    if (!swap(S.board, S.cur)) return false;
+    if (resolving()) return 'busy';
+    if (!swap(S.board, S.cur)) return 'no';
     sfx('swap');
     S.swapAnim = { c: S.cur.c, r: S.cur.r, t: 0 };
     draw();
-    return true;
+    return 'ok';
   }
-  canvas.addEventListener('pointerdown', e => {
+  function dragStep() {
+    while (drag.want !== drag.col) {
+      const dir = drag.want > drag.col ? 1 : -1;
+      const left = dir > 0 ? drag.col : drag.col - 1;
+      if (left < 0 || left > COLS - 2) { drag.want = drag.col; break; }
+      const res = trySwap(left, S.cur.r);
+      if (res === 'busy') break;                              // touchTick tries again
+      if (res !== 'ok') { drag.want = drag.col; break; }      // blocked: wait for the finger to move on
+      drag.col += dir;
+      drag.busyT = 0;
+    }
+    S.hold = { c: drag.col };
+  }
+  function endDrag() {
+    if (drag) { try { boardWrap.releasePointerCapture(drag.id); } catch (err) {} }
+    drag = null;
+    S.hold = null;
+  }
+  function touchTick(dt) {
+    if (pendSwap) {
+      pendSwap.t -= dt;
+      if (pendSwap.t <= 0 || drag) pendSwap = null;
+      else if (trySwap(S.cur.c, S.cur.r) !== 'busy') pendSwap = null;
+    }
+    if (drag && drag.mode === 'swap' && drag.want !== drag.col) {
+      drag.busyT += dt;
+      if (drag.busyT > DRAG_WAIT_MS) drag.want = drag.col;
+      else dragStep();
+    }
+  }
+  boardWrap.addEventListener('pointerdown', e => {
     if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const rect = canvas.getBoundingClientRect();
+    const slop = Math.max(14, rect.width / COLS * 0.6);   // the frame around the board counts too
+    if (e.clientX < rect.left - slop || e.clientX > rect.right + slop ||
+        e.clientY < rect.top - slop || e.clientY > rect.bottom + slop) return;
+    e.preventDefault();
     const p = boardCell(e);
-    S.cur.c = Math.max(0, Math.min(COLS - 2, p.c));
-    S.cur.r = p.r;
-    drag = { x: p.x, y: p.y, col: p.c, mode: null };
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const inside = inCursor(p);
+    pendSwap = null;
+    if (!inside) placeCursor(p.pc, p.r);
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, col: p.c, finger: p.c, want: p.c, mode: null, tap: inside, busyT: 0 };
+    S.hold = { c: p.c };
+    try { boardWrap.setPointerCapture(e.pointerId); } catch (err) {}
     draw();
   });
-  canvas.addEventListener('pointermove', e => {
-    if (!drag || S.screen !== 'battle') return;
+  boardWrap.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (S.screen !== 'battle' || S.over || S.paused) { endDrag(); return; }
+    e.preventDefault();
     const p = boardCell(e);
-    const dx = p.x - drag.x, dy = p.y - drag.y;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
     if (!drag.mode) {
-      const th = Math.max(8, panel * 0.28);
+      const th = Math.max(8, canvas.getBoundingClientRect().width / COLS * 0.28);
       if (Math.abs(dx) < th && Math.abs(dy) < th) return;
       drag.mode = Math.abs(dx) >= Math.abs(dy) ? 'swap' : 'aim';
+      if (drag.mode === 'aim') S.hold = null;
     }
     if (drag.mode === 'swap') {
-      // move the held gem one column at a time toward the finger
-      while (p.c !== drag.col) {
-        const dir = p.c > drag.col ? 1 : -1;
-        const left = dir > 0 ? drag.col : drag.col - 1;
-        if (left < 0 || left > COLS - 2) break;
-        if (!swapAt(left, S.cur.r)) break;
-        drag.col += dir;
-      }
+      if (p.c !== drag.finger) { drag.finger = p.c; drag.want = p.c; drag.busyT = 0; dragStep(); }
     } else {
-      const c = Math.max(0, Math.min(COLS - 2, p.c)), r = p.r;
-      if (c !== S.cur.c || r !== S.cur.r) {
-        S.cur.c = c; S.cur.r = r;
-        S.curFlash = 1;
-        sfx('move');
-        draw();
-      }
+      placeCursor(p.pc, p.r);
     }
   });
-  canvas.addEventListener('pointerup', e => {
-    if (!drag || S.screen !== 'battle') { drag = null; return; }
-    if (!drag.mode) doSwap();
-    drag = null;
+  boardWrap.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    endDrag();
+    if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (!d.mode && d.tap && trySwap(S.cur.c, S.cur.r) === 'busy') pendSwap = { t: TOUCH_BUFFER_MS };
+    draw();
   });
-  canvas.addEventListener('pointercancel', () => { drag = null; });
+  boardWrap.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) endDrag(); });
+  boardWrap.addEventListener('lostpointercapture', e => { if (drag && e.pointerId === drag.id) { drag = null; S.hold = null; } });
+  // no long-press menu, text pick or image drag on the battle screen
+  ['contextmenu', 'selectstart', 'dragstart'].forEach(function (t) {
+    document.getElementById('s-battle').addEventListener(t, function (e) { e.preventDefault(); });
+  });
 
   window.addEventListener('resize', () => { if (S.screen === 'battle') { layout(); draw(); } });
 
