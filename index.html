@@ -2896,7 +2896,7 @@
     { name:'Ember', subtitle:'FOX FLAME', el:'FLAME', icon:'🔥', img:'assets/ember.jpg', art:'assets/fighters/ember.webp', face:'assets/fighters/ember_face.webp', bg:'assets/bg_ember.jpg', world:'KYOTO NIGHT DISTRICT', play:'AGGRESSIVE · CHAIN FOCUSED · HIGH PRESSURE', special:'Inferno Burst', passive:'Slow Burn — while garbage sits on her board, a row of it burns into gems every 12 s.', desc:'A fox firebrand. Keep the chain alive and her attacks run hotter.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★☆', accent:'#ff3b3b', quote:"Let's turn up the heat!", winQuote:'Too hot for you!' },
     { name:'Volt',  subtitle:'LIVE WIRE', el:'ELECTRIC', icon:'⚡', img:'assets/volt.jpg', art:'assets/fighters/volt.webp', face:'assets/fighters/volt_face.webp', bg:'assets/bg_volt.jpg', world:'NEON CYBER CITY', play:'FAST · COMBO · HIGH TEMPO', special:'Static Burst', passive:'Quick Link — after a chain of 2+, a new match within 0.75 s keeps the chain going.', desc:'A spark-happy alley cat. Fast swaps, faster chains.', stats:'ATK ★★★☆  DEF ★★☆☆  SPD ★★★★', diff:'★★☆☆', accent:'#ffd700', quote:"Don't blink.", winQuote:'Told you not to blink!' },
     { name:'Luna',  subtitle:'MOON RABBIT', el:'MOON', icon:'🌙', img:'assets/luna.jpg', art:'assets/fighters/luna.webp', face:'assets/fighters/luna_face.webp', bg:'assets/bg_luna.jpg', world:'MOONLIT DREAM CITY', play:'CONTROL · DEFENSIVE · COUNTER', special:'Lunar Halt', passive:'Still Moon — combos of 4+ and chains pause her rising stack for a moment.', desc:'Soft light, hard stops. She buys time and punishes greed.', stats:'ATK ★★☆☆  DEF ★★★★  SPD ★★☆☆', diff:'★★☆☆', accent:'#c084fc', quote:'The moon is listening.', winQuote:'Sweet dreams.' },
-    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Regrowth — chains of 2+ heal her: +1 HP at ×2, +2 at ×3 and up.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.', winQuote:'Hehe, I win!' },
+    { name:'Ivy',   subtitle:'NATURE', el:'NATURE', icon:'🌿', img:'assets/ivy.jpg', art:'assets/fighters/ivy.webp', face:'assets/fighters/ivy_face.webp', bg:'assets/bg_ivy.jpg', world:'MAGICAL URBAN GARDEN', play:'CHAIN · SETUP · SUSTAIN', special:'Bloom Clear', passive:'Regrowth — chains of 2+ heal her: +4 HP at ×2, +8 at ×3 and up.', desc:'Vines find every gap. Plant a setup, harvest a chain.', stats:'ATK ★★★☆  DEF ★★★☆  SPD ★★☆☆', diff:'★★★☆', accent:'#4ade80', quote:'Grow through the cracks.', winQuote:'Hehe, I win!' },
     { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — every 10 s the tide washes 2 gems off her tallest column and adds 14 to her special.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.', winQuote:'All washed away!' },
     { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Shadow Step — garbage she sends drops 25% sooner and adds 10 to her special.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.', winQuote:'Stay in the dark.' },
     // Secret boss (Story only, never in the roster). Art: assets/fighters/frost.webp and frost_face.webp.
@@ -2995,7 +2995,7 @@
     { key: 'burn', name: 'Slow Burn', text: 'While garbage sits on her board, a row of it burns into gems every 12 s.' },
     { key: 'link', name: 'Quick Link', text: 'After a chain of 2+, a new match within 0.75 s keeps the chain going.' },
     { key: 'still', name: 'Still Moon', text: 'Combos of 4+ and chains pause her rising stack for a moment.' },
-    { key: 'grow', name: 'Regrowth', text: 'Chains of 2+ heal her: +1 HP at ×2, +2 at ×3 and up.' },
+    { key: 'grow', name: 'Regrowth', text: 'Chains of 2+ heal her: +4 HP at ×2, +8 at ×3 and up.' },
     { key: 'wash', name: 'Undertow', text: 'Every 10 s the tide washes 2 gems off her tallest column and adds 14 to her special.' },
     { key: 'step', name: 'Shadow Step', text: 'Garbage she sends drops 25% sooner and adds 10 to her special.' },
     { key: 'frost', name: 'Permafrost', text: 'Now and then one of your columns freezes so its gems can\u2019t be swapped.' }
@@ -3156,10 +3156,10 @@
     const k = ruleOf(isPlayer);
     if (k === 'still') stillMoon(isPlayer, 50 * (chain - 1));
     if (k === 'grow' && elOn() && !S.over) {
-      const h = Math.min(2, chain - 1);   // balance check: was up to +6, Ivy won too often
+      const h = Math.min(2, chain - 1) * DMG_SCALE;   // balance check: was up to +6, Ivy won too often
       if (isPlayer) { S.pHp = Math.min(100, (S.pHp == null ? 100 : S.pHp) + h); setHpUi('p1', S.pHp); }
       else { S.cpuHp = Math.min(100, (S.cpuHp == null ? 100 : S.cpuHp) + h); setHpUi('cpu', S.cpuHp); }
-      rulePop(isPlayer, '+' + h + ' HP');
+      rulePop(isPlayer, '+' + hpShow(h) + ' HP');
     }
   }
   function ruleCombo(isPlayer, count) {
@@ -3529,12 +3529,12 @@
      winning within the par time. Each rung sets its own difficulty for the fight; the difficulty
      you picked for VS is put back when you leave. Best stars are kept in localStorage (mgm_ladder). */
   const LADDER = [
-    { g: 0, diff: 'easy',   tw: 'tall',  name: 'Hot Start',     text: 'Your stack starts 9 rows high.', par: 110 },
-    { g: 1, diff: 'normal', tw: 'fast',  name: 'Overclock',     text: 'Both stacks rise 60% faster.', par: 100 },
-    { g: 2, diff: 'normal', tw: 'six',   name: 'Six Colors',    text: 'A 6th gem colour on both boards, so matches are harder to find.', par: 125 },
-    { g: 3, diff: 'hard',   tw: 'vines', name: 'Overgrowth',    text: 'Vines drop a garbage block on you every 12 seconds.', par: 120 },
-    { g: 4, diff: 'hard',   tw: 'tide',  name: 'Rising Tide',   text: 'Both stacks rise faster every 20 seconds.', par: 105 },
-    { g: 5, diff: 'hard',   tw: 'heavy', name: 'Heavy Shadows', text: 'Her garbage is a row taller and drops sooner.', par: 115 }
+    { g: 0, diff: 'easy',   tw: 'tall',  name: 'Hot Start',     text: 'Your stack starts 9 rows high.', par: 65 },
+    { g: 1, diff: 'normal', tw: 'fast',  name: 'Overclock',     text: 'Both stacks rise 60% faster.', par: 70 },
+    { g: 2, diff: 'normal', tw: 'six',   name: 'Six Colors',    text: 'A 6th gem colour on both boards, so matches are harder to find.', par: 95 },
+    { g: 3, diff: 'hard',   tw: 'vines', name: 'Overgrowth',    text: 'Vines drop a garbage block on you every 12 seconds.', par: 75 },
+    { g: 4, diff: 'hard',   tw: 'tide',  name: 'Rising Tide',   text: 'Both stacks rise faster every 20 seconds.', par: 80 },
+    { g: 5, diff: 'hard',   tw: 'heavy', name: 'Heavy Shadows', text: 'Her garbage is a row taller and drops sooner.', par: 85 }
   ];
   const LAD_KEY = 'mgm_ladder', LAD_VINE_MS = 12000, LAD_TIDE_MS = 20000, LAD_HP_STAR = 50;
   let LADREC = { best: {} };
@@ -7077,6 +7077,11 @@
     const num = document.getElementById(who === 'cpu' ? 'h2hpn' : 'h1hpn');
     if (num) num.textContent = Math.round(n * HP_SHOW / 100) + ' / ' + HP_SHOW;
   }
+  /* Every hit and every heal is scaled by DMG_SCALE, so a match ends sooner (about 2 minutes
+     instead of 3) while each girl's attacks, heals and matchups keep the same weight against each other.
+     HP stays on a 0-100 scale inside the game (shown as 0-HP_SHOW) and may hold fractions. */
+  const DMG_SCALE = 1.6;
+  function hpShow(h) { return Math.round(h * HP_SHOW / 100); }
   function combatDmg(count, chain, special) {
     if (special) return 22;
     if ((chain || 0) >= 5) return 12;
@@ -7099,6 +7104,7 @@
     if (S.mode === 'training' || soloOn() || S.over || amt <= 0) return;
     /* Frost, the secret boss: her thick fur takes 20% less damage (balance check: she was no harder than the others) */
     if (who === 'cpu' && !duoOn() && (S.cpuChar != null ? S.cpuChar : S.p2) === FROST_ID) amt = Math.max(1, Math.round(amt * FROST_FUR));
+    amt *= DMG_SCALE;
     if (who === 'cpu') {
       S.cpuHp = Math.max(S.mode === 'tutorial' ? 15 : 0, (S.cpuHp == null ? 100 : S.cpuHp) - amt);
       setHpUi('cpu', S.cpuHp);
@@ -7831,10 +7837,10 @@ function flashCpuAct(label) {
       rulePop(isPlayer, 'VINES CATCH −' + caught);
     }
     if (elOn() && !S.over) {
-      const h = BLOOM_HEAL;
+      const h = BLOOM_HEAL * DMG_SCALE;
       if (isPlayer) { S.pHp = Math.min(100, (S.pHp == null ? 100 : S.pHp) + h); setHpUi('p1', S.pHp); }
       else { S.cpuHp = Math.min(100, (S.cpuHp == null ? 100 : S.cpuHp) + h); setHpUi('cpu', S.cpuHp); }
-      setTimeout(function () { if (!S.over) popWordAt(isPlayer ? 'p1' : 'cpu', '+' + h + ' HP', 'rule', 0.72, COLORS[3]); }, 380);
+      setTimeout(function () { if (!S.over) popWordAt(isPlayer ? 'p1' : 'cpu', '+' + hpShow(h) + ' HP', 'rule', 0.72, COLORS[3]); }, 380);
     }
     clearRandom(b, 4, nf);
   }
