@@ -2332,6 +2332,18 @@
   .pz-card .btn[hidden] { display: none; }
 
   /* ===== Two players on one screen ===== */
+  /* Opponent's board: a small live copy of the rival's stack beside yours (placed by layoutMini) */
+  #opp-mini { position: absolute; z-index: 6; pointer-events: none; padding: 3px; border-radius: 6px;
+    background: rgba(8,3,18,0.82); box-shadow: 0 0 0 1.5px #c9963a, 0 0 0 3px #241003, 0 6px 16px rgba(0,0,0,0.6); }
+  #opp-mini[hidden] { display: none; }
+  #opp-mini canvas { display: block; border-radius: 3px; }
+  #opp-mini .om-name { position: absolute; left: 50%; bottom: 100%; transform: translate(-50%, -5px); white-space: nowrap;
+    font: 900 0.6rem/1 Cinzel, Georgia, serif; letter-spacing: 1px; padding: 3px 7px; border-radius: 999px; color: #3a2000;
+    background: linear-gradient(180deg, #fff6cf, #f6d77e 45%, #c08a2c); box-shadow: 0 0 0 1.5px #241003; }
+  #opp-mini.small .om-name { font-size: 0.5rem; padding: 2px 5px; letter-spacing: 0.5px; }
+  #opp-mini.danger { box-shadow: 0 0 0 1.5px #ff2a44, 0 0 0 3px #241003, 0 0 14px rgba(255,40,60,0.8); }
+  @media (prefers-reduced-motion: no-preference) { #opp-mini.danger { animation: omDanger 0.8s ease-in-out infinite; } }
+  @keyframes omDanger { 50% { box-shadow: 0 0 0 2px #ff2a44, 0 0 0 3.5px #241003, 0 0 20px rgba(255,40,60,1); } }
   .board-frame.p2, .duo-tag, .duo-dock, #duo-rotate { display: none; }
   #s-battle.duo { --ft-w: 22%; }
   #s-battle.duo #board-wrap { column-gap: clamp(10px, 2vw, 28px); padding-left: 3%; padding-right: 3%; }
@@ -2650,6 +2662,7 @@
         <span class="duo-tag" aria-hidden="true">P2</span>
       </div>
     </div>
+    <div id="opp-mini" hidden aria-hidden="true"><b class="om-name"></b><canvas id="board-mini" width="60" height="120"></canvas></div>
     <div class="duo-dock p1"><button type="button" id="duo-rise1" aria-label="P1 rise">RISE</button><button type="button" id="duo-sp1" aria-label="P1 special" disabled>SPECIAL</button></div>
     <div class="duo-dock p2"><button type="button" id="duo-rise2" aria-label="P2 rise">RISE</button><button type="button" id="duo-sp2" aria-label="P2 special" disabled>SPECIAL</button></div>
     <div id="duo-rotate"><div class="dr-ico">⟳</div><b>Turn your phone sideways</b><p>Two players need the wide screen.</p><button class="btn secondary small" type="button" id="btn-duo-quit">QUIT</button></div>
@@ -4191,6 +4204,7 @@
       c2.style.width = W + 'px'; c2.style.height = H + 'px';
       const f2 = c2.parentNode; if (f2) f2.style.setProperty('--pn', panel + 'px');
     }
+    layoutMini();
   }
 
   /* ---- Two players on one screen ----
@@ -4223,6 +4237,98 @@
     S.p2GarbSquash = {}; S.p2GarbXform = []; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2Ice = null; S.p2RiseCool = 0;
     document.getElementById('s-battle').classList.toggle('duo', duoOn());
     duoRotate();
+  }
+  /* ---- Opponent's board ----
+     Against the CPU (VS CPU, Story, Ladder) a small live copy of the rival's board sits beside the
+     player's own, so you can see how high their stack is and how much garbage they hold. Wide
+     screens put it just right of the board frame; an upright phone fits it in the strip at the
+     right edge (it may cover the frame's rim there, never your gems). 2 PLAYERS shows both boards
+     full size, so it hides there, and in Tutorial and the solo modes. */
+  const miniEl = document.getElementById('opp-mini');
+  const miniCv = document.getElementById('board-mini');
+  const miniCtx = miniCv ? miniCv.getContext('2d') : null;
+  let miniCell = 0, miniT = 0, miniName = '';
+  function miniOn() { return !!S.cpu && !duoOn() && S.mode !== 'tutorial'; }
+  function layoutMini() {
+    if (!miniEl || !miniCv) return;
+    const on = miniOn() && S.screen === 'battle';
+    miniEl.hidden = !on;
+    if (!on) return;
+    const scr = document.getElementById('s-battle').getBoundingClientRect();
+    const wrap = document.getElementById('board-wrap').getBoundingClientRect();
+    const frame = document.querySelector('#s-battle .board-frame').getBoundingClientRect();
+    const cv = canvas.getBoundingClientRect();
+    const EX = 9;   // padding + rim around the canvas
+    const room = Math.min(wrap.right, scr.right) - frame.right - 12;
+    let cell, x, y;
+    if (room >= 6 * 10 + EX) {
+      cell = Math.max(10, Math.min(22, Math.round(panel * 0.55), Math.floor((room - EX) / 6), Math.floor((frame.height - 30) / 12)));
+      x = frame.right + 10;
+      y = frame.top + 20;
+    } else {
+      cell = Math.max(5, Math.min(11, Math.floor((scr.right - cv.right - EX - 4) / 6)));
+      x = scr.right - 6 * cell - EX - 3;
+      y = cv.top + cv.height * 0.56;
+    }
+    miniEl.classList.toggle('small', cell < 12);
+    miniEl.style.left = Math.round(x - scr.left) + 'px';
+    miniEl.style.top = Math.round(y - scr.top) + 'px';
+    if (cell !== miniCell) {
+      miniCell = cell;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      miniCv.width = 6 * cell * dpr; miniCv.height = ROWS * cell * dpr;
+      miniCv.style.width = 6 * cell + 'px'; miniCv.style.height = ROWS * cell + 'px';
+    }
+    drawMini();
+  }
+  function drawMini() {
+    if (!miniCtx || !miniEl || miniEl.hidden || !S.cpu || !miniCell) return;
+    const k = miniCell, w = COLS * k, h = ROWS * k;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const name = (CHARS[S.p2] || {}).name || 'CPU';
+    if (name !== miniName) { miniName = name; miniEl.querySelector('.om-name').textContent = name.toUpperCase(); }
+    const m = miniCtx;
+    m.setTransform(dpr, 0, 0, dpr, 0, 0);
+    m.fillStyle = '#07030f';
+    m.fillRect(0, 0, w, h);
+    m.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let c = 1; c < COLS; c += 2) m.fillRect(c * k, 0, k, h);
+    const off = Math.max(0, Math.min(1, S.cpuRising || 0)) * k;
+    const b = S.cpu;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = b[r][c];
+      if (v == null) continue;
+      const x = c * k, y = r * k - off;
+      if (isGarb(v)) {
+        const g = unpackG(v);
+        m.fillStyle = (CHARS[g.charId] || CHARS[0]).accent;
+        m.globalAlpha = 0.9;
+        m.fillRect(x, y, k, k);
+        m.globalAlpha = 1;
+        /* outline each block where its neighbour belongs to another block */
+        m.fillStyle = 'rgba(20,6,30,0.85)';
+        const same = (rr, cc) => rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && isGarb(b[rr][cc]) && unpackG(b[rr][cc]).pid === g.pid;
+        if (!same(r - 1, c)) m.fillRect(x, y, k, 1);
+        if (!same(r + 1, c)) m.fillRect(x, y + k - 1, k, 1);
+        if (!same(r, c - 1)) m.fillRect(x, y, 1, k);
+        if (!same(r, c + 1)) m.fillRect(x + k - 1, y, 1, k);
+        continue;
+      }
+      const id = gemVal(v);
+      if (id == null) continue;
+      const im = k >= 10 ? gemSprite(id) : null;   // tiny cells read better as plain colour
+      if (im && (im.naturalWidth || im.width)) m.drawImage(im, x, y, k, k);
+      else { m.fillStyle = COLORS[id] || '#888'; m.fillRect(x + 1, y + 1, k - 2, k - 2); }
+    }
+    const top = b[0].some(v => v != null);
+    if (top) {
+      const gr = m.createLinearGradient(0, 0, 0, k * 2);
+      gr.addColorStop(0, 'rgba(255,40,60,0.5)');
+      gr.addColorStop(1, 'rgba(255,40,60,0)');
+      m.fillStyle = gr;
+      m.fillRect(0, 0, w, k * 2);
+    }
+    miniEl.classList.toggle('danger', top);
   }
   function drawP2() {
     /* the right board: draw it with the normal renderer on the main canvas, copy it, then the
@@ -5421,6 +5527,9 @@
     for (let c = 0; c < COLS; c++) if (b[0][c] != null) return true;
     return false;
   }
+  /* topping out: each auto rise that the top row blocks counts once; this many in a row ends the match.
+     The count starts over whenever the top row is clear again, so separate close calls never add up. */
+  const TOP_GRACE = 50;
   function commitRise(reason) {
     if (!S.board) return false;
     flushSwap();
@@ -5430,7 +5539,7 @@
       if (reason === 'auto') {
         if (S.solo) S.solo.blocked = true;   // score attack: the stack is pushing at the top
         S.topGrace = (S.topGrace || 0) + 1;
-        if (S.topGrace >= 50) endGame(false);
+        if (S.topGrace >= TOP_GRACE) endGame(false, 'top');
       } else {
         sfx('blocked');
       }
@@ -6968,12 +7077,12 @@
       S.cpuHp = Math.max(S.mode === 'tutorial' ? 15 : 0, (S.cpuHp == null ? 100 : S.cpuHp) - amt);
       setHpUi('cpu', S.cpuHp);
       if (S.cpuHp <= 22) S.cpuDanger = true;
-      if (S.cpuHp <= 0) endGame(true);
+      if (S.cpuHp <= 0) endGame(true, 'hp');
     } else {
       S.pHp = Math.max(0, (S.pHp == null ? 100 : S.pHp) - amt);
       setHpUi('p1', S.pHp);
       if (S.pHp <= 22) S.pDanger = true;
-      if (S.pHp <= 0) endGame(false);
+      if (S.pHp <= 0) endGame(false, 'hp');
     }
   }
   function hitBurst(who) {
@@ -7998,7 +8107,7 @@ function flashCpuAct(label) {
       sfx('garb_land');
     }, 520);
   }
-  function endGame(won) {
+  function endGame(won, why) {
     if (S.over) return;
     S.over = true;
     S.won = won;
@@ -8013,7 +8122,11 @@ function flashCpuAct(label) {
     const duo = S.mode === 'vs2p';
     document.getElementById('ko-title').textContent = duo ? (won ? 'P1 WINS!' : 'P2 WINS!') : won ? 'YOU WIN!' : 'K.O.!';
     document.getElementById('ko-title').style.color = duo ? '#ffe08a' : won ? '#39ff14' : varPink();
-    document.getElementById('ko-sub').textContent = duo ? CHARS[won ? S.p1 : S.p2].name + ' takes it!' : won ? 'Opponent topped out' : 'Stack reached the top';
+    /* say how the match was really lost or won: an HP K.O. is not the stack reaching the top */
+    document.getElementById('ko-sub').textContent = duo ? CHARS[won ? S.p1 : S.p2].name + ' takes it!'
+      : why === 'hp' ? (won ? "Opponent's HP ran out" : 'Your HP ran out')
+      : why === 'top' ? (won ? 'Opponent topped out' : 'Stack reached the top')
+      : (won ? 'You win the match' : 'You lost the match');
     show('ko');
     setTimeout(() => {
       document.getElementById('res-title').textContent = won ? 'VICTORY' : 'DEFEAT';
@@ -9084,15 +9197,30 @@ function flashCpuAct(label) {
         S.riseQueued = false;
         startManualRise();
       } else if (S.mode !== 'training' && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
-        S.rising += currentRise() * (dt / 16);
-        /* Wait at the top of the step while gems fall or slide, instead of snapping back down. */
-        if (S.rising >= 1 && holdRise) S.rising = 1;
-        else if (S.rising >= 1) {
-          S.rising = 0;
-          S.riseCool = 480;
-          tryPlayerRaise();
+        if (topOccupied(S.board)) {
+          /* The top row is taken: the stack holds still so that row stays in full view (it used to
+             slide up out of sight before each blocked rise). The blocked rise still comes round at
+             the same pace and counts toward topping out. */
+          S.rising = Math.max(0, S.rising - dt / 180);
+          if (!holdRise) S.topWait = (S.topWait || 0) + currentRise() * (dt / 16);
+          if (S.topWait >= 1) {
+            S.topWait = 0;
+            S.riseCool = 480;
+            tryPlayerRaise();
+          }
+        } else {
+          S.topWait = 0;
+          S.rising += currentRise() * (dt / 16);
+          /* Wait at the top of the step while gems fall or slide, instead of snapping back down. */
+          if (S.rising >= 1 && holdRise) S.rising = 1;
+          else if (S.rising >= 1) {
+            S.rising = 0;
+            S.riseCool = 480;
+            tryPlayerRaise();
+          }
         }
       }
+      if (!topOccupied(S.board)) S.topGrace = 0;
       if (S.landPop > 0) S.landPop = Math.max(0, S.landPop - dt / 120);
       if (S.garbSquash) for (const k in S.garbSquash) { S.garbSquash[k].t -= dt / 520; if (S.garbSquash[k].t <= 0) delete S.garbSquash[k]; }
       if (S.garbBreak && S.garbBreak.length) {
@@ -9132,12 +9260,23 @@ function flashCpuAct(label) {
         tickCpuTimeStop(dt);
         if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0) && !stillOn(false)) {
           if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
-          else {
+          else if (duoOn() && topOccupied(S.cpu)) {
+            /* 2 players: P2 tops out by the same rule as P1 (it used to be the first blocked rise) */
+            S.cpuRising = Math.max(0, (S.cpuRising || 0) - dt / 180);
+            S.cpuTopWait = (S.cpuTopWait || 0) + currentRise() * (dt / 16);
+            if (S.cpuTopWait >= 1) {
+              S.cpuTopWait = 0;
+              S.cpuRiseCool = 700;
+              S.cpuTopGrace = (S.cpuTopGrace || 0) + 1;
+              if (S.cpuTopGrace >= TOP_GRACE) endGame(true, 'top');
+            }
+          } else {
+            S.cpuTopWait = 0;
             S.cpuRising = (S.cpuRising || 0) + currentRise() * (dt / 16);
             if (S.cpuRising >= 1) {
               S.cpuRising = 0;
               S.cpuRiseCool = 700;
-              if (!raise(S.cpu)) endGame(true);
+              if (!raise(S.cpu)) endGame(true, 'top');
             }
           }
         }
@@ -9146,18 +9285,21 @@ function flashCpuAct(label) {
           if (hit) S.cpuStop = Math.max(S.cpuStop, 24);
         }
         if (!duoOn()) runAI(dt);
+        if (!topOccupied(S.cpu)) S.cpuTopGrace = 0;
+        miniT += dt;
+        if (miniT >= 50) { miniT = 0; drawMini(); }
       }
       applyPending(dt);
       let topFill = 0;
       for (let c = 0; c < COLS; c++) if (S.board[0][c] != null) topFill++;
-      const topBusy = topFill >= 2;
+      const topBusy = topFill >= 1;   // any gem in the top row blocks the rise, so warn from the first one
       const dtag = document.getElementById('danger-tag');
       if (dtag) {
         if (topBusy && !S.pDanger) { sfx('danger'); }
         if (topBusy !== !!S.pDanger) { const sp = document.getElementById('score-pill'); if (sp) sp.classList.toggle('dim', topBusy); }
         S.pDanger = topBusy;
         musicDanger(topBusy);
-        if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v !== null);
+        if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v != null);
         if (S.cpu && (S.cpuPoseHold || 0) <= 0) applyPose('cpu', persistPose('cpu'));
         if (topBusy && (S.pPoseHold || 0) <= 0) setPose('p1', persistPose('p1'), 0);
         else if (!topBusy && (S.pPoseHold || 0) <= 0) setPose('p1', persistPose('p1'), 0);
@@ -9193,6 +9335,7 @@ function flashCpuAct(label) {
     S.riseSpeed = (S.mode === 'training' || S.mode === 'puzzle') ? 0 : (S.diff === 'easy' ? 0.0016 : S.diff === 'mayhem' ? 0.005 : S.diff === 'hard' ? 0.004 : 0.0025);
     S.battleMs = 0; S.cpuAtkCool = 0; S.pAtkCool = 0; S.garbRecover = 0;
     S.riseCool = 0; S.riseAnim = false; S.riseManual = false; S.riseQueued = false; S.manRiseCool = 0; S.cpuRiseCool = 0; S.cpuRising = 0;
+    S.topGrace = 0; S.topWait = 0; S.cpuTopGrace = 0; S.cpuTopWait = 0;
     S.pAtkQ = []; S.cpuAtkQ = []; S.pAtkBusy = false; S.cpuAtkBusy = false;
     S.stop = 0; S.chain = 0; S.maxChain = 0; S.cleared = 0; S.sp = 0;
     S.score = 0; S.maxCombo = 0; S.specialsUsed = 0; S.committed = false;
