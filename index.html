@@ -3287,9 +3287,9 @@
     { name:'Aqua',  subtitle:'TIDE', el:'WATER', icon:'💧', img:'assets/aqua.jpg', art:'assets/fighters/aqua.webp', face:'assets/fighters/aqua_face.webp', bg:'assets/bg_aqua.jpg', world:'NEON WATERFRONT', play:'FLEXIBLE · FLOW · RECOVERY', special:'Tidal Wash', passive:'Undertow — every 10 s the tide washes 2 gems off her tallest column and adds 14 to her special.', desc:'Let the board breathe. She clears the floor when it floods.', stats:'ATK ★★☆☆  DEF ★★★☆  SPD ★★★☆', diff:'★★☆☆', accent:'#22d3ee', quote:'Let it wash away.', winQuote:'All washed away!' },
     { name:'Shade', subtitle:'SHADOW', el:'SHADOW', icon:'🌑', img:'assets/shade.jpg', art:'assets/fighters/shade.webp', face:'assets/fighters/shade_face.webp', bg:'assets/bg_shade.jpg', world:'SUPERNATURAL NEON NIGHT', play:'RISK · PRESSURE · BURST', special:'Umbra Veil', passive:'Shadow Step — garbage she sends drops 25% sooner and adds 10 to her special.', desc:'She fights from the dark. High risk, sharp burst.', stats:'ATK ★★★★  DEF ★★☆☆  SPD ★★★☆', diff:'★★★★', accent:'#7c3aed', quote:'Stay in the dark.', winQuote:'Stay in the dark.' },
     // Secret boss (Story only, never in the roster). Art: assets/fighters/frost.webp and frost_face.webp.
-    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — now and then one of your columns freezes so its gems can’t be swapped. Her thick fur takes 20% less damage.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', winQuote:'Bundle up next time!', secret: true }
+    { name:'Frost', subtitle:'SNOW BEAR', el:'ICE', icon:'❄️', img:'assets/fighters/frost.webp', art:'assets/fighters/frost.webp', face:'assets/fighters/frost_face.webp', bg:'assets/bg_frost.jpg', world:'FROZEN STAR PEAK', play:'FREEZE · PRESSURE · BOSS', special:'Blizzard', passive:'Permafrost — now and then one of her rival’s columns freezes so its gems can’t be swapped. As the secret boss, her thick fur also takes 20% less damage.', desc:'A snow bear with a big hug and a bigger blizzard.', stats:'ATK ★★★★  DEF ★★★★  SPD ★★★☆', diff:'★★★★★', accent:'#3fa4e0', quote:'Brrr-ing it on!', winQuote:'Bundle up next time!', secret: true }
   ];
-  const ROSTER = 6;          // CHARS[0..5] are the playable girls
+  const ROSTER = 6;          // CHARS[0..5] are the playable girls; Frost (6) joins them once a Story clear on Hard or MAYHEM unlocks her (frostOpen)
   const FROST_ID = 6;        // the secret boss
   const STORY = [
     { boss: 0, title: 'Stage 1 · Ember', line: 'The streets heat up.' },
@@ -3385,7 +3385,7 @@
     { key: 'grow', name: 'Regrowth', text: 'Chains of 2+ heal her: +4 HP at ×2, +8 at ×3 and up.' },
     { key: 'wash', name: 'Undertow', text: 'Every 10 s the tide washes 2 gems off her tallest column and adds 14 to her special.' },
     { key: 'step', name: 'Shadow Step', text: 'Garbage she sends drops 25% sooner and adds 10 to her special.' },
-    { key: 'frost', name: 'Permafrost', text: 'Now and then one of your columns freezes so its gems can\u2019t be swapped.' }
+    { key: 'frost', name: 'Permafrost', text: 'Now and then one of her rival\u2019s columns freezes so its gems can\u2019t be swapped.' }
   ];
   const BURN_MS = 12000, WASH_MS = 10000, WASH_SP = 14, STEP_SP = 10, LINK_MS = 750, STEP_MUL = 0.75, STILL_CAP = 150;
   /* ---- Each girl's attack style ----
@@ -3584,7 +3584,7 @@
     for (let c = 0; c < COLS; c++) {
       const h = colHeight(b, c);
       const top = ROWS - h;
-      if (h > bestH && b[top] && !isGarb(b[top][c]) && !(isPlayer && frostFight() && S.iceCol[c] > 0)) { bestH = h; bestC = c; }
+      if (h > bestH && b[top] && !isGarb(b[top][c]) && !(isPlayer && frostFight() && S.iceCol[c] > 0) && !(!isPlayer && frostP1() && S.p2Ice[c] > 0)) { bestH = h; bestC = c; }
     }
     if (bestC < 0) return false;
     let r = ROWS - bestH, n = 0;
@@ -4633,7 +4633,7 @@
     ['parts', 'p2Parts'], ['trails', 'p2Trails'], ['rings', 'p2Rings'], ['flash', 'p2Flash'], ['rays', 'p2Rays'], ['floats', 'p2Floats'],
     ['garbFx', 'p2GarbFx'], ['garbHits', 'cpuGarbHits'], ['garbMax', 'cpuGarbMax'], ['garbSquash', 'p2GarbSquash'], ['garbXform', 'p2GarbXform'],
     ['hold', 'p2Hold'], ['playerChar', 'cpuChar'], ['p1', 'p2'], ['chain', 'cpuChain'], ['pendingIn', 'pendingOut'], ['shake', 'p2Shake'],
-    ['landPop', 'p2LandPop'], ['iceCol', 'p2Ice'], ['tideP', 'tideC']];
+    ['landPop', 'p2LandPop'], ['iceCol', 'p2Ice'], ['iceMax', 'p2IceMax'], ['iceShake', 'p2IceShake'], ['tideP', 'tideC']];
   function p2View() {
     for (let i = 0; i < P2_VIEW.length; i++) { const a = P2_VIEW[i][0], b = P2_VIEW[i][1], t = S[a]; S[a] = S[b]; S[b] = t; }
     if (S.rules) { const t = S.rules.p; S.rules.p = S.rules.c; S.rules.c = t; }
@@ -4641,7 +4641,8 @@
   function duoReset() {
     S.p2CurDraw = null; S.p2CurFlash = 0; S.p2FallY = null; S.p2FallD = null; S.p2FallT = 0; S.p2SwapAnim = null; S.p2Land = null;
     S.p2Fx = []; S.p2Parts = []; S.p2Trails = []; S.p2Rings = []; S.p2Flash = null; S.p2Rays = null; S.p2Floats = []; S.p2GarbFx = [];
-    S.p2GarbSquash = {}; S.p2GarbXform = []; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2Ice = null; S.p2RiseCool = 0;
+    S.p2GarbSquash = {}; S.p2GarbXform = []; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2RiseCool = 0;
+    S.p2Ice = Array(COLS).fill(0); S.p2IceMax = Array(COLS).fill(1); S.p2IceNext = 7000; S.p2IceShake = null;   // ice on the right board (Frost on P1's side)
     document.getElementById('s-battle').classList.toggle('duo', duoOn());
     duoRotate();
   }
@@ -4726,6 +4727,15 @@
       const im = k >= 10 ? gemSprite(id) : null;   // tiny cells read better as plain colour
       if (im && (im.naturalWidth || im.width)) m.drawImage(im, x, y, k, k);
       else { m.fillStyle = COLORS[id] || '#888'; m.fillRect(x + 1, y + 1, k - 2, k - 2); }
+    }
+    if (frostP1()) {
+      for (let c = 0; c < COLS; c++) {
+        if (!(S.p2Ice[c] > 0)) continue;
+        m.fillStyle = 'rgba(190,235,255,0.55)';
+        m.fillRect(c * k, 0, k, h);
+        m.fillStyle = 'rgba(255,255,255,0.9)';
+        m.fillRect(c * k, 0, 1, h); m.fillRect(c * k + k - 1, 0, 1, h);
+      }
     }
     const top = b[0].some(v => v != null);
     if (top) {
@@ -5358,7 +5368,7 @@
     });
     return masses;
   }
-  function dropGarbMasses(b, from) {
+  function dropGarbMasses(b, from, org) {
     let moved = 0;
     const masses = garbMassesOn(b);
     for (let m = 0; m < masses.length; m++) {
@@ -5385,6 +5395,7 @@
           const v = b[p.r][p.c];
           b[p.r][p.c] = null;
           b[p.r + 1][p.c] = v;
+          if (org) org[p.r + 1][p.c] = org[p.r][p.c];
           delete inMass[p.r + ',' + p.c];
           p.r += 1;
           inMass[p.r + ',' + p.c] = 1;
@@ -5397,28 +5408,36 @@
     return moved;
   }
   function gravity(b) {
+    /* Gems fall until they land on a gem or on garbage. Garbage is a floor: a gem resting on a
+       block stays on it and rides down with it, and never drops through it into a gap underneath.
+       (It used to pack every gem of a column to the bottom, so a gem sitting on a block hung over
+       an empty space vanished from on top and showed up under the block.) Each cell remembers the
+       row it started in, so the fall animation can run once for the whole drop. */
+    const org = Array.from({ length: ROWS }, function (_, r) { return Array(COLS).fill(r); });
+    for (let pass = 0; pass < ROWS * 3; pass++) {
+      let any = false;
+      for (let c = 0; c < COLS; c++) {
+        for (let r = ROWS - 2; r >= 0; r--) {
+          const v = b[r][c];
+          if (v == null || isGarb(v)) continue;
+          let t = r;
+          while (t + 1 < ROWS && b[t + 1][c] == null) t++;
+          if (t === r) continue;
+          b[t][c] = v; b[r][c] = null;
+          org[t][c] = org[r][c];
+          any = true;
+        }
+      }
+      if (dropGarbMasses(b, null, org)) any = true;
+      if (!any) break;
+    }
     let moved = 0;
     const from = [];
-    for (let c = 0; c < COLS; c++) {
-      const gems = [];
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (b[r][c] != null && !isGarb(b[r][c])) {
-          gems.push({ v: b[r][c], r: r });
-          b[r][c] = null;
-        }
-      }
-      let gi = 0;
-      for (let r = ROWS - 1; r >= 0 && gi < gems.length; r--) {
-        if (isGarb(b[r][c])) continue;
-        const src = gems[gi++];
-        b[r][c] = src.v;
-        if (src.r !== r) {
-          from.push({ c: c, r: r, dist: r - src.r });
-          moved++;
-        }
-      }
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (b[r][c] == null || org[r][c] === r) continue;
+      from.push({ c: c, r: r, dist: r - org[r][c] });
+      moved++;
     }
-    moved += dropGarbMasses(b, from);
     return { moved: moved, from: from };
   }
   /* Falls are timed in ms, so they look the same at 30, 60 or 120 frames a second.
@@ -5993,7 +6012,7 @@
     linkHit(isPlayer);
     if (!isPlayer && duoOn()) duoPops(m, b);
     const cleared = clearMatched(b, m);
-    if (isPlayer) iceThaw(m);
+    if (isPlayer) iceThaw(m); else iceThaw(m, true);
     const count = cleared.n;
     ruleCombo(isPlayer, count);
     const garbN = cleared.g || 0;
@@ -6660,7 +6679,7 @@
   function recDefaults() {
     return { v: 1, bestScore: { story: 0, vscpu: 0, training: 0, endless: 0, timeattack: 0 }, maxChain: 0, maxCombo: 0,
       fastestWin: 0, fastestWinBy: -1, fastestStory: 0, storyClears: 0, matches: 0, wins: 0, losses: 0,
-      winsMode: { story: 0, vscpu: 0 }, winsChar: [0, 0, 0, 0, 0, 0], beatChar: [0, 0, 0, 0, 0, 0, 0], hardWins: 0, frostWins: 0,
+      winsMode: { story: 0, vscpu: 0 }, winsChar: [0, 0, 0, 0, 0, 0, 0], beatChar: [0, 0, 0, 0, 0, 0, 0], hardWins: 0, frostWins: 0,
       gems: 0, specials: 0, playMs: 0, run: null, frostReady: 0, frostGirl: -1 };
   }
   // Saves from before records existed: story progress counts as beating those bosses.
@@ -6719,6 +6738,11 @@
     use: 'Switch to them in Options or on the pause menu.', prog: function (r) { return [Math.min(4, r.maxChain), 4]; } });
   UNLOCKS.push({ id: 'diff_mayhem', kind: 'diff', name: 'MAYHEM difficulty', hint: 'Clear Story mode',
     use: 'Pick MAYHEM after choosing Story or VS CPU. It scores double.', prog: function (r) { return [Math.min(1, r.storyClears), 1]; } });
+  // Frost turns playable after a Story clear on Hard or MAYHEM (the save keeps frostReady from that
+  // clear until she is beaten, and her wins after), so older saves that show the clear get her too
+  UNLOCKS.push({ id: 'girl_frost', kind: 'girl', ci: FROST_ID, name: 'Frost, playable', hint: 'Clear Story on Hard or MAYHEM',
+    use: 'Pick her on the character screen in VS CPU, 2 Players, Training, the Ladder and the solo modes (Story keeps its six girls).',
+    prog: function (r) { return [((r.frostReady | 0) > 0 || (r.frostWins | 0) > 0 || (r.beatChar && (r.beatChar[FROST_ID] | 0) > 0)) ? 1 : 0, 1]; } });
   UNLOCKS.push({ id: 'sound_test', kind: 'sound', name: 'Sound test', hint: 'Win 10 matches in Story or VS CPU',
     use: 'Open it in Options to play the music, voices and effects.', prog: function (r) { return [Math.min(10, r.wins), 10]; } });
 
@@ -6740,7 +6764,11 @@
     updateRecDot();
   }
   try { if (!localStorage.getItem(REC_KEY)) saveRecords(); } catch (e) {}
+  const hadFrost = !!UNL.got.girl_frost;
   checkUnlocks(true);
+  // a save from before Frost was playable: say so with the popup instead of unlocking her quietly
+  if (!hadFrost && UNL.got.girl_frost) unlockQueue.push(UNLOCKS.find(function (u) { return u.id === 'girl_frost'; }));
+  function frostOpen() { return isUnlocked('girl_frost'); }
   if (gemStyle === 'glossy' && !isUnlocked('gems_glossy')) gemStyle = 'icons';
 
   function updateRecDot() {
@@ -6861,13 +6889,15 @@
     }
     return '<div class="ua-gems">' + glossyUrls.map(function (u) { return '<img src="' + u + '" alt="">'; }).join('') + '</div>';
   }
-  function unlockArt(u, el) {
+  function unlockArt(u, el, hide) {
     el.style.backgroundImage = '';
     el.innerHTML = '';
+    if (hide) { el.innerHTML = '<span class="ua-word">?</span>'; return; }   // a secret not met yet
     if (u.kind === 'stage') el.style.backgroundImage = 'url("' + CHARS[u.ci].bg + '")';
     else if (u.kind === 'aura') el.innerHTML = '<img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + AURA_COL[u.ci] + '">';
     else if (u.kind === 'gems') el.innerHTML = glossyArt();
     else if (u.kind === 'diff') el.innerHTML = '<span class="ua-word">MAYHEM</span>';
+    else if (u.kind === 'girl') el.innerHTML = '<img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + CHARS[u.ci].accent + '">';
     else el.innerHTML = '<span class="ua-note">🎵</span>';
   }
 
@@ -6918,7 +6948,7 @@
       '</div>';
     h += '<div class="sec-h">BEST SCORE BY MODE</div><div class="rec-list">' +
       modes.map(function (m) { return row(names[m], r.bestScore[m] ? fmtNum(r.bestScore[m]) : '—'); }).join('') + '</div>';
-    h += '<div class="sec-h">WINS BY GIRL</div><div class="girl-wins">' + CHARS.slice(0, ROSTER).map(function (ch, i) {
+    h += '<div class="sec-h">WINS BY GIRL</div><div class="girl-wins">' + CHARS.slice(0, frostOpen() ? ROSTER + 1 : ROSTER).map(function (ch, i) {
       return '<div style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><b>' + (r.winsChar[i] || 0) + '</b><small>' + ch.name.toUpperCase() + '</small></div>';
     }).join('') + '</div>';
     h += '<div class="sec-h">TOTALS</div><div class="rec-list">' +
@@ -6939,13 +6969,14 @@
     let h = '<div class="wrapw"><div class="unl-grid">';
     UNLOCKS.forEach(function (u, i) {
       const got = isUnlocked(u.id), p = u.prog(REC);
+      const secret = !got && u.kind === 'girl' && !csMet();   // keep Frost a surprise until you meet her
       h += '<div class="unl' + (got ? '' : ' lock') + '">' + (UNL.fresh[u.id] ? '<span class="new-tag new">NEW</span>' : '') +
-        '<div class="art" data-u="' + i + '"></div><div class="txt"><b>' + u.name + '</b>' +
+        '<div class="art" data-u="' + i + '"' + (secret ? ' data-hide="1"' : '') + '></div><div class="txt"><b>' + (secret ? 'Secret fighter' : u.name) + '</b>' +
         '<span>' + (got ? u.use : u.hint + (p[1] > 1 ? ' (' + p[0] + '/' + p[1] + ')' : '')) + '</span>' +
         (got || p[1] <= 1 ? '' : '<div class="bar"><i style="width:' + Math.round(100 * p[0] / p[1]) + '%"></i></div>') + '</div></div>';
     });
     box.innerHTML = h + '</div></div>';
-    box.querySelectorAll('.art[data-u]').forEach(function (el) { unlockArt(UNLOCKS[+el.getAttribute('data-u')], el); });
+    box.querySelectorAll('.art[data-u]').forEach(function (el) { unlockArt(UNLOCKS[+el.getAttribute('data-u')], el, el.hasAttribute('data-hide')); });
   }
   function unlockCount() {
     return UNLOCKS.filter(function (u) { return isUnlocked(u.id); }).length + '/' + UNLOCKS.length;
@@ -7118,7 +7149,7 @@
     const chip = document.getElementById('btn-aura');
     const img = document.getElementById('char-big');
     if (!chip || !img) return;
-    const show = S.pickPhase !== 'cpu';
+    const show = S.pickPhase !== 'cpu' && !!AURA_COL[i];   // Frost has no aura
     const got = isUnlocked('aura_' + i), on = show && auraOn(i);
     img.classList.toggle('aura', on);
     img.style.setProperty('--aura', AURA_COL[i]);
@@ -7127,6 +7158,7 @@
     chip.classList.toggle('on', on);
     chip.classList.toggle('locked', !got);
     chip.disabled = !got;
+    if (!AURA_COL[i]) return;
     if (got) chip.textContent = '✦ AURA: ' + (on ? 'ON' : 'OFF');
     else chip.textContent = '🔒 AURA · win 3 as ' + CHARS[i].name + ' (' + Math.min(3, REC.winsChar[i] || 0) + '/3)';
   }
@@ -7717,6 +7749,7 @@
   // the welcome card for players who had already played before levels existed
   function lvWelcome() {
     if (LV.welcome || S.screen !== 'mode') return;
+    if (popEl.classList.contains('on')) { setTimeout(lvWelcome, 600); return; }   // an unlock card is up: wait for it
     LV.welcome = 1; lvSave();
     const lv = playerLevel();
     if (lv < 2) return;
@@ -8557,6 +8590,7 @@ function flashCpuAct(label) {
     const c = cur.c, r = cur.r;
     if (c < 0 || c >= COLS - 1 || r < 0 || r >= ROWS) return false;
     if (b === S.board && iceBlocks(c)) { sfx('blocked'); iceNudge(c); return false; }
+    if (b === S.cpu && iceBlocksCpu(c)) { if (duoOn()) { sfx('blocked'); S.p2IceShake = { c: c, t: 220 }; } return false; }
     const a = b[r][c], d = b[r][c + 1];
     if (isGarb(a) || isGarb(d)) {
       if (b === S.board) sfx('blocked');
@@ -8844,7 +8878,8 @@ function flashCpuAct(label) {
         break;
       case FROST_ID:
         clearGarb(b, nf); clearRandom(b, 5, nf);
-        if (!isPlayer) iceBlizzard();   // Blizzard: three of your columns freeze over
+        if (!isPlayer) iceBlizzard();   // Blizzard: three of the rival's columns freeze over
+        else iceBlizzardCpu();
         break;
     }
     if (isPlayer) specialFlourish(id, before);
@@ -9077,6 +9112,7 @@ function flashCpuAct(label) {
       }
       const options = [];
       for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 1; c++) {
+        if (iceBlocksCpu(c)) continue;   // Frost's ice on the CPU's board
         const sc = scoreSwap(S.cpu, c, r);
         if (sc > 0) options.push({ c: c, r: r, sc: sc });
       }
@@ -10813,29 +10849,46 @@ function flashCpuAct(label) {
      one next to it. */
   const ICE_MS = 5200, BLIZZARD_MS = 6500, FROST_FUR = 0.8;
   function frostFight() { return !!(S.cpu && S.p2 === FROST_ID && S.iceCol); }
+  /* Frost on the player's side: the same ice lands on the CPU's (or P2's) board, kept in S.p2Ice */
+  function frostP1() { return !!(S.cpu && sideChar(true) === FROST_ID && S.p2Ice); }
   function iceBlocks(c) { return frostFight() && (S.iceCol[c] > 0 || S.iceCol[c + 1] > 0); }
-  function iceFreeze(n, ms) {
+  function iceBlocksCpu(c) { return frostP1() && (S.p2Ice[c] > 0 || S.p2Ice[c + 1] > 0); }
+  function iceFreeze(n, ms, cpuSide) {
+    const col = cpuSide ? S.p2Ice : S.iceCol, max = cpuSide ? S.p2IceMax : S.iceMax;
+    if (!col || !max) return;
     const open = [];
-    for (let c = 0; c < COLS; c++) if (S.iceCol[c] <= 0) open.push(c);
+    for (let c = 0; c < COLS; c++) if (col[c] <= 0) open.push(c);
     for (let k = 0; k < n && open.length; k++) {
       const c = open.splice(Math.floor(Math.random() * open.length), 1)[0];
-      S.iceCol[c] = ms; S.iceMax[c] = ms;
+      col[c] = ms; max[c] = ms;
     }
-    sfx('garb_land');
+    if (!cpuSide || duoOn()) sfx('garb_land');
   }
   function iceBlizzard() { if (frostFight()) iceFreeze(3, BLIZZARD_MS); }
-  function iceThaw(m) {
-    if (!frostFight() || !m) return;
+  function iceBlizzardCpu() { if (frostP1()) iceFreeze(3, BLIZZARD_MS, true); }
+  function iceThaw(m, cpuSide) {
+    if (!m || !(cpuSide ? frostP1() : frostFight())) return;
+    const col = cpuSide ? S.p2Ice : S.iceCol;
     let any = false;
     for (let c = 0; c < COLS; c++) {
       let hit = false;
       for (let r = 0; r < ROWS && !hit; r++) hit = m[r][c] || (c > 0 && m[r][c - 1]) || (c < COLS - 1 && m[r][c + 1]);
-      if (hit && S.iceCol[c] > 0) { S.iceCol[c] = 0; any = true; burstParts((c + 0.5) * panel, H * 0.5, FROST_ID, 8, 1); }
+      if (hit && col[c] > 0) { col[c] = 0; any = true; if (!cpuSide) burstParts((c + 0.5) * panel, H * 0.5, FROST_ID, 8, 1); }
     }
-    if (any) sfx('garb_break');
+    if (any && (!cpuSide || duoOn())) sfx('garb_break');
   }
   function iceNudge(c) { S.iceShake = { c: c, t: 220 }; }
   function tickIce(dt) {
+    if (frostP1()) {
+      /* Frost on the player's side freezes the rival's columns on the same timetable */
+      for (let c = 0; c < COLS; c++) if (S.p2Ice[c] > 0) S.p2Ice[c] = Math.max(0, S.p2Ice[c] - dt);
+      if (S.p2IceShake && (S.p2IceShake.t -= dt) <= 0) S.p2IceShake = null;
+      S.p2IceNext -= dt;
+      if (S.p2IceNext <= 0) {
+        if (S.p2Ice.filter(function (v) { return v > 0; }).length < 2) iceFreeze(1, ICE_MS, true);
+        S.p2IceNext = S.diff === 'mayhem' ? 6500 + Math.random() * 2000 : hardish() ? 8000 + Math.random() * 2500 : 10500 + Math.random() * 2500;
+      }
+    }
     if (!frostFight()) return;
     for (let c = 0; c < COLS; c++) if (S.iceCol[c] > 0) S.iceCol[c] = Math.max(0, S.iceCol[c] - dt);
     if (S.iceShake && (S.iceShake.t -= dt) <= 0) S.iceShake = null;
@@ -10904,6 +10957,14 @@ function flashCpuAct(label) {
   const SC = { list: null, i: 0, typing: null, done: null, shown: 0, full: '', player: 0, rId: -1, rShadow: false, voice: null };
   let SEEN = {};
   try { SEEN = JSON.parse(localStorage.getItem(SCENE_KEY) || '{}') || {}; } catch (e) { SEEN = {}; }
+  (function frostFromScenes() {
+    /* the Frost intro only plays after a Hard or MAYHEM Story clear, so a save that saw it has earned her */
+    if (UNL.got.girl_frost) return;
+    if (!VOICE_GIRLS.some(function (g) { return !!(SEEN[g] && SEEN[g].fi); })) return;
+    const u = UNLOCKS.find(function (x) { return x.id === 'girl_frost'; });
+    UNL.got.girl_frost = 1; UNL.fresh.girl_frost = 1; saveUnlocks();
+    if (u) unlockQueue.push(u);
+  })();
   function sceneSeen(p, part) { const g = SEEN[VOICE_GIRLS[p]]; return !!(g && g[part]); }
   function markSeen(p, part) {
     const k = VOICE_GIRLS[p];
@@ -11276,8 +11337,10 @@ function flashCpuAct(label) {
     else modeLabel = 'PLAYER — CHOOSE YOUR FIGHTER';
     document.getElementById('char-mode').textContent = modeLabel;
     document.getElementById('btn-char-go').textContent = (S.pickPhase === 'cpu' && S.mode === 'vs2p') ? 'SELECT · P2' : S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : S.pickPhase === 'tag2' ? 'SELECT PARTNER' : 'SELECT';
-    const cur = (S.pickPhase === 'cpu') ? S.p2 : (S.pickPhase === 'tag2') ? S.tagB : S.p1;
-    CHARS.slice(0, ROSTER).forEach((ch, i) => {
+    let cur = (S.pickPhase === 'cpu') ? S.p2 : (S.pickPhase === 'tag2') ? S.tagB : S.p1;
+    const frostHere = frostOpen() && S.mode !== 'story';   // Story's scenes are written for the six girls
+    if (cur === FROST_ID && !frostHere) cur = 0;
+    CHARS.slice(0, frostHere ? ROSTER + 1 : ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
       d.type = 'button';
       d.className = 'cs-tile char-item';
@@ -11287,17 +11350,17 @@ function flashCpuAct(label) {
       d.onclick = () => selectChar(i, true);
       row.appendChild(d);
     });
-    // Frost: the secret boss stays locked in the grid
+    // Frost: locked until a Story clear on Hard or MAYHEM; once open she is picked like the others (not in Story)
     const fr = CHARS[FROST_ID];
-    if (fr) {
-      const met = csMet();
+    if (fr && !frostHere) {
+      const met = csMet() || frostOpen();
       const d = document.createElement('button');
       d.type = 'button';
       d.className = 'cs-tile locked' + (met ? ' met' : '');
       d.style.setProperty('--acc', fr.accent);
       d.disabled = true;
-      d.setAttribute('aria-label', met ? 'Frost, secret boss, not playable' : 'Locked secret. Clear Story on Hard to find her');
-      if (!met) d.title = 'A secret fighter waits for anyone who clears Story on Hard';
+      d.setAttribute('aria-label', frostOpen() ? 'Frost, not playable in Story' : met ? 'Frost, secret boss, locked' : 'Locked secret. Clear Story on Hard to find her');
+      d.title = frostOpen() ? 'Frost sits out Story. Pick her in any other mode.' : 'A secret fighter waits for anyone who clears Story on Hard';
       d.innerHTML = '<img src="' + fr.face + '" alt="" /><b>' + (met ? '🔒' : '?') + '</b><span>' + (met ? 'FROST' : '???') + '</span>';
       row.appendChild(d);
     }
@@ -11322,7 +11385,7 @@ function flashCpuAct(label) {
     const p2c = training ? null : (S.mode === 'story' || ladOn() || cpuPhase) ? CHARS[S.p2] : null;
     const was1 = s1.dataset.g, was2 = s2.dataset.g;
     document.querySelectorAll('#char-row .cs-tile').forEach((el, idx) => {
-      if (idx >= ROSTER) return;
+      if (el.classList.contains('locked')) return;
       el.classList.toggle('on', idx === i);
       el.classList.toggle('mark', (cpuPhase || tag2) && idx === S.p1 && idx !== i);
       el.setAttribute('aria-selected', idx === i ? 'true' : 'false');
