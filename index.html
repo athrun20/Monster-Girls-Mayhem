@@ -2468,6 +2468,245 @@
     .bfx i, .bfx i::before, .bfx i::after { animation: none !important; }
     .th-volt .bfx .l, .th-volt .bfx .r, .th-volt .bfx .t, .th-volt .bfx .b { opacity: 0.4; }
   }
+
+  /* Player level, XP and the Collection (see LV_KEY in the script) */
+  /* outfit colours: --of holds an SVG filter, set only on the player's side */
+  :where(#h1img, .of-big, .of-girl img, .of-th img, #s-collect .of-th img) { filter: var(--of,); }
+  .fighter .ft-in { filter: var(--of,); }
+  .sc-girl { filter: var(--of,) drop-shadow(0 0 18px rgba(0,0,0,0.6)); }
+  .cs-art { filter: var(--of,) drop-shadow(0 0 18px color-mix(in srgb, var(--acc, #ff2d95) 55%, transparent)); }
+  .vs-half img { filter: var(--of,) drop-shadow(0 0 22px rgba(0,0,0,0.7)); }
+  .wp-art { filter: var(--of,) drop-shadow(0 0 22px color-mix(in srgb, var(--wacc) 70%, transparent)); }
+  .fighter.aura .ft-in { filter: var(--of,) drop-shadow(0 0 2px var(--aura)) drop-shadow(0 0 12px var(--aura)); }
+  .rx-face { filter: var(--of,); }
+  .cs-side.p1 .cs-art.aura { filter: var(--of,) drop-shadow(0 0 3px var(--aura)) drop-shadow(0 0 16px var(--aura)); }
+  .wp-art.dim { filter: var(--of,) grayscale(0.6) brightness(0.55); }
+  .sc-girl.off { filter: var(--of,) brightness(0.42) saturate(0.55); }
+
+  /* level chip on the mode screen */
+  .mm-lv { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 3; display: flex; align-items: center; gap: 8px;
+    padding: 5px 12px 5px 5px; border-radius: 999px; cursor: pointer; color: #fff; text-align: left;
+    background: linear-gradient(180deg, rgba(60,20,100,0.92), rgba(20,6,40,0.92)); border: 2px solid #f0c35a;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.35), 0 0 14px rgba(255,190,60,0.35); font: inherit; }
+  .mm-lv .lv-badge { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; line-height: 1;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b429 55%, #9a5a00); color: #3a1600; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25); }
+  .mm-lv .lv-badge small { display: block; font-size: 0.5rem; font-weight: 900; letter-spacing: 1px; margin-bottom: -3px; }
+  .mm-lv .lv-badge b { font-size: 1.05rem; font-weight: 900; }
+  .mm-lv .lv-info { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
+  .mm-lv .lv-info small { font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; opacity: 0.9; white-space: nowrap; }
+  .lv-bar { position: relative; height: 8px; border-radius: 6px; background: rgba(0,0,0,0.5); overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
+  .lv-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; background: linear-gradient(90deg, #39d0ff, #b26bff, #ff5ad0); box-shadow: 0 0 8px rgba(178,107,255,0.8); }
+  .mm-lv .dot { position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 8px #ffd23c; border: 2px solid #3a1600; }
+  .mm-lv .dot[hidden], #col-dot[hidden] { display: none; }
+  @media (max-width: 699px) and (orientation: portrait) {
+    .mm-lv { top: max(6px, env(safe-area-inset-top, 0px)); right: 6px; padding: 3px 8px 3px 3px; gap: 6px; }
+    .mm-lv .lv-badge { width: 30px; height: 30px; }
+    .mm-lv .lv-badge b { font-size: 0.9rem; }
+    .mm-lv .lv-info { min-width: 62px; }
+    .mm-lv .lv-info small { display: none; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .mm-lv { top: 6px; right: 8px; padding: 3px 10px 3px 3px; }
+    .mm-lv .lv-badge { width: 30px; height: 30px; }
+  }
+
+  /* XP on the results screen */
+  .res-xp { width: 100%; max-width: 360px; padding: 7px 10px 6px; border-radius: 14px; background: rgba(8,4,18,0.72); border: 1px solid rgba(240,195,90,0.45); position: relative; }
+  .res-xp[hidden] { display: none; }
+  .rx-top { display: flex; align-items: center; gap: 8px; }
+  .rx-badge { flex: none; padding: 3px 8px; border-radius: 9px; font-size: 0.7rem; font-weight: 900; letter-spacing: 1px; color: #3a1600;
+    background: linear-gradient(180deg, #ffe58a, #f0b429); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25); }
+  .rx-badge b { font-size: 0.95rem; }
+  .rx-bar { flex: 1; height: 12px; }
+  .rx-gain { flex: none; font-size: 0.9rem; font-weight: 900; color: #7dffb0; text-shadow: 0 0 8px rgba(57,255,120,0.6); }
+  .rx-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; min-height: 1em; }
+  .rx-sub small { font-size: 0.66rem; opacity: 0.75; margin-left: auto; }
+  .rx-up { font: 900 0.86rem/1 "Cinzel", Georgia, serif; letter-spacing: 2px; color: #ffe08a; text-shadow: 0 0 10px #ffbe3c, 0 2px 0 #3a1600; opacity: 0; transform: scale(0.5); }
+  .res-xp.up .rx-up { animation: rxUp 0.6s cubic-bezier(.2,1.6,.4,1) forwards; }
+  .res-xp.up { animation: rxGlow 0.8s ease-out; }
+  .res-xp.up .rx-badge { animation: rxBadge 0.5s ease-out; }
+  @keyframes rxUp { 0% { opacity: 0; transform: scale(0.3) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.25) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(-3deg); } }
+  @keyframes rxGlow { 0% { box-shadow: 0 0 0 0 rgba(255,214,90,0.9); } 100% { box-shadow: 0 0 0 14px rgba(255,214,90,0); } }
+  @keyframes rxBadge { 40% { transform: scale(1.35); } }
+  .rx-lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; margin-top: 4px; font-size: 0.64rem; opacity: 0.85; }
+  .rx-lines b { color: #ffe08a; }
+  .rx-lines .mult { color: #ff9ad8; font-weight: 800; }
+  #s-results.go .res-xp { animation: wpUp 0.3s 0.6s ease-out both; }
+  #s-results.go .res-xp.up { animation: rxGlow 0.8s ease-out; }
+  @media (orientation: portrait) and (max-height: 700px), (max-width: 699px) and (max-height: 700px) {
+    .rx-lines { display: none; }
+    .res-xp { padding: 5px 8px 4px; }
+  }
+  @media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+    .rx-lines { display: none; }
+    .res-xp { padding: 4px 8px 3px; }
+  }
+  .pz-xp { margin: -2px 0 8px; font-weight: 900; color: #7dffb0; font-size: 0.9rem; }
+  .pz-xp:empty { display: none; }
+
+  /* LEVEL UP! card */
+  #lvl-pop { position: absolute; inset: 0; z-index: 41; display: none; align-items: center; justify-content: center; background: rgba(8,4,18,0.62); padding: 16px; }
+  #lvl-pop.on { display: flex; }
+  #lvl-pop .up-card { position: relative; width: min(360px, 100%); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; text-align: center; padding: 14px 14px 10px; border-radius: 20px;
+    background: linear-gradient(160deg, rgba(70,24,110,0.98), rgba(20,6,38,0.98)); border: 2px solid #f0c35a;
+    box-shadow: 0 0 0 4px rgba(240,195,90,0.18), 0 0 40px rgba(255,190,60,0.45), 0 10px 30px rgba(0,0,0,0.6); animation: upIn 0.5s cubic-bezier(.2,1.5,.35,1); }
+  #lvl-pop .up-card::before { content: ''; position: absolute; left: 50%; top: 18%; width: 560px; height: 560px; margin: -280px 0 0 -280px; z-index: 0; pointer-events: none;
+    background: repeating-conic-gradient(rgba(255,224,102,0.16) 0 10deg, transparent 10deg 30deg); animation: upSpin 9s linear infinite; }
+  #lvl-pop .up-card > * { position: relative; z-index: 1; }
+  .lp-lv { margin: 4px auto 2px; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    font: 900 1.5rem/1 "Cinzel", Georgia, serif; color: #3a1600; background: radial-gradient(circle at 35% 30%, #fff6c4, #f0b429 55%, #8a4a00);
+    box-shadow: 0 0 0 4px rgba(255,224,102,0.35), 0 0 30px rgba(255,200,60,0.8), inset 0 -5px 0 rgba(0,0,0,0.25); animation: lpLv 1.6s ease-in-out infinite; }
+  @keyframes lpLv { 50% { transform: scale(1.07); } }
+  .lp-sub { font-size: 0.84rem; opacity: 0.9; margin: 6px 0 6px; }
+  .lp-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; text-align: left; padding: 2px; }
+  .lp-it { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14); animation: wpUp 0.35s both; }
+  .lp-it:nth-child(2) { animation-delay: 0.12s; } .lp-it:nth-child(3) { animation-delay: 0.24s; } .lp-it:nth-child(4) { animation-delay: 0.36s; }
+  .lp-it span { font-weight: 800; font-size: 0.86rem; line-height: 1.25; }
+  .lp-it small, .tr-it small { display: block; font-size: 0.58rem; letter-spacing: 1.5px; color: #f0c35a; font-weight: 900; }
+  .lp-more { font-size: 0.75rem; opacity: 0.8; text-align: center; }
+  .lp-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex: none; }
+  .lp-btns .btn { margin: 0; flex: 1; max-width: 160px; }
+  .lp-btns .btn[hidden] { display: none; }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #lvl-pop { padding: 6px; }
+    .lp-lv { width: 56px; height: 56px; font-size: 1.05rem; }
+    .lp-list { flex-direction: row; flex-wrap: wrap; }
+    .lp-it { flex: 1 1 45%; padding: 4px 6px; }
+  }
+
+  /* reward thumbnails */
+  .rw-th { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; position: relative; display: grid; place-items: center;
+    background: #1a0b2e; border: 2px solid rgba(255,255,255,0.25); }
+  .rw-th img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+  .of-th { border-color: var(--sw); box-shadow: 0 0 10px var(--sw); }
+  .vo-th { border-color: var(--acc); }
+  .vo-th i { position: absolute; right: 1px; bottom: -2px; font-style: normal; font-weight: 900; font-size: 1rem; color: #fff; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+  .sec-th { font-size: 1.3rem; color: #9fdcff; }
+
+  /* COLLECTION screen */
+  .col-head { display: flex; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 8px 12px; border-radius: 16px; flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(60,20,100,0.85), rgba(20,6,40,0.85)); border: 2px solid rgba(240,195,90,0.7); }
+  .col-head .lv-badge { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; line-height: 1; text-align: center;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b429 55%, #9a5a00); color: #3a1600; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25), 0 0 14px rgba(255,200,60,0.5); }
+  .col-head .lv-badge small { display: block; font-size: 0.55rem; font-weight: 900; letter-spacing: 1px; }
+  .col-head .lv-badge b { font-size: 1.35rem; font-weight: 900; }
+  .col-head .ch-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .col-head .ch-mid div:first-child { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; }
+  .col-head .lv-bar { height: 12px; }
+  .col-how { font-size: 0.8rem; opacity: 0.8; margin: 6px 2px 10px; line-height: 1.4; }
+  #s-collect .tab { position: relative; }
+  /* level track */
+  .tr-list { display: flex; flex-direction: column; gap: 6px; }
+  .tr-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: rgba(20,8,40,0.6); border: 1px solid rgba(255,255,255,0.12); }
+  .tr-row.big { border-color: rgba(240,195,90,0.5); background: linear-gradient(90deg, rgba(90,50,10,0.45), rgba(20,8,40,0.6)); }
+  .tr-row.cur { border: 2px solid #ffe08a; box-shadow: 0 0 16px rgba(255,214,90,0.4); }
+  .tr-row.next { border: 2px dashed rgba(125,255,176,0.7); }
+  .tr-lv { flex: none; width: 44px; text-align: center; line-height: 1; }
+  .tr-lv small { display: block; font-size: 0.56rem; letter-spacing: 1px; opacity: 0.7; font-weight: 900; }
+  .tr-lv b { font-size: 1.3rem; font-weight: 900; color: #ffe08a; }
+  .tr-row:not(.open) .tr-lv b { color: #bba9d6; }
+  .tr-its { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+  .tr-it { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+  .tr-it em { font-style: normal; color: #7dffb0; }
+  .tr-it.lock .rw-th { filter: grayscale(1) brightness(0.45); }
+  .tr-it.lock > span { opacity: 0.6; }
+  .tr-st { flex: none; min-width: 34px; text-align: right; font-weight: 900; font-size: 0.78rem; color: #7dffb0; }
+  .tr-row:not(.open) .tr-st { color: #bba9d6; }
+  /* outfits */
+  .of-girls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .of-girl { padding: 4px 2px 3px; border-radius: 12px; background: rgba(20,8,40,0.6); border: 2px solid rgba(255,255,255,0.15); color: #fff; cursor: pointer; font: inherit; }
+  .of-girl.on { border-color: var(--acc); box-shadow: 0 0 12px var(--acc); }
+  .of-girl img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; display: block; }
+  .of-girl small { display: block; font-size: 0.56rem; font-weight: 900; letter-spacing: 1px; margin-top: 2px; }
+  .of-stage { position: relative; height: min(46vh, 420px); border-radius: 16px; overflow: hidden; background: #120624 center / cover no-repeat; border: 2px solid var(--acc); }
+  .of-stage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,4,20,0.15), rgba(10,4,20,0.55)); }
+  .of-big { position: absolute; left: 50%; top: 4%; height: 120%; transform: translateX(-50%); max-width: none; }
+  .of-big.pop { animation: ofPop 0.45s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes ofPop { 0% { transform: translateX(-50%) scale(0.94); opacity: 0.4; } 100% { transform: translateX(-50%); opacity: 1; } }
+  .of-sw { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .of-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; cursor: pointer; color: #fff; font: inherit;
+    background: rgba(20,8,40,0.7); border: 2px solid rgba(255,255,255,0.15); }
+  .of-opt i { width: 26px; height: 26px; border-radius: 50%; background: var(--sw); box-shadow: 0 0 10px var(--sw), inset 0 -3px 0 rgba(0,0,0,0.3); border: 2px solid #fff; }
+  .of-opt > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .of-opt i { flex: none; }
+  .of-opt b { font-size: 0.72rem; font-weight: 900; line-height: 1.1; text-align: center; }
+  .of-opt small { font-size: 0.55rem; letter-spacing: 1px; font-weight: 800; opacity: 0.8; }
+  .of-opt.on { border-color: #ffe08a; box-shadow: 0 0 14px rgba(255,214,90,0.5); }
+  .of-opt.on small { color: #ffe08a; opacity: 1; }
+  .of-opt.lock { opacity: 0.55; }
+  .of-opt.lock i { filter: grayscale(0.7); }
+  .of-opt.no { animation: fgShake 0.32s ease-out; }
+  .of-wrap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "girls" "stage" "sw" "note"; }
+  .of-girls { grid-area: girls; } .of-stage { grid-area: stage; } .of-sw { grid-area: sw; } .of-note { grid-area: note; }
+  @media (min-width: 760px) {
+    .of-wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; grid-template-areas: "stage girls" "stage sw" "stage note"; column-gap: 14px; }
+    .of-stage { height: max(260px, calc(100vh - 230px)); max-height: 560px; }
+    .of-sw { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 4px; }
+    .of-opt { flex-direction: row; justify-content: flex-start; text-align: left; gap: 8px; padding: 10px; }
+    .of-opt b { text-align: left; }
+    .of-opt > span { align-items: flex-start; }
+  }
+  /* gallery */
+  .sec-h small { opacity: 0.7; margin-left: 4px; }
+  .ga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .ga-grid.wide { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .ga-card { position: relative; aspect-ratio: 3 / 4; padding: 0; border-radius: 12px; overflow: hidden; cursor: pointer; background: #1a0b2e; border: 2px solid rgba(255,255,255,0.2); color: #fff; font: inherit; }
+  .ga-grid.wide .ga-card { aspect-ratio: 16 / 10; }
+  .ga-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+  .ga-card span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 4px; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.5px; background: linear-gradient(180deg, transparent, rgba(0,0,0,0.85)); }
+  .ga-card.lock { cursor: default; }
+  .ga-card.lock img { filter: brightness(0) drop-shadow(0 0 1px rgba(255,255,255,0.4)); opacity: 0.8; }
+  .ga-card.lock span { color: #ffe08a; font-size: 0.68rem; }
+  .ga-card:not(.lock):hover { border-color: #ffe08a; }
+  #gal-view { position: absolute; inset: 0; z-index: 42; display: none; align-items: center; justify-content: center; background: rgba(4,2,10,0.92); }
+  #gal-view.on { display: flex; }
+  #gv-img { max-width: 94%; max-height: 84%; object-fit: contain; filter: drop-shadow(0 0 24px rgba(0,0,0,0.8)); animation: upIn 0.35s ease-out; }
+  .gv-cap { position: absolute; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
+  .gv-cap b { display: block; font-weight: 900; letter-spacing: 1px; }
+  .gv-cap small { opacity: 0.7; font-size: 0.72rem; }
+  .gv-btn { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; border: 2px solid #f0c35a; background: rgba(40,12,70,0.85); color: #ffe08a; font-size: 1.4rem; font-weight: 900; cursor: pointer; }
+  #gv-prev { left: 10px; } #gv-next { right: 10px; }
+  #gv-close { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); right: 10px; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #f0c35a; background: rgba(40,12,70,0.85); color: #fff; font-size: 1.1rem; cursor: pointer; }
+  /* voices */
+  .vo-girl { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin-bottom: 8px; border-radius: 14px; background: rgba(20,8,40,0.6); border: 1px solid rgba(255,255,255,0.12); border-left: 4px solid var(--acc); }
+  .vo-girl > img { flex: none; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; border: 2px solid var(--acc); }
+  .vo-lines { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 5px; }
+  .vo-lines > b { grid-column: 1 / -1; font-size: 0.78rem; letter-spacing: 2px; color: color-mix(in srgb, var(--acc) 60%, #fff); }
+  .vo-line { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; border-radius: 10px; cursor: pointer; color: #fff; font: inherit;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.14); }
+  .vo-line i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 0.7rem; background: var(--acc); color: #120624; }
+  .vo-line span { font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+  .vo-line small { display: block; font-size: 0.55rem; letter-spacing: 1.5px; opacity: 0.7; font-weight: 900; }
+  .vo-line.lock { cursor: default; opacity: 0.55; }
+  .vo-line.lock i { background: rgba(255,255,255,0.2); }
+  .vo-line.play { animation: voPlay 0.6s ease-out; }
+  @keyframes voPlay { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    #lvl-pop .up-card, #lvl-pop .up-card::before, .lp-lv, .lp-it, .res-xp.up, .res-xp.up .rx-up, .res-xp.up .rx-badge, .of-big.pop, #gv-img, .vo-line.play { animation: none !important; }
+    .res-xp.up .rx-up { opacity: 1; transform: none; }
+  }
+  /* four buttons under the mode cards: keep them on one row on phones */
+  @media (max-width: 520px) {
+    #s-mode .mode-foot { gap: 5px; width: 100%; padding: 0 4px; }
+    #s-mode .mode-foot .btn.small { font-size: 0.62rem; letter-spacing: 0.5px; padding: 8px 2px; min-width: 0; }
+    #s-mode .mode-foot .btn.small.back { flex: 0.8; }
+  }
+  .wrapw.of-wrap { max-width: 980px; }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .col-head { margin: 0 12px 4px; padding: 3px 10px; }
+    .col-head .lv-badge { width: 34px; height: 34px; }
+    .col-head .lv-badge small { display: none; }
+    .col-head .lv-badge b { font-size: 1rem; }
+    #s-collect .sub-head { padding-top: max(4px, env(safe-area-inset-top, 0px)); padding-bottom: 2px; }
+    #s-collect .tab { padding: 6px; }
+    .of-stage { height: max(150px, calc(100vh - 150px)); }
+    .of-opt { padding: 6px 8px; }
+  }
+  @media (max-width: 400px) {
+    #s-collect .tabs { gap: 4px; padding: 0 8px 6px; }
+    #s-collect .tab { font-size: 0.62rem; letter-spacing: 0.5px; padding: 8px 2px; }
+    #s-mode .mode-foot .btn.small { font-size: 0.56rem; letter-spacing: 0.2px; }
+  }
 </style>
 </head>
 <body>
@@ -2508,6 +2747,7 @@
       <i class="mm-bgl" data-k="tutorial" style="--img:url(assets/bg_aqua.jpg)"></i>
     </div>
     <div class="mm-fx" aria-hidden="true"></div>
+    <button type="button" class="mm-lv" id="mm-lv" aria-label="Player level and collection"><span class="lv-badge"><small>LV</small><b id="mm-lv-n">1</b></span><span class="lv-info"><span class="lv-bar"><i id="mm-lv-fill"></i></span><small id="mm-lv-t"></small></span><i class="dot" id="mm-lv-dot" hidden></i></button>
     <header class="mm-head">
       <img class="mm-logo" src="assets/title.png" alt="Monster Girls Mayhem" />
       <h2 class="mm-ribbon">SELECT MODE</h2>
@@ -2555,6 +2795,7 @@
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
       <button class="btn el-gold small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
+      <button class="btn el-electric small" type="button" id="btn-collect">COLLECTION<i class="dot" id="col-dot" hidden></i></button>
       <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
     </div>
     <div id="tut-offer" role="dialog" aria-labelledby="tut-offer-h">
@@ -2809,6 +3050,7 @@
         <h1 id="pz-ov-h">CLEARED!</h1>
         <div class="pz-stars" id="pz-ov-stars"></div>
         <p id="pz-ov-p"></p>
+        <p class="pz-xp" id="pz-xp"></p>
         <button class="btn studs peek-ivy" type="button" id="btn-pz-next">NEXT PUZZLE</button>
         <button class="btn el-gold" type="button" id="btn-pz-retry">TRY AGAIN</button>
         <button class="btn secondary" type="button" id="btn-pz-list">PUZZLES</button>
@@ -2852,6 +3094,11 @@
           <span>Time <b id="res-time">0:00</b></span>
         </div>
         <div class="res-new" id="res-new"></div>
+      </div>
+      <div class="res-xp" id="res-xp" hidden>
+        <div class="rx-top"><span class="rx-badge">LV <b id="rx-lv">1</b></span><span class="lv-bar rx-bar"><i id="rx-fill"></i></span><b class="rx-gain" id="rx-gain"></b></div>
+        <div class="rx-sub"><span class="rx-up">LEVEL UP!</span><small id="rx-next"></small></div>
+        <div class="rx-lines" id="rx-lines"></div>
       </div>
       <div class="wp-btns">
         <button class="btn studs peek-luna" type="button" id="btn-retry">REMATCH</button>
@@ -2937,6 +3184,24 @@
     <div class="sub-body" id="story-body" hidden></div>
   </div>
 
+  <div id="s-collect" class="screen">
+    <div class="sub-head">
+      <button class="btn secondary small back" type="button" id="btn-col-back">BACK</button>
+      <h1>COLLECTION</h1>
+    </div>
+    <div class="col-head">
+      <span class="lv-badge"><small>LEVEL</small><b id="col-lv">1</b></span>
+      <div class="ch-mid"><div><span id="col-xp"></span><span id="col-got"></span></div><span class="lv-bar"><i id="col-fill"></i></span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab on" id="ctab-track" role="tab">LEVELS</button>
+      <button type="button" class="tab" id="ctab-outfits" role="tab">OUTFITS</button>
+      <button type="button" class="tab" id="ctab-gallery" role="tab">GALLERY</button>
+      <button type="button" class="tab" id="ctab-voices" role="tab">VOICES</button>
+    </div>
+    <div class="sub-body" id="col-body"></div>
+  </div>
+
   <div id="s-options" class="screen">
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-opt-back">BACK</button>
@@ -2982,6 +3247,25 @@
       <div class="up-use" id="up-use"></div>
       <button class="btn el-gold small peek-volt" type="button" id="btn-up-ok">NICE!</button>
     </div>
+  </div>
+  <div id="lvl-pop" role="dialog" aria-labelledby="lp-kicker">
+    <div class="up-card">
+      <div class="up-kicker" id="lp-kicker">LEVEL UP!</div>
+      <div class="lp-lv" id="lp-lv">LV 2</div>
+      <div class="lp-sub" id="lp-sub"></div>
+      <div class="lp-list" id="lp-list"></div>
+      <div class="lp-btns">
+        <button class="btn el-electric small" type="button" id="btn-lp-col">COLLECTION</button>
+        <button class="btn el-gold small peek-volt" type="button" id="btn-lp-ok">NICE!</button>
+      </div>
+    </div>
+  </div>
+  <div id="gal-view" role="dialog" aria-label="Gallery">
+    <img id="gv-img" alt="" />
+    <button type="button" class="gv-btn" id="gv-prev" aria-label="Previous">&#8249;</button>
+    <button type="button" class="gv-btn" id="gv-next" aria-label="Next">&#8250;</button>
+    <button type="button" id="gv-close" aria-label="Close">&#10005;</button>
+    <div class="gv-cap"><b id="gv-name"></b><small id="gv-n"></small></div>
   </div>
 
 </div>
@@ -3505,7 +3789,7 @@
     const name = 'Daily · ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     return { id: 'daily', day: day, name: name, rows: rows, par: base.par, hint: base.hint };
   }
-  window.__mgmPz = { start: function (i) { startPuzzle(i); }, daily: pzDaily, list: PUZZLES, rec: function () { return PZREC; } };
+  window.__mgmPz = { start: function (i) { startPuzzle(i); }, end: function (w) { pzEnd(!!w); }, daily: pzDaily, list: PUZZLES, rec: function () { return PZREC; } };
   function pzLimit(p) { return p.par + 2; }
   function pzStars(p, used) { return used <= p.par ? 3 : used <= p.par + 1 ? 2 : 1; }
   function pzOpen(i) { return i === 0 || !!PZREC.best[i - 1]; }
@@ -3615,6 +3899,10 @@
       sfx('lose');
       setPose('p1', 'HURT', 900);
     }
+    // player level XP for the puzzle
+    const pg = giveXp(puzzleXp(won, st, P.idx === 'daily' ? 'd' + P.p.day : 'p' + P.idx));
+    document.getElementById('pz-xp').textContent = pg ? '+' + pg.total + ' XP' + (pg.lvTo > pg.lvFrom ? ' · LEVEL UP!' : '') : '';
+    if (pg && pg.lvTo > pg.lvFrom) setTimeout(function () { if (document.getElementById('pz-ov').classList.contains('on')) openLvPop(pg); }, 900);
     document.getElementById('pz-ov-h').textContent = won ? 'CLEARED!' : 'OUT OF SWAPS';
     document.getElementById('pz-ov-stars').textContent = won ? pzStarTxt(st) : '';
     document.getElementById('pz-ov-p').textContent = won
@@ -3858,6 +4146,7 @@
     S.won = timeUp;
     const mode = S.mode, lv = soloLevel();
     const news = commitMatch(timeUp ? 'win' : 'loss');
+    awardMatch(timeUp ? 'win' : 'loss');   // player level XP
     const entry = { s: S.score | 0, g: (S.playerChar != null ? S.playerChar : S.p1) | 0, c: S.maxChain | 0, x: S.maxCombo | 0,
       t: Math.round(S.battleMs || 0), lv: lv, d: pzToday() };
     let rank = -1;
@@ -4218,7 +4507,8 @@
     if (name === 'ladder') buildLadder();
     if (name === 'mode') ladRestoreDiff();
     if (name === 'options') renderOptions();
-    if (name === 'results') winPoseIn();
+    if (name === 'results') { winPoseIn(); animateXp(1100); }
+    if (name === 'mode') { updateLvUi(); setTimeout(lvWelcome, 700); }
     musicUpdate();
     setTimeout(flushUnlocks, name === 'results' ? 1300 : 450);
   }
@@ -6586,6 +6876,8 @@
   let popTimer = null;
   function flushUnlocks() {
     if (!unlockQueue.length || popEl.classList.contains('on')) return;
+    const lvp = document.getElementById('lvl-pop');
+    if (lvp && lvp.classList.contains('on')) return;
     if (/^(battle|count|vs|ko|scene)$/.test(S.screen)) return;
     const u = unlockQueue.shift();
     unlockArt(u, document.getElementById('up-art'));
@@ -6810,6 +7102,7 @@
 
   /* -- results: score, time and new-record tags -- */
   function fillResults(news) {
+    renderXp();
     const set = function (id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
     set('res-score', fmtNum(S.score));
     set('res-combo', S.maxCombo | 0);
@@ -6993,6 +7286,628 @@
     5: { HURT: 'assets/poses/shade/face_hurt.webp', ATTACKING: 'assets/poses/shade/face_attacking.webp', VICTORY: 'assets/poses/shade/face_victory.webp', DEFEAT: 'assets/poses/shade/face_defeat.webp' },
     6: { VICTORY: 'assets/poses/frost/face_victory.webp', DEFEAT: 'assets/poses/frost/face_defeat.webp' }
   };
+
+  /* ---- Player level, XP and the Collection ----
+     Every finished match earns XP (saved in localStorage under mgm_level, never cleared by RESET
+     RECORDS). Levels unlock outfit colours, gallery art and voice lines (REWARDS below; all of it
+     reuses art and voices already in the game). Outfit colours are SVG colour filters made at
+     start-up from OUTFITS: each girl's signature colour is picked out by a mask (OF_MASK) and
+     turned to a new hue, so skin, hair of other colours and line art stay as they are.
+     XP to go from level L to L+1 is 100 + 25 x (L - 1): rewards come every level early on and
+     every level to 40 after that, three at a time on every fifth level. */
+  const LV_KEY = 'mgm_level', OUTFIT_KEY = 'mgm_outfit';
+  const EV_NAMES = ['attack', 'hurt', 'chain', 'special', 'win'];
+  const EV_LABEL = ['Attack', 'Hurt', 'Chain', 'Special', 'Win'];
+  const GIRL_KEY = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade', 'frost'];
+  // mask: [r, g, b, threshold, gain] -> how strongly a pixel counts as her signature colour
+  const OF_MASK = [
+    [1, -1, 0, 0.22, 3.5],      // Ember: reds and orange
+    [0.5, 0.5, -1, 0.17, 4.5],  // Volt: yellow
+    [0, -1, 1, 0.08, 4],        // Luna: lavender
+    [-0.5, 1, -0.5, 0.03, 8],   // Ivy: greens
+    [-1, 0, 1, 0.05, 4],        // Aqua: blues
+    [0, -1, 1, 0.1, 3]          // Shade: purple
+  ];
+  // [name, hue turn in degrees, saturation, brightness, swatch colour]
+  const OUTFITS = [
+    [['Azure Flame', 200, 1.05, 1, '#2f7bff'], ['Jade Fox', 115, 1, 1, '#2fbf4f'], ['Violet Night', 265, 1, 0.85, '#8a3cff']],
+    [['Neon Pink', 285, 1.35, 1, '#ff4fb4'], ['Ice Storm', 140, 1.3, 1.05, '#33e0ff'], ['Toxic', 65, 1.3, 0.95, '#5cff3a']],
+    [['Rose Moon', 75, 1.3, 1, '#ff7ab8'], ['Mint Moon', 205, 1.2, 1, '#5ce6a0'], ['Harvest Moon', 140, 1.3, 1, '#f0b43c']],
+    [['Autumn Leaf', 285, 1.6, 1, '#ff7a3c'], ['Lilac Bloom', 220, 1.5, 1, '#c070ff'], ['Frost Leaf', 100, 1.5, 1, '#3cd6d0']],
+    [['Coral Reef', 160, 1.15, 1, '#ff7a5c'], ['Lagoon', 300, 1.05, 1, '#3cdc78'], ['Amethyst', 75, 1.1, 0.95, '#c060ff']],
+    [['Crimson', 80, 1.15, 1, '#ff3050'], ['Emerald', 220, 1.1, 1, '#30d070'], ['Abyss', 300, 1.1, 1, '#3c70ff']]
+  ];
+  (function makeOutfitFilters() {
+    let s = '';
+    OF_MASK.forEach(function (m, g) {
+      const k = m[4], a = [m[0] * k, m[1] * k, m[2] * k, 0, -m[3] * k].map(function (x) { return +x.toFixed(3); }).join(' ');
+      OUTFITS[g].forEach(function (v, i) {
+        s += '<filter id="of-' + g + '-' + (i + 1) + '" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' +
+          '<feColorMatrix in="SourceGraphic" type="hueRotate" values="' + v[1] + '" result="h"/>' +
+          '<feColorMatrix in="h" type="saturate" values="' + v[2] + '" result="hs"/>' +
+          '<feComponentTransfer in="hs" result="hb"><feFuncR type="linear" slope="' + v[3] + '"/><feFuncG type="linear" slope="' + v[3] + '"/><feFuncB type="linear" slope="' + v[3] + '"/></feComponentTransfer>' +
+          '<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ' + a + '" result="m"/>' +
+          '<feComposite in="hb" in2="m" operator="in" result="hm"/>' +
+          '<feComposite in="hm" in2="SourceGraphic" operator="over"/></filter>';
+      });
+    });
+    const box = document.createElement('div');
+    box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">' + s + '</svg>';
+    document.body.appendChild(box.firstChild);
+  })();
+
+  /* -- gallery art (all already in the game) -- */
+  const GALLERY = [];
+  function gal(id, g, name, src, group) { GALLERY.push({ id: id, g: g, name: name, src: src, group: group }); }
+  CHARS.forEach(function (ch, i) { gal('art_' + i, i, ch.name, ch.art, 'Portraits'); });
+  CHARS.forEach(function (ch, i) {
+    const pa = POSE_ART[i] || {};
+    if (pa.VICTORY) gal('win_' + i, i, ch.name + ' · Victory', pa.VICTORY, 'Victory poses');
+  });
+  CHARS.forEach(function (ch, i) {
+    const pa = POSE_ART[i] || {};
+    if (pa.DEFEAT) gal('lose_' + i, i, ch.name + ' · Defeat', pa.DEFEAT, 'Defeat poses');
+  });
+  CHARS.forEach(function (ch, i) {
+    const pa = POSE_ART[i] || {};
+    if (pa.ATTACKING) gal('atk_' + i, i, ch.name + ' · Attack', pa.ATTACKING, 'Battle poses');
+    if (pa.HURT) gal('hurt_' + i, i, ch.name + ' · Hurt', pa.HURT, 'Battle poses');
+  });
+  gal('em_special', 0, 'Ember · Special ready', EMBER_POSES.SPECIAL_READY, 'Ember extras');
+  gal('em_taunt', 0, 'Ember · Taunt', EMBER_POSES.TAUNT, 'Ember extras');
+  gal('em_winning', 0, 'Ember · Winning', EMBER_POSES.WINNING, 'Ember extras');
+  gal('em_danger', 0, 'Ember · Danger', EMBER_POSES.DANGER, 'Ember extras');
+  CHARS.forEach(function (ch, i) { gal('bg_' + i, i, titleCase(ch.world), ch.bg, 'Worlds'); });
+  gal('key_art', -1, 'Monster Girls Mayhem', 'assets/mode.jpg', 'Key art');
+  CHARS.slice(0, ROSTER).forEach(function (ch, i) { if (ch.img) gal('classic_' + i, i, ch.name + ' · Classic', ch.img, 'Classic portraits'); });
+  const GAL_BY = {};
+  GALLERY.forEach(function (it) { GAL_BY[it.id] = it; });
+
+  /* -- the reward track: [level, kind, girl, detail] -- */
+  const REWARDS = [];
+  function rw(lv, kind, g, d) { REWARDS.push({ lv: lv, kind: kind, g: g, d: d }); }
+  (function () {
+  const E = 0, V = 1, L = 2, I = 3, A = 4, SH = 5, F = FROST_ID;
+  // outfit: d = colour 1..3; gallery: d = list of ids; voice: d = list of event numbers
+  rw(2, 'outfit', E, 1); rw(2, 'voice', V, [2, 3]);
+  rw(3, 'outfit', V, 1); rw(3, 'gallery', E, ['win_0']);
+  rw(4, 'outfit', L, 1); rw(4, 'voice', E, [2, 3]);
+  rw(5, 'outfit', I, 1); rw(5, 'gallery', V, ['win_1']);
+  rw(6, 'outfit', A, 1); rw(6, 'voice', L, [2, 3]);
+  rw(7, 'outfit', SH, 1); rw(7, 'gallery', L, ['win_2']);
+  rw(8, 'voice', I, [2, 3]); rw(8, 'gallery', I, ['win_3']);
+  rw(9, 'voice', A, [2, 3]); rw(9, 'gallery', A, ['win_4']);
+  rw(10, 'voice', SH, [2, 3]); rw(10, 'gallery', SH, ['win_5']);
+  rw(11, 'outfit', E, 2);
+  rw(12, 'gallery', E, ['lose_0']);
+  rw(13, 'outfit', V, 2);
+  rw(14, 'gallery', V, ['lose_1']);
+  rw(15, 'outfit', L, 2); rw(15, 'gallery', E, ['bg_0']); rw(15, 'gallery', V, ['bg_1']);
+  rw(16, 'gallery', L, ['lose_2']);
+  rw(17, 'outfit', I, 2);
+  rw(18, 'gallery', I, ['lose_3']);
+  rw(19, 'outfit', A, 2);
+  rw(20, 'gallery', A, ['lose_4']); rw(20, 'gallery', F, ['art_6', 'bg_6']); rw(20, 'gallery', L, ['bg_2']);
+  rw(21, 'outfit', SH, 2);
+  rw(22, 'gallery', SH, ['lose_5']);
+  rw(23, 'voice', E, [1, 4]);
+  rw(24, 'gallery', I, ['bg_3']);
+  rw(25, 'gallery', E, ['em_special', 'em_taunt', 'em_winning', 'em_danger']); rw(25, 'voice', V, [1, 4]); rw(25, 'gallery', A, ['bg_4']);
+  rw(26, 'voice', L, [1, 4]);
+  rw(27, 'gallery', E, ['atk_0', 'hurt_0']);
+  rw(28, 'voice', I, [1, 4]);
+  rw(29, 'gallery', V, ['atk_1', 'hurt_1']);
+  rw(30, 'gallery', SH, ['bg_5']); rw(30, 'gallery', F, ['win_6', 'lose_6']); rw(30, 'voice', A, [1, 4]);
+  rw(31, 'gallery', L, ['atk_2', 'hurt_2']);
+  rw(32, 'voice', SH, [1, 4]);
+  rw(33, 'gallery', I, ['atk_3', 'hurt_3']);
+  rw(34, 'outfit', E, 3);
+  rw(35, 'gallery', A, ['atk_4', 'hurt_4']); rw(35, 'outfit', V, 3); rw(35, 'gallery', -1, ['key_art']);
+  rw(36, 'gallery', SH, ['atk_5', 'hurt_5']);
+  rw(37, 'outfit', L, 3);
+  rw(38, 'outfit', I, 3);
+  rw(39, 'outfit', A, 3);
+  rw(40, 'outfit', SH, 3); rw(40, 'voice', F, [0, 1, 2, 3, 4]); rw(40, 'gallery', -1, ['classic_0', 'classic_1', 'classic_2', 'classic_3', 'classic_4', 'classic_5']);
+  })();
+  REWARDS.forEach(function (r, i) {
+    r.i = i;
+    r.secret = r.g === FROST_ID;
+    if (r.kind === 'gallery') r.d = r.d.filter(function (id) { return GAL_BY[id]; });
+  });
+  const REWARD_MAX_LV = REWARDS.reduce(function (m, r) { return Math.max(m, r.lv); }, 1);
+  function rewardName(r) {
+    const ch = CHARS[r.g];
+    if (r.kind === 'outfit') return ch.name + ' · ' + OUTFITS[r.g][r.d - 1][0] + ' outfit';
+    if (r.kind === 'voice') return ch.name + ' · ' + (r.d.length >= 5 ? 'all voice lines' : r.d.map(function (k) { return EV_LABEL[k]; }).join(' + ') + ' lines');
+    const first = GAL_BY[r.d[0]];
+    if (!first) return 'Gallery art';
+    if (r.d.length === 1) return first.name + (first.group === 'Worlds' ? ' art' : '');
+    return first.group === 'Classic portraits' ? 'Classic portraits (6)' : first.group === 'Ember extras' ? 'Ember · 4 extra poses'
+      : first.group === 'Battle poses' ? (ch ? ch.name : '') + ' · Battle poses' : (ch ? ch.name : '') + ' · Portrait and world';
+  }
+  function rewardKind(r) { return r.kind === 'outfit' ? 'OUTFIT' : r.kind === 'voice' ? 'VOICE' : 'GALLERY'; }
+
+  /* -- save -- */
+  function lvLoad() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(LV_KEY) || 'null'); } catch (e) { o = null; }
+    if (o && typeof o === 'object') return { xp: numOr(o.xp, 0), seen: numOr(o.seen, 1), day: typeof o.day === 'string' ? o.day : '', tut: o.tut ? 1 : 0, pz: (o.pz && typeof o.pz === 'object') ? o.pz : {}, welcome: o.welcome ? 1 : 0, gift: numOr(o.gift, 0) };
+    return null;
+  }
+  // first run with levels: past play counts, so players who already played start ahead
+  function lvStartXp() {
+    let x = 0;
+    try {
+      x += (REC.wins | 0) * 110 + (REC.losses | 0) * 40 + (REC.storyClears | 0) * 250 + (REC.frostWins | 0) * 200;
+      Object.keys(PZREC.best || {}).forEach(function (k) { x += (PZREC.best[k] | 0) * 20; });
+      Object.keys(LADREC.best || {}).forEach(function (k) { x += (LADREC.best[k] | 0) * 30; });
+      if (tutSeenDone()) x += 100;
+    } catch (e) {}
+    return Math.round(x);
+  }
+  function tutSeenDone() { try { return localStorage.getItem('mgm_tutorial') === 'done'; } catch (e) { return false; } }
+  let LV = lvLoad();
+  if (!LV) {
+    const gift = lvStartXp();
+    LV = { xp: gift, seen: 1, day: '', tut: tutSeenDone() ? 1 : 0, pz: {}, welcome: gift > 0 ? 0 : 1, gift: gift };
+    LV.seen = levelInfo(gift).lv;   // what came with past play shows on the welcome card, not as NEW
+    try {   // puzzles already solved pay their stars once only
+      Object.keys(PZREC.best || {}).forEach(function (k) { if (PZREC.best[k]) LV.pz['p' + k] = PZREC.best[k] | 0; });
+      Object.keys(PZREC.daily || {}).forEach(function (k) { if (PZREC.daily[k]) LV.pz['d' + k] = PZREC.daily[k] | 0; });
+    } catch (e) {}
+    lvSave();
+  }
+  function lvSave() { try { localStorage.setItem(LV_KEY, JSON.stringify(LV)); } catch (e) {} }
+  function xpNeed(l) { return 100 + 25 * (l - 1); }
+  function levelInfo(xp) {
+    let l = 1, left = Math.max(0, xp | 0);
+    while (left >= xpNeed(l) && l < 999) { left -= xpNeed(l); l++; }
+    return { lv: l, into: left, need: xpNeed(l) };
+  }
+  function playerLevel() { return levelInfo(LV.xp).lv; }
+  function frostKnown() { try { return csMet(); } catch (e) { return !!(REC.frostWins); } }
+  function rewardOpen(r, lv) {
+    if ((lv || playerLevel()) < r.lv) return false;
+    return !r.secret || frostKnown();
+  }
+  function galleryOpen(id) {
+    const it = GAL_BY[id];
+    if (!it) return false;
+    if (/^art_/.test(id)) return it.g !== FROST_ID || (playerLevel() >= 20 && frostKnown());
+    return REWARDS.some(function (r) { return r.kind === 'gallery' && r.d.indexOf(id) >= 0 && rewardOpen(r); });
+  }
+  function galleryLevel(id) {
+    const r = REWARDS.find(function (x) { return x.kind === 'gallery' && x.d.indexOf(id) >= 0; });
+    return r ? r.lv : 1;
+  }
+  function voiceOpen(g, k) {
+    if (g !== FROST_ID && k === 0) return true;
+    return REWARDS.some(function (r) { return r.kind === 'voice' && r.g === g && r.d.indexOf(k) >= 0 && rewardOpen(r); });
+  }
+  function voiceLevel(g, k) {
+    const r = REWARDS.find(function (x) { return x.kind === 'voice' && x.g === g && x.d.indexOf(k) >= 0; });
+    return r ? r.lv : 1;
+  }
+  function outfitLevel(g, v) {
+    const r = REWARDS.find(function (x) { return x.kind === 'outfit' && x.g === g && x.d === v; });
+    return r ? r.lv : 1;
+  }
+  function outfitOpen(g, v) { return v === 0 || playerLevel() >= outfitLevel(g, v); }
+  function newRewardCount() {
+    const lv = playerLevel();
+    return REWARDS.filter(function (r) { return r.lv > (LV.seen | 0) && rewardOpen(r, lv); }).length;
+  }
+
+  /* -- outfits: one choice per girl, painted on the player's side -- */
+  function outfitPrefs() {
+    let a = [];
+    try { a = JSON.parse(localStorage.getItem(OUTFIT_KEY) || '[]'); } catch (e) {}
+    return CHARS.map(function (_, i) { const v = Array.isArray(a) ? a[i] | 0 : 0; return v >= 1 && v <= 3 && OUTFITS[i] ? v : 0; });
+  }
+  function outfitOf(ci) {
+    if (!Number.isInteger(ci) || !OUTFITS[ci]) return 0;
+    const v = outfitPrefs()[ci];
+    return v && outfitOpen(ci, v) ? v : 0;
+  }
+  function setOutfit(ci, v) {
+    const a = outfitPrefs(); a[ci] = v | 0;
+    try { localStorage.setItem(OUTFIT_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function outfitCss(ci, v) {
+    v = v == null ? outfitOf(ci) : v;
+    return v ? 'url(#of-' + ci + '-' + v + ')' : '';
+  }
+  function paintOf(el, ci, v) {
+    if (!el) return;
+    const f = outfitCss(ci, v);
+    if (f) el.style.setProperty('--of', f); else el.style.removeProperty('--of');
+  }
+  // the player's girl on the battle screen: fighter art, HUD face and reaction portrait
+  function paintBattleOutfit() {
+    const ci = charIdOf('p1');
+    paintOf(document.getElementById('ft-p1'), ci);
+    paintOf(document.getElementById('h1img'), ci);
+    paintOf(document.getElementById('h1rx'), ci);
+  }
+
+  /* -- XP for a match -- */
+  function xpBonusLines(lines, cap) {
+    const ch = S.maxChain | 0, co = S.maxCombo | 0, gems = S.cleared | 0, sp = S.specialsUsed | 0;
+    if (gems >= 6) lines.push(['Gems cleared', Math.min(cap ? 50 : 60, Math.floor(gems / 6))]);
+    if (ch >= 2) lines.push(['Chain x' + ch, Math.min(90, 15 * (ch - 1))]);
+    if (co >= 4) lines.push(['Combo of ' + co, Math.min(30, 5 * (co - 3))]);
+    if (sp > 0) lines.push(['Specials', Math.min(30, 10 * sp)]);
+  }
+  const XP_DIFF = { easy: 0.8, normal: 1, hard: 1.3, mayhem: 1.6 };
+  const XP_DIFF_NAME = { easy: 'Easy', normal: 'Normal', hard: 'Hard', mayhem: 'MAYHEM' };
+  // result: 'win' / 'loss'. Returns the gain, or null when nothing is earned (quits, tutorial).
+  function matchXp(result) {
+    const won = result === 'win', lines = [];
+    let mult = 1, multName = '';
+    const m = S.mode;
+    if (m === 'endless' || m === 'timeattack') {
+      lines.push([m === 'endless' ? 'Endless run' : 'Time Attack run', 30]);
+      lines.push(['Score', Math.min(260, Math.floor((S.score | 0) / 60))]);
+      if ((S.maxChain | 0) >= 2) lines.push(['Chain x' + S.maxChain, Math.min(90, 15 * ((S.maxChain | 0) - 1))]);
+    } else if (m === 'training') {
+      lines.push(['Training', 15]);
+      if ((S.cleared | 0) >= 8) lines.push(['Gems cleared', Math.min(60, Math.floor((S.cleared | 0) / 8))]);
+      if ((S.maxChain | 0) >= 2) lines.push(['Chain x' + S.maxChain, Math.min(45, 8 * ((S.maxChain | 0) - 1))]);
+    } else if (m === 'vs2p') {
+      lines.push(['2 player match', 60]);
+      xpBonusLines(lines, true);
+    } else if (m === 'story' || m === 'vscpu' || m === 'ladder') {
+      lines.push([won ? 'Win' : 'Good try', won ? 120 : 40]);
+      xpBonusLines(lines, false);
+      mult = XP_DIFF[S.diff] || 1;
+      if (mult !== 1) multName = XP_DIFF_NAME[S.diff] + ' x' + mult;
+    } else return null;
+    let total = lines.reduce(function (s, l) { return s + l[1]; }, 0);
+    total = Math.round(total * mult);
+    const after = [];
+    if (won && m === 'story') {
+      if (S.frost) after.push(['Beat the secret boss', 200]);
+      else if ((S.storyStage | 0) >= 5) after.push(['Story clear!', 250]);
+      else after.push(['Stage clear', 30]);
+    }
+    if (won && m === 'ladder' && S.lad) {
+      if (S.lad.hp) after.push(['Half HP left', 20]);
+      if (S.lad.fast) after.push(['Beat the par time', 40]);
+    }
+    const today = pzToday();
+    if (won && (m === 'story' || m === 'vscpu' || m === 'ladder' || m === 'timeattack') && LV.day !== today) {
+      after.push(['First win today', 100]);
+      LV.day = today;
+    }
+    after.forEach(function (l) { total += l[1]; });
+    return { lines: lines.concat(after), mult: multName, total: Math.max(1, total) };
+  }
+  // puzzles pay once per new star; a replay that beats nothing gives a little
+  function puzzleXp(won, stars, key) {
+    if (!won) return null;
+    const was = LV.pz[key] | 0;
+    if (stars <= was) return { lines: [['Puzzle replay', 10]], mult: '', total: 10 };
+    const lines = [['Puzzle cleared', was ? 0 : 25], [stars >= 3 ? 'Par! ' + '★★★' : stars + (stars === 1 ? ' star' : ' stars'), 15 * stars]];
+    lines.push(['New best', 15 * (stars - was) + (was ? 0 : 20)]);
+    LV.pz[key] = stars;
+    if (key.indexOf('d') === 0 && !was) lines.push(['Daily puzzle', 50]);
+    return { lines: lines.filter(function (l) { return l[1] > 0; }), mult: '', total: lines.reduce(function (s, l) { return s + l[1]; }, 0) };
+  }
+  // add a gain: works out level-ups and the rewards they bring
+  function giveXp(gain) {
+    if (!gain) { S.xpGain = null; return null; }
+    const from = LV.xp, a = levelInfo(from), b = levelInfo(from + gain.total);
+    LV.xp = from + gain.total;
+    lvSave();
+    gain.from = from; gain.to = LV.xp; gain.lvFrom = a.lv; gain.lvTo = b.lv;
+    gain.rewards = REWARDS.filter(function (r) { return r.lv > a.lv && r.lv <= b.lv && (!r.secret || frostKnown()); });
+    S.xpGain = gain;
+    updateLvUi();
+    return gain;
+  }
+  function awardMatch(result) {
+    if (S.xpDone) return S.xpGain;
+    S.xpDone = true;
+    if (result === 'quit') { S.xpGain = null; return null; }
+    return giveXp(matchXp(result));
+  }
+
+  /* -- results panel: the bar fills, LEVEL UP! pops, then the new rewards card -- */
+  function renderXp() {
+    const box = document.getElementById('res-xp');
+    if (!box) return;
+    const g = S.xpGain;
+    box.hidden = !g;
+    if (!g) return;
+    const a = levelInfo(g.from);
+    document.getElementById('rx-lv').textContent = a.lv;
+    document.getElementById('rx-fill').style.width = Math.round(100 * a.into / a.need) + '%';
+    document.getElementById('rx-gain').textContent = '+' + fmtNum(g.total) + ' XP';
+    document.getElementById('rx-next').textContent = fmtNum(a.need - a.into) + ' to LV ' + (a.lv + 1);
+    document.getElementById('rx-lines').innerHTML = g.lines.map(function (l) {
+      return '<span>' + l[0] + ' <b>+' + l[1] + '</b></span>';
+    }).join('') + (g.mult ? '<span class="mult">' + g.mult + '</span>' : '');
+    box.classList.remove('up');
+  }
+  let xpAnim = null;
+  function animateXp(delay) {
+    const g = S.xpGain, box = document.getElementById('res-xp');
+    if (!g || !box || box.hidden) return;
+    cancelAnimationFrame(xpAnim);
+    const fill = document.getElementById('rx-fill'), lvEl = document.getElementById('rx-lv'), next = document.getElementById('rx-next');
+    const dur = Math.min(2600, 700 + 500 * (g.lvTo - g.lvFrom) + g.total * 1.2);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let t0 = 0, shownLv = g.lvFrom;
+    function frame(now) {
+      if (S.screen !== 'results') { finish(); return; }
+      if (!t0) t0 = now + (delay || 0);
+      const u = reduce ? 1 : Math.max(0, Math.min(1, (now - t0) / dur));
+      const e = 1 - Math.pow(1 - u, 2.2);
+      const x = g.from + (g.to - g.from) * e, li = levelInfo(x);
+      fill.style.width = (100 * li.into / li.need).toFixed(1) + '%';
+      next.textContent = fmtNum(Math.ceil(li.need - li.into)) + ' to LV ' + (li.lv + 1);
+      if (li.lv !== shownLv) {
+        shownLv = li.lv;
+        lvEl.textContent = li.lv;
+        box.classList.remove('up'); void box.offsetWidth; box.classList.add('up');
+        sfx('sp_ready');
+      }
+      if (u < 1) xpAnim = requestAnimationFrame(frame);
+      else finish();
+    }
+    function finish() {
+      const li = levelInfo(g.to);
+      fill.style.width = (100 * li.into / li.need).toFixed(1) + '%';
+      lvEl.textContent = li.lv;
+      next.textContent = fmtNum(li.need - li.into) + ' to LV ' + (li.lv + 1);
+      if (g.lvTo > g.lvFrom && !g.popped) { g.popped = true; setTimeout(function () { openLvPop(g); }, 450); }
+    }
+    xpAnim = requestAnimationFrame(frame);
+  }
+
+  /* -- reward art -- */
+  function rewardThumb(r, big) {
+    if (r.kind === 'outfit') {
+      const ch = CHARS[r.g], o = OUTFITS[r.g][r.d - 1];
+      return '<span class="rw-th of-th" style="--sw:' + o[4] + '"><img src="' + ch.face + '" alt="" style="--of:url(#of-' + r.g + '-' + r.d + ')"></span>';
+    }
+    if (r.kind === 'voice') {
+      const ch = CHARS[r.g];
+      return '<span class="rw-th vo-th" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><i>♪</i></span>';
+    }
+    const it = GAL_BY[r.d[0]];
+    return '<span class="rw-th ga-th"><img src="' + (it ? it.src : '') + '" alt="" loading="lazy"></span>';
+  }
+
+  /* -- LEVEL UP! card -- */
+  const lvPop = document.getElementById('lvl-pop');
+  function openLvPop(g) {
+    if (!lvPop) return;
+    document.getElementById('lp-lv').textContent = 'LV ' + g.lvTo;
+    document.getElementById('lp-kicker').textContent = g.welcome ? 'WELCOME BACK!' : 'LEVEL UP!';
+    document.getElementById('lp-sub').textContent = g.welcome ? 'Your past matches count toward your new player level.'
+      : g.rewards.length ? (g.rewards.length === 1 ? 'You unlocked something new:' : 'You unlocked ' + g.rewards.length + ' new things:')
+      : (g.lvTo >= REWARD_MAX_LV ? 'Every reward is yours. Keep climbing!' : 'Next reward at LV ' + nextRewardLv(g.lvTo) + '.');
+    const list = document.getElementById('lp-list');
+    const shown = g.rewards.slice(0, g.welcome ? 6 : 8);
+    list.innerHTML = shown.map(function (r) {
+      return '<div class="lp-it">' + rewardThumb(r) + '<span><small>' + rewardKind(r) + '</small>' + rewardName(r) + '</span></div>';
+    }).join('') + (g.rewards.length > shown.length ? '<div class="lp-more">+ ' + (g.rewards.length - shown.length) + ' more in the Collection</div>' : '');
+    document.getElementById('btn-lp-col').hidden = S.screen === 'battle';
+    lvPop.classList.add('on');
+    sfx('sp_ready');
+    const who = S.playerChar != null ? S.playerChar : S.p1;
+    if (!g.welcome && Number.isInteger(who)) setTimeout(function () { voiceGirl(who, 'win'); }, 250);
+    setTimeout(function () { const b = document.getElementById('btn-lp-col'); if (b && lvPop.classList.contains('on')) b.focus(); }, 80);
+  }
+  function nextRewardLv(lv) {
+    const r = REWARDS.find(function (x) { return x.lv > lv; });
+    return r ? r.lv : lv + 1;
+  }
+  function closeLvPop() {
+    lvPop.classList.remove('on');
+    setTimeout(flushUnlocks, 260);
+  }
+  document.getElementById('btn-lp-ok').onclick = closeLvPop;
+  document.getElementById('btn-lp-col').onclick = function () {
+    lvPop.classList.remove('on');
+    openCollection(S.xpGain && S.xpGain.rewards.length && S.xpGain.rewards.every(function (r) { return r.kind === 'outfit'; }) ? 'outfits' : 'track');
+  };
+  lvPop.addEventListener('click', function (e) { if (e.target === lvPop) closeLvPop(); });
+  // the welcome card for players who had already played before levels existed
+  function lvWelcome() {
+    if (LV.welcome || S.screen !== 'mode') return;
+    LV.welcome = 1; lvSave();
+    const lv = playerLevel();
+    if (lv < 2) return;
+    openLvPop({ welcome: true, lvTo: lv, rewards: REWARDS.filter(function (r) { return rewardOpen(r, lv); }) });
+  }
+
+  /* -- level chip on the mode screen + collection button dot -- */
+  function updateLvUi() {
+    const li = levelInfo(LV.xp);
+    const n = document.getElementById('mm-lv-n'), f = document.getElementById('mm-lv-fill'), t = document.getElementById('mm-lv-t');
+    if (n) n.textContent = li.lv;
+    if (f) f.style.width = Math.round(100 * li.into / li.need) + '%';
+    if (t) t.textContent = li.lv >= REWARD_MAX_LV ? fmtNum(li.need - li.into) + ' XP to LV ' + (li.lv + 1) : 'Next reward LV ' + nextRewardLv(li.lv);
+    const d = document.getElementById('col-dot');
+    const nn = newRewardCount();
+    if (d) d.hidden = !nn;
+    const d2 = document.getElementById('mm-lv-dot');
+    if (d2) d2.hidden = !nn;
+  }
+
+  /* -- COLLECTION screen -- */
+  let colTab = 'track', colGirl = 0, galIdx = -1, galList = [];
+  function openCollection(tab) {
+    show('collect');
+    colShow(tab || (newRewardCount() ? 'track' : 'outfits'));
+  }
+  function colShow(tab) {
+    colTab = tab;
+    ['track', 'outfits', 'gallery', 'voices'].forEach(function (t) {
+      document.getElementById('ctab-' + t).classList.toggle('on', t === tab);
+    });
+    const li = levelInfo(LV.xp);
+    document.getElementById('col-lv').textContent = li.lv;
+    document.getElementById('col-fill').style.width = Math.round(100 * li.into / li.need) + '%';
+    document.getElementById('col-xp').textContent = fmtNum(li.into) + ' / ' + fmtNum(li.need) + ' XP';
+    const got = REWARDS.filter(function (r) { return rewardOpen(r, li.lv); }).length;
+    document.getElementById('col-got').textContent = got + ' / ' + REWARDS.length + ' rewards';
+    const body = document.getElementById('col-body');
+    if (tab === 'track') body.innerHTML = trackHtml(li.lv);
+    else if (tab === 'outfits') body.innerHTML = outfitsHtml();
+    else if (tab === 'gallery') body.innerHTML = galleryHtml();
+    else body.innerHTML = voicesHtml();
+    body.scrollTop = 0;
+    if (tab === 'track') {
+      const cur = body.querySelector('.tr-row.cur') || body.querySelector('.tr-row.next');
+      if (cur) body.scrollTop = Math.max(0, cur.offsetTop - body.clientHeight * 0.35);
+      if (LV.seen < li.lv) { LV.seen = li.lv; lvSave(); updateLvUi(); }
+    }
+  }
+  function trackHtml(lv) {
+    const byLv = {};
+    REWARDS.forEach(function (r) { (byLv[r.lv] = byLv[r.lv] || []).push(r); });
+    let h = '<div class="wrapw"><p class="col-how">Every match earns XP: more for wins, chains, combos, Specials and harder difficulties, ' +
+      'and a bonus for your first win each day. Losses still count.</p><div class="tr-list">';
+    let nextMarked = false;
+    Object.keys(byLv).map(Number).sort(function (a, b) { return a - b; }).forEach(function (l) {
+      const open = l <= lv, isNext = !open && !nextMarked;
+      if (isNext) nextMarked = true;
+      const fresh = open && l > (LV.seen | 0);
+      h += '<div class="tr-row' + (open ? ' open' : '') + (l === lv ? ' cur' : '') + (isNext ? ' next' : '') + (l % 5 === 0 ? ' big' : '') + '">' +
+        '<div class="tr-lv"><small>LV</small><b>' + l + '</b></div><div class="tr-its">';
+      byLv[l].forEach(function (r) {
+        const hide = r.secret && !frostKnown();
+        h += '<div class="tr-it' + (open && !hide ? '' : ' lock') + '">' + (hide ? '<span class="rw-th sec-th">❄</span>' : rewardThumb(r)) +
+          '<span><small>' + rewardKind(r) + (fresh && !hide ? ' · <em>NEW</em>' : '') + '</small>' + (hide ? '??? · Meet the secret fighter' : rewardName(r)) + '</span></div>';
+      });
+      h += '</div><div class="tr-st">' + (open ? '✓' : isNext ? fmtNum(xpToLevel(l)) + ' XP' : '🔒') + '</div></div>';
+    });
+    return h + '</div></div>';
+  }
+  function xpToLevel(l) {
+    let x = 0;
+    for (let k = 1; k < l; k++) x += xpNeed(k);
+    return Math.max(0, x - LV.xp);
+  }
+  function outfitsHtml() {
+    const ch = CHARS[colGirl], cur = outfitOf(colGirl);
+    let h = '<div class="wrapw of-wrap"><div class="of-girls">' + CHARS.slice(0, ROSTER).map(function (c, i) {
+      const v = outfitOf(i);
+      return '<button type="button" class="of-girl' + (i === colGirl ? ' on' : '') + '" data-ofg="' + i + '" style="--acc:' + c.accent + '">' +
+        '<img src="' + c.face + '" alt="" style="' + (v ? '--of:url(#of-' + i + '-' + v + ')' : '') + '"><small>' + c.name.toUpperCase() + '</small></button>';
+    }).join('') + '</div><div class="of-stage" style="--acc:' + ch.accent + ';background-image:url(\'' + ch.bg + '\')">' +
+      '<img class="of-big" src="' + ch.art + '" alt="' + ch.name + '" style="' + (cur ? '--of:url(#of-' + colGirl + '-' + cur + ')' : '') + '"></div><div class="of-sw">';
+    for (let v = 0; v <= 3; v++) {
+      const ok = outfitOpen(colGirl, v), o = v ? OUTFITS[colGirl][v - 1] : ['Original', 0, 1, 1, ch.accent];
+      h += '<button type="button" class="of-opt' + (v === cur ? ' on' : '') + (ok ? '' : ' lock') + '" data-ofv="' + v + '" style="--sw:' + o[4] + '"' +
+        (ok ? '' : ' aria-label="' + o[0] + ', unlocks at level ' + outfitLevel(colGirl, v) + '"') + '>' +
+        '<i></i><span><b>' + o[0] + '</b><small>' + (v === cur ? 'WEARING' : ok ? 'TAP TO WEAR' : '🔒 LV ' + outfitLevel(colGirl, v)) + '</small></span></button>';
+    }
+    return h + '</div><p class="col-how of-note">Your outfit shows on your side in every mode.</p></div>';
+  }
+  function galleryHtml() {
+    const groups = [];
+    GALLERY.forEach(function (it) {
+      if (it.g === FROST_ID && !frostKnown()) return;
+      let gr = groups.find(function (x) { return x.name === it.group; });
+      if (!gr) { gr = { name: it.group, items: [] }; groups.push(gr); }
+      gr.items.push(it);
+    });
+    galList = [];
+    let h = '<div class="wrapw">';
+    groups.forEach(function (gr) {
+      const got = gr.items.filter(function (it) { return galleryOpen(it.id); }).length;
+      h += '<div class="sec-h">' + gr.name.toUpperCase() + ' <small>' + got + '/' + gr.items.length + '</small></div><div class="ga-grid' + (gr.name === 'Worlds' || gr.name === 'Key art' ? ' wide' : '') + '">';
+      gr.items.forEach(function (it) {
+        const ok = galleryOpen(it.id);
+        if (ok) galList.push(it.id);
+        h += '<button type="button" class="ga-card' + (ok ? '' : ' lock') + '" data-gal="' + it.id + '"' + (ok ? '' : ' disabled') + '>' +
+          '<img src="' + it.src + '" alt="" loading="lazy"><span>' + (ok ? it.name : '🔒 LV ' + galleryLevel(it.id)) + '</span></button>';
+      });
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  function voicesHtml() {
+    let h = '<div class="wrapw"><p class="col-how">Tap a line to hear it. Each girl\'s Attack line is open from the start.</p>';
+    VOICE_LINES.forEach(function (lines, g) {
+      if (g === FROST_ID && !frostKnown()) return;
+      const ch = CHARS[g];
+      h += '<div class="vo-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="vo-lines">' +
+        '<b>' + ch.name.toUpperCase() + '</b>';
+      lines.forEach(function (t, k) {
+        const ok = voiceOpen(g, k);
+        h += '<button type="button" class="vo-line' + (ok ? '' : ' lock') + '" data-vo="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
+          '<i>' + (ok ? '▶' : '🔒') + '</i><span><small>' + EV_LABEL[k].toUpperCase() + '</small>' + (ok ? '\u201c' + t.replace(/^\(\w+\)\s*/, '') + '\u201d' : 'Unlocks at LV ' + voiceLevel(g, k)) + '</span></button>';
+      });
+      h += '</div></div>';
+    });
+    return h + '</div>';
+  }
+  document.getElementById('col-body').addEventListener('click', function (e) {
+    const g = e.target.closest('[data-ofg]');
+    if (g) { colGirl = +g.getAttribute('data-ofg'); sfx('click'); colShow('outfits'); voiceGirl(colGirl, 'attack'); return; }
+    const o = e.target.closest('[data-ofv]');
+    if (o) {
+      const v = +o.getAttribute('data-ofv');
+      if (!outfitOpen(colGirl, v)) { sfx('blocked'); o.classList.remove('no'); void o.offsetWidth; o.classList.add('no'); return; }
+      setOutfit(colGirl, v); sfx('select');
+      const keep = document.getElementById('col-body').scrollTop;
+      colShow('outfits');
+      document.getElementById('col-body').scrollTop = keep;
+      const big = document.querySelector('.of-big');
+      if (big) { big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); }
+      return;
+    }
+    const ga = e.target.closest('[data-gal]');
+    if (ga && !ga.disabled) { galOpen(galList.indexOf(ga.getAttribute('data-gal'))); return; }
+    const vo = e.target.closest('[data-vo]');
+    if (vo && !vo.disabled) {
+      const p = vo.getAttribute('data-vo').split(':');
+      sndUnlock();
+      voiceTest(+p[0], EV_NAMES[+p[1]]);
+      vo.classList.remove('play'); void vo.offsetWidth; vo.classList.add('play');
+    }
+  });
+  ['track', 'outfits', 'gallery', 'voices'].forEach(function (t) {
+    document.getElementById('ctab-' + t).onclick = function () { sfx('click'); colShow(t); };
+  });
+  document.getElementById('btn-col-back').onclick = function () { show('mode'); };
+
+  /* -- gallery viewer -- */
+  const galEl = document.getElementById('gal-view');
+  function galOpen(i) {
+    if (i < 0 || i >= galList.length) return;
+    galIdx = i;
+    const it = GAL_BY[galList[i]];
+    const img = document.getElementById('gv-img');
+    img.src = it.src;
+    img.alt = it.name;
+    img.classList.toggle('wide', it.group === 'Worlds' || it.group === 'Key art');
+    document.getElementById('gv-name').textContent = it.name;
+    document.getElementById('gv-n').textContent = (i + 1) + ' / ' + galList.length;
+    galEl.classList.add('on');
+  }
+  function galClose() { galEl.classList.remove('on'); }
+  document.getElementById('gv-prev').onclick = function (e) { e.stopPropagation(); galOpen((galIdx - 1 + galList.length) % galList.length); };
+  document.getElementById('gv-next').onclick = function (e) { e.stopPropagation(); galOpen((galIdx + 1) % galList.length); };
+  document.getElementById('gv-close').onclick = galClose;
+  galEl.addEventListener('click', function (e) { if (e.target === galEl || e.target.id === 'gv-img') galClose(); });
+  document.addEventListener('keydown', function (e) {
+    if (galEl.classList.contains('on')) {
+      if (e.key === 'Escape') { galClose(); e.preventDefault(); e.stopPropagation(); }
+      else if (e.key === 'ArrowLeft') document.getElementById('gv-prev').click();
+      else if (e.key === 'ArrowRight') document.getElementById('gv-next').click();
+    } else if (lvPop.classList.contains('on') && e.key === 'Escape') { closeLvPop(); e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.getElementById('mm-lv').onclick = function () { tutHideOffer(); openCollection(); };
+  document.getElementById('btn-collect').onclick = function () { tutHideOffer(); openCollection(); };
+  window.__mgmLevel = { get: function () { return LV; }, info: levelInfo, give: function (n) { return giveXp({ lines: [['Test', n]], mult: '', total: n }); },
+    rewards: REWARDS, gallery: GALLERY, outfits: OUTFITS, open: openCollection, pop: openLvPop, need: xpNeed };
+
   // Where the face sits in each piece of fighter art, for the upright-phone side strips:
   // [face centre x as % of the image width, face centre y as % of its height, face width / image height].
   const BUST = {
@@ -7117,6 +8032,7 @@
     const src = fighterSrc(charIdOf(who), pose);
     setBustVars(img, src);
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    if (who !== 'cpu') paintBattleOutfit();   // outfit colour
     applyRx(who, pose);
     Object.keys(POSE_CLASS).forEach(function (k) { box.classList.remove(POSE_CLASS[k]); });
     if (POSE_CLASS[pose]) {
@@ -8220,6 +9136,7 @@ function flashCpuAct(label) {
     document.getElementById('wp-bg').style.backgroundImage = 'url("' + w.bg + '")';
     const art = document.getElementById('wp-art');
     art.src = (vs && POSE_ART[wi] && POSE_ART[wi].VICTORY) || w.art;   // each girl's own victory pose
+    paintOf(art, (won || !vs) && !(mirror && !won) ? wi : -1);   // the player's outfit colour when she is the winner
     art.classList.toggle('shadow', mirror && !won);
     art.classList.toggle('dim', !vs && !won);
     const q = document.getElementById('wp-quote');
@@ -8259,6 +9176,7 @@ function flashCpuAct(label) {
     if (won && S.cpu) addScore(1000 + Math.max(0, S.pHp | 0) * 10);
     const news = commitMatch(won ? 'win' : 'loss');
     if (ladOn()) ladFinish(won);
+    awardMatch(won ? 'win' : 'loss');   // player level XP
     if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
@@ -9747,7 +10665,7 @@ function flashCpuAct(label) {
     S.topGrace = 0; S.topWait = 0; S.cpuTopGrace = 0; S.cpuTopWait = 0;
     S.pAtkQ = []; S.cpuAtkQ = []; S.pAtkBusy = false; S.cpuAtkBusy = false;
     S.stop = 0; S.chain = 0; S.maxChain = 0; S.cleared = 0; S.sp = 0;
-    S.score = 0; S.maxCombo = 0; S.specialsUsed = 0; S.committed = false;
+    S.score = 0; S.maxCombo = 0; S.specialsUsed = 0; S.committed = false; S.xpDone = false; S.xpGain = null;
     S.over = false; S.won = false; S.paused = false;
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
@@ -10049,6 +10967,7 @@ function flashCpuAct(label) {
     scEl.l.className = 'sc-girl l';
     scEl.r.className = 'sc-girl r';
     scEl.l.src = CHARS[p].art;
+    paintOf(scEl.l, p);   // outfit colour
     scEl.r.removeAttribute('src');
     show('scene');
     sceneLine();
@@ -10222,6 +11141,7 @@ function flashCpuAct(label) {
     const scr = document.getElementById('s-vs');
     const h1 = document.getElementById('vs-h1'), h2 = document.getElementById('vs-h2');
     document.getElementById('vs-p1').src = a.art;
+    paintOf(document.getElementById('vs-p1'), S.playerChar);   // outfit colour
     document.getElementById('vs-p2').src = b.art;
     vsPlate(h1, a);
     vsPlate(h2, b);
@@ -10319,6 +11239,7 @@ function flashCpuAct(label) {
     side.classList.toggle('empty', !ch);
     const art = side.querySelector('.cs-art');
     if (ch && art.getAttribute('src') !== ch.art) art.src = ch.art;
+    if (side.classList.contains('p1')) paintOf(art, ch && !opts.shadow ? CHARS.indexOf(ch) : -1);   // outfit colour
     side.querySelector('.cs-sub').textContent = ch ? ch.subtitle : 'OPPONENT';
     side.querySelector('.cs-name').textContent = ch ? ch.name.toUpperCase() : '???';
     const el = side.querySelector('.cs-el');
@@ -10611,6 +11532,11 @@ function flashCpuAct(label) {
     if (TUT.i + 1 < TUT_LESSONS.length) { tutLesson(TUT.i + 1); return; }
     TUT.phase = 'done';
     tutMark('done');
+    if (!LV.tut) {   // player level XP, once
+      LV.tut = 1;
+      const tg = giveXp({ lines: [['Tutorial complete', 100]], mult: '', total: 100 });
+      if (tg && tg.lvTo > tg.lvFrom) setTimeout(function () { openLvPop(tg); }, 1200);
+    }
     tutSay('All done!', 'You are ready! Chain big, break garbage fast, and save SPECIAL for a tight spot.', 'victory', '');
     tutButtons(['modes', 'play']);
     tutPlace();
