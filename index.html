@@ -6640,23 +6640,26 @@
     DEFEAT: 'assets/ember/face_defeat.webp',
     TAUNT: 'assets/ember/face_taunt.webp'
   };
-  // Hurt and attacking poses for the other five girls (index = CHARS id). Any other
-  // moment falls back to the girl's one portrait (CHARS[id].art / .face).
+  // Hurt, attacking, victory and defeat poses for the other girls (index = CHARS id;
+  // Frost has victory and defeat only). Any other moment falls back to the girl's one
+  // portrait (CHARS[id].art / .face).
   const POSE_ART = {
     0: EMBER_POSES,
-    1: { HURT: 'assets/poses/volt/hurt.webp', ATTACKING: 'assets/poses/volt/attacking.webp' },
-    2: { HURT: 'assets/poses/luna/hurt.webp', ATTACKING: 'assets/poses/luna/attacking.webp' },
-    3: { HURT: 'assets/poses/ivy/hurt.webp', ATTACKING: 'assets/poses/ivy/attacking.webp' },
-    4: { HURT: 'assets/poses/aqua/hurt.webp', ATTACKING: 'assets/poses/aqua/attacking.webp' },
-    5: { HURT: 'assets/poses/shade/hurt.webp', ATTACKING: 'assets/poses/shade/attacking.webp' }
+    1: { HURT: 'assets/poses/volt/hurt.webp', ATTACKING: 'assets/poses/volt/attacking.webp', VICTORY: 'assets/poses/volt/victory.webp', DEFEAT: 'assets/poses/volt/defeat.webp' },
+    2: { HURT: 'assets/poses/luna/hurt.webp', ATTACKING: 'assets/poses/luna/attacking.webp', VICTORY: 'assets/poses/luna/victory.webp', DEFEAT: 'assets/poses/luna/defeat.webp' },
+    3: { HURT: 'assets/poses/ivy/hurt.webp', ATTACKING: 'assets/poses/ivy/attacking.webp', VICTORY: 'assets/poses/ivy/victory.webp', DEFEAT: 'assets/poses/ivy/defeat.webp' },
+    4: { HURT: 'assets/poses/aqua/hurt.webp', ATTACKING: 'assets/poses/aqua/attacking.webp', VICTORY: 'assets/poses/aqua/victory.webp', DEFEAT: 'assets/poses/aqua/defeat.webp' },
+    5: { HURT: 'assets/poses/shade/hurt.webp', ATTACKING: 'assets/poses/shade/attacking.webp', VICTORY: 'assets/poses/shade/victory.webp', DEFEAT: 'assets/poses/shade/defeat.webp' },
+    6: { VICTORY: 'assets/poses/frost/victory.webp', DEFEAT: 'assets/poses/frost/defeat.webp' }
   };
   const POSE_FACES = {
     0: EMBER_FACES,
-    1: { HURT: 'assets/poses/volt/face_hurt.webp', ATTACKING: 'assets/poses/volt/face_attacking.webp' },
-    2: { HURT: 'assets/poses/luna/face_hurt.webp', ATTACKING: 'assets/poses/luna/face_attacking.webp' },
-    3: { HURT: 'assets/poses/ivy/face_hurt.webp', ATTACKING: 'assets/poses/ivy/face_attacking.webp' },
-    4: { HURT: 'assets/poses/aqua/face_hurt.webp', ATTACKING: 'assets/poses/aqua/face_attacking.webp' },
-    5: { HURT: 'assets/poses/shade/face_hurt.webp', ATTACKING: 'assets/poses/shade/face_attacking.webp' }
+    1: { HURT: 'assets/poses/volt/face_hurt.webp', ATTACKING: 'assets/poses/volt/face_attacking.webp', VICTORY: 'assets/poses/volt/face_victory.webp', DEFEAT: 'assets/poses/volt/face_defeat.webp' },
+    2: { HURT: 'assets/poses/luna/face_hurt.webp', ATTACKING: 'assets/poses/luna/face_attacking.webp', VICTORY: 'assets/poses/luna/face_victory.webp', DEFEAT: 'assets/poses/luna/face_defeat.webp' },
+    3: { HURT: 'assets/poses/ivy/face_hurt.webp', ATTACKING: 'assets/poses/ivy/face_attacking.webp', VICTORY: 'assets/poses/ivy/face_victory.webp', DEFEAT: 'assets/poses/ivy/face_defeat.webp' },
+    4: { HURT: 'assets/poses/aqua/face_hurt.webp', ATTACKING: 'assets/poses/aqua/face_attacking.webp', VICTORY: 'assets/poses/aqua/face_victory.webp', DEFEAT: 'assets/poses/aqua/face_defeat.webp' },
+    5: { HURT: 'assets/poses/shade/face_hurt.webp', ATTACKING: 'assets/poses/shade/face_attacking.webp', VICTORY: 'assets/poses/shade/face_victory.webp', DEFEAT: 'assets/poses/shade/face_defeat.webp' },
+    6: { VICTORY: 'assets/poses/frost/face_victory.webp', DEFEAT: 'assets/poses/frost/face_defeat.webp' }
   };
   // Where the face sits in each piece of fighter art, for the upright-phone side strips:
   // [face centre x as % of the image width, face centre y as % of its height, face width / image height].
@@ -6678,6 +6681,18 @@
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.085],
     'assets/poses/shade/hurt.webp': [44, 17, 0.085],
     'assets/poses/shade/attacking.webp': [56, 21, 0.085],
+    'assets/poses/volt/victory.webp': [61, 23, 0.085],
+    'assets/poses/luna/victory.webp': [49, 20, 0.085],
+    'assets/poses/ivy/victory.webp': [47, 17, 0.085],
+    'assets/poses/aqua/victory.webp': [51, 15, 0.085],
+    'assets/poses/shade/victory.webp': [49, 14, 0.085],
+    'assets/poses/frost/victory.webp': [46.5, 18.5, 0.085],
+    'assets/poses/volt/defeat.webp': [58, 27, 0.085],
+    'assets/poses/luna/defeat.webp': [52.5, 26.5, 0.085],
+    'assets/poses/ivy/defeat.webp': [51, 30, 0.085],
+    'assets/poses/aqua/defeat.webp': [58.5, 24.5, 0.085],
+    'assets/poses/shade/defeat.webp': [43.7, 27, 0.085],
+    'assets/poses/frost/defeat.webp': [47.3, 22.7, 0.085],
     'assets/ember/attacking.png': [48, 15.5, 0.068],
     'assets/ember/hurt.png': [47, 14.5, 0.068],
     'assets/ember/winning.png': [46, 15, 0.068],
@@ -7840,7 +7855,7 @@ function flashCpuAct(label) {
     scr.style.setProperty('--wacc', w.accent);
     document.getElementById('wp-bg').style.backgroundImage = 'url("' + w.bg + '")';
     const art = document.getElementById('wp-art');
-    art.src = (vs && POSE_ART[wi] && POSE_ART[wi].VICTORY) || w.art;   // Ember has a real victory pose
+    art.src = (vs && POSE_ART[wi] && POSE_ART[wi].VICTORY) || w.art;   // each girl's own victory pose
     art.classList.toggle('shadow', mirror && !won);
     art.classList.toggle('dim', !vs && !won);
     const q = document.getElementById('wp-quote');
@@ -7850,7 +7865,7 @@ function flashCpuAct(label) {
     const lo = document.getElementById('wp-loser');
     lo.classList.toggle('gone', !vs);
     const limg = document.getElementById('res-p2');
-    limg.src = l.face;
+    limg.src = (POSE_FACES[li] && POSE_FACES[li].DEFEAT) || l.face;   // the loser's defeat face
     limg.classList.toggle('shadow', mirror && won);
     document.getElementById('wp-lname').textContent = l.name.toUpperCase() + ' · K.O.';
     const t = document.getElementById('res-title');
