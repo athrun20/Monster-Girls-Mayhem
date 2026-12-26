@@ -539,6 +539,19 @@
     transition: opacity .1s, transform .16s cubic-bezier(.15,1.5,.3,1);
   }
   #mayhem-tag.on { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  #solo-tag {
+    position: absolute; top: 40%; left: 50%; z-index: 9; transform: translate(-50%,-50%) scale(0.6); white-space: nowrap;
+    font-size: clamp(1.8rem, 8vw, 3.4rem); font-weight: 900; letter-spacing: 0.08em; font-family: "Cinzel", Georgia, serif;
+    color: #fff6cf; text-shadow: 0 0 18px #f6a821, 0 0 6px #fff, 0 3px 0 #3a1600;
+    opacity: 0; pointer-events: none;
+    transition: opacity .12s, transform .18s cubic-bezier(.15,1.5,.3,1);
+  }
+  #solo-tag.on { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  #solo-tag.count { font-size: clamp(3rem, 14vw, 6rem); color: #fff; text-shadow: 0 0 22px #ff2d95, 0 3px 0 #4a0b3a; }
+  #h1chip.solo-mode .hpbar > span { display: none; }
+  #h1chip.solo-low .hp i { background: linear-gradient(90deg, #ff2d95, #ff7a4a) !important; }
+  #h1chip.solo-low #h1hpn { color: #ffd0e6; animation: soloBlink 0.5s steps(2) infinite; }
+  @keyframes soloBlink { 50% { opacity: 0.45; } }
   #incoming {
     position: absolute; left: 50%; top: 18px; z-index: 5; height: auto; transform: translateX(-50%);
     padding: 2px 10px; border-radius: 999px; white-space: nowrap;
@@ -2232,6 +2245,26 @@
   .pz-lv.next { border-color: #fff; box-shadow: 0 0 0 1.5px #241003, 0 0 16px rgba(255,224,138,0.8); animation: tagReady 1.4s ease-in-out infinite; --acc: #ffe08a; }
   .pz-lv.locked { cursor: default; opacity: 0.5; filter: grayscale(0.7); }
   .pz-lv:focus-visible, .pz-daily:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  /* ===== Score attack (Endless, Time Attack) ===== */
+  .solo-cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; }
+  @media (min-width: 640px) { .solo-cards { grid-template-columns: 1fr 1fr; } }
+  .solo-card { margin: 0; min-height: 96px; }
+  .solo-card.endless { background: linear-gradient(120deg, rgba(10,40,90,0.9), rgba(8,14,46,0.92)), url('assets/bg_aqua.jpg') center / cover; box-shadow: 0 0 0 2px #241003, 0 0 18px rgba(56,189,248,0.55); }
+  .solo-card.timeattack { background: linear-gradient(120deg, rgba(80,56,6,0.9), rgba(30,14,4,0.92)), url('assets/bg_volt.jpg') center / cover; box-shadow: 0 0 0 2px #241003, 0 0 18px rgba(250,204,21,0.5); }
+  .solo-card.endless .pzd-t small { color: #7dd3fc; }
+  .solo-card.timeattack .pzd-t small { color: #fde047; }
+  .solo-card .pzd-s { animation: none; }
+  .solo-card .pzd-t b { font-size: 1.12rem; }
+  .solo-boards { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+  @media (min-width: 640px) { .solo-boards { grid-template-columns: 1fr 1fr; } }
+  .solo-board .rec-row { align-items: center; padding: 6px 10px; }
+  .solo-board .sb-rank { width: 1.6em; font: 900 0.95rem/1 Cinzel, Georgia, serif; color: #ffe08a; }
+  .solo-board img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid var(--acc, #f6d77e); flex-shrink: 0; }
+  .solo-board .sb-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .solo-board .sb-mid small { font-size: 0.66rem; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .solo-board .sb-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+  .solo-board .rec-row.me { background: rgba(246,215,126,0.16); }
+  .solo-board .empty { justify-content: center; opacity: 0.7; font-size: 0.78rem; }
   #pz-hud {
     position: absolute; left: 50%; top: 32px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; white-space: nowrap;
     padding: 4px 6px 4px 12px; border-radius: 999px; background: rgba(10,6,22,0.86); border: 1.5px solid rgba(246,215,126,0.7); box-shadow: 0 0 0 1.5px #241003;
@@ -2361,6 +2394,7 @@
       <button class="btn studs small peek-luna" type="button" id="btn-tag"><span>TAG TEAM</span><small>Two girls, swap mid-fight</small></button>
       <button class="btn studs small peek-ivy" type="button" id="btn-puzzles"><span>PUZZLES</span><small>A daily board and 12 levels</small></button>
       <button class="btn studs small peek-shade" type="button" id="btn-duo"><span>2 PLAYERS</span><small>Play a friend on one screen</small></button>
+      <button class="btn studs small peek-aqua" type="button" id="btn-solo"><span>SCORE ATTACK</span><small>Endless and 2-minute runs</small></button>
     </div>
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
@@ -2550,6 +2584,7 @@
     <div id="sp-ready">SPECIAL READY</div>
     <div id="cpu-act">ATTACK</div>
     <div id="mayhem-tag">MAYHEM!</div>
+    <div id="solo-tag" aria-live="polite"></div>
     <div id="board-wrap">
       <div class="board-frame">
         <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
@@ -2681,6 +2716,33 @@
         </button>
         <p class="pz-how">Clear every gem in as few swaps as you can. Match par for ★★★.</p>
         <div class="pz-grid" id="pz-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-solo" class="screen">
+    <div class="sub-head">
+      <button class="btn secondary small back" type="button" id="btn-solo-back">BACK</button>
+      <h1>SCORE ATTACK</h1>
+    </div>
+    <div class="sub-body">
+      <div class="wrapw">
+        <div class="solo-cards">
+          <button type="button" class="pz-daily solo-card endless" data-solo="endless">
+            <img src="assets/fighters/aqua_face.webp" alt="" />
+            <span class="pzd-t"><small>ENDLESS</small><b>Survive the stack</b><em>It rises faster every 30 seconds. Keep going until it reaches the top.</em></span>
+            <span class="pzd-s" id="solo-best-endless">NEW</span>
+          </button>
+          <button type="button" class="pz-daily solo-card timeattack" data-solo="timeattack">
+            <img src="assets/fighters/volt_face.webp" alt="" />
+            <span class="pzd-t"><small>TIME ATTACK</small><b>2 minutes</b><em>Score as much as you can before the clock runs out.</em></span>
+            <span class="pzd-s" id="solo-best-timeattack">NEW</span>
+          </button>
+        </div>
+        <div class="solo-boards">
+          <div><div class="sec-h">ENDLESS · BEST SCORES</div><div class="rec-list solo-board" id="solo-board-endless"></div></div>
+          <div><div class="sec-h">TIME ATTACK · BEST SCORES</div><div class="rec-list solo-board" id="solo-board-timeattack"></div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -3295,6 +3357,179 @@
     ov.classList.add('on');
     setTimeout(function () { const f = hasNext ? nx : document.getElementById('btn-pz-retry'); if (f && ov.classList.contains('on')) f.focus(); }, 60);
   }
+  /* ---- Score attack: Endless and Time Attack ----
+     Solo runs with no rival. Endless: the stack keeps rising until it reaches the top, and it gets
+     a little faster every 30 seconds (a new level). Time Attack: score as much as you can in 2
+     minutes; the stack speeds up every 30 seconds there too. Both always score x1 with 5 gem
+     colours, whatever difficulty was picked last. The top 5 runs of each are kept in localStorage
+     (mgm_solo) and shown on the SCORE ATTACK screen. */
+  const SOLO_KEY = 'mgm_solo', SOLO_TA_MS = 120000, SOLO_LV_MS = 30000, SOLO_TOP = 5;
+  const SOLO_NAME = { endless: 'ENDLESS', timeattack: 'TIME ATTACK' };
+  let SOLOREC = { endless: [], timeattack: [] };
+  try {
+    const v = JSON.parse(localStorage.getItem(SOLO_KEY) || 'null');
+    if (v && typeof v === 'object') ['endless', 'timeattack'].forEach(function (k) {
+      if (Array.isArray(v[k])) SOLOREC[k] = v[k].filter(function (e) { return e && isFinite(e.s) && e.s > 0; }).slice(0, SOLO_TOP);
+    });
+  } catch (e) {}
+  function soloSave() { try { localStorage.setItem(SOLO_KEY, JSON.stringify(SOLOREC)); } catch (e) {} }
+  function soloOn() { return S.mode === 'endless' || S.mode === 'timeattack'; }
+  function soloLevel() { return 1 + Math.floor((S.battleMs || 0) / SOLO_LV_MS); }
+  function soloRise() {
+    if (S.mode === 'endless') return Math.min(0.0078, 0.0017 * Math.pow(1.16, soloLevel() - 1));
+    const t = (S.battleMs || 0) / 1000;
+    return t < 30 ? 0.0022 : t < 60 ? 0.0028 : t < 90 ? 0.0034 : 0.0042;
+  }
+  function soloClock(ms, up) {
+    const t = up ? Math.ceil(ms / 1000) : Math.floor(ms / 1000);
+    return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  }
+  let soloTagTimer = 0;
+  function soloTag(text, ms, count) {
+    const el = document.getElementById('solo-tag');
+    if (!el) return;
+    clearTimeout(soloTagTimer);
+    el.textContent = text;
+    el.classList.toggle('count', !!count);
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    soloTagTimer = setTimeout(function () { el.classList.remove('on'); }, ms);
+  }
+  function soloStart() {
+    S.solo = soloOn() ? { sec: -1, lv: 1, txt: '', rank: -1, blocked: false, grace: 0 } : null;
+    const el = document.getElementById('solo-tag');
+    if (el) { clearTimeout(soloTagTimer); el.classList.remove('on'); }
+    const chip = document.getElementById('h1chip');
+    if (chip) { chip.classList.remove('solo-low'); chip.classList.toggle('solo-mode', soloOn()); }
+    soloHud();
+  }
+  function soloHud() {
+    if (!soloOn() || !S.solo) return;
+    const ms = S.battleMs || 0;
+    let txt, w;
+    if (S.mode === 'timeattack') {
+      const left = Math.max(0, SOLO_TA_MS - ms);
+      txt = 'TIME ' + soloClock(left, true);
+      w = left / SOLO_TA_MS;
+      const chip = document.getElementById('h1chip');
+      if (chip) chip.classList.toggle('solo-low', left <= 10000 && !S.over);
+    } else {
+      txt = 'LV ' + soloLevel() + ' · ' + soloClock(ms, false);
+      w = (ms % SOLO_LV_MS) / SOLO_LV_MS;
+    }
+    const bar = document.getElementById('h1hp');
+    if (bar) bar.style.width = Math.max(0, Math.min(100, w * 100)).toFixed(1) + '%';
+    if (txt !== S.solo.txt) {
+      S.solo.txt = txt;
+      const el = document.getElementById('h1hpn');
+      if (el) el.textContent = txt;
+    }
+  }
+  const SOLO_GRACE_MS = 2200;
+  function tickSolo(dt) {
+    if (!soloOn() || !S.solo || S.over) return;
+    const ms = S.battleMs || 0;
+    /* topping out: once the stack has pushed against the top, a short grace, then the run ends.
+       Clearing the top row in time saves it; time stops and falling gems hold the clock. */
+    if (!topOccupied(S.board)) { S.solo.blocked = false; S.solo.grace = 0; }
+    else if (S.solo.blocked && S.stop <= 0 && S.freeze <= 0 && !(S.fallT > 0) && !S.chain) {
+      S.solo.grace = (S.solo.grace || 0) + dt;
+      if (S.solo.grace >= SOLO_GRACE_MS) { endGame(false); return; }
+    }
+    if (S.mode === 'timeattack') {
+      const left = SOLO_TA_MS - ms;
+      const sec = Math.ceil(Math.max(0, left) / 1000);
+      if (sec !== S.solo.sec) {
+        S.solo.sec = sec;
+        if (sec <= 5 && sec > 0) { soloTag(String(sec), 700, true); sfx('click'); }
+      }
+      soloHud();
+      if (left <= 0) endGame(true);
+    } else {
+      const lv = soloLevel();
+      if (lv !== S.solo.lv) {
+        S.solo.lv = lv;
+        soloTag('LEVEL ' + lv + '!', 1300);
+        sfx('sp_ready');
+      }
+      soloHud();
+    }
+  }
+  function soloEnd(timeUp) {
+    /* the run is over: the clock ran out (Time Attack) or the stack reached the top */
+    S.won = timeUp;
+    const mode = S.mode, lv = soloLevel();
+    const news = commitMatch(timeUp ? 'win' : 'loss');
+    const entry = { s: S.score | 0, g: (S.playerChar != null ? S.playerChar : S.p1) | 0, c: S.maxChain | 0, x: S.maxCombo | 0,
+      t: Math.round(S.battleMs || 0), lv: lv, d: pzToday() };
+    let rank = -1;
+    if (entry.s > 0) {
+      const list = SOLOREC[mode].concat([entry]);
+      list.sort(function (a, b) { return b.s - a.s; });
+      rank = list.indexOf(entry);
+      SOLOREC[mode] = list.slice(0, SOLO_TOP);
+      if (rank >= SOLO_TOP) rank = -1;
+      soloSave();
+    }
+    if (S.solo) S.solo.rank = rank;
+    soloLast = { mode: mode, rank: rank };
+    if (!musicCovers(timeUp ? 'victory' : 'defeat')) sfx(timeUp ? 'win' : 'lose');
+    setPose('p1', timeUp ? 'VICTORY' : 'DEFEAT', 99999);
+    if (timeUp) setTimeout(function () { if (S.over) voice('p1', 'win'); }, 450);
+    const kt = document.getElementById('ko-title');
+    kt.textContent = timeUp ? 'TIME UP!' : 'GAME OVER';
+    kt.style.color = timeUp ? '#ffe08a' : varPink();
+    document.getElementById('ko-sub').textContent = 'Score ' + fmtNum(S.score);
+    const chip = document.getElementById('h1chip');
+    if (chip) chip.classList.remove('solo-low');
+    show('ko');
+    setTimeout(function () {
+      document.getElementById('res-chain').textContent = S.maxChain;
+      document.getElementById('res-cleared').textContent = S.cleared;
+      fillResults(news);
+      winPose(true);
+      const rt = document.getElementById('res-title');
+      rt.textContent = timeUp ? 'TIME UP' : 'GAME OVER';
+      rt.classList.toggle('lose', !timeUp && rank < 0);
+      document.getElementById('res-winner').textContent = mode === 'endless'
+        ? 'ENDLESS · REACHED LEVEL ' + lv : 'TIME ATTACK · 2:00';
+      const top = SOLOREC[mode][0];
+      document.getElementById('res-note').textContent = rank === 0 ? 'Top score on your ' + titleCase(SOLO_NAME[mode]) + ' board!'
+        : rank > 0 ? 'Number ' + (rank + 1) + ' on your ' + titleCase(SOLO_NAME[mode]) + ' board.'
+        : top ? 'Your best here is ' + fmtNum(top.s) + '.' : '';
+      const cont = document.getElementById('btn-continue');
+      if (cont) cont.style.display = 'none';
+      const retry = document.getElementById('btn-retry');
+      if (retry) retry.textContent = 'PLAY AGAIN';
+      show('results');
+    }, 1400);
+  }
+  let soloLast = null;
+  function soloBoardHtml(mode) {
+    const list = SOLOREC[mode];
+    if (!list.length) return '<div class="rec-row empty">No runs yet</div>';
+    return list.map(function (e, i) {
+      const ch = CHARS[e.g] || CHARS[0];
+      const me = soloLast && soloLast.mode === mode && soloLast.rank === i;
+      const bits = mode === 'endless' ? ['Level ' + (e.lv || 1), soloClock(e.t || 0, false)] : [];
+      if (e.c >= 2) bits.push('chain ' + e.c);
+      if (mode !== 'endless' && e.x >= 4) bits.push('combo ' + e.x);
+      if (e.d) bits.push(e.d.slice(5).replace('-', '/'));
+      const info = bits.join(' · ');
+      return '<div class="rec-row' + (me ? ' me' : '') + '"><span class="sb-left"><span class="sb-rank">' + (i + 1) + '</span>' +
+        '<img src="' + ch.face + '" alt="' + ch.name + '" style="--acc:' + ch.accent + '"><span class="sb-mid"><span>' + ch.name.toUpperCase() + '</span><small>' + info + '</small></span></span>' +
+        '<b>' + fmtNum(e.s) + '</b></div>';
+    }).join('');
+  }
+  function buildSolo() {
+    ['endless', 'timeattack'].forEach(function (k) {
+      const top = SOLOREC[k][0];
+      const b = document.getElementById('solo-best-' + k);
+      if (b) b.textContent = top ? 'BEST ' + fmtNum(top.s) : 'NEW';
+      const box = document.getElementById('solo-board-' + k);
+      if (box) box.innerHTML = soloBoardHtml(k);
+    });
+  }
+  window.__mgmSolo = { rec: function () { return SOLOREC; }, on: soloOn, level: soloLevel, rise: function () { return currentRise(); }, colors: function () { return nColors(); } };
   function elTag(el) { return '<span class="el-tag"><img src="assets/ui/el_' + el.toLowerCase() + '.svg" alt="">' + el + '</span>'; }
   function matchupHtml(id) {
     /* "Strong vs ... / Weak to ..." with element icons */
@@ -3574,6 +3809,7 @@
     if (name === 'mode') { updateRecDot(); renderMode(); }
     if (name === 'diff') renderDiff();
     if (name === 'puzzle') buildPuzzles();
+    if (name === 'solo') buildSolo();
     if (name === 'options') renderOptions();
     if (name === 'results') winPoseIn();
     musicUpdate();
@@ -3610,7 +3846,7 @@
   function empty() {
     return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   }
-  function nColors() { return hardish() ? 6 : 5; }
+  function nColors() { return !soloOn() && hardish() ? 6 : 5; }
   function seed(b, rows) {
     const n = nColors();
     for (let r = ROWS - rows; r < ROWS; r++) {
@@ -4545,6 +4781,7 @@
   }
   function currentRise() {
     if (S.mode === 'training' || S.mode === 'tutorial') return 0;
+    if (soloOn()) return soloRise();
     const p = battlePhase();
     const table = S.diff === 'easy'
       ? [0.0016, 0.0020, 0.0025, 0.0030]
@@ -4911,6 +5148,7 @@
     console.log('[RISE] Adding row (' + reason + ')');
     if (topOccupied(S.board)) {
       if (reason === 'auto') {
+        if (S.solo) S.solo.blocked = true;   // score attack: the stack is pushing at the top
         S.topGrace = (S.topGrace || 0) + 1;
         if (S.topGrace >= 50) endGame(false);
       } else {
@@ -5296,7 +5534,7 @@
      switch (saved in localStorage) or with everything else by SOUND / the M key. */
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
-    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu' };
+    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu' };
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -5623,7 +5861,7 @@
   }
   function numOr(v, d) { v = Number(v); return isFinite(v) && v >= 0 ? v : d; }
   function recDefaults() {
-    return { v: 1, bestScore: { story: 0, vscpu: 0, training: 0 }, maxChain: 0, maxCombo: 0,
+    return { v: 1, bestScore: { story: 0, vscpu: 0, training: 0, endless: 0, timeattack: 0 }, maxChain: 0, maxCombo: 0,
       fastestWin: 0, fastestWinBy: -1, fastestStory: 0, storyClears: 0, matches: 0, wins: 0, losses: 0,
       winsMode: { story: 0, vscpu: 0 }, winsChar: [0, 0, 0, 0, 0, 0], beatChar: [0, 0, 0, 0, 0, 0], hardWins: 0,
       gems: 0, specials: 0, playMs: 0, run: null };
@@ -5732,7 +5970,7 @@
 
   function addScore(pts) {
     if (S.mode === 'tutorial' || !pts) return;
-    const mult = S.mode === 'training' ? 1 : (DIFF_MULT[S.diff] || 1);
+    const mult = (S.mode === 'training' || soloOn()) ? 1 : (DIFF_MULT[S.diff] || 1);
     S.score = (S.score || 0) + Math.round(pts * mult);
     setScoreUi(true);
   }
@@ -5858,7 +6096,7 @@
   function row(label, value) { return '<div class="rec-row"><span>' + label + '</span><b>' + value + '</b></div>'; }
   function renderRecords() {
     const r = REC;
-    const modes = ['story', 'vscpu', 'training'], names = { story: 'Story', vscpu: 'VS CPU', training: 'Training' };
+    const modes = ['story', 'vscpu', 'training', 'endless', 'timeattack'], names = { story: 'Story', vscpu: 'VS CPU', training: 'Training', endless: 'Endless', timeattack: 'Time Attack' };
     let best = 0, bestMode = '';
     modes.forEach(function (m) { if (r.bestScore[m] > best) { best = r.bestScore[m]; bestMode = names[m]; } });
     const by = CHARS[r.fastestWinBy];
@@ -6430,7 +6668,7 @@
     return 0;
   }
   function applyDamage(who, amt) {
-    if (S.mode === 'training' || S.over || amt <= 0) return;
+    if (S.mode === 'training' || soloOn() || S.over || amt <= 0) return;
     if (who === 'cpu') {
       S.cpuHp = Math.max(S.mode === 'tutorial' ? 15 : 0, (S.cpuHp == null ? 100 : S.cpuHp) - amt);
       setHpUi('cpu', S.cpuHp);
@@ -7447,6 +7685,7 @@ function flashCpuAct(label) {
     if (S.over) return;
     S.over = true;
     S.won = won;
+    if (soloOn()) { soloEnd(!!won); return; }
     if (won && S.cpu) addScore(1000 + Math.max(0, S.pHp | 0) * 10);
     const news = commitMatch(won ? 'win' : 'loss');
     if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
@@ -8614,6 +8853,7 @@ function flashCpuAct(label) {
       touchTick(dt);
       tutTick(dt);
       pzTick(dt);
+      tickSolo(dt);
       S.fxK = dt / 16.667;
       S.fxDt = dt;
       drawP2();
@@ -8690,6 +8930,7 @@ function flashCpuAct(label) {
     dressBattle();
     tagStart();
     pzHud();
+    soloStart();
     setScoreUi(false);
     updateSpecial();
     show('battle');
@@ -9100,7 +9341,7 @@ function flashCpuAct(label) {
     }
     S.p2 = S.cpuChar;
     const a = CHARS[S.playerChar], b = CHARS[S.cpuChar];
-    const solo = S.mode === 'training';
+    const solo = S.mode === 'training' || soloOn();
     const scr = document.getElementById('s-vs');
     const h1 = document.getElementById('vs-h1'), h2 = document.getElementById('vs-h2');
     document.getElementById('vs-p1').src = a.art;
@@ -9124,6 +9365,11 @@ function flashCpuAct(label) {
       const st = STORY[S.storyStage];
       document.getElementById('vs-label').textContent = st.title;
       document.getElementById('vs-line').textContent = st.line;
+    } else if (soloOn()) {
+      document.getElementById('vs-label').textContent = SOLO_NAME[S.mode];
+      document.getElementById('vs-line').textContent = S.mode === 'endless'
+        ? 'Last as long as you can. The stack rises faster every 30 seconds.'
+        : 'Score as much as you can in 2 minutes.';
     } else if (solo) {
       document.getElementById('vs-label').textContent = 'TRAINING';
       document.getElementById('vs-line').textContent = a.quote || '';
@@ -9218,6 +9464,7 @@ function flashCpuAct(label) {
       modeLabel = 'STORY ' + (S.storyStage + 1) + ' · VS ' + boss.name.toUpperCase();
     }
     else if (S.mode === 'training') modeLabel = 'TRAINING · SELECT CHARACTER';
+    else if (soloOn()) modeLabel = SOLO_NAME[S.mode] + ' · CHOOSE YOUR GIRL';
     else if (S.tagOn && S.pickPhase === 'tag2') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ? — PICK HER PARTNER';
     else if (S.tagOn && S.pickPhase === 'cpu') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ' + CHARS[S.tagB].name.toUpperCase() + ' — CHOOSE YOUR OPPONENT';
     else if (S.tagOn) modeLabel = 'TAG TEAM — PICK YOUR FIRST GIRL';
@@ -9267,7 +9514,7 @@ function flashCpuAct(label) {
     const tag2 = S.pickPhase === 'tag2';
     const scr = document.getElementById('s-char');
     const s1 = document.getElementById('cs-p1'), s2 = document.getElementById('cs-p2');
-    const p1c = CHARS[tag2 ? S.tagB : S.p1], training = S.mode === 'training';
+    const p1c = CHARS[tag2 ? S.tagB : S.p1], training = S.mode === 'training' || soloOn();
     const p2c = training ? null : (S.mode === 'story' || cpuPhase) ? CHARS[S.p2] : null;
     const was1 = s1.dataset.g, was2 = s2.dataset.g;
     document.querySelectorAll('#char-row .cs-tile').forEach((el, idx) => {
@@ -9575,6 +9822,18 @@ function flashCpuAct(label) {
     show('diff');
   };
   document.getElementById('btn-puzzles').onclick = () => show('puzzle');
+  document.getElementById('btn-solo').onclick = () => { soloLast = null; show('solo'); };
+  document.getElementById('btn-solo-back').onclick = () => show('mode');
+  document.querySelectorAll('[data-solo]').forEach(function (btn) {
+    btn.onclick = function () {
+      sfx('select');
+      S.mode = btn.getAttribute('data-solo');
+      S.tagOn = false; S.pickPhase = 'player';
+      S.frost = false; S.frostEarned = false;
+      buildChars();
+      show('char');
+    };
+  });
   document.getElementById('btn-duo-quit').onclick = () => { document.getElementById('duo-rotate').classList.remove('on'); show('mode'); };
   document.getElementById('btn-duo').onclick = () => {
     S.mode = 'vs2p'; S.tagOn = false; S.pickPhase = 'player';
@@ -9703,7 +9962,7 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'training') show('mode'); else show('diff');
+    if (S.mode === 'training') show('mode'); else if (soloOn()) show('solo'); else show('diff');
   };
   document.getElementById('btn-retry').onclick = () => goVs();
   document.getElementById('tag-btn').addEventListener('pointerdown', function (e) { e.preventDefault(); tagSwap(); });
@@ -9770,7 +10029,7 @@ function flashCpuAct(label) {
     if (S.mode === 'puzzle') { show('puzzle'); return; }
     if (!S.over && S.mode === 'story' && !S.frost) setStoryGirl(S.playerChar, true);
     if (!S.over) commitMatch('quit');
-    show('mode');
+    show(soloOn() ? 'solo' : 'mode');
   };
   document.getElementById('btn-gemstyle').onclick = () => setGemStyle(gemStyle === 'icons' ? 'critters' : (gemStyle === 'critters' && isUnlocked('gems_glossy')) ? 'glossy' : 'icons');
   setGemStyle(gemStyle);
