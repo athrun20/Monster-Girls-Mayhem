@@ -12,7 +12,7 @@
    To change whether a track loops, write it as { file: 'name.mp3', loop: false }.
    Music turns off with MUSIC on the pause menu; SOUND or the M key silences everything. */
 window.MGM_MUSIC_FILES = {
-  menu: 'menu.mp3',       // City pop menu theme (ElevenLabs, Dec 26)
+  menu: 'menu.mp3',       // Tokimeki Step, sung city pop menu theme (ElevenLabs, Dec 26)
   battle: 'battle.mp3',   // Tokyo Battle Rush, future funk battle theme (Dec 26)
   danger: 'danger.mp3',   // Future funk danger theme (ElevenLabs, Dec 26)
   victory: 'victory.mp3', // Victory Chime
