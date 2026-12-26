@@ -38,7 +38,7 @@
   }
 
   // Secret boss: Frost, the snow bear. She shows up after the ending when Story is cleared
-  // on Hard or MAYHEM without losing a match.
+  // on Hard or MAYHEM (lost matches along the way are fine).
   function frostIntro(me, react) {
     return [
       [N, 'The arcade doors blow open. Snow swirls in from nowhere.'],
