@@ -7297,9 +7297,8 @@
     DEFEAT: 'assets/ember/face_defeat.webp',
     TAUNT: 'assets/ember/face_taunt.webp'
   };
-  // Hurt, attacking, victory and defeat poses for the other girls (index = CHARS id;
-  // Frost has victory and defeat only). Any other moment falls back to the girl's one
-  // portrait (CHARS[id].art / .face).
+  // Hurt, attacking, victory and defeat poses for the other girls (index = CHARS id).
+  // Any other moment falls back to the girl's one portrait (CHARS[id].art / .face).
   const POSE_ART = {
     0: EMBER_POSES,
     1: { HURT: 'assets/poses/volt/hurt.webp', ATTACKING: 'assets/poses/volt/attacking.webp', VICTORY: 'assets/poses/volt/victory.webp', DEFEAT: 'assets/poses/volt/defeat.webp' },
@@ -7307,7 +7306,7 @@
     3: { HURT: 'assets/poses/ivy/hurt.webp', ATTACKING: 'assets/poses/ivy/attacking.webp', VICTORY: 'assets/poses/ivy/victory.webp', DEFEAT: 'assets/poses/ivy/defeat.webp' },
     4: { HURT: 'assets/poses/aqua/hurt.webp', ATTACKING: 'assets/poses/aqua/attacking.webp', VICTORY: 'assets/poses/aqua/victory.webp', DEFEAT: 'assets/poses/aqua/defeat.webp' },
     5: { HURT: 'assets/poses/shade/hurt.webp', ATTACKING: 'assets/poses/shade/attacking.webp', VICTORY: 'assets/poses/shade/victory.webp', DEFEAT: 'assets/poses/shade/defeat.webp' },
-    6: { VICTORY: 'assets/poses/frost/victory.webp', DEFEAT: 'assets/poses/frost/defeat.webp' }
+    6: { HURT: 'assets/poses/frost/hurt.webp', ATTACKING: 'assets/poses/frost/attacking.webp', VICTORY: 'assets/poses/frost/victory.webp', DEFEAT: 'assets/poses/frost/defeat.webp' }
   };
   const POSE_FACES = {
     0: EMBER_FACES,
@@ -7316,7 +7315,7 @@
     3: { HURT: 'assets/poses/ivy/face_hurt.webp', ATTACKING: 'assets/poses/ivy/face_attacking.webp', VICTORY: 'assets/poses/ivy/face_victory.webp', DEFEAT: 'assets/poses/ivy/face_defeat.webp' },
     4: { HURT: 'assets/poses/aqua/face_hurt.webp', ATTACKING: 'assets/poses/aqua/face_attacking.webp', VICTORY: 'assets/poses/aqua/face_victory.webp', DEFEAT: 'assets/poses/aqua/face_defeat.webp' },
     5: { HURT: 'assets/poses/shade/face_hurt.webp', ATTACKING: 'assets/poses/shade/face_attacking.webp', VICTORY: 'assets/poses/shade/face_victory.webp', DEFEAT: 'assets/poses/shade/face_defeat.webp' },
-    6: { VICTORY: 'assets/poses/frost/face_victory.webp', DEFEAT: 'assets/poses/frost/face_defeat.webp' }
+    6: { HURT: 'assets/poses/frost/face_hurt.webp', ATTACKING: 'assets/poses/frost/face_attacking.webp', VICTORY: 'assets/poses/frost/face_victory.webp', DEFEAT: 'assets/poses/frost/face_defeat.webp' }
   };
 
   /* ---- Player level, XP and the Collection ----
@@ -7436,7 +7435,7 @@
   rw(34, 'outfit', E, 3);
   rw(35, 'gallery', A, ['atk_4', 'hurt_4']); rw(35, 'outfit', V, 3); rw(35, 'gallery', -1, ['key_art']);
   rw(36, 'gallery', SH, ['atk_5', 'hurt_5']);
-  rw(37, 'outfit', L, 3);
+  rw(37, 'outfit', L, 3); rw(37, 'gallery', F, ['atk_6', 'hurt_6']);
   rw(38, 'outfit', I, 3);
   rw(39, 'outfit', A, 3);
   rw(40, 'outfit', SH, 3); rw(40, 'voice', F, [0, 1, 2, 3, 4]); rw(40, 'gallery', -1, ['classic_0', 'classic_1', 'classic_2', 'classic_3', 'classic_4', 'classic_5']);
@@ -7961,6 +7960,8 @@
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.085],
     'assets/poses/shade/hurt.webp': [44, 17, 0.085],
     'assets/poses/shade/attacking.webp': [56, 21, 0.085],
+    'assets/poses/frost/hurt.webp': [35, 15.5, 0.085],
+    'assets/poses/frost/attacking.webp': [57, 15, 0.085],
     'assets/poses/volt/victory.webp': [61, 23, 0.085],
     'assets/poses/luna/victory.webp': [49, 20, 0.085],
     'assets/poses/ivy/victory.webp': [47, 17, 0.085],
