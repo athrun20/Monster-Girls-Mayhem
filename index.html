@@ -4005,25 +4005,26 @@
     return gem;
   }
   /* ---- Time stop ----
-     Breaking a full row of garbage stops time for both boards (1.4 s, or 2.0 s for a double row).
+     Breaking a full row of garbage stops time for both boards (2.5 s, or 3.5 s for a double row).
      A big combo (4+) or a chain (x2+) stops your own clock: your board stops rising and garbage
      waiting for you holds still, while you can still move, swap and raise by hand. Longer combos and
-     chains stop it longer: a combo of 4 / 5 / 6 / 7 / 8+ gives 1.2 / 1.6 / 2.0 / 2.4 / 2.8 s, a chain of
-     x2 / x3 / x4 / x5 / x6+ gives 1.5 / 2.1 / 2.7 / 3.3 / 3.9 s, and both at once add 0.3 s. One stop can
+     chains stop it longer: a combo of 4 / 5 / 6 / 7 / 8+ gives 2.5 / 3.0 / 3.5 / 4.0 / 4.5 s, a chain of
+     x2 / x3 / x4 / x5 / x6+ gives 3 / 4 / 5 / 6 / 7 s, and both at once add 0.5 s. One stop can
      be stretched by more combos and chain links, but never past TS_CAP_MS in total, and after a combo
      stop runs out the next one waits TS_COOL_MS, so you can't keep the clock frozen forever.
-     A new stop plays the cute "Stop!" voice (assets/sfx/stop.mp3, see voiceTimeStop).
+     A new stop plays the cute "Stop!" voice (assets/sfx/stop.mp3, see voiceTimeStop); the other
+     sounds and the music dip for a moment so it can be heard over the match.
      The CPU's big combos and chains stop its own rising the same way, without the banner or voice. */
-  const TS_CAP_MS = 6000, TS_COOL_MS = 2000;
+  const TS_CAP_MS = 10000, TS_COOL_MS = 2000;
   function comboStopSec(count, step) {
-    const c = count >= 4 ? Math.min(2.8, 1.2 + 0.4 * (count - 4)) : 0;
-    const ch = step >= 2 ? Math.min(3.9, 1.5 + 0.6 * (step - 2)) : 0;
+    const c = count >= 4 ? Math.min(4.5, 2.5 + 0.5 * (count - 4)) : 0;
+    const ch = step >= 2 ? Math.min(7.0, 3.0 + 1.0 * (step - 2)) : 0;
     if (!c && !ch) return 0;
-    return Math.max(c, ch) + (c && ch ? 0.3 : 0);
+    return Math.max(c, ch) + (c && ch ? 0.5 : 0);
   }
   /* your stops are a little longer on easy and shorter on the harder levels */
   function comboStopMul() {
-    return S.diff === 'easy' ? 1.15 : S.diff === 'hard' ? 0.9 : S.diff === 'mayhem' ? 0.8 : 1;
+    return S.diff === 'easy' ? 1.15 : S.diff === 'hard' ? 0.95 : S.diff === 'mayhem' ? 0.9 : 1;
   }
   function comboTimeStop(count, step) {
     if (S.mode === 'tutorial') return false;
@@ -4300,7 +4301,7 @@
       for (let k = 0; k < layer.length; k++) { const d = Math.abs(layer[k].c - mc); if (d < best) { best = d; origin = layer[k].c; } }
       if (queueGarbLayer(b, layer, cells.length, matchN, rows, origin) && b === S.board && layer.length >= 6) {
         /* breaking a full row of garbage stops time for a moment (longer for a double break) */
-        startTimeStop(rows >= 2 ? 2.0 : 1.4);
+        startTimeStop(rows >= 2 ? 3.5 : 2.5);
       }
     }
   }
@@ -5037,6 +5038,8 @@
         const comp = Snd.ctx.createDynamicsCompressor();
         comp.threshold.value = -14; comp.ratio.value = 4;
         Snd.master.connect(comp); comp.connect(Snd.ctx.destination);
+        Snd.fx = Snd.ctx.createGain();   // all effects go through here so they can dip under the "Stop!" voice
+        Snd.fx.connect(Snd.master);
         const len = Snd.ctx.sampleRate;
         Snd.noise = Snd.ctx.createBuffer(1, len, Snd.ctx.sampleRate);
         const d = Snd.noise.getChannelData(0);
@@ -5104,7 +5107,7 @@
       g.connect(fl); out = fl;
     }
     osc.connect(g);
-    out.connect(o.dest || Snd.master);
+    out.connect(o.dest || Snd.fx || Snd.master);
     if (o.vib) {
       const lfo = c.createOscillator(), lg = c.createGain();
       lfo.frequency.value = o.vib; lg.gain.value = f * 0.03;
@@ -5133,7 +5136,7 @@
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(v, t + (o.attack || 0.005));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(fl); fl.connect(g); g.connect(Snd.master);
+    src.connect(fl); fl.connect(g); g.connect(Snd.fx || Snd.master);
     src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
   }
   const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28];
@@ -5270,12 +5273,12 @@
       if (f && f.buf) {
         const s = Snd.ctx.createBufferSource();
         s.buffer = f.buf; s.playbackRate.value = rate;
-        s.connect(Snd.master); s.start(t);
+        s.connect(Snd.fx || Snd.master); s.start(t);
         return;
       }
       if (f && f.el) {
         const a = f.el.cloneNode();
-        a.volume = 0.8;
+        a.volume = now < (Snd.duckUntil || 0) ? 0.8 * DUCK_FX : 0.8;
         a.playbackRate = rate;
         if ('preservesPitch' in a) a.preservesPitch = false;
         a.play().catch(function () {});
@@ -5347,7 +5350,7 @@
     return t;
   }
   function musicApply(t) {
-    const v = Math.max(0, Math.min(1, t.level)) * musicVol();
+    const v = Math.max(0, Math.min(1, t.level)) * musicVol() * (Mus.duck || 1);
     if (t.node) { t.node.gain.value = v; t.el.volume = 1; }
     else t.el.volume = v;
   }
@@ -5537,6 +5540,28 @@
   /* The cute "Stop!" when your clock stops (time stop banner). The file is listed in
      assets/sfx/sounds.js as "stop" but plays as a voice: VOICES OFF silences it, it cuts off a
      girl's small attack, hurt or chain cry, and those wait while it plays. */
+  /* It starts on the same frame as the match, attack and zap sounds, so while it plays the effects
+     drop to DUCK_FX and the music to DUCK_MUSIC of their level (DUCK_MS), then come back. */
+  const DUCK_FX = 0.25, DUCK_MUSIC = 0.35, DUCK_MS = 950, STOP_VOICE_GAIN = 1.3;
+  function duckForVoice(ms) {
+    const now = performance.now();
+    Snd.duckUntil = now + ms;
+    if (Snd.fx && Snd.ctx) {
+      const t = Snd.ctx.currentTime, g = Snd.fx.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(DUCK_FX, t + 0.02);
+      g.setValueAtTime(DUCK_FX, t + ms / 1000);
+      g.linearRampToValueAtTime(1, t + ms / 1000 + 0.25);
+    }
+    Mus.duck = DUCK_MUSIC;
+    Object.keys(Mus.tracks).forEach(function (k) { musicApply(Mus.tracks[k]); });
+    clearTimeout(Mus.duckTimer);
+    Mus.duckTimer = setTimeout(function () {
+      Mus.duck = 1;
+      Object.keys(Mus.tracks).forEach(function (k) { musicApply(Mus.tracks[k]); });
+    }, ms + 100);
+  }
   function voiceTimeStop() {
     if (!Snd.ctx || Snd.muted || !Voc.on) return;
     const now = performance.now();
@@ -5547,14 +5572,18 @@
     try {
       if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
       if (f && f.buf) {
+        duckForVoice(DUCK_MS);
         const s = Snd.ctx.createBufferSource();
         s.buffer = f.buf;
-        s.connect(Voc.gain || Snd.master);
+        const g = Snd.ctx.createGain();
+        g.gain.value = STOP_VOICE_GAIN;
+        s.connect(g); g.connect(Voc.gain || Snd.master);
         s.start(Snd.ctx.currentTime + 0.01);
         if (!Voc.cur || now >= Voc.cur.until) Voc.cur = { rank: 2, until: now + f.buf.duration * 1000, stop: function () { s.stop(); } };
       } else if (f && f.el) {
+        duckForVoice(DUCK_MS);
         const a = f.el.cloneNode();
-        a.volume = 0.8;
+        a.volume = 1;
         a.play().catch(function () {});
         if (!Voc.cur || now >= Voc.cur.until) Voc.cur = { rank: 2, until: now + 1000, stop: function () { a.pause(); } };
       } else if (SYNTH.stop) SYNTH.stop(Snd.ctx.currentTime + 0.005);
