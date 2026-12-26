@@ -2190,6 +2190,9 @@
   .mm-more .btn { flex: 1 1 0; max-width: 260px; min-width: 150px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.05; }
   .mm-more .btn small { font: 700 0.62rem/1.1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 0.5px; opacity: 0.9; text-transform: none; }
   @media (orientation: landscape) and (max-height: 520px) { .mm-more .btn { min-height: 36px; padding-top: 4px; padding-bottom: 4px; } .mm-more .btn small { display: none; } }
+  /* five buttons: three and two on a phone held upright, one row when wide */
+  @media (max-width: 560px) { .mm-more { gap: 8px; } .mm-more .btn { flex: 1 1 calc(33.3% - 8px); min-width: 0; max-width: none; min-height: 44px; padding-left: 8px; padding-right: 8px; justify-content: center; } .mm-more .btn > span { font-size: 0.86em; white-space: nowrap; } .mm-more .btn small { display: none; } }
+  @media (min-width: 561px) { .mm-more { width: min(100%, 940px); } .mm-more .btn { min-width: 0; } .mm-more .btn > span { white-space: nowrap; } }
   #tag-btn {
     position: absolute; z-index: 8; --ts: calc(var(--ring) * 0.8); width: var(--ts); height: var(--ts); padding: 0;
     left: calc(4px + var(--ring) * 0.1); bottom: calc(96px + var(--ring) + 20px); --acc: #b026ff; --cool: 0;
@@ -2245,6 +2248,44 @@
   .pz-lv.next { border-color: #fff; box-shadow: 0 0 0 1.5px #241003, 0 0 16px rgba(255,224,138,0.8); animation: tagReady 1.4s ease-in-out infinite; --acc: #ffe08a; }
   .pz-lv.locked { cursor: default; opacity: 0.5; filter: grayscale(0.7); }
   .pz-lv:focus-visible, .pz-daily:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  /* ===== Challenge ladder ===== */
+  .lad-goals { display: block; margin-top: 4px; color: #ffe08a; letter-spacing: 0.5px; }
+  .lad-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .lad-list { grid-template-columns: 1fr 1fr; } }
+  .lad-rung {
+    position: relative; display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 10px 12px; cursor: pointer; text-align: left; color: #fff; font-family: inherit;
+    border-radius: 16px; border: 3px solid #f6d77e; box-shadow: 0 0 0 2px #241003, 0 0 16px color-mix(in srgb, var(--acc, #c084fc) 55%, transparent);
+    background: linear-gradient(110deg, rgba(14,6,30,0.94) 35%, rgba(14,6,30,0.55)), var(--bg) center / cover;
+  }
+  .lad-rung .lr-face { position: relative; flex-shrink: 0; }
+  .lad-rung .lr-face img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; border: 3px solid #f6d77e; box-shadow: 0 0 0 2px #241003, 0 0 12px var(--acc, #fff); display: block; }
+  .lad-rung .lr-n { position: absolute; left: -6px; top: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 900 0.8rem/1 Cinzel, Georgia, serif; color: #3a2000; background: linear-gradient(180deg, #fff6cf, #f6d77e 45%, #c08a2c); box-shadow: 0 0 0 1.5px #241003; }
+  .lad-rung .lr-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .lad-rung .lr-t small { font: 900 0.6rem/1 system-ui, sans-serif; letter-spacing: 2px; color: var(--acc, #c084fc); text-shadow: 0 1px 0 #000; }
+  .lad-rung .lr-t b { font: 900 1.08rem/1.1 Cinzel, Georgia, serif; letter-spacing: 1px; }
+  .lad-rung .lr-t em { font-style: normal; font-size: 0.72rem; opacity: 0.9; }
+  .lad-rung .lr-t i { font-style: normal; font-size: 0.62rem; opacity: 0.7; letter-spacing: 0.5px; }
+  .lad-rung .lr-s { font: 900 0.95rem/1 system-ui, sans-serif; letter-spacing: 1px; color: #ffd24a; white-space: nowrap; text-shadow: 0 1px 0 #000; }
+  .lad-rung.next { border-color: #fff; animation: tagReady 1.4s ease-in-out infinite; --acc2: #ffe08a; }
+  .lad-rung.locked { cursor: default; filter: grayscale(0.85) brightness(0.7); }
+  .lad-rung.locked .lr-s { font-size: 1.1rem; }
+  .lad-rung .lr-s.none { opacity: 0.55; }
+  .lad-rung:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #lad-hud {
+    position: absolute; left: 50%; top: 24px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 7px; white-space: nowrap; pointer-events: none;
+    padding: 3px 10px; border-radius: 999px; background: rgba(10,6,22,0.82); border: 1.5px solid rgba(246,215,126,0.7); box-shadow: 0 0 0 1.5px #241003;
+    font: 900 0.58rem/1.2 system-ui, sans-serif; letter-spacing: 1px; color: #fff;
+  }
+  #lad-hud[hidden] { display: none; }
+  #lad-hud .lh-name { color: #ffe08a; }
+  #lad-hud .lh-tw { display: none; }
+  @media (orientation: landscape) and (max-height: 520px) { #lad-hud .lh-name { display: none; } #lad-hud { padding: 2px 7px; } }
+  #lad-hud .lh-t { font-style: normal; color: #fff; }
+  #lad-hud .lh-t.over { color: #ff8fb8; }
+  #res-note .lad-stars { display: block; font-size: 1.5rem; letter-spacing: 4px; color: #ffd24a; text-shadow: 0 2px 0 #3a1600, 0 0 12px rgba(255,200,60,0.6); }
+  #res-note .lad-goal { display: inline-block; margin: 2px 5px; font-size: 0.72rem; }
+  #res-note .lad-goal.ok { color: #86efac; }
+  #res-note .lad-goal.no { opacity: 0.6; }
   /* ===== Score attack (Endless, Time Attack) ===== */
   .solo-cards { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 4px; }
   @media (min-width: 640px) { .solo-cards { grid-template-columns: 1fr 1fr; } }
@@ -2395,6 +2436,7 @@
       <button class="btn studs small peek-ivy" type="button" id="btn-puzzles"><span>PUZZLES</span><small>A daily board and 12 levels</small></button>
       <button class="btn studs small peek-shade" type="button" id="btn-duo"><span>2 PLAYERS</span><small>Play a friend on one screen</small></button>
       <button class="btn studs small peek-aqua" type="button" id="btn-solo"><span>SCORE ATTACK</span><small>Endless and 2-minute runs</small></button>
+      <button class="btn studs small peek-volt" type="button" id="btn-ladder"><span>LADDER</span><small>Beat each girl's twist</small></button>
     </div>
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
@@ -2599,6 +2641,7 @@
         <div id="chain"><small>CHAIN</small><b>2</b></div>
         <div id="score-pill" aria-live="off"><small>SCORE</small> <b id="score-n">0</b></div>
         <span class="duo-tag" aria-hidden="true">P1</span>
+        <div id="lad-hud" hidden><b class="lh-name"></b><span class="lh-tw"></span><em class="lh-t"></em></div>
         <div id="pz-hud" hidden><b class="pz-name"></b><span class="pz-pips"></span><em class="pz-left"></em><button type="button" id="btn-pz-reset" aria-label="Start this puzzle again">↺</button></div>
       </div>
       <div class="board-frame p2" aria-label="Player 2 board">
@@ -2743,6 +2786,21 @@
           <div><div class="sec-h">ENDLESS · BEST SCORES</div><div class="rec-list solo-board" id="solo-board-endless"></div></div>
           <div><div class="sec-h">TIME ATTACK · BEST SCORES</div><div class="rec-list solo-board" id="solo-board-timeattack"></div></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-ladder" class="screen">
+    <div class="sub-head">
+      <button class="btn secondary small back" type="button" id="btn-lad-back">BACK</button>
+      <h1>LADDER</h1>
+      <span class="pz-total" id="lad-total"></span>
+    </div>
+    <div class="sub-body">
+      <div class="wrapw">
+        <p class="pz-how">Six short fights, one girl each, and every fight has a twist. Win to open the next rung.
+          <b class="lad-goals">★ Win &nbsp;★ Keep half your HP &nbsp;★ Beat the par time</b></p>
+        <div class="lad-list" id="lad-list"></div>
       </div>
     </div>
   </div>
@@ -3357,6 +3415,136 @@
     ov.classList.add('on');
     setTimeout(function () { const f = hasNext ? nx : document.getElementById('btn-pz-retry'); if (f && ov.classList.contains('on')) f.focus(); }, 60);
   }
+  /* ---- Challenge ladder ----
+     Six short fights, one per girl, each with a twist. Rungs open one after another: win a rung to
+     open the next. Stars: one for the win, one for finishing with half your HP or more, one for
+     winning within the par time. Each rung sets its own difficulty for the fight; the difficulty
+     you picked for VS is put back when you leave. Best stars are kept in localStorage (mgm_ladder). */
+  const LADDER = [
+    { g: 0, diff: 'easy',   tw: 'tall',  name: 'Hot Start',     text: 'Your stack starts 9 rows high.', par: 90 },
+    { g: 1, diff: 'normal', tw: 'fast',  name: 'Overclock',     text: 'Both stacks rise 60% faster.', par: 100 },
+    { g: 2, diff: 'normal', tw: 'six',   name: 'Six Colors',    text: 'A 6th gem colour on both boards, so matches are harder to find.', par: 110 },
+    { g: 3, diff: 'hard',   tw: 'vines', name: 'Overgrowth',    text: 'Vines drop a garbage block on you every 12 seconds.', par: 120 },
+    { g: 4, diff: 'hard',   tw: 'tide',  name: 'Rising Tide',   text: 'Both stacks rise faster every 20 seconds.', par: 120 },
+    { g: 5, diff: 'hard',   tw: 'heavy', name: 'Heavy Shadows', text: 'Her garbage is a row taller and drops sooner.', par: 135 }
+  ];
+  const LAD_KEY = 'mgm_ladder', LAD_VINE_MS = 12000, LAD_TIDE_MS = 20000, LAD_HP_STAR = 50;
+  let LADREC = { best: {} };
+  try { const v = JSON.parse(localStorage.getItem(LAD_KEY) || 'null'); if (v && typeof v === 'object' && v.best && typeof v.best === 'object') LADREC = { best: v.best }; } catch (e) {}
+  function ladSave() { try { localStorage.setItem(LAD_KEY, JSON.stringify(LADREC)); } catch (e) {} }
+  function ladOn() { return S.mode === 'ladder' && !!S.lad; }
+  function ladTw() { return ladOn() ? LADDER[S.lad.i].tw : ''; }
+  function ladOpen(i) { return i === 0 || (LADREC.best[i - 1] | 0) > 0; }
+  function ladStarTxt(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
+  function ladClock(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function ladRiseMul() {
+    const tw = ladTw();
+    if (tw === 'fast') return 1.6;
+    if (tw === 'tide') return Math.min(2.2, 1 + 0.2 * Math.floor((S.battleMs || 0) / LAD_TIDE_MS));
+    return 1;
+  }
+  function buildLadder() {
+    const list = document.getElementById('lad-list');
+    if (!list) return;
+    let total = 0;
+    list.innerHTML = '';
+    LADDER.forEach(function (L, i) {
+      const ch = CHARS[L.g], st = LADREC.best[i] | 0, open = ladOpen(i);
+      total += st;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lad-rung' + (open ? '' : ' locked') + (open && !st ? ' next' : '');
+      b.disabled = !open;
+      b.style.setProperty('--acc', ch.accent);
+      b.style.setProperty('--bg', 'url("' + ch.bg + '")');
+      b.setAttribute('aria-label', 'Rung ' + (i + 1) + ', ' + ch.name + ', ' + L.name + (open ? ', ' + st + ' stars' : ', locked'));
+      b.innerHTML = '<span class="lr-face"><img src="' + ch.face + '" alt=""><span class="lr-n">' + (i + 1) + '</span></span>' +
+        '<span class="lr-t"><small>VS ' + ch.name.toUpperCase() + ' · ' + L.diff.toUpperCase() + '</small><b>' + L.name + '</b><em>' + L.text + '</em>' +
+        '<i>Par ' + ladClock(L.par) + '</i></span>' +
+        '<span class="lr-s' + (open && !st ? ' none' : '') + '">' + (open ? ladStarTxt(st) : '🔒') + '</span>';
+      b.onclick = function () { sfx('select'); ladPick(i); };
+      list.appendChild(b);
+    });
+    document.getElementById('lad-total').textContent = '★ ' + total + ' / ' + (LADDER.length * 3);
+  }
+  function ladPick(i) {
+    /* choose your girl for rung i; the rival and her twist are set */
+    if (!LADDER[i] || !ladOpen(i)) return;
+    if (S.ladUserDiff == null) S.ladUserDiff = S.diff;
+    S.mode = 'ladder'; S.tagOn = false; S.pickPhase = 'player';
+    S.frost = false; S.frostEarned = false;
+    S.lad = { i: i, stars: 0, vine: 0, tide: 0 };
+    S.diff = LADDER[i].diff;
+    S.cpuChar = LADDER[i].g; S.p2 = S.cpuChar;
+    buildChars();
+    show('char');
+  }
+  function ladRestoreDiff() {
+    if (S.ladUserDiff != null) { S.diff = S.ladUserDiff; S.ladUserDiff = null; }
+  }
+  function ladStart() {
+    const hud = document.getElementById('lad-hud');
+    const on = ladOn();
+    if (hud) hud.hidden = !on;
+    if (!on) return;
+    const L = LADDER[S.lad.i];
+    S.lad.vine = 0; S.lad.tide = 0; S.lad.stars = 0; S.lad.sec = -1;
+    if (L.tw === 'tall') { S.board = empty(); seed(S.board, 9); }
+    hud.querySelector('.lh-name').textContent = 'RUNG ' + (S.lad.i + 1);
+    hud.querySelector('.lh-tw').textContent = L.name.toUpperCase();
+    ladHud();
+    setTimeout(function () { if (ladOn() && S.screen === 'battle' && !S.over) { soloTag(L.name.toUpperCase() + '!', 1500); rulePop(false, L.name.toUpperCase()); } }, 500);
+  }
+  function ladHud() {
+    if (!ladOn()) return;
+    const sec = Math.floor((S.battleMs || 0) / 1000);
+    if (sec === S.lad.sec) return;
+    S.lad.sec = sec;
+    const el = document.querySelector('#lad-hud .lh-t');
+    if (!el) return;
+    const par = LADDER[S.lad.i].par;
+    el.textContent = ladClock(sec) + ' / PAR ' + ladClock(par);
+    el.classList.toggle('over', sec > par);
+  }
+  function tickLadder(dt) {
+    if (!ladOn() || S.over) return;
+    const tw = LADDER[S.lad.i].tw;
+    if (tw === 'vines') {
+      S.lad.vine += dt;
+      if (S.lad.vine >= LAD_VINE_MS) {
+        S.lad.vine = 0;
+        const big = (S.battleMs || 0) > 60000;
+        sendGarbage(true, [{ w: big ? 5 : 4, h: 1, kind: 'combo' }]);
+        rulePop(false, 'OVERGROWTH');
+      }
+    } else if (tw === 'tide') {
+      const step = Math.floor((S.battleMs || 0) / LAD_TIDE_MS);
+      if (step > S.lad.tide) { S.lad.tide = step; if (ladRiseMul() < 2.2 || step === 6) { soloTag('TIDE RISES!', 1100); sfx('incoming'); } }
+    }
+    ladHud();
+  }
+  function ladFinish(won) {
+    /* called once as the fight ends: work out the stars and keep the best */
+    const L = LADDER[S.lad.i], sec = (S.battleMs || 0) / 1000;
+    const hp = won && (S.pHp | 0) >= LAD_HP_STAR, fast = won && sec <= L.par;
+    const st = won ? 1 + (hp ? 1 : 0) + (fast ? 1 : 0) : 0;
+    const was = LADREC.best[S.lad.i] | 0;
+    S.lad.stars = st; S.lad.hp = hp; S.lad.fast = fast; S.lad.endSec = sec; S.lad.newBest = st > was;
+    if (st > was) { LADREC.best[S.lad.i] = st; ladSave(); }
+  }
+  function ladResults(won, note, cont, retry) {
+    const L = LADDER[S.lad.i], n = S.lad.i + 1;
+    const goal = function (ok, t) { return '<span class="lad-goal ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✓ ' : '✗ ') + t + '</span>'; };
+    note.innerHTML = won
+      ? '<span class="lad-stars">' + ladStarTxt(S.lad.stars) + '</span>' + goal(true, 'Win') + goal(S.lad.hp, 'Half HP left') +
+        goal(S.lad.fast, 'Par ' + ladClock(L.par) + ' (' + ladClock(S.lad.endSec) + ')') + (S.lad.newBest ? '<br>New best for rung ' + n + '!' : '')
+      : 'Rung ' + n + ': ' + L.name + '. ' + L.text + ' Try again!';
+    const hasNext = won && S.lad.i + 1 < LADDER.length;
+    if (cont) { cont.style.display = hasNext ? 'block' : 'none'; cont.textContent = 'NEXT RUNG'; }
+    if (retry) retry.textContent = 'RETRY RUNG';
+  }
+  window.__mgmLad = { list: LADDER, rec: function () { return LADREC; }, pick: ladPick, rise: ladRiseMul };
+
   /* ---- Score attack: Endless and Time Attack ----
      Solo runs with no rival. Endless: the stack keeps rising until it reaches the top, and it gets
      a little faster every 30 seconds (a new level). Time Attack: score as much as you can in 2
@@ -3810,6 +3998,8 @@
     if (name === 'diff') renderDiff();
     if (name === 'puzzle') buildPuzzles();
     if (name === 'solo') buildSolo();
+    if (name === 'ladder') buildLadder();
+    if (name === 'mode') ladRestoreDiff();
     if (name === 'options') renderOptions();
     if (name === 'results') winPoseIn();
     musicUpdate();
@@ -3846,7 +4036,7 @@
   function empty() {
     return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   }
-  function nColors() { return !soloOn() && hardish() ? 6 : 5; }
+  function nColors() { return ladTw() === 'six' ? 6 : !soloOn() && hardish() ? 6 : 5; }
   function seed(b, rows) {
     const n = nColors();
     for (let r = ROWS - rows; r < ROWS; r++) {
@@ -4790,7 +4980,7 @@
       : S.diff === 'hard'
         ? [0.0021, 0.0027, 0.0034, 0.0042]
         : [0.0018, 0.0023, 0.0029, 0.0036];
-    return table[p];
+    return table[p] * ladRiseMul();
   }
   /* ---- Attacks ----
      Combos (4 or more gems in one clear) send a block straight away: one cell narrower than the
@@ -4831,7 +5021,7 @@
   function garbDelay(piece, toPlayer) {
     let ms = piece.kind === 'chain' ? 3200 : 2600;
     if (S.mode === 'vs2p') ms *= 0.92;   // two players: the same wait both ways
-    else if (toPlayer) ms *= S.diff === 'easy' ? 1.3 : S.diff === 'hard' ? 0.85 : S.diff === 'mayhem' ? 0.75 : 1;
+    else if (toPlayer) ms *= (S.diff === 'easy' ? 1.3 : S.diff === 'hard' ? 0.85 : S.diff === 'mayhem' ? 0.75 : 1) * (ladTw() === 'heavy' ? 0.85 : 1);
     else ms *= 0.85;
     return ms;
   }
@@ -4870,7 +5060,8 @@
       if (!p) continue;
       let w = p.w;
       if (fromCpu && S.diff === 'easy' && S.mode !== 'vs2p') w = Math.min(w, 4);
-      send.push({ w: w, h: Math.max(1, Math.min(capH, p.h)), kind: p.kind || 'combo' });
+      const heavy = fromCpu && ladTw() === 'heavy';   // ladder: Heavy Shadows
+      send.push({ w: w, h: Math.max(1, Math.min(capH + (heavy ? 1 : 0), p.h + (heavy ? 1 : 0))), kind: p.kind || 'combo' });
     }
     if (!send.length) return 0;
     const rel = elScale(send, fromCpu);   // element matchup
@@ -5534,7 +5725,7 @@
      switch (saved in localStorage) or with everything else by SOUND / the M key. */
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
-    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu' };
+    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu' };
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -7688,6 +7879,7 @@ function flashCpuAct(label) {
     if (soloOn()) { soloEnd(!!won); return; }
     if (won && S.cpu) addScore(1000 + Math.max(0, S.pHp | 0) * 10);
     const news = commitMatch(won ? 'win' : 'loss');
+    if (ladOn()) ladFinish(won);
     if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
@@ -7730,6 +7922,8 @@ function flashCpuAct(label) {
         note.textContent = 'Your story is saved at Stage ' + ((S.storyStage | 0) + 1) + '. Retry, or pick a different girl for this stage.';
         if (cont) { cont.style.display = 'block'; cont.textContent = 'CHANGE GIRL'; }
         if (retry) retry.textContent = 'RETRY STAGE';
+      } else if (ladOn()) {
+        ladResults(won, note, cont, retry);
       } else {
         note.textContent = '';
         if (cont) cont.style.display = 'none';
@@ -8854,6 +9048,7 @@ function flashCpuAct(label) {
       tutTick(dt);
       pzTick(dt);
       tickSolo(dt);
+      tickLadder(dt);
       S.fxK = dt / 16.667;
       S.fxDt = dt;
       drawP2();
@@ -8904,7 +9099,7 @@ function flashCpuAct(label) {
     S.pNextPose = null; S.cpuNextPose = null;
     S.pDanger = false; S.cpuDanger = false;
 
-    if (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'vs2p' || S.mode === 'tutorial') {
+    if (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'vs2p' || S.mode === 'tutorial' || S.mode === 'ladder') {
       S.cpu = empty();
       if (S.mode !== 'tutorial') seed(S.cpu, 6);
       S.cpuCur = { c: 2, r: 8 };
@@ -8931,6 +9126,7 @@ function flashCpuAct(label) {
     tagStart();
     pzHud();
     soloStart();
+    ladStart();
     setScoreUi(false);
     updateSpecial();
     show('battle');
@@ -9336,6 +9532,8 @@ function flashCpuAct(label) {
       lockStoryOpponent();
     } else if (S.mode === 'vscpu' || S.mode === 'vs2p') {
       S.cpuChar = clampChar(S.p2, notEmberDefault(S.playerChar));
+    } else if (ladOn()) {
+      S.cpuChar = LADDER[S.lad.i].g;
     } else {
       S.cpuChar = notEmberDefault(S.playerChar);
     }
@@ -9365,6 +9563,10 @@ function flashCpuAct(label) {
       const st = STORY[S.storyStage];
       document.getElementById('vs-label').textContent = st.title;
       document.getElementById('vs-line').textContent = st.line;
+    } else if (ladOn()) {
+      const L = LADDER[S.lad.i];
+      document.getElementById('vs-label').textContent = 'LADDER · RUNG ' + (S.lad.i + 1);
+      document.getElementById('vs-line').textContent = L.name + ': ' + L.text;
     } else if (soloOn()) {
       document.getElementById('vs-label').textContent = SOLO_NAME[S.mode];
       document.getElementById('vs-line').textContent = S.mode === 'endless'
@@ -9465,6 +9667,7 @@ function flashCpuAct(label) {
     }
     else if (S.mode === 'training') modeLabel = 'TRAINING · SELECT CHARACTER';
     else if (soloOn()) modeLabel = SOLO_NAME[S.mode] + ' · CHOOSE YOUR GIRL';
+    else if (ladOn()) modeLabel = 'LADDER ' + (S.lad.i + 1) + ' · VS ' + CHARS[LADDER[S.lad.i].g].name.toUpperCase() + ' · ' + LADDER[S.lad.i].name.toUpperCase();
     else if (S.tagOn && S.pickPhase === 'tag2') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ? — PICK HER PARTNER';
     else if (S.tagOn && S.pickPhase === 'cpu') modeLabel = 'TAG TEAM · ' + CHARS[S.tagA].name.toUpperCase() + ' + ' + CHARS[S.tagB].name.toUpperCase() + ' — CHOOSE YOUR OPPONENT';
     else if (S.tagOn) modeLabel = 'TAG TEAM — PICK YOUR FIRST GIRL';
@@ -9515,7 +9718,7 @@ function flashCpuAct(label) {
     const scr = document.getElementById('s-char');
     const s1 = document.getElementById('cs-p1'), s2 = document.getElementById('cs-p2');
     const p1c = CHARS[tag2 ? S.tagB : S.p1], training = S.mode === 'training' || soloOn();
-    const p2c = training ? null : (S.mode === 'story' || cpuPhase) ? CHARS[S.p2] : null;
+    const p2c = training ? null : (S.mode === 'story' || ladOn() || cpuPhase) ? CHARS[S.p2] : null;
     const was1 = s1.dataset.g, was2 = s2.dataset.g;
     document.querySelectorAll('#char-row .cs-tile').forEach((el, idx) => {
       if (idx >= ROSTER) return;
@@ -9526,7 +9729,7 @@ function flashCpuAct(label) {
       if (tag) tag.textContent = idx === i ? (cpuPhase ? (S.mode === 'vs2p' ? 'P2' : 'CPU') : tag2 ? 'TAG' : 'P1') : ((cpuPhase || tag2) && idx === S.p1 ? 'P1' : '');
       /* matchup hint: ▲ this pick has the edge, ▼ it is a tough match (from P1's side) */
       const mu = el.querySelector('u');
-      const r = S.mode === 'story' ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
+      const r = (S.mode === 'story' || ladOn()) ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
       if (mu) { mu.className = r ? 'mu-b ' + r : 'mu-b'; mu.textContent = r === 'super' ? '▲' : r === 'resist' ? '▼' : ''; }
     });
     document.getElementById('char-world').style.backgroundImage = 'url("' + ch.bg + '")';
@@ -9539,18 +9742,19 @@ function flashCpuAct(label) {
     csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2 });
     s2.dataset.g = p2c ? String(S.p2) : '';
     document.getElementById('cs-tag1').textContent = tag2 ? 'TAG PARTNER' : (cpuPhase && S.tagOn && S.tagB != null) ? 'P1 ✓ + ' + CHARS[S.tagB].name.toUpperCase() : cpuPhase ? 'P1 ✓' : 'P1';
-    document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : S.mode === 'vs2p' ? 'P2' : 'CPU';
+    document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : ladOn() ? 'RUNG ' + (S.lad.i + 1) : S.mode === 'vs2p' ? 'P2' : 'CPU';
     document.getElementById('char-info').innerHTML =
       '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
       '<div class="blurb">' + ch.desc + '</div>' +
       '<div class="tags">' + ch.play + '</div>' +
       '<div class="rule-line"><b>RULE</b> · ' + ch.passive + '</div>' +
       matchupHtml(i) +
-      (S.mode === 'story' ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) + (S.tagOn && S.tagB != null ? muVsLine(S.tagB, i) : '') : '') +
+      ((S.mode === 'story' || ladOn()) ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) + (S.tagOn && S.tagB != null ? muVsLine(S.tagB, i) : '') : '') +
       '<div><b>SPECIAL</b> · ' + ch.special + '</div>' +
       '<div class="statline">' + ch.stats + '</div>' +
       '<div class="world-name">WORLD · ' + ch.world + '</div>' +
-      (S.mode === 'story' ? '<div class="world-name">OPPONENT · ' + CHARS[S.cpuChar].icon + ' ' + CHARS[S.cpuChar].name.toUpperCase() + ' — LOCKED</div>' : '');
+      (S.mode === 'story' ? '<div class="world-name">OPPONENT · ' + CHARS[S.cpuChar].icon + ' ' + CHARS[S.cpuChar].name.toUpperCase() + ' — LOCKED</div>' : '') +
+      (ladOn() ? '<div class="world-name">TWIST · ' + LADDER[S.lad.i].name.toUpperCase() + ' — ' + LADDER[S.lad.i].text + '</div>' : '');
     charAuraUi(tag2 ? S.tagB : S.p1);
     const lock = document.getElementById('btn-char-go');
     lock.style.background = 'linear-gradient(135deg,' + ch.accent + ',#b026ff)';
@@ -9824,6 +10028,8 @@ function flashCpuAct(label) {
   document.getElementById('btn-puzzles').onclick = () => show('puzzle');
   document.getElementById('btn-solo').onclick = () => { soloLast = null; show('solo'); };
   document.getElementById('btn-solo-back').onclick = () => show('mode');
+  document.getElementById('btn-ladder').onclick = () => show('ladder');
+  document.getElementById('btn-lad-back').onclick = () => show('mode');
   document.querySelectorAll('[data-solo]').forEach(function (btn) {
     btn.onclick = function () {
       sfx('select');
@@ -9962,12 +10168,21 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'training') show('mode'); else if (soloOn()) show('solo'); else show('diff');
+    if (S.mode === 'training') show('mode'); else if (soloOn()) show('solo'); else if (ladOn()) show('ladder'); else show('diff');
   };
   document.getElementById('btn-retry').onclick = () => goVs();
   document.getElementById('tag-btn').addEventListener('pointerdown', function (e) { e.preventDefault(); tagSwap(); });
   document.getElementById('tag-btn').addEventListener('click', function (e) { if (e.detail === 0) tagSwap(); });   // keyboard Enter/Space
   document.getElementById('btn-continue').onclick = () => {
+    if (ladOn()) {
+      /* ladder: the same girl goes on to the next rung */
+      const nx = S.lad.i + 1, girl = S.playerChar;
+      if (!LADDER[nx] || !ladOpen(nx)) { show('ladder'); return; }
+      ladPick(nx);
+      S.p1 = girl;
+      goVs();
+      return;
+    }
     if (S.mode === 'story' && S.frostEarned && !S.frost) {
       // secret boss: Frost bursts in after a flawless Hard or MAYHEM clear
       S.frostEarned = false;
@@ -10029,7 +10244,7 @@ function flashCpuAct(label) {
     if (S.mode === 'puzzle') { show('puzzle'); return; }
     if (!S.over && S.mode === 'story' && !S.frost) setStoryGirl(S.playerChar, true);
     if (!S.over) commitMatch('quit');
-    show(soloOn() ? 'solo' : 'mode');
+    show(soloOn() ? 'solo' : ladOn() ? 'ladder' : 'mode');
   };
   document.getElementById('btn-gemstyle').onclick = () => setGemStyle(gemStyle === 'icons' ? 'critters' : (gemStyle === 'critters' && isUnlocked('gems_glossy')) ? 'glossy' : 'icons');
   setGemStyle(gemStyle);
