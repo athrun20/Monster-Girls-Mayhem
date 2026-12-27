@@ -715,36 +715,68 @@
     100% { opacity: 0; transform: translate(-50%,-56%) scale(1); }
   }
 
-  #atk-bolt {
-    position: absolute; top: 0; left: 0; width: 16px; height: 16px;
-    border-radius: 50%; pointer-events: none; z-index: 8; opacity: 0;
-    background: radial-gradient(circle, #fff6c8 0%, #ff9a2a 38%, #ff4a00 72%, transparent 78%);
-    box-shadow: 0 0 10px #ff8a20, 0 0 18px #ff3a00;
-  }
-  #atk-bolt.go { opacity: 1; }
-  #atk-bolt.pwr2 { box-shadow: 0 0 14px #ff9a30, 0 0 26px #ff3a00; }
-  #atk-bolt.pwr3 { box-shadow: 0 0 18px #ffe08a, 0 0 32px #ff2a00; }
-  #atk-bolt.pwr4 { box-shadow: 0 0 22px #fff2c0, 0 0 40px #ff1a00; }
-  #atk-trail { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
-  #atk-trail i {
-    position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-    background: radial-gradient(circle, #ffd080 0%, #ff4a00 70%, transparent 75%);
-    opacity: 0.55; pointer-events: none;
-  }
-  #atk-hit {
-    position: absolute; top: 38%; width: 70px; height: 70px; margin-left: -35px;
-    border-radius: 50%; pointer-events: none; z-index: 8; opacity: 0;
-    background: radial-gradient(circle, #fff6c8 0%, #ff7a18 40%, transparent 70%);
-    box-shadow: 0 0 18px #ff6a00;
-  }
-  #atk-hit.on { animation: hitBurst 0.32s ease-out forwards; }
-  #atk-hit.on-p1 { left: 14%; }
-  #atk-hit.on-p2 { left: 86%; }
-  @keyframes hitBurst {
-    0% { opacity: 1; transform: scale(0.4); }
-    70% { opacity: 0.85; transform: scale(1.15); }
-    100% { opacity: 0; transform: scale(1.45); }
-  }
+  /* ---- Attacks: each girl throws her own element (ATK_FX in the script picks the look) ----
+     .ao is the thing that flies, .tb the bits it leaves behind, .hx the burst on the girl it hits. */
+  #atk-trail { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+  #atk-trail .ao, #atk-trail .tb, #atk-trail .hx, #atk-trail .hs { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #atk-trail .ao { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); will-change: transform; }
+  #atk-trail .ao::before { content: ""; position: absolute; inset: 0; }
+  .ao.fire::before { border-radius: 50%; background: radial-gradient(circle, #fff6c8 0%, #ff9a2a 38%, #ff4a00 72%, transparent 78%); box-shadow: 0 0 10px #ff8a20, 0 0 18px #ff3a00; }
+  .ao.fire.big::before { box-shadow: 0 0 18px #ffe08a, 0 0 34px #ff2a00; }
+  .ao.volt::before { border-radius: 50%; background: radial-gradient(circle, #ffffff 0 28%, #fff59a 44%, #ffd23a 62%, transparent 72%); box-shadow: 0 0 12px #ffe14a, 0 0 26px #ffcc00; }
+  .ao.moon { filter: drop-shadow(0 0 5px #efe2ff) drop-shadow(0 0 13px #b46bff); }
+  .ao.moon::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M27 3A17 17 0 1 0 37 31A14 14 0 1 1 27 3Z' fill='%23f5ecff'/%3E%3Cpath d='M27 3A17 17 0 1 0 37 31A14 14 0 1 1 27 3Z' fill='none' stroke='%23c9a2ff' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ao.leaf { filter: drop-shadow(0 0 6px #6dff8f); }
+  .ao.leaf::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 37C3 15 15 3 37 3C37 25 25 37 3 37Z' fill='%234ade80'/%3E%3Cpath d='M3 37C9 25 17 17 31 9' fill='none' stroke='%2314532d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M3 37C3 15 15 3 37 3' fill='none' stroke='%23bbf7d0' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .ao.water::before { border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffffff 0 9%, #c8f4ff 17%, #4fd0ff 46%, #0d74d6 72%, rgba(13,116,214,0) 76%); box-shadow: 0 0 10px #4fe0ff, 0 0 20px rgba(34,184,255,0.6); }
+  .ao.shade::before { border-radius: 50%; background: radial-gradient(circle, #05010c 0 30%, #3b0764 50%, #a855f7 68%, transparent 75%); box-shadow: 0 0 14px #8b3cf0, 0 0 30px #2e0657; }
+  .ao.ice { filter: drop-shadow(0 0 5px #e6fbff) drop-shadow(0 0 12px #5fc8ff); }
+  .ao.ice::before { inset: 22% -45%; clip-path: polygon(0 50%, 38% 8%, 100% 50%, 38% 92%); background: linear-gradient(180deg, #ffffff 0%, #d6f4ff 45%, #7fd0ff 100%); }
+  .tb { width: calc(12px * var(--k, 1)); height: calc(12px * var(--k, 1)); margin: calc(-6px * var(--k, 1)) 0 0 calc(-6px * var(--k, 1)); }
+  .tb.fire { border-radius: 50%; background: radial-gradient(circle, #ffd080 0%, #ff4a00 70%, transparent 75%); animation: tbRise 0.45s ease-out forwards; }
+  .tb.volt { width: 3px; height: calc(14px * var(--k, 1)); margin: -7px 0 0 -1.5px; background: #fff7b0; box-shadow: 0 0 6px #ffe14a; animation: tbSpark 0.22s ease-out forwards; }
+  .tb.moon { background: #f3e8ff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 3px #d6a8ff); animation: tbTwinkle 0.7s ease-out forwards; }
+  .tb.leaf { width: calc(16px * var(--k, 1)); height: calc(16px * var(--k, 1)); margin: -8px 0 0 -8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 37C3 15 15 3 37 3C37 25 25 37 3 37Z' fill='%234ade80'/%3E%3Cpath d='M3 37C9 25 17 17 31 9' fill='none' stroke='%2314532d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M3 37C3 15 15 3 37 3' fill='none' stroke='%23bbf7d0' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; animation: tbFall 0.75s ease-in forwards; }
+  .tb.leaf.p { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1C15 6 15 14 10 19C5 14 5 6 10 1Z' fill='%23ffb3d1'/%3E%3C/svg%3E"); }
+  .tb.water { border-radius: 50%; border: 2px solid #c8f4ff; box-shadow: 0 0 4px #4fe0ff; animation: tbRise 0.6s ease-out forwards; }
+  .tb.shade { width: calc(24px * var(--k, 1)); height: calc(24px * var(--k, 1)); margin: calc(-12px * var(--k, 1)) 0 0 calc(-12px * var(--k, 1)); border-radius: 50%; background: radial-gradient(circle, rgba(76,20,140,0.85) 0%, rgba(20,4,40,0.6) 55%, transparent 72%); animation: tbPuff 0.55s ease-out forwards; }
+  .tb.ice { width: calc(15px * var(--k, 1)); height: calc(15px * var(--k, 1)); margin: calc(-7.5px * var(--k, 1)) 0 0 calc(-7.5px * var(--k, 1)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg stroke='%23ffffff' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M20 3V37M5.3 11.5L34.7 28.5M5.3 28.5L34.7 11.5'/%3E%3Cpath d='M20 9L16 5M20 9L24 5M20 31L16 35M20 31L24 35M10 14L5 14M10 14L8 9.5M30 26L35 26M30 26L32 30.5M10 26L5 26M10 26L8 30.5M30 14L35 14M30 14L32 9.5' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 3px #7fd0ff); animation: tbFall 0.8s linear forwards; }
+  @keyframes tbRise { from { opacity: 0.8; transform: none; } to { opacity: 0; transform: translate(var(--dx, 0px), -16px) scale(0.35); } }
+  @keyframes tbSpark { from { opacity: 1; transform: rotate(var(--r, 0deg)) scaleY(1.2); } to { opacity: 0; transform: rotate(var(--r, 0deg)) translateY(-7px) scaleY(0.3); } }
+  @keyframes tbTwinkle { 0% { opacity: 0; transform: scale(0.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1.15) rotate(30deg); } 100% { opacity: 0; transform: scale(0.3) rotate(80deg); } }
+  @keyframes tbFall { from { opacity: 0.95; transform: rotate(0deg); } to { opacity: 0; transform: translate(var(--dx, 0px), 22px) rotate(var(--r, 200deg)) scale(0.7); } }
+  @keyframes tbPuff { from { opacity: 0.75; transform: scale(0.6); } to { opacity: 0; transform: translate(var(--dx, 0px), -6px) scale(2.3); } }
+  /* the burst on the girl who gets hit */
+  .hx { width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; animation: hxBurst 0.36s ease-out forwards; }
+  .hx.fire { background: radial-gradient(circle, #fff6c8 0%, #ff7a18 40%, transparent 70%); box-shadow: 0 0 18px #ff6a00; }
+  .hx.volt { border-radius: 0; background: radial-gradient(circle, #ffffff 0 18%, #fff27a 34%, #ffd000 52%, transparent 60%); clip-path: polygon(50% 0, 58% 36%, 88% 12%, 66% 44%, 100% 50%, 66% 56%, 88% 88%, 58% 64%, 50% 100%, 42% 64%, 12% 88%, 34% 56%, 0 50%, 34% 44%, 12% 12%, 42% 36%); animation: hxZap 0.3s steps(3, end) forwards; }
+  .hx.moon { background: radial-gradient(circle, rgba(255,255,255,0.9) 0 14%, rgba(214,168,255,0.35) 30%, transparent 46%); box-shadow: 0 0 0 3px #e9d5ff, 0 0 18px #b46bff, inset 0 0 14px #d6a8ff; animation: hxRing 0.5s ease-out forwards; }
+  .hx.leaf { background: radial-gradient(circle, rgba(220,255,200,0.9) 0 12%, rgba(74,222,128,0.5) 34%, transparent 62%); }
+  .hx.water { background: radial-gradient(circle, rgba(220,248,255,0.85) 0 12%, transparent 40%); box-shadow: 0 0 0 4px #7ee3ff, 0 0 14px #22b8ff; animation: hxRing 0.55s ease-out forwards; }
+  .hx.shade { background: radial-gradient(circle, #05010c 0 26%, #5b21b6 46%, rgba(168,85,247,0.6) 60%, transparent 70%); box-shadow: 0 0 22px #7c3aed; animation: hxImplode 0.42s ease-in forwards; }
+  .hx.ice { background: radial-gradient(circle, #ffffff 0 16%, #d6f4ff 32%, rgba(127,208,255,0.5) 48%, transparent 62%); box-shadow: 0 0 20px #8fdcff; }
+  @keyframes hxBurst { 0% { opacity: 1; transform: scale(0.4); } 70% { opacity: 0.85; transform: scale(1.15); } 100% { opacity: 0; transform: scale(1.45); } }
+  @keyframes hxZap { 0% { opacity: 1; transform: scale(0.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(18deg); } 100% { opacity: 0; transform: scale(1.4) rotate(36deg); } }
+  @keyframes hxRing { 0% { opacity: 1; transform: scale(0.25); } 100% { opacity: 0; transform: scale(1.7); } }
+  @keyframes hxImplode { 0% { opacity: 0.3; transform: scale(1.8); } 60% { opacity: 1; transform: scale(0.7); } 100% { opacity: 0; transform: scale(0.15); } }
+  /* pieces thrown out of the burst */
+  .hs { width: calc(11px * var(--k, 1)); height: calc(11px * var(--k, 1)); margin: calc(-5.5px * var(--k, 1)) 0 0 calc(-5.5px * var(--k, 1)); animation: hsFly var(--t, 0.5s) ease-out forwards; }
+  .hs.fire { border-radius: 50%; background: radial-gradient(circle, #ffe0a0 0%, #ff5a00 70%, transparent 75%); }
+  .hs.volt { width: 3px; height: calc(20px * var(--k, 1)); margin: -10px 0 0 -1.5px; background: #fffbe0; box-shadow: 0 0 6px #ffd000; }
+  .hs.moon { width: calc(14px * var(--k, 1)); height: calc(14px * var(--k, 1)); background: #f3e8ff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+  .hs.leaf { width: calc(18px * var(--k, 1)); height: calc(18px * var(--k, 1)); margin: calc(-9px * var(--k, 1)) 0 0 calc(-9px * var(--k, 1)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 37C3 15 15 3 37 3C37 25 25 37 3 37Z' fill='%234ade80'/%3E%3Cpath d='M3 37C9 25 17 17 31 9' fill='none' stroke='%2314532d' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M3 37C3 15 15 3 37 3' fill='none' stroke='%23bbf7d0' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .hs.leaf.p { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1C15 6 15 14 10 19C5 14 5 6 10 1Z' fill='%23ffb3d1'/%3E%3C/svg%3E"); }
+  .hs.water { width: calc(9px * var(--k, 1)); height: calc(12px * var(--k, 1)); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 40% 35%, #ffffff 0 18%, #4fd0ff 55%, #0d74d6 100%); }
+  .hs.shade { width: calc(20px * var(--k, 1)); height: calc(20px * var(--k, 1)); margin: calc(-10px * var(--k, 1)) 0 0 calc(-10px * var(--k, 1)); border-radius: 50%; background: radial-gradient(circle, rgba(124,58,237,0.9) 0%, rgba(30,6,60,0.6) 55%, transparent 72%); }
+  .hs.ice { width: calc(8px * var(--k, 1)); height: calc(20px * var(--k, 1)); margin: -10px 0 0 -4px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: linear-gradient(180deg, #ffffff, #8fd8ff); }
+  @keyframes hsFly { from { opacity: 1; transform: rotate(var(--r0, 0deg)); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r, 0deg)) scale(0.6); } }
+  .atk-zap { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .atk-zap polyline { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .atk-zap .zo { stroke: #ffd000; stroke-width: 12; opacity: 0.5; filter: blur(3px); }
+  .atk-zap .zi { stroke: #fffbe0; stroke-width: 4; filter: drop-shadow(0 0 4px #ffe14a); }
+  .atk-zap .zb { stroke: #fff27a; stroke-width: 2; opacity: 0.85; }
+  .atk-zap.out { transition: opacity 0.14s; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #atk-trail .tb, #atk-trail .hs { display: none; } }
 
   #dock {
     position: relative; z-index: 8; flex-shrink: 0;
@@ -2970,8 +3002,6 @@
       <div class="fighter right" id="ft-p2"><div class="ft-in"><img id="ft-p2img" alt=""></div></div>
     </div>
     <div id="atk-trail"></div>
-    <div id="atk-bolt"></div>
-    <div id="atk-hit"></div>
     <div id="hud">
       <div class="chip plate p1" id="h1chip">
         <img id="h1img" src="" alt="" />
@@ -8213,12 +8243,8 @@
       if (S.pHp <= 0) endGame(false, 'hp');
     }
   }
-  function hitBurst(who) {
-    const el = document.getElementById('atk-hit');
-    if (!el) return;
-    el.classList.remove('on', 'on-p1', 'on-p2');
-    void el.offsetWidth;
-    el.classList.add('on', who === 'cpu' ? 'on-p2' : 'on-p1');
+  function hitBurst(who, fx, power) {
+    atkHitFx(who, fx || ATK_FX[0], power || 0);
     sfx('hit');
   }
     function battleBox() {
@@ -8241,55 +8267,158 @@
       y: r.top - box.top + r.height * 0.42
     };
   }
-  function sparkTrail(x, y, pwr) {
-    const host = document.getElementById('atk-trail');
-    if (!host) return;
-    const n = 1 + (pwr || 0);
+  /* ---- Each girl's attack has its own look ----
+     k: CSS look (.ao/.tb/.hx/.hs in the style sheet), arc: how high the shot curves (px, minus = up),
+     wob: side-to-side sway, spin: degrees per second (0 = turn to face the way it flies),
+     dur: flight time against the base, base: size before power, bits: trail pieces per puff,
+     shards: pieces thrown out on the hit, fall: how much the hit pieces drop. Index = CHARS id. */
+  const ATK_FX = [
+    { k: 'fire',  arc: -14, wob: 0,  spin: 0,    dur: 1,    base: 28, bits: 2, shards: 10, fall: -10 },   // Ember: fireball with rising embers
+    { k: 'volt',  arc: 0,   wob: 0,  spin: 0,    dur: 0.75, base: 24, bits: 2, shards: 12, fall: 0 },   // Volt: lightning bolt that cracks across
+    { k: 'moon',  arc: -34, wob: 0,  spin: 720,  dur: 1.12, base: 44, bits: 2, shards: 10, fall: 0 },   // Luna: spinning crescent leaving stars
+    { k: 'leaf',  arc: -22, wob: 12, spin: 540,  dur: 1.15, base: 40, bits: 2, shards: 12, fall: 34 },  // Ivy: whirling leaf, leaves and petals
+    { k: 'water', arc: -38, wob: 0,  spin: 0,    dur: 1.05, base: 32, bits: 2, shards: 12, fall: 50 },  // Aqua: water orb with bubbles, then a splash
+    { k: 'shade', arc: 12,  wob: 9,  spin: 0,    dur: 1.1,  base: 34, bits: 2, shards: 10, fall: -8 },  // Shade: dark orb trailing smoke, hit folds inward
+    { k: 'ice',   arc: -6,  wob: 0,  spin: 0,    dur: 0.9,  base: 28, bits: 2, shards: 12, fall: 24 }   // Frost: ice shard with snowflakes, shatters
+  ];
+  function atkFxOf(fromCpu) { return ATK_FX[sideChar(!fromCpu)] || ATK_FX[0]; }
+  // shots, trails and bursts grow and shrink with the battle screen (1 = a 720 px tall screen)
+  function atkFxScale() { const b = battleBox(); return Math.max(0.6, Math.min(1.3, Math.min(b.width, b.height) / 720 + 0.15)); }
+  function atkHost() { return document.getElementById('atk-trail'); }
+  function fxEl(host, cls, x, y, life) {
+    const d = document.createElement('i');
+    d.className = cls;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    host.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, life);
+    return d;
+  }
+  function sparkTrail(x, y, pwr, fx) {
+    const host = atkHost();
+    if (!host || lowFx()) return;
+    fx = fx || ATK_FX[0];
+    const n = Math.min(3, fx.bits + ((pwr || 0) >= 3 ? 1 : 0));
+    const k = atkFxScale();
     for (let i = 0; i < n; i++) {
-      const d = document.createElement('i');
-      d.style.left = (x + (Math.random() * 10 - 5)) + 'px';
-      d.style.top = (y + (Math.random() * 8 - 4)) + 'px';
-      d.style.width = d.style.height = (5 + (pwr || 0)) + 'px';
-      host.appendChild(d);
-      setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 220);
+      const d = fxEl(host, 'tb ' + fx.k + (fx.k === 'leaf' && Math.random() < 0.45 ? ' p' : ''),
+        x + (Math.random() * 16 - 8) * k, y + (Math.random() * 12 - 6) * k, 820);
+      d.style.setProperty('--k', k.toFixed(2));
+      d.style.setProperty('--dx', ((Math.random() * 24 - 12) * k).toFixed(1) + 'px');
+      d.style.setProperty('--r', (Math.random() * 300 - 150).toFixed(0) + 'deg');
     }
-    while (host.childNodes.length > 18) host.removeChild(host.firstChild);
+    while (host.querySelectorAll('.tb').length > 60) host.removeChild(host.querySelector('.tb'));
+  }
+  function atkHitFx(who, fx, pwr) {
+    const host = atkHost();
+    if (!host) return;
+    const at = fighterAnchor(who);
+    const ring = fxEl(host, 'hx ' + fx.k, at.x, at.y, 620);
+    const sc = (1 + Math.min(4, pwr || 0) * 0.14) * atkFxScale();
+    ring.style.width = ring.style.height = (130 * sc).toFixed(0) + 'px';
+    ring.style.marginLeft = ring.style.marginTop = (-65 * sc).toFixed(0) + 'px';
+    if (lowFx()) return;
+    const n = fx.shards + Math.min(4, pwr || 0);
+    const inward = fx.k === 'shade';
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.6;
+      const dist = (46 + Math.random() * 54) * sc;
+      const d = fxEl(host, 'hs ' + fx.k + (fx.k === 'leaf' && i % 2 ? ' p' : ''),
+        at.x + (inward ? Math.cos(ang) * dist * 0.9 : 0), at.y + (inward ? Math.sin(ang) * dist * 0.9 : 0), 760);
+      d.style.setProperty('--k', sc.toFixed(2));
+      const dx = inward ? -Math.cos(ang) * dist * 0.8 : Math.cos(ang) * dist;
+      const dy = (inward ? -Math.sin(ang) * dist * 0.8 : Math.sin(ang) * dist) + fx.fall * sc;
+      d.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      d.style.setProperty('--dy', dy.toFixed(1) + 'px');
+      const face = (ang * 180 / Math.PI + 90).toFixed(0) + 'deg';
+      d.style.setProperty('--r0', (fx.k === 'volt' || fx.k === 'ice') ? face : '0deg');
+      d.style.setProperty('--r', (fx.k === 'volt' || fx.k === 'ice') ? face : (Math.random() * 400 - 200).toFixed(0) + 'deg');
+      d.style.setProperty('--t', (0.38 + Math.random() * 0.25).toFixed(2) + 's');
+    }
+  }
+  // Volt's shot is a jagged bolt of lightning from her hand to the head of the shot.
+  function zapPath(src, x, y, jag) {
+    const pts = [[src.x, src.y]];
+    const dx = x - src.x, dy = y - src.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const seg = Math.max(4, Math.round(len / 30));
+    for (let i = 1; i < seg; i++) {
+      const u = i / seg, o = (Math.random() * 2 - 1) * jag;
+      pts.push([src.x + dx * u + nx * o, src.y + dy * u + ny * o]);
+    }
+    pts.push([x, y]);
+    return pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
   }
   function fireBolt(fromCpu, heavy, pwr, onDone) {
-    const el = document.getElementById('atk-bolt');
-    if (!el) { if (onDone) onDone(); return; }
+    const host = atkHost();
+    if (!host) { if (onDone) onDone(); return; }
+    const fx = atkFxOf(fromCpu);
     const power = pwr != null ? pwr : (heavy ? 3 : 0);
     const src = fighterAnchor(fromCpu ? 'cpu' : 'p1');
     const dst = fighterAnchor(fromCpu ? 'p1' : 'cpu');
-    const size = 16 + power * 4;
-    el.className = 'go' + (power > 0 ? ' pwr' + Math.min(4, power) : '');
-    el.id = 'atk-bolt';
-    el.style.width = size + 'px';
-    el.style.height = size + 'px';
-    el.style.opacity = '1';
-    const dur = power >= 4 ? 360 : power >= 2 ? 300 : 260;
+    const size = Math.round((fx.base + power * 5) * atkFxScale());
+    const el = document.createElement('i');
+    el.className = 'ao ' + fx.k + (power >= 3 ? ' big' : '');
+    el.style.setProperty('--s', size + 'px');
+    host.appendChild(el);
+    let zap = null, zo = null, zi = null, zb = null;
+    if (fx.k === 'volt') {
+      const NS = 'http://www.w3.org/2000/svg';
+      zap = document.createElementNS(NS, 'svg');
+      zap.setAttribute('class', 'atk-zap');
+      zo = document.createElementNS(NS, 'polyline'); zo.setAttribute('class', 'zo');
+      zi = document.createElementNS(NS, 'polyline'); zi.setAttribute('class', 'zi');
+      zb = document.createElementNS(NS, 'polyline'); zb.setAttribute('class', 'zb');
+      zap.appendChild(zo); zap.appendChild(zb); zap.appendChild(zi);
+      host.appendChild(zap);
+    }
+    const dur = (power >= 4 ? 360 : power >= 2 ? 300 : 260) * fx.dur;
+    const dir = dst.x >= src.x ? 1 : -1;
     const t0 = performance.now();
     sfx(power >= 3 ? 'bolt_big' : 'bolt');
-    let lastSpark = 0;
+    let lastSpark = 0, lastZap = 0, px = src.x, py = src.y;
+    function place(x, y, u, now) {
+      let rot;
+      if (fx.spin) rot = dir * fx.spin * (now - t0) / 1000;
+      else rot = Math.atan2(y - py, x - px) * 180 / Math.PI;
+      const pulse = fx.k === 'water' ? 1 + Math.sin(u * Math.PI * 6) * 0.08 : fx.k === 'shade' ? 1 + Math.sin(u * Math.PI * 4) * 0.12 : 1;
+      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg) scale(' + pulse.toFixed(3) + ')';
+    }
     function step(now) {
       const u = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - u, 3);
+      const sway = fx.wob ? Math.sin(u * Math.PI * 3) * fx.wob * (1 - u) : 0;
       const x = src.x + (dst.x - src.x) * e;
-      const y = src.y + (dst.y - src.y) * e + Math.sin(u * Math.PI) * -12;
-      el.style.left = (x - size / 2) + 'px';
-      el.style.top = (y - size / 2) + 'px';
-      if (now - lastSpark > 32) {
-        sparkTrail(x, y, power);
+      const y = src.y + (dst.y - src.y) * e + Math.sin(u * Math.PI) * fx.arc + sway;
+      place(x, y, u, now);
+      px = x; py = y;
+      if (now - lastSpark > (fx.k === 'volt' ? 20 : 32)) {
+        sparkTrail(x, y, power, fx);
         lastSpark = now;
+      }
+      if (zap && now - lastZap > 34) {
+        const pts = zapPath(src, x, y, (14 + power * 3) * atkFxScale());
+        zo.setAttribute('points', pts);
+        zi.setAttribute('points', pts);
+        if (zb) {
+          // a thinner fork that splits off part way
+          const mid = { x: src.x + (x - src.x) * 0.45, y: src.y + (y - src.y) * 0.45 };
+          zb.setAttribute('points', zapPath(mid, x + (Math.random() * 40 - 20), y + (Math.random() * 60 - 30), 10));
+        }
+        lastZap = now;
       }
       if (u < 1) requestAnimationFrame(step);
       else {
-        el.style.opacity = '0';
-        if (onDone) onDone();
+        if (el.parentNode) el.parentNode.removeChild(el);
+        if (zap) {
+          zap.classList.add('out');
+          setTimeout(function () { if (zap.parentNode) zap.parentNode.removeChild(zap); }, 180);
+        }
+        if (onDone) onDone(fx);
       }
     }
-    el.style.left = (src.x - size / 2) + 'px';
-    el.style.top = (src.y - size / 2) + 'px';
+    place(src.x, src.y, 0, t0);
     requestAnimationFrame(step);
   }
   function queueAttack(fromCpu, count, chain, special) {
@@ -8389,9 +8518,9 @@
       }, wait);
     };
     setTimeout(function () {
-      fireBolt(fromCpu, pwr >= 3, pwr, function () {
+      fireBolt(fromCpu, pwr >= 3, pwr, function (fx) {
         if (S.over) { finish(); return; }
-        hitBurst(hit.vic);
+        hitBurst(hit.vic, fx, pwr);
         setPose(hit.vic, 'HURT', 360);
         popWord(hit.vic, 'HIT!', 'hit');
         elPop(fromCpu, elR);
