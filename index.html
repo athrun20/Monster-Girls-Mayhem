@@ -6371,7 +6371,8 @@
      switch (saved in localStorage) or with everything else by SOUND / the M key. */
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
-    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu' };
+    battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu',
+    collect: 'menu', puzzle: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
