@@ -778,6 +778,178 @@
   .atk-zap.out { transition: opacity 0.14s; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { #atk-trail .tb, #atk-trail .hs { display: none; } }
 
+  /* ---- Super move cut-in (superCut in the script): a fighting-game super flash. The match holds
+     still while it shows: the screen dims, a slanted band sweeps in with a close-up of the girl and
+     the name of her move, then the Special goes off. --sc is her colour, --sd how long it shows. ---- */
+  #sup { position: absolute; inset: 0; z-index: 12; pointer-events: none; display: none; overflow: hidden; --sc: #ff2bd6; --sd: 760ms; }
+  #sup.on { display: block; }
+  #sup .sup-dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(14,2,34,0.3), rgba(4,0,12,0.82) 78%); animation: supDim var(--sd) linear both; }
+  #sup .sup-bw { position: absolute; left: -12%; right: -12%; top: var(--bt, 30%); height: var(--bh, 30%); transform: skewY(-6deg); filter: drop-shadow(0 0 16px var(--sc)); }
+  #sup.r .sup-bw { transform: skewY(6deg); }
+  #sup .sup-band { position: absolute; inset: 0; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 70%, #0b0018) 0%, #0b0018 30%, #0b0018 70%, color-mix(in srgb, var(--sc) 70%, #0b0018) 100%);
+    box-shadow: inset 0 3px 0 #fff, inset 0 -3px 0 #fff, inset 0 8px 0 var(--sc), inset 0 -8px 0 var(--sc);
+    animation: supBandL var(--sd) cubic-bezier(.2,.9,.25,1) both; }
+  #sup.r .sup-band { animation-name: supBandR; }
+  #sup .sup-lines { position: absolute; inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,0.5) 70px 190px, transparent 190px 300px);
+    -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px, #000 11px 12px, transparent 12px 23px);
+    mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px, #000 11px 12px, transparent 12px 23px);
+    opacity: 0.55; animation: supLinesL 0.16s linear infinite; }
+  #sup.r .sup-lines { animation-name: supLinesR; }
+  #sup .sup-aw { position: absolute; inset: 0; transform: skewY(6deg); }
+  #sup.r .sup-aw { transform: skewY(-6deg); }
+  #sup .sup-art { position: absolute; left: var(--ax); top: var(--ay); height: var(--ah); width: auto; max-width: none;
+    transform: translate(calc(var(--afx) * -1%), calc(var(--afy) * -1%));
+    filter: var(--of,) drop-shadow(0 0 10px var(--sc)); animation: supArtL var(--sd) cubic-bezier(.2,.9,.25,1) both; }
+  #sup.r .sup-art { transform: translate(calc((var(--afx) - 100) * 1%), calc(var(--afy) * -1%)) scaleX(-1); animation-name: supArtR; }
+  #sup .sup-band::after { content: ""; position: absolute; top: 0; bottom: 0; width: 26%; left: -30%; transform: skewX(-24deg);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent); animation: supGlint var(--sd) ease-out both; }
+  #sup .sup-txt { position: absolute; top: 50%; right: 13%; max-width: 52%; text-align: right; transform: translateY(-50%);
+    font-family: "Cinzel", Impact, "Arial Black", sans-serif; font-weight: 900; font-style: italic; line-height: 0.95;
+    animation: supTxtL var(--sd) cubic-bezier(.2,1.3,.35,1) both; }
+  #sup.r .sup-txt { right: auto; left: 13%; text-align: left; animation-name: supTxtR; }
+  #sup .sup-txt small { display: block; white-space: nowrap; font-size: calc(var(--fs) * 0.34); letter-spacing: 0.22em; font-style: normal; margin-bottom: 0.25em;
+    color: #fff; text-shadow: 0 0 6px var(--sc), 0 0 14px var(--sc), 0 2px 0 #1a0030; }
+  #sup .sup-txt b { display: block; font-size: var(--fs); letter-spacing: 0.02em; color: transparent; padding: 0 0.12em;
+    background: linear-gradient(180deg, #ffffff 0%, #fff4c2 35%, color-mix(in srgb, var(--sc) 75%, #fff) 62%, var(--sc) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px #16002a;
+    filter: drop-shadow(3px 4px 0 #16002a) drop-shadow(0 0 14px var(--sc)); }
+  #sup .sup-flash { position: absolute; inset: 0; mix-blend-mode: screen;
+    background: radial-gradient(circle at var(--fxp, 25%) 45%, #fff 0, color-mix(in srgb, var(--sc) 70%, #fff) 16%, transparent 62%);
+    animation: supFlash var(--sd) ease-out both; }
+  @keyframes supDim { 0% { opacity: 0; } 10% { opacity: 1; } 84% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes supBandL { 0% { clip-path: inset(0 100% 0 0); } 20% { clip-path: inset(0 0 0 0); } 82% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+  @keyframes supBandR { 0% { clip-path: inset(0 0 0 100%); } 20% { clip-path: inset(0 0 0 0); } 82% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 100% 0 0); } }
+  @keyframes supLinesL { from { background-position: 0 0; } to { background-position: 300px 0; } }
+  @keyframes supLinesR { from { background-position: 0 0; } to { background-position: -300px 0; } }
+  @keyframes supArtL { 0% { translate: -22vmin 0; } 24% { translate: 0 0; } 100% { translate: 4vmin 0; } }
+  @keyframes supArtR { 0% { translate: 22vmin 0; } 24% { translate: 0 0; } 100% { translate: -4vmin 0; } }
+  @keyframes supTxtL { 0%, 12% { opacity: 0; translate: 14vmin 0; scale: 1.5; } 30% { opacity: 1; translate: 0 0; scale: 1; } 84% { opacity: 1; translate: -2vmin 0; } 100% { opacity: 0; translate: -8vmin 0; } }
+  @keyframes supTxtR { 0%, 12% { opacity: 0; translate: -14vmin 0; scale: 1.5; } 30% { opacity: 1; translate: 0 0; scale: 1; } 84% { opacity: 1; translate: 2vmin 0; } 100% { opacity: 0; translate: 8vmin 0; } }
+  @keyframes supGlint { 0%, 18% { left: -30%; } 46%, 100% { left: 120%; } }
+  @keyframes supFlash { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+  /* the super shot is bigger and brighter, and its hit fills the screen with her element */
+  #atk-trail .ao.sup { filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 22px var(--sc, #fff)); }
+  #atk-trail .sh-flash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(circle at var(--x) var(--y), #fff 0, color-mix(in srgb, var(--sc) 80%, #fff) 9%, color-mix(in srgb, var(--sc) 45%, transparent) 28%, transparent 60%);
+    animation: shFlash 0.6s ease-out forwards; }
+  @keyframes shFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #atk-trail .sh-ring { animation-fill-mode: both; }
+  #atk-trail .sh-sig { position: absolute; pointer-events: none; width: calc(var(--z) * 2); height: calc(var(--z) * 2); margin: calc(var(--z) * -1) 0 0 calc(var(--z) * -1); }
+  #atk-trail .sh-sig.pil { width: var(--z); margin: 0 0 0 calc(var(--z) / -2); transform-origin: 50% 100%; mix-blend-mode: screen;
+    border-radius: 45% 45% 30% 30% / 14% 14% 6% 6%; animation: shPillar 0.75s cubic-bezier(.2,.8,.3,1) forwards; }
+  .sh-sig.fire { background: linear-gradient(0deg, rgba(255,246,200,0.95) 0%, #ffb347 12%, #ff4a00 40%, rgba(200,20,0,0.55) 70%, transparent 100%); filter: blur(1.5px) drop-shadow(0 0 18px #ff6a00); }
+  .sh-sig.water { background: linear-gradient(0deg, rgba(255,255,255,0.95) 0%, #b8f3ff 12%, #3fc8ff 40%, rgba(13,116,214,0.55) 72%, transparent 100%); filter: blur(1px) drop-shadow(0 0 16px #22b8ff); }
+  .sh-sig.ice { background: linear-gradient(160deg, #ffffff 0%, #d6f4ff 40%, #6cc6ff 100%);
+    clip-path: polygon(50% 0, 57% 36%, 85% 15%, 64% 43%, 100% 50%, 64% 57%, 85% 85%, 57% 64%, 50% 100%, 43% 64%, 15% 85%, 36% 57%, 0 50%, 36% 43%, 15% 15%, 43% 36%);
+    animation: shStar 0.7s cubic-bezier(.2,1.3,.4,1) forwards; }
+  .sh-sig.leaf { border-radius: 50%;
+    background: conic-gradient(from 0deg, #4ade80, transparent 12%, #86efac 25%, transparent 37%, #22c55e 50%, transparent 62%, #bbf7d0 75%, transparent 87%, #4ade80);
+    -webkit-mask-image: radial-gradient(circle, transparent 26%, #000 33%, #000 60%, transparent 70%); mask-image: radial-gradient(circle, transparent 26%, #000 33%, #000 60%, transparent 70%);
+    animation: shSpin 0.85s ease-out forwards; }
+  .sh-sig.moon { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M27 3A17 17 0 1 0 37 31A14 14 0 1 1 27 3Z' fill='%23f5ecff'/%3E%3Cpath d='M27 3A17 17 0 1 0 37 31A14 14 0 1 1 27 3Z' fill='none' stroke='%23c9a2ff' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 10px #efe2ff) drop-shadow(0 0 30px #b46bff); animation: shMoon 0.85s ease-out forwards; }
+  .sh-sig.shade { border-radius: 50%; background: radial-gradient(circle, #000 0 30%, #2e0657 46%, rgba(168,85,247,0.75) 58%, transparent 68%); box-shadow: 0 0 40px #7c3aed; animation: shVoid 0.75s ease-in forwards; }
+  .sh-sig.volt { border-radius: 0; background: radial-gradient(circle, #ffffff 0 14%, #fff27a 28%, #ffd000 44%, transparent 56%);
+    clip-path: polygon(50% 0, 58% 36%, 88% 12%, 66% 44%, 100% 50%, 66% 56%, 88% 88%, 58% 64%, 50% 100%, 42% 64%, 12% 88%, 34% 56%, 0 50%, 34% 44%, 12% 12%, 42% 36%);
+    animation: shStar 0.5s ease-out forwards; }
+  @keyframes shPillar { 0% { opacity: 1; transform: scale(0.3, 0); } 30% { opacity: 1; transform: scale(1.1, 1); } 60% { opacity: 0.9; transform: scale(0.9, 1.02); } 100% { opacity: 0; transform: scale(0.25, 1.05); } }
+  @keyframes shStar { 0% { opacity: 1; transform: scale(0.1) rotate(-30deg); } 40% { opacity: 1; transform: scale(1.05) rotate(0deg); } 100% { opacity: 0; transform: scale(1.35) rotate(12deg); } }
+  @keyframes shSpin { 0% { opacity: 1; transform: scale(0.2) rotate(0deg); } 100% { opacity: 0; transform: scale(1.5) rotate(540deg); } }
+  @keyframes shMoon { 0% { opacity: 0; transform: translateY(30%) scale(0.4) rotate(-40deg); } 35% { opacity: 1; transform: translateY(0) scale(1.1) rotate(0deg); } 100% { opacity: 0; transform: translateY(-8%) scale(1.3) rotate(25deg); } }
+  @keyframes shVoid { 0% { opacity: 0.2; transform: scale(1.8); } 55% { opacity: 1; transform: scale(0.9); } 75% { opacity: 1; transform: scale(1.05); } 100% { opacity: 0; transform: scale(0.1); } }
+  .atk-zap.sh .zo { stroke-width: 22; }
+  .atk-zap.sh .zi { stroke-width: 7; }
+  @media (prefers-reduced-motion: reduce) {
+    #sup *, #sup *::after { animation: none !important; }
+    #atk-trail .sh-sig, #atk-trail .sh-ring { display: none; }
+  }
+
+  /* ---- Finish (koFinish in the script): the battle stays on screen and holds still, a white flash,
+     the loser is knocked back and her board cracks, a big K.O. slams down, then YOU WIN / YOU LOSE
+     sweeps in before the results screen. --kc is the winner's colour. ---- */
+  #s-ko { padding: 0; background: transparent; z-index: 30; overflow: hidden; --kc: #ffc21a; cursor: pointer; }
+  #s-ko > * { position: absolute; pointer-events: none; }
+  #s-ko .ko-dim { inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 42%, rgba(10,2,24,0.2), rgba(4,0,12,0.78) 80%); }
+  #s-ko .ko-flash { inset: 0; opacity: 0; background: #fff; }
+  #s-ko .ko-rays { left: 50%; top: 42%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; opacity: 0;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--kc) 60%, transparent) 0 3deg, transparent 3deg 11deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 3%, #000 9%, transparent 34%); mask-image: radial-gradient(circle, transparent 3%, #000 9%, transparent 34%); }
+  #s-ko .ko-ring { left: 50%; top: 42%; width: 36vmin; height: 36vmin; margin: -18vmin 0 0 -18vmin; border-radius: 50%; opacity: 0;
+    border: 6px solid #fff; box-shadow: 0 0 0 5px var(--kc), 0 0 34px var(--kc), inset 0 0 30px var(--kc); }
+  #s-ko .ko-stamp { left: 50%; top: 42%; transform: translate(-50%, -50%); opacity: 0; white-space: nowrap; text-align: center;
+    font-family: "Cinzel", Impact, "Arial Black", sans-serif; font-weight: 900; font-style: italic; line-height: 1;
+    font-size: clamp(4rem, 25vmin, 14rem); }
+  #s-ko .ko-stamp.long { font-size: clamp(2.6rem, 15vmin, 9rem); }
+  #s-ko .ko-stamp b { display: block; padding: 0 0.12em; color: transparent;
+    background: linear-gradient(180deg, #ffffff 0%, #ffeaa0 28%, #ff9a1f 55%, #e0102a 82%, #7a0018 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 3px #22000a;
+    filter: drop-shadow(5px 7px 0 #160006) drop-shadow(0 0 30px rgba(255,80,20,0.85)); }
+  #s-ko .ko-res { left: 0; right: 0; top: 60%; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0; }
+  #s-ko .ko-res::before { content: ""; position: absolute; left: -10%; right: -10%; top: -14%; bottom: -14%; z-index: -1; transform: skewY(-4deg);
+    background: linear-gradient(90deg, transparent, rgba(8,2,20,0.88) 18%, rgba(8,2,20,0.88) 82%, transparent);
+    box-shadow: 0 -3px 0 var(--kc), 0 3px 0 var(--kc); }
+  #s-ko #ko-title { margin: 0; padding: 0 0.15em; font-family: "Cinzel", Impact, "Arial Black", sans-serif; font-weight: 900; font-style: italic;
+    font-size: clamp(2.2rem, 11vmin, 6rem); letter-spacing: 0.04em; line-height: 1.05; color: transparent;
+    background: linear-gradient(180deg, #ffffff 0%, #fff2b0 38%, #ffc21a 66%, #b85e00 100%); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-stroke: 2px #241000; filter: drop-shadow(3px 4px 0 #120800) drop-shadow(0 0 18px var(--kc)); }
+  #s-ko.lose #ko-title { background-image: linear-gradient(180deg, #ffffff 0%, #ffc2e6 36%, #ff2d95 66%, #6a0640 100%); -webkit-text-stroke-color: #2a0018; }
+  #s-ko.lose .ko-stamp b { background-image: linear-gradient(180deg, #ffffff 0%, #e9d5ff 28%, #b026ff 58%, #5b0a9e 85%, #24003f 100%); filter: drop-shadow(5px 7px 0 #0e0018) drop-shadow(0 0 30px rgba(176,38,255,0.85)); }
+  #s-ko #ko-sub { font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; font-size: clamp(0.8rem, 3.2vmin, 1.3rem); color: #fff; text-shadow: 0 2px 0 #000, 0 0 10px var(--kc); }
+  #s-ko #ko-perfect { display: none; font-family: "Cinzel", Impact, "Arial Black", sans-serif; font-weight: 900; font-style: italic; font-size: clamp(1.4rem, 7vmin, 3.6rem);
+    color: transparent; background: linear-gradient(100deg, #fff6b0, #ffb347 20%, #ff2bd6 40%, #00e5ff 60%, #b6ff5c 80%, #fff6b0); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 1.5px #2a0b4a; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px #ff9a1f); }
+  #s-ko.perfect #ko-perfect { display: block; }
+  #s-ko.notitle .ko-res::before { display: none; }
+  #s-ko.go .ko-flash { animation: koFlash 0.55s ease-out both; }
+  #s-ko.go .ko-dim { animation: koDim 0.5s 0.15s ease-out both; }
+  #s-ko.go .ko-rays { animation: koRays 2.6s 0.15s ease-out both; }
+  #s-ko.go .ko-ring { animation: koRing 0.75s 0.28s cubic-bezier(.15,.7,.3,1) both; }
+  #s-ko.go .ko-ring.r2 { animation-delay: 0.42s; }
+  #s-ko.go .ko-stamp { animation: koStamp 1.5s 0.12s cubic-bezier(.2,1,.3,1) both; }
+  #s-ko.go.notitle .ko-stamp { animation-name: koStampStay; }
+  #s-ko.go .ko-res { animation: koRes 0.45s 1.2s cubic-bezier(.2,1.2,.3,1) both; }
+  #s-ko.go.notitle .ko-res { animation-delay: 0.7s; }
+  #s-ko.go #ko-perfect { animation: koPerfect 0.5s 1.55s cubic-bezier(.2,1.6,.35,1) both, chainShine 0.9s linear infinite; }
+  @keyframes koFlash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+  @keyframes koDim { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes koRays { 0% { opacity: 0; transform: rotate(0deg) scale(0.6); } 15% { opacity: 1; } 70% { opacity: 0.8; } 100% { opacity: 0.35; transform: rotate(40deg) scale(1.1); } }
+  @keyframes koRing { 0% { opacity: 1; transform: scale(0.2); } 100% { opacity: 0; transform: scale(4); } }
+  @keyframes koStamp {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); filter: blur(10px); }
+    16% { opacity: 1; transform: translate(-50%, -50%) scale(0.86); filter: blur(0); }
+    24% { transform: translate(-50%, -50%) scale(1.07); }
+    32%, 68% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 1; transform: translate(-50%, calc(-50% - 15vh)) scale(0.62); } }
+  @keyframes koStampStay {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); filter: blur(10px); }
+    16% { opacity: 1; transform: translate(-50%, -50%) scale(0.86); filter: blur(0); }
+    24% { transform: translate(-50%, -50%) scale(1.07); }
+    32%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  @keyframes koRes { 0% { opacity: 0; transform: translateX(-40%) skewX(-18deg); } 70% { opacity: 1; transform: translateX(3%) skewX(4deg); } 100% { opacity: 1; transform: none; } }
+  @keyframes koPerfect { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+  /* the battle under the K.O.: a jolt, the loser knocked back and her board greyed and cracked */
+  #s-battle.fin { animation: finShake 0.5s ease-out; }
+  #s-battle.fin .fighter.left.ko-lose .ft-in { animation: finKnockL 1.4s cubic-bezier(.15,.8,.3,1) forwards; }
+  #s-battle.fin .fighter.right.ko-lose .ft-in { animation: finKnockR 1.4s cubic-bezier(.15,.8,.3,1) forwards; }
+  #s-battle.fin .fighter.ko-win img { filter: drop-shadow(0 0 24px var(--kc, #ffc21a)) brightness(1.1); }
+  #s-battle.fin .ko-lose canvas { filter: grayscale(1) brightness(0.5); transition: filter 0.7s 0.1s; }
+  .ko-crack { position: absolute; inset: 4%; z-index: 7; pointer-events: none; opacity: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M52 96 L40 70 L44 52 L30 28 L34 6'/%3E%3Cpath d='M52 96 L66 80 L62 60 L80 38 L76 18 L92 2'/%3E%3Cpath d='M52 96 L80 100 L94 92'/%3E%3Cpath d='M52 96 L22 104 L8 96'/%3E%3Cpath d='M52 96 L46 128 L58 150 L50 176 L56 198'/%3E%3Cpath d='M52 96 L70 122 L66 146 L86 170 L84 196'/%3E%3Cpath d='M52 96 L30 130 L18 160 L24 190'/%3E%3Cpath d='M40 70 L24 74 M62 60 L48 54 M58 150 L72 156 M30 130 L14 126'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px var(--kc, #ff2d95)); }
+  #s-battle.fin .ko-crack { animation: finCrack 0.3s 0.08s steps(3) forwards; }
+  @keyframes finCrack { from { opacity: 0; transform: scale(0.6); } to { opacity: 0.9; transform: none; } }
+  @keyframes finShake { 0%, 100% { transform: none; } 12% { transform: translate(-9px, 5px); } 26% { transform: translate(8px, -6px); } 40% { transform: translate(-6px, 3px); } 58% { transform: translate(4px, -2px); } 76% { transform: translate(-2px, 1px); } }
+  @keyframes finKnockL { 0% { transform: none; } 10% { transform: translateX(-5%) rotate(-3deg); } 100% { transform: translate(-12%, 4%) rotate(-8deg); } }
+  @keyframes finKnockR { 0% { transform: none; } 10% { transform: translateX(5%) rotate(3deg); } 100% { transform: translate(12%, 4%) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    #s-ko .ko-flash, #s-ko .ko-rays, #s-ko .ko-ring { display: none; }
+    #s-ko.go *, #s-battle.fin, #s-battle.fin .ft-in, #s-battle.fin .ko-crack { animation: none !important; }
+    #s-ko.go .ko-dim, #s-ko.go .ko-res, #s-battle.fin .ko-crack { opacity: 1; }
+    #s-ko.go .ko-stamp { opacity: 1; transform: translate(-50%, calc(-50% - 15vh)) scale(0.62); }
+    #s-ko.go.notitle .ko-stamp { transform: translate(-50%, -50%); }
+  }
+
   #dock {
     position: relative; z-index: 8; flex-shrink: 0;
     padding: 2px 6px max(10px, env(safe-area-inset-bottom, 0px));
@@ -3115,9 +3287,18 @@
     </div>
   </div>
 
-  <div id="s-ko" class="screen">
-    <h1 id="ko-title">K.O.!</h1>
-    <div id="ko-sub" style="opacity:0.8;"></div>
+  <div id="s-ko" class="screen" aria-live="polite">
+    <div class="ko-dim" aria-hidden="true"></div>
+    <div class="ko-rays" aria-hidden="true"></div>
+    <div class="ko-ring" aria-hidden="true"></div>
+    <div class="ko-ring r2" aria-hidden="true"></div>
+    <div class="ko-flash" aria-hidden="true"></div>
+    <div class="ko-stamp" id="ko-stamp"><b>K.O.</b></div>
+    <div class="ko-res">
+      <h1 id="ko-title"></h1>
+      <div id="ko-sub"></div>
+      <div id="ko-perfect">PERFECT!</div>
+    </div>
   </div>
 
   <div id="s-results" class="screen">
@@ -3706,7 +3887,7 @@
   }
   function tagPartner() { return S.tag ? S.tag.ids[1 - S.tag.act] : null; }
   function tagSwap() {
-    if (!tagOn() || S.over || S.paused || S.screen !== 'battle') return false;
+    if (!tagOn() || S.over || S.paused || S.screen !== 'battle' || SUP.busy) return false;
     const T = S.tag;
     if (T.cool > 0) { sfx('blocked'); const b = document.getElementById('tag-btn'); if (b) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); } return false; }
     T.sp[T.act] = S.sp | 0;
@@ -4210,14 +4391,11 @@
     if (!musicCovers(timeUp ? 'victory' : 'defeat')) sfx(timeUp ? 'win' : 'lose');
     setPose('p1', timeUp ? 'VICTORY' : 'DEFEAT', 99999);
     if (timeUp) setTimeout(function () { if (S.over) voice('p1', 'win'); }, 450);
-    const kt = document.getElementById('ko-title');
-    kt.textContent = timeUp ? 'TIME UP!' : 'GAME OVER';
-    kt.style.color = timeUp ? '#ffe08a' : varPink();
-    document.getElementById('ko-sub').textContent = 'Score ' + fmtNum(S.score);
     const chip = document.getElementById('h1chip');
     if (chip) chip.classList.remove('solo-low');
-    show('ko');
-    setTimeout(function () {
+    koFinish({ stamp: timeUp ? 'TIME UP!' : 'GAME OVER', title: '', sub: 'Score ' + fmtNum(S.score), lose: !timeUp, loser: timeUp ? null : 'p1',
+      col: timeUp ? (CHARS[charIdOf('p1')] || CHARS[0]).accent : varPink() });
+    koThen(function () {
       document.getElementById('res-chain').textContent = S.maxChain;
       document.getElementById('res-cleared').textContent = S.cleared;
       fillResults(news);
@@ -4236,7 +4414,7 @@
       const retry = document.getElementById('btn-retry');
       if (retry) retry.textContent = 'PLAY AGAIN';
       show('results');
-    }, 1400);
+    });
   }
   let soloLast = null;
   function soloBoardHtml(mode) {
@@ -4540,6 +4718,8 @@
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
     const el = document.getElementById('s-' + name);
     if (el) el.classList.add('on');
+    if (name === 'ko') { const sb = document.getElementById('s-battle'); if (sb && S.board) sb.classList.add('on'); }   // the K.O. plays over the battle
+    else superReset();
     S.screen = name;
     EV.leave(name);   // Ember video
     if (name !== 'battle' && TUT.on) tutHide();
@@ -4817,7 +4997,7 @@
     sfx('move');
   }
   function p2Swap() {
-    if (!duoOn() || S.over || S.paused) return false;
+    if (!duoOn() || S.over || S.paused || SUP.busy) return false;
     if (!swap(S.cpu, S.cpuCur)) { sfx('blocked'); return false; }
     gravity(S.cpu);
     S.cpuStop = Math.max(S.cpuStop || 0, 5);
@@ -4825,7 +5005,7 @@
     return true;
   }
   function p2Raise() {
-    if (!duoOn() || S.over || S.paused) return;
+    if (!duoOn() || S.over || S.paused || SUP.busy) return;
     if ((S.p2RiseCool || 0) > 0 || topOccupied(S.cpu)) { sfx('blocked'); return; }
     raise(S.cpu);
     S.cpuRising = 0;
@@ -5991,7 +6171,7 @@
     return placePattern(b, [{ c: 0, r: 0, w: piece.w || 2, h: piece.h || 1 }], piece.charId);
   }
   function spawnTrainSlab() {
-    if (S.screen !== 'battle' || S.over || S.paused) return false;
+    if (S.screen !== 'battle' || S.over || S.paused || SUP.busy) return false;
     if (S.mode !== 'training' || !S.board) return false;
     const pat = [{ c: 0, r: 0, w: 4, h: 2 }];
     let ok = placePattern(S.board, pat, garbageOwner());
@@ -8386,17 +8566,18 @@
     pts.push([x, y]);
     return pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
   }
-  function fireBolt(fromCpu, heavy, pwr, onDone) {
+  function fireBolt(fromCpu, heavy, pwr, onDone, sup) {
     const host = atkHost();
     if (!host) { if (onDone) onDone(); return; }
     const fx = atkFxOf(fromCpu);
     const power = pwr != null ? pwr : (heavy ? 3 : 0);
     const src = fighterAnchor(fromCpu ? 'cpu' : 'p1');
     const dst = fighterAnchor(fromCpu ? 'p1' : 'cpu');
-    const size = Math.round((fx.base + power * 5) * atkFxScale());
+    const size = Math.round((fx.base + power * 5) * atkFxScale() * (sup ? 1.9 : 1));
     const el = document.createElement('i');
-    el.className = 'ao ' + fx.k + (power >= 3 ? ' big' : '');
+    el.className = 'ao ' + fx.k + (power >= 3 ? ' big' : '') + (sup ? ' sup' : '');
     el.style.setProperty('--s', size + 'px');
+    if (sup) el.style.setProperty('--sc', (CHARS[sideChar(!fromCpu)] || CHARS[0]).accent || '#fff');
     host.appendChild(el);
     let zap = null, zo = null, zi = null, zb = null;
     if (fx.k === 'volt') {
@@ -8409,7 +8590,7 @@
       zap.appendChild(zo); zap.appendChild(zb); zap.appendChild(zi);
       host.appendChild(zap);
     }
-    const dur = (power >= 4 ? 360 : power >= 2 ? 300 : 260) * fx.dur;
+    const dur = (sup ? 420 : power >= 4 ? 360 : power >= 2 ? 300 : 260) * fx.dur;
     const dir = dst.x >= src.x ? 1 : -1;
     const t0 = performance.now();
     sfx(power >= 3 ? 'bolt_big' : 'bolt');
@@ -8431,10 +8612,11 @@
       px = x; py = y;
       if (now - lastSpark > (fx.k === 'volt' ? 20 : 32)) {
         sparkTrail(x, y, power, fx);
+        if (sup) sparkTrail(x - (x - px) * 0.5, y + (Math.random() * 20 - 10) * atkFxScale(), power, fx);
         lastSpark = now;
       }
       if (zap && now - lastZap > 34) {
-        const pts = zapPath(src, x, y, (14 + power * 3) * atkFxScale());
+        const pts = zapPath(src, x, y, (14 + power * 3) * atkFxScale() * (sup ? 1.6 : 1));
         zo.setAttribute('points', pts);
         zi.setAttribute('points', pts);
         if (zb) {
@@ -8533,14 +8715,14 @@
     const box = document.getElementById(atk === 'cpu' ? 'ft-p2' : 'ft-p1');
     if (special) setPose(atk, 'ATTACKING', 900);
     else setPose(atk, 'WINNING', 160, 'ATTACKING', 520);
-    popWord(atk, special ? 'SPECIAL!' : 'ATTACK!', special ? 'spc' : '');
+    if (!special) popWord(atk, 'ATTACK!', '');   // a Special's name is on its cut-in
     if (special) speech(atk, (CHARS[charIdOf(atk)] || {}).quote);
     if (box) {
       box.classList.add('charge');
       setTimeout(() => box.classList.remove('charge'), 200);
     }
     if (!special) sfx('attack');
-    if (special) voice(atk, 'special');
+    if (special) { /* her Special line played with the cut-in */ }
     else if ((chain || 0) >= 3) voice(atk, 'chain');
     else if (Math.random() < 0.7) voice(atk, 'attack');
     if (fromCpu) flashCpuAct((chain >= 2 ? 'CHAIN ' + chain + '  ' : '') + (special ? 'SPECIAL!' : 'ATTACK!'));
@@ -8557,6 +8739,7 @@
       fireBolt(fromCpu, pwr >= 3, pwr, function (fx) {
         if (S.over) { finish(); return; }
         hitBurst(hit.vic, fx, pwr);
+        if (hit.special) superHitFx(hit.vic, fx, (CHARS[sideChar(!fromCpu)] || CHARS[0]).accent || '#fff');
         setPose(hit.vic, 'HURT', 360);
         popWord(hit.vic, 'HIT!', 'hit');
         elPop(fromCpu, elR);
@@ -8567,8 +8750,8 @@
         applyDamage(hit.vic, hit.dmg);
         if (hit.special) pulseShake(2.4);
         finish();
-      });
-    }, special ? 160 : 120);
+      }, special);
+    }, special ? 60 : 120);
     if ((chain || 0) >= 3 || special) pulseShake(special ? 3.6 : (chain >= 4 ? 2.4 : 1.2));
   }
 function flashCpuAct(label) {
@@ -8813,7 +8996,7 @@ function flashCpuAct(label) {
     draw();
   }
   function doSwap() {
-    if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (S.screen !== 'battle' || S.over || S.paused || SUP.busy) return;
     if (resolving()) return;
     flushSwap();
     if (resolving()) return;
@@ -8823,7 +9006,7 @@ function flashCpuAct(label) {
     draw();
   }
   function startManualRise() {
-    if (!S.board || S.over || S.paused || S.screen !== 'battle') return false;
+    if (!S.board || S.over || S.paused || S.screen !== 'battle' || SUP.busy) return false;
     if (S.riseAnim) return false;
     if ((S.manRiseCool || 0) > 0) return false;
     if (topOccupied(S.board)) {
@@ -8841,7 +9024,7 @@ function flashCpuAct(label) {
     return true;
   }
   function doRaise() {
-    if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (S.screen !== 'battle' || S.over || S.paused || SUP.busy) return;
     if (S.mode === 'puzzle') { sfx('blocked'); return; }
     if (!tutAllow('rise')) { sfx('blocked'); return; }
     if (S.fallT > 0) {
@@ -9026,35 +9209,32 @@ function flashCpuAct(label) {
     if (S.over) return;
     if (isPlayer && !tutAllow('special')) return;
     if (isPlayer && S.mode === 'puzzle') return;
-    if (isPlayer && (S.sp | 0) >= 100) {
-      S.specialsUsed = (S.specialsUsed | 0) + 1;
-      addScore(150);
-      pulseShake(5.4);
-      burstParts(W / 2, H * 0.45, garbageOwner(), 20, 1.6);
-      sfx('special');
-      launchAttack(false, 8, 4, true);
-    } else if (!isPlayer && (S.cpuSp | 0) >= 100) {
-      pulseShake(3.6);
-      burstParts(W / 2, H * 0.35, garbageOwner(), 14, 1.3);
-      sfx('special');
-      launchAttack(true, 8, 4, true);
-    }
-    const b = isPlayer ? S.board : S.cpu;
-    if (!b) return;
+    if (!(isPlayer ? S.board : S.cpu)) return;
+    if (isPlayer ? (S.sp | 0) < 100 : (S.cpuSp | 0) < 100) return;
     const id = isPlayer ? (S.playerChar != null ? S.playerChar : S.p1) : (S.cpuChar != null ? S.cpuChar : S.p2);
     if (isPlayer) {
-      if (S.sp < 100) return;
+      S.specialsUsed = (S.specialsUsed | 0) + 1;
+      addScore(150);
       S.sp = 0;
       setSpUi('p1', 0);
       updateSpecial();
       tutEvent({ type: 'special' });
     } else {
-      if (S.cpuSp < 100) return;
       S.cpuSp = 0;
       setSpUi('cpu', 0);
     }
+    sfx('special');
     EV.special(isPlayer, id);   // Ember video
     if (isPlayer) flushSwap();
+    // the super flash first (the match holds still), then the Special goes off and the super shot flies
+    superCut(id, isPlayer ? 'p1' : 'cpu', function () { specialGo(isPlayer, id); });
+  }
+  function specialGo(isPlayer, id) {
+    const b = isPlayer ? S.board : S.cpu;
+    if (!b || S.over) return;
+    if (isPlayer) { pulseShake(5.4); burstParts(W / 2, H * 0.45, garbageOwner(), 20, 1.6); }
+    else { pulseShake(3.6); burstParts(W / 2, H * 0.35, garbageOwner(), 14, 1.3); }
+    launchAttack(!isPlayer, 8, 4, true);
     const before = isPlayer ? b.map(row => row.slice()) : null;
     const nf = !!isPlayer;
     switch (id) {
@@ -9086,6 +9266,162 @@ function flashCpuAct(label) {
     }
     if (isPlayer) specialFlourish(id, before);
     draw();
+  }
+
+  /* ---- Super move cut-in ----
+     When a girl fires her Special the match holds still for a moment, like the super flash in a
+     fighting game: the screen dims, a slanted band sweeps in from her side with a close-up of her
+     face and the name of her move, then the Special goes off and her super shot flies. Both sides
+     hold still (no rising, no CPU moves, no swaps), so nobody loses time while the band covers
+     the board. Cut-ins that overlap play one after the other. CSS: "Super move cut-in". */
+  const SUPER_MS = 760, SUPER_LOW_MS = 460;
+  const SUP = { busy: false, q: [], timer: 0, el: null };
+  function superHold() { return SUP.busy; }
+  function supEl() {
+    if (SUP.el) return SUP.el;
+    const host = document.getElementById('s-battle');
+    const el = document.createElement('div');
+    el.id = 'sup';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="sup-dim"></div><div class="sup-bw"><div class="sup-band"><div class="sup-lines"></div>' +
+      '<div class="sup-aw"><img class="sup-art" alt=""></div><div class="sup-txt"><small></small><b></b></div></div></div><div class="sup-flash"></div>';
+    host.appendChild(el);
+    SUP.el = el;
+    return el;
+  }
+  function superArt(id) {
+    return (POSE_ART[id] && POSE_ART[id].ATTACKING) || (CHARS[id] || CHARS[0]).art;
+  }
+  function superCut(id, who, then) {
+    if (SUP.busy) { SUP.q.push([id, who, then]); return; }
+    const el = supEl();
+    const ch = CHARS[id] || CHARS[0];
+    const right = who === 'cpu';
+    const box = battleBox();
+    const bw = box.width, bh0 = box.height;
+    const tall = bw < bh0;
+    const bh = Math.max(110, Math.min(bh0 * (tall ? 0.26 : 0.32), bw * 0.6, 270));
+    const ms = lowFx() ? SUPER_LOW_MS : SUPER_MS;
+    el.style.setProperty('--sc', ch.accent || '#ff2bd6');
+    el.style.setProperty('--sd', ms + 'ms');
+    el.style.setProperty('--bh', bh.toFixed(0) + 'px');
+    el.style.setProperty('--bt', (bh0 * (tall ? 0.44 : 0.42) - bh / 2).toFixed(0) + 'px');
+    el.style.setProperty('--fxp', right ? '75%' : '25%');
+    // her face sits in the middle of the band, on her own side
+    const src = superArt(id);
+    const fb = BUST[src] || [50, 15, 0.07];
+    const face = bh * (tall ? 0.46 : 0.5);
+    const img = el.querySelector('.sup-art');
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    img.style.setProperty('--afx', fb[0]);
+    img.style.setProperty('--afy', fb[1]);
+    img.style.setProperty('--ah', (face / fb[2]).toFixed(0) + 'px');
+    img.style.setProperty('--ax', (bw * (0.12 + (right ? (tall ? 0.8 : 0.74) : (tall ? 0.2 : 0.26)))).toFixed(0) + 'px');
+    img.style.setProperty('--ay', (bh * 0.5).toFixed(0) + 'px');
+    if (!right) paintOf(img, id); else img.style.removeProperty('--of');   // the player's outfit colour
+    // the move's name, on two lines on an upright screen
+    const name = String(ch.special || 'Special').toUpperCase() + '!';
+    const longest = tall ? Math.max.apply(null, name.split(' ').map(function (w) { return w.length; })) : name.length;
+    const fs = Math.min(bh * (tall ? 0.3 : 0.32), (bw * (tall ? 0.6 : 0.5)) / (longest * 0.66));
+    el.style.setProperty('--fs', fs.toFixed(0) + 'px');
+    el.querySelector('.sup-txt small').textContent = duoOn() ? (right ? 'P2 · SUPER MOVE' : 'P1 · SUPER MOVE') : tall ? 'SUPER MOVE' : ch.name.toUpperCase() + ' · SUPER MOVE';
+    const nb = el.querySelector('.sup-txt b');
+    nb.textContent = name;
+    nb.style.whiteSpace = tall ? 'normal' : 'nowrap';
+    el.classList.toggle('r', right);
+    el.classList.remove('on');
+    void el.offsetWidth;
+    el.classList.add('on');
+    SUP.busy = true;
+    voice(who, 'special');
+    setPose(who, 'ATTACKING', ms + 900);
+    clearTimeout(SUP.timer);
+    SUP.timer = setTimeout(function () { superDone(then); }, ms);
+  }
+  function superDone(then) {
+    SUP.busy = false;
+    if (SUP.el) SUP.el.classList.remove('on');
+    if (!S.over && (S.screen === 'battle')) { try { then(); } catch (e) { console.error('MGM special', e); } }
+    const n = SUP.q.shift();
+    if (n && !S.over && S.screen === 'battle') superCut(n[0], n[1], n[2]);
+    else SUP.q.length = 0;
+  }
+  function superReset() {
+    clearTimeout(SUP.timer);
+    SUP.busy = false;
+    SUP.q.length = 0;
+    if (SUP.el) SUP.el.classList.remove('on');
+  }
+  // the super shot's hit: her element fills the screen around the girl who is hit
+  function superHitFx(who, fx, col) {
+    const host = atkHost();
+    if (!host) return;
+    const at = fighterAnchor(who);
+    const k = atkFxScale();
+    const fl = fxEl(host, 'sh-flash', 0, 0, 700);
+    fl.style.setProperty('--x', at.x.toFixed(0) + 'px');
+    fl.style.setProperty('--y', at.y.toFixed(0) + 'px');
+    fl.style.setProperty('--sc', col);
+    screenFlash(col, true);
+    pulseShake(4.2);
+    if (lowFx()) return;
+    [[300, 0], [190, 0.12]].forEach(function (r) {
+      const d = fxEl(host, 'hx ' + fx.k + ' sh-ring', at.x, at.y, 1000);
+      const s = r[0] * k;
+      d.style.width = d.style.height = s.toFixed(0) + 'px';
+      d.style.marginLeft = d.style.marginTop = (-s / 2).toFixed(0) + 'px';
+      d.style.animationDelay = r[1] + 's';
+    });
+    const z = 150 * k;
+    const sig = fxEl(host, 'sh-sig ' + fx.k, at.x, at.y, 950);
+    sig.style.setProperty('--z', z.toFixed(0) + 'px');
+    if (fx.k === 'fire' || fx.k === 'water') {
+      // a pillar of flame or a geyser from under her up past the top of the screen
+      sig.classList.add('pil');
+      sig.style.top = '0px';
+      sig.style.height = (at.y + z * 0.55).toFixed(0) + 'px';
+    }
+    if (fx.k === 'volt') {
+      // three bolts crash down from the top of the screen
+      const NS = 'http://www.w3.org/2000/svg';
+      const zap = document.createElementNS(NS, 'svg');
+      zap.setAttribute('class', 'atk-zap sh');
+      const lines = [];
+      for (let i = 0; i < 3; i++) {
+        const zo = document.createElementNS(NS, 'polyline'); zo.setAttribute('class', 'zo');
+        const zi = document.createElementNS(NS, 'polyline'); zi.setAttribute('class', 'zi');
+        zap.appendChild(zo); zap.appendChild(zi);
+        lines.push([zo, zi, at.x + (i - 1) * 70 * k]);
+      }
+      host.appendChild(zap);
+      const crack = function () {
+        lines.forEach(function (l) {
+          const pts = zapPath({ x: l[2] + (Math.random() * 40 - 20) * k, y: -10 }, at.x + (Math.random() * 30 - 15) * k, at.y, 26 * k);
+          l[0].setAttribute('points', pts); l[1].setAttribute('points', pts);
+        });
+      };
+      crack();
+      setTimeout(crack, 90);
+      setTimeout(crack, 190);
+      setTimeout(function () { zap.classList.add('out'); }, 330);
+      setTimeout(function () { if (zap.parentNode) zap.parentNode.removeChild(zap); }, 520);
+    }
+    const n = 24;
+    const inward = fx.k === 'shade';
+    for (let i = 0; i < n; i++) {
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+      const dist = (110 + Math.random() * 170) * k;
+      const sc = (1.5 + Math.random() * 0.8) * k;
+      const d = fxEl(host, 'hs ' + fx.k + (fx.k === 'leaf' && i % 2 ? ' p' : ''),
+        at.x + (inward ? Math.cos(ang) * dist : 0), at.y + (inward ? Math.sin(ang) * dist : 0), 900);
+      d.style.setProperty('--k', sc.toFixed(2));
+      d.style.setProperty('--dx', ((inward ? -0.85 : 1) * Math.cos(ang) * dist).toFixed(1) + 'px');
+      d.style.setProperty('--dy', ((inward ? -0.85 : 1) * Math.sin(ang) * dist + fx.fall * k * 2).toFixed(1) + 'px');
+      const face = (ang * 180 / Math.PI + 90).toFixed(0) + 'deg';
+      d.style.setProperty('--r0', (fx.k === 'volt' || fx.k === 'ice') ? face : '0deg');
+      d.style.setProperty('--r', (fx.k === 'volt' || fx.k === 'ice') ? face : (Math.random() * 500 - 250).toFixed(0) + 'deg');
+      d.style.setProperty('--t', (0.5 + Math.random() * 0.3).toFixed(2) + 's');
+    }
   }
 
   function ivyBloom(isPlayer, b, nf) {
@@ -9406,6 +9742,74 @@ function flashCpuAct(label) {
       sfx('garb_land');
     }, 520);
   }
+  /* ---- Finish: a fighting-game K.O. over the battle, which holds still underneath ----
+     o.stamp: the big word (K.O., TIME UP!), o.title: YOU WIN! / YOU LOSE / P1 WINS! (empty for none),
+     o.sub: the line under it, o.lose: the player lost, o.loser: 'p1' or 'cpu' (null for none),
+     o.col: the winner's colour, o.perfect: the winner took no damage. A tap skips ahead.
+     CSS: "Finish". */
+  const KO_MS = 2700, KO_LOW_MS = 1700;
+  const koRun = { timer: 0, go: null, t0: 0 };
+  function koMs() { return lowFx() ? KO_LOW_MS : KO_MS; }
+  function koFinish(o) {
+    superReset();
+    const ko = document.getElementById('s-ko');
+    const st = document.getElementById('ko-stamp');
+    st.firstElementChild.textContent = o.stamp;
+    st.classList.toggle('long', o.stamp.length > 5);
+    document.getElementById('ko-title').textContent = o.title || '';
+    document.getElementById('ko-sub').textContent = o.sub || '';
+    ko.classList.remove('go', 'lose', 'perfect', 'notitle');
+    ko.classList.toggle('lose', !!o.lose);
+    ko.classList.toggle('perfect', !!o.perfect);
+    ko.classList.toggle('notitle', !o.title);
+    ko.style.setProperty('--kc', o.col || '#ffc21a');
+    finMark(o.loser, o.col);
+    show('ko');
+    void ko.offsetWidth;
+    ko.classList.add('go');
+    const sb = document.getElementById('s-battle');
+    sb.classList.remove('fin');
+    void sb.offsetWidth;
+    sb.classList.add('fin');
+  }
+  // the loser's fighter is knocked back and her board cracks; the winner glows
+  function finMark(loser, col) {
+    finClear();
+    const sb = document.getElementById('s-battle');
+    if (!sb || !loser) return;
+    sb.style.setProperty('--kc', col || '#ffc21a');
+    const lf = document.getElementById(loser === 'cpu' ? 'ft-p2' : 'ft-p1');
+    const wf = document.getElementById(loser === 'cpu' ? 'ft-p1' : 'ft-p2');
+    if (lf) lf.classList.add('ko-lose');
+    if (wf) wf.classList.add('ko-win');
+    let board = null;
+    if (loser === 'p1') board = sb.querySelector('.board-frame');
+    else if (duoOn()) board = sb.querySelector('.board-frame.p2');
+    else { const om = document.getElementById('opp-mini'); if (om && !om.hidden) board = om; }
+    if (board) {
+      board.classList.add('ko-lose');
+      const c = document.createElement('i');
+      c.className = 'ko-crack';
+      board.appendChild(c);
+    }
+  }
+  function finClear() {
+    const sb = document.getElementById('s-battle');
+    if (!sb) return;
+    sb.classList.remove('fin');
+    sb.querySelectorAll('.ko-lose, .ko-win').forEach(function (e) { e.classList.remove('ko-lose', 'ko-win'); });
+    sb.querySelectorAll('.ko-crack').forEach(function (e) { e.parentNode.removeChild(e); });
+  }
+  // runs fn once the finish has played, or sooner on a tap once the K.O. has landed
+  function koThen(fn) {
+    clearTimeout(koRun.timer);
+    koRun.t0 = performance.now();
+    koRun.go = function () { clearTimeout(koRun.timer); koRun.go = null; fn(); };
+    koRun.timer = setTimeout(function () { if (koRun.go) koRun.go(); }, koMs());
+  }
+  document.getElementById('s-ko').addEventListener('pointerdown', function () {
+    if (koRun.go && performance.now() - koRun.t0 > 900) koRun.go();
+  });
   function endGame(won, why) {
     if (S.over) return;
     S.over = true;
@@ -9420,15 +9824,22 @@ function flashCpuAct(label) {
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
     setTimeout(function () { if (S.over) voice(won ? 'p1' : 'cpu', 'win'); }, 450);
     const duo = S.mode === 'vs2p';
-    document.getElementById('ko-title').textContent = duo ? (won ? 'P1 WINS!' : 'P2 WINS!') : won ? 'YOU WIN!' : 'K.O.!';
-    document.getElementById('ko-title').style.color = duo ? '#ffe08a' : won ? '#39ff14' : varPink();
-    /* say how the match was really lost or won: an HP K.O. is not the stack reaching the top */
-    document.getElementById('ko-sub').textContent = duo ? CHARS[won ? S.p1 : S.p2].name + ' takes it!'
-      : why === 'hp' ? (won ? "Opponent's HP ran out" : 'Your HP ran out')
-      : why === 'top' ? (won ? 'Opponent topped out' : 'Stack reached the top')
-      : (won ? 'You win the match' : 'You lost the match');
-    show('ko');
-    setTimeout(() => {
+    const vs = !!S.cpu;
+    const wch = CHARS[won ? charIdOf('p1') : charIdOf('cpu')] || CHARS[0];
+    koFinish({
+      stamp: vs ? 'K.O.' : (won ? 'CLEAR!' : 'GAME OVER'),
+      title: duo ? (won ? 'P1 WINS!' : 'P2 WINS!') : won ? 'YOU WIN!' : 'YOU LOSE',
+      /* say how the match was really lost or won: an HP K.O. is not the stack reaching the top */
+      sub: duo ? CHARS[won ? S.p1 : S.p2].name + ' takes it!'
+        : why === 'hp' ? (won ? "Opponent's HP ran out" : 'Your HP ran out')
+        : why === 'top' ? (won ? 'Opponent topped out' : 'Stack reached the top')
+        : (won ? 'You win the match' : 'You lost the match'),
+      lose: !won && !duo,
+      loser: vs ? (won ? 'cpu' : 'p1') : null,
+      col: (!won && !duo) ? varPink() : (wch.accent || '#ffc21a'),
+      perfect: vs && S.mode !== 'tutorial' && ((won ? S.pHp : S.cpuHp) == null || (won ? S.pHp : S.cpuHp) >= 100)
+    });
+    koThen(() => {
       document.getElementById('res-title').textContent = won ? 'VICTORY' : 'DEFEAT';
       document.getElementById('res-chain').textContent = S.maxChain;
       document.getElementById('res-cleared').textContent = S.cleared;
@@ -9471,7 +9882,7 @@ function flashCpuAct(label) {
       if (S.mode === 'story' && won && S.frost) storyFrostOutro(function () { show('results'); });
       else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(function () { show('results'); });
       else show('results');
-    }, 1400);
+    });
   }
   function varPink() { return '#ff2d95'; }
 
@@ -10745,7 +11156,7 @@ function flashCpuAct(label) {
     const dt = Math.min(40, now - last);
     last = now;
     if (S.screen === 'battle') tickPoses(dt);
-    if (S.screen === 'battle' && S.board && !S.over && !S.paused && !duoBlocked()) {
+    if (S.screen === 'battle' && S.board && !S.over && !S.paused && !duoBlocked() && !SUP.busy) {
       S.battleMs = (S.battleMs || 0) + dt;
       tickIce(dt);
       tickRules(dt);
@@ -10916,6 +11327,7 @@ function flashCpuAct(label) {
     S.stop = 0; S.chain = 0; S.maxChain = 0; S.cleared = 0; S.sp = 0;
     S.score = 0; S.maxCombo = 0; S.specialsUsed = 0; S.committed = false; S.xpDone = false; S.xpGain = null;
     S.over = false; S.won = false; S.paused = false;
+    superReset(); finClear();
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
@@ -12354,7 +12766,7 @@ function flashCpuAct(label) {
     doSwap();
   }
   function trySwap(c, r) {
-    if (S.screen !== 'battle' || S.over || S.paused) return 'no';
+    if (S.screen !== 'battle' || S.over || S.paused || SUP.busy) return 'no';
     S.cur.c = Math.max(0, Math.min(COLS - 2, c));
     S.cur.r = r;
     if (resolving()) return 'busy';
