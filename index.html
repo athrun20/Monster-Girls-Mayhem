@@ -6421,9 +6421,69 @@
   /* Falls are timed in ms, so they look the same at 30, 60 or 120 frames a second.
      Each piece accelerates like it has weight, and a short hang after a clear lets the pop read. */
   const FALL_HANG = 70;
+  /* ---- Skill chains ----
+     After your gems clear, the gems above them hang in place for a moment (the clear hold) before
+     they fall. The board is still yours while they hang: you can move and swap, and any match you
+     make then counts as the next link of the chain, so a chain can keep growing past what you set up.
+     The cleared cells glow and a pink bar drains while the window is open. Longer on Easy, shorter
+     on the harder levels (Normal slides from Easy to Hard as it climbs). Only your own board: the
+     CPU keeps its old timing, and in 2 Players the right board already lets swaps carry a chain. */
+  function clearHoldMs() { return dv(560, 460, 400, 360); }
+  function startClearHold(m) {
+    const cells = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (m && m[r][c]) cells.push({ r: r, c: c });
+    const was = holdOn() && S.holdCells;
+    S.fallY = null; S.fallD = null;
+    S.fallT = 1;
+    S.fallHoldMax = clearHoldMs();
+    S.fallHold = S.fallHoldMax;
+    S.holdCells = (was && S.holdCells.length < 40) ? S.holdCells.concat(cells) : cells;
+    S.cascade = true;
+  }
+  function holdOn() { return (S.fallHold || 0) > 0; }
+  function endClearHold() {
+    S.fallHold = 0; S.holdCells = null; S.fallT = 0;
+    if (!beginFall(S.board, 0)) process(S.board, true);
+  }
+  function drawSkillWindow(off) {
+    if (!holdOn() || !S.holdCells) return;
+    const u = Math.max(0, Math.min(1, S.fallHold / (S.fallHoldMax || 1)));
+    const pulse = 0.75 + Math.sin(performance.now() / 70) * 0.25;
+    ctx.save();
+    ctx.strokeStyle = '#ff8ae6';
+    ctx.shadowColor = '#ff2bd6';
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2;
+    for (let i = 0; i < S.holdCells.length; i++) {
+      const p = S.holdCells[i];
+      if (S.board[p.r] && S.board[p.r][p.c] != null) continue;   // a gem was swapped in
+      const ins = 2 + (1 - u) * panel * 0.3;
+      ctx.globalAlpha = (0.08 + 0.14 * u) * pulse;
+      ctx.fillStyle = '#ff8ae6';
+      ctx.fillRect(p.c * panel + 2, p.r * panel - off + 2, panel - 4, panel - 4);
+      ctx.globalAlpha = (0.3 + 0.6 * u) * pulse;
+      ctx.strokeRect(p.c * panel + ins, p.r * panel - off + ins, panel - ins * 2, panel - ins * 2);
+    }
+    const bh = Math.max(4, panel * 0.14);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillRect(0, H - bh, W, bh);
+    ctx.fillStyle = '#ff8ae6';
+    ctx.fillRect(0, H - bh, W * u, bh);
+    if ((S.chain | 0) >= 2 && !linking(true)) {
+      ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+      ctx.globalAlpha = 0.5 + 0.5 * u;
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 ' + Math.round(panel * 0.36) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('SWAP FOR ×' + ((S.chain | 0) + 1) + '!', W / 2, panel * 0.72);   // under the score, clear of the time-stop badge
+    }
+    ctx.restore();
+  }
   function fallDur(rows) { return 45 + 52 * Math.sqrt(rows); }
   function grid0() { return Array.from({ length: ROWS }, () => Array(COLS).fill(0)); }
   function beginFall(b, hang) {
+    S.fallHold = 0; S.holdCells = null;
     const g = gravity(b);
     if (!g.moved) { S.fallY = null; S.fallD = null; S.fallT = 0; return false; }
     S.fallY = grid0();
@@ -6474,7 +6534,11 @@
   function flushSwap() {
     if (!S.swapAnim) return;
     S.swapAnim = null;
-    if (!process(S.board, true)) beginFall(S.board);
+    const hold = holdOn();
+    S.swapLink = hold;
+    const hit = process(S.board, true);
+    S.swapLink = false;
+    if (!hit && !hold) beginFall(S.board);
   }
 
   function rollGem(b, r, c, fromGarb) {
@@ -7000,6 +7064,8 @@
   function process(b, isPlayer) {
     const m = findMatches(b);
     if (!m) {
+      /* skill chains: while cleared gems still hang, the chain stays open for your next swap */
+      if (isPlayer && holdOn()) return false;
       /* garbage still popping into gems keeps the chain alive: gems it frees can carry it on */
       if (garbBusy(isPlayer)) return false;
       /* Volt: Quick Link keeps a finished chain open for a moment */
@@ -7025,7 +7091,8 @@
     const count = cleared.n;
     ruleCombo(isPlayer, count);
     const garbN = cleared.g || 0;
-    if (isPlayer) beginFall(b, FALL_HANG);
+    const skill = isPlayer && !!S.swapLink && (S.chain | 0) >= 1;
+    if (isPlayer) startClearHold(m);
     else gravity(b);
     if (isPlayer) {
       S.cleared += count;
@@ -7036,7 +7103,8 @@
       S.sp = Math.min(100, S.sp + 2 + Math.min(3, count) + S.chain * 3 + garbN * 3);
       setSpUi('p1', S.sp);
       updateSpecial();
-      if (S.chain >= 2) showChain(S.chain);
+      if (skill) S.skillLinks = (S.skillLinks | 0) + 1;
+      if (S.chain >= 2) showChain(S.chain, skill);
       comboTimeStop(count, S.chain);
       const breaking = S.garbBreak && S.garbBreak.length;
       S.stop = Math.max(S.stop, 3);
@@ -8267,9 +8335,9 @@
     clearTimeout(showMayhem._t);
     showMayhem._t = setTimeout(() => el.classList.remove('on'), 420);
   }
-  function showChain(n) {
+  function showChain(n, skill) {
     const el = document.getElementById('chain');
-    el.innerHTML = '<small>' + (n >= 5 ? 'MAYHEM CHAIN' : 'CHAIN') + '</small><b><i>×</i>' + (n | 0) + '</b>';
+    el.innerHTML = '<small>' + (skill ? 'SKILL CHAIN' : n >= 5 ? 'MAYHEM CHAIN' : 'CHAIN') + '</small><b><i>×</i>' + (n | 0) + '</b>';
     el.classList.toggle('big', n >= 3);
     el.classList.toggle('mega', n >= 5);
     // the counter grows with every step and punches in again each time
@@ -9716,7 +9784,8 @@ function flashCpuAct(label) {
   }
 
   function resolving() {
-    return !!(S.fallT > 0);
+    /* during the clear hold the board stays yours, so skill chains can be made */
+    return !!(S.fallT > 0) && !holdOn();
   }
   function swap(b, cur) {
     const c = cur.c, r = cur.r;
@@ -11820,6 +11889,7 @@ function flashCpuAct(label) {
     drawGarbXform(off);
     drawGarbGhost();
     drawFx(off);
+    drawSkillWindow(off);
     drawIce();
     ruleLinkBar(off);
     // two-cell cursor: same grid + rise offset as gems
@@ -11974,7 +12044,13 @@ function flashCpuAct(label) {
         S.swapAnim.t += dt;
         if (S.swapAnim.t >= SWAP_MS) flushSwap();
       }
-      if (S.fallT > 0 && S.fallY && S.fallD) {
+      if (holdOn()) {
+        S.fallHold -= dt;
+        if (S.fallHold <= 0) {
+          if (S.swapAnim) S.fallHold = 1;   // a swap still sliding gets to land inside the window
+          else endClearHold();
+        }
+      } else if (S.fallT > 0 && S.fallY && S.fallD) {
         const doneFall = tickFall(dt);
         flushGarbLanded();
         if (doneFall) {
@@ -12076,7 +12152,7 @@ function flashCpuAct(label) {
     S.over = false; S.won = false; S.paused = false;
     superReset(); finClear();
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
-    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     S.rules = null; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
@@ -12856,7 +12932,7 @@ function flashCpuAct(label) {
       board: [[2, 3, 4, 3, 2, 0], [4, 2, 3, 4, 3, 4], [3, 1, 1, 2, 4, 2], [0, 0, 1, 0, 2, 3]],
       cell: { r: 11, c: 2 }, retry: true,
       want: function (ev) { return ev.type === 'match' && ev.chain >= 2; },
-      yay: 'Chain! Chains and big matches hit Volt and drop garbage on her board.', yayFace: 'victory' },
+      yay: 'Chain! Tip: while cleared gems glow, you can still swap to add another link.', yayFace: 'victory' },
     { title: 'Break garbage', face: 'danger',
       text: 'Volt sent garbage back! Match gems under it to break it into new gems.',
       board: [[1, 1, 0, 1, 2, 3], [2, 3, 4, 2, 3, 4], [3, 4, 2, 3, 4, 2]],
@@ -12903,7 +12979,7 @@ function flashCpuAct(label) {
     } else seed(b, L.seed || 3);
     S.board = b;
     S.rising = 0; S.riseAnim = false; S.riseManual = false; S.riseQueued = false; S.manRiseCool = 0; S.riseCool = 0;
-    S.fallY = null; S.fallD = null; S.fallT = 0; S.land = null; S.swapAnim = null; S.landPop = 0;
+    S.fallY = null; S.fallD = null; S.fallT = 0; S.fallHold = 0; S.holdCells = null; S.land = null; S.swapAnim = null; S.landPop = 0;
     S.stop = 0; S.freeze = 0; S.chain = 0;
     S.garbXform = []; S.garbNext = []; S.garbBreak = []; S.garbHits = {}; S.garbMax = {}; S.garbFx = [];
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null;
