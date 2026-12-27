@@ -577,6 +577,8 @@
     text-shadow: 0 1px 0 #000, 0 0 6px currentColor;
   }
   .gq.in .gqh { color: #ff6b8a; }
+  /* the INCOMING flash says it already: its tray label steps aside so the two don't overlap on narrow phones */
+  #incoming.show:not(.big) ~ .gq.in .gqh { opacity: 0; }
   .gq.out .gqh { color: #8dffb0; text-align: right; }
   .gq.in.hit { animation: gqHit 0.4s ease-out; }
   @keyframes gqHit { 0% { filter: brightness(2.4); transform: scale(1.12); } 100% { filter: none; transform: none; } }
@@ -2707,6 +2709,21 @@
     #s-collect .tab { font-size: 0.62rem; letter-spacing: 0.5px; padding: 8px 2px; }
     #s-mode .mode-foot .btn.small { font-size: 0.56rem; letter-spacing: 0.2px; }
   }
+  /* ---- Bigger board on a phone held sideways ----
+     The top bar used to take its own row above the board, leaving gems about 21 px on an 844 x 390
+     screen. On a short landscape screen (one board) the bar floats over the top instead: the two
+     HP plates stay in the top corners, clear of the board's column, the title plate steps aside and
+     the pause gem moves under the right SP ring. The board then gets the full height (about 28 px gems). */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #s-battle:not(.duo) #hud {
+      position: absolute; left: 0; right: 0; top: 0;
+      grid-template-columns: minmax(0, calc(50% - 110px)) minmax(0, 1fr) minmax(0, calc(50% - 110px));
+    }
+    #s-battle:not(.duo) #title-plate { display: none; }
+    #s-battle:not(.duo) .hud-mid { position: static; }
+    #s-battle:not(.duo) #pause-fab { position: fixed; top: calc(14px + var(--ring)); left: auto; right: 18px; }
+    #s-battle:not(.duo) #board-wrap { padding-top: 6px; padding-bottom: 6px; }
+  }
 </style>
 </head>
 <body>
@@ -4500,7 +4517,7 @@
     if (name === 'vs' || name === 'battle') musicResetDanger();
     if (name !== 'options') { Mus.test = null; stEl.classList.remove('on'); confirmEl.classList.remove('on'); }
     if (name !== 'mode') { const so = document.getElementById('story-ov'); if (so) so.classList.remove('on'); }
-    if (name === 'mode') { updateRecDot(); renderMode(); }
+    if (name === 'mode') { updateRecDot(); renderMode(); S.storyReplay = null; }
     if (name === 'diff') renderDiff();
     if (name === 'puzzle') buildPuzzles();
     if (name === 'solo') buildSolo();
@@ -4511,6 +4528,7 @@
     if (name === 'mode') { updateLvUi(); setTimeout(lvWelcome, 700); }
     musicUpdate();
     setTimeout(flushUnlocks, name === 'results' ? 1300 : 450);
+    if (lvPending) setTimeout(lvPopFlush, name === 'results' ? 2600 : 500);
   }
 
   function loadProg() {
@@ -4678,6 +4696,9 @@
       x = scr.right - 6 * cell - EX - 3;
       y = cv.top + cv.height * 0.56;
     }
+    /* keep clear of the rival's HP plate (on a phone held sideways it floats over the top) */
+    const hp2 = document.getElementById('h2chip').getBoundingClientRect();
+    if (hp2.width && x < hp2.right && x + 6 * cell + EX > hp2.left && y < hp2.bottom + 22) y = hp2.bottom + 22;   // room for its name tag
     miniEl.classList.toggle('small', cell < 12);
     miniEl.style.left = Math.round(x - scr.left) + 'px';
     miniEl.style.top = Math.round(y - scr.top) + 'px';
@@ -6373,7 +6394,7 @@
   function musicWanted() {
     if (Mus.test && S.screen === 'options') return Mus.test !== '@none' && musicEntry(Mus.test) ? Mus.test : null;
     let slot = MUSIC_FOR_SCREEN[S.screen];
-    if (slot === '@result') slot = S.won ? 'victory' : 'defeat';
+    if (slot === '@result') slot = (S.won || S.mode === 'vs2p') ? 'victory' : 'defeat';   // 2 players: someone always wins
     if (slot === 'battle' && Mus.danger && musicEntry('danger')) slot = 'danger';
     return slot && musicEntry(slot) ? slot : null;
   }
@@ -6856,7 +6877,7 @@
         else r.run.lost = (r.run.lost | 0) + 1;
         // soft: a stage was won below Hard (losses and retries no longer matter for Frost)
         if (!hardish() && (result === 'win' || (r.run.v | 0) < 3)) r.run.soft = 1;
-      } else if (st <= 5) r.run = null;
+      } else if (st <= 5 && !(r.run && st < r.run.next)) r.run = null;   // replaying a stage already won keeps the run
       if (result === 'win' && st === 6) { r.frostWins = (r.frostWins | 0) + 1; r.frostReady = 0; }
       if (result === 'win' && st === 5 && loadProg() === 5) {
         r.storyClears++;
@@ -7691,7 +7712,7 @@
       fill.style.width = (100 * li.into / li.need).toFixed(1) + '%';
       lvEl.textContent = li.lv;
       next.textContent = fmtNum(li.need - li.into) + ' to LV ' + (li.lv + 1);
-      if (g.lvTo > g.lvFrom && !g.popped) { g.popped = true; setTimeout(function () { openLvPop(g); }, 450); }
+      if (g.lvTo > g.lvFrom && !g.popped) { g.popped = true; setTimeout(function () { lvPopWhenFree(g); }, 450); }
     }
     xpAnim = requestAnimationFrame(frame);
   }
@@ -7730,6 +7751,20 @@
     const who = S.playerChar != null ? S.playerChar : S.p1;
     if (!g.welcome && Number.isInteger(who)) setTimeout(function () { voiceGirl(who, 'win'); }, 250);
     setTimeout(function () { const b = document.getElementById('btn-lp-col'); if (b && lvPop.classList.contains('on')) b.focus(); }, 80);
+  }
+  /* The LEVEL UP card waits while a fight is on: tapping RETRY right after a levelling win used to
+     bring it up over the next match while that match ran. It shows on the next menu screen instead. */
+  var lvPending = null;   // var: show() can run before this line on boot
+  function lvBusyScreen() { return /^(battle|count|vs|ko|scene)$/.test(S.screen); }
+  function lvPopWhenFree(g) {
+    if (lvBusyScreen()) { lvPending = g; return; }
+    openLvPop(g);
+  }
+  function lvPopFlush() {
+    if (!lvPending || lvBusyScreen()) return;
+    const g = lvPending;
+    lvPending = null;
+    openLvPop(g);
   }
   function nextRewardLv(lv) {
     const r = REWARDS.find(function (x) { return x.lv > lv; });
@@ -9257,7 +9292,7 @@ function flashCpuAct(label) {
         if (retry) retry.textContent = 'RETRY FROST';
       } else if (S.mode === 'story') {
         setStoryGirl(S.playerChar, true);
-        note.textContent = 'Your story is saved at Stage ' + ((S.storyStage | 0) + 1) + '. Retry, or pick a different girl for this stage.';
+        note.textContent = 'Your story is saved at Stage ' + (Math.min(loadProg(), 5) + 1) + '. Retry, or pick a different girl for this stage.';
         if (cont) { cont.style.display = 'block'; cont.textContent = 'CHANGE GIRL'; }
         if (retry) retry.textContent = 'RETRY STAGE';
       } else if (ladOn()) {
@@ -10528,7 +10563,19 @@ function flashCpuAct(label) {
   }
 
   let last = performance.now();
+  /* The frame loop. A mistake in one frame used to stop the loop for good and freeze the match;
+     now the error is logged (a few times at most) and the next frame runs as usual. */
+  let tickErrs = 0;
   function tick(now) {
+    try { tickFrame(now); }
+    catch (err) {
+      tickErrs++;
+      if (tickErrs <= 5) console.error('MGM frame error', err && err.stack ? err.stack : err);
+      last = now;
+    }
+    requestAnimationFrame(tick);
+  }
+  function tickFrame(now) {
     const dt = Math.min(40, now - last);
     last = now;
     if (S.screen === 'battle') tickPoses(dt);
@@ -10688,7 +10735,6 @@ function flashCpuAct(label) {
       S.fxK = 0;
       S.fxDt = 0;
     }
-    requestAnimationFrame(tick);
   }
 
   function startBattle() {
@@ -10821,7 +10867,8 @@ function flashCpuAct(label) {
   }
   function lockStoryOpponent() {
     if (S.frost) { S.storyStage = 6; S.cpuChar = FROST_ID; S.p2 = FROST_ID; return FROST_ID; }
-    S.storyStage = Math.min(loadProg(), 5);
+    /* RETRY STAGE after a win replays that stage (the saved progress has already moved on) */
+    S.storyStage = S.storyReplay != null ? S.storyReplay : Math.min(loadProg(), 5);
     S.cpuChar = STORY[S.storyStage].boss;
     S.p2 = S.cpuChar;
     return S.cpuChar;
@@ -11879,10 +11926,14 @@ function flashCpuAct(label) {
     }
     if (S.mode === 'training') show('mode'); else if (soloOn()) show('solo'); else if (ladOn()) show('ladder'); else show('diff');
   };
-  document.getElementById('btn-retry').onclick = () => goVs();
+  document.getElementById('btn-retry').onclick = () => {
+    if (S.mode === 'story' && !S.frost && S.won) S.storyReplay = S.storyStage | 0;
+    goVs();
+  };
   document.getElementById('tag-btn').addEventListener('pointerdown', function (e) { e.preventDefault(); tagSwap(); });
   document.getElementById('tag-btn').addEventListener('click', function (e) { if (e.detail === 0) tagSwap(); });   // keyboard Enter/Space
   document.getElementById('btn-continue').onclick = () => {
+    S.storyReplay = null;
     if (ladOn()) {
       /* ladder: the same girl goes on to the next rung */
       const nx = S.lad.i + 1, girl = S.playerChar;
@@ -11947,6 +11998,16 @@ function flashCpuAct(label) {
   bind('b-pause', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   bind('pause-fab', () => { if (S.screen === 'battle' && !S.over) { sfx('pause'); setPaused(!S.paused); } });
   document.getElementById('btn-resume').onclick = () => setPaused(false);
+  /* Leaving the app (switching apps, locking the phone, hiding the tab) pauses a match, so it
+     doesn't carry on the moment you come back. RESUME carries on. */
+  function autoPause() {
+    if (S.screen !== 'battle' || S.over || S.paused || !S.board) return;
+    setPaused(true);
+    const rb = document.getElementById('btn-resume');
+    if (rb) { try { rb.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) autoPause(); });
+  window.addEventListener('pagehide', autoPause);
   document.getElementById('btn-restart').onclick = () => { setPaused(false); if (S.mode === 'tutorial') startTutorial(); else if (S.mode === 'puzzle') pzLoad(); else { if (!S.over) commitMatch('quit'); goVs(); } };
   document.getElementById('btn-quit').onclick = () => {
     setPaused(false);
@@ -12061,7 +12122,7 @@ function flashCpuAct(label) {
       const P1K = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }, P2K = { ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowRight: [1, 0] };
       if (P1K[kl]) { move(P1K[kl][0], P1K[kl][1]); e.preventDefault(); return; }
       if (P2K[k]) { p2Move(P2K[k][0], P2K[k][1]); e.preventDefault(); return; }
-      if (kl === ' ' || kl === 'f') { if (!e.repeat) doSwap(); e.preventDefault(); return; }
+      if (kl === ' ' || kl === 'f') { if (!e.repeat) keySwap(); e.preventDefault(); return; }
       if (kl === 'q' || kl === 'g') { if (!e.repeat) doRaise(); e.preventDefault(); return; }
       if (kl === 'e' || kl === 'h') { if (!e.repeat) fireSpecial(true); e.preventDefault(); return; }
       if (k === 'Enter' || kl === 'l' || kl === '0') { if (!e.repeat) p2Swap(); e.preventDefault(); return; }
@@ -12074,9 +12135,9 @@ function flashCpuAct(label) {
     if (k === 'ArrowRight' || k === 'd') { move(1, 0); e.preventDefault(); }
     if (k === 'ArrowUp' || k === 'w') { move(0, -1); e.preventDefault(); }
     if (k === 'ArrowDown' || k === 's') { move(0, 1); e.preventDefault(); }
-    if (k === 'z' || k === ' ' || k === 'x') { doSwap(); e.preventDefault(); }
+    if (k === 'z' || k === ' ' || k === 'x') { if (!e.repeat) keySwap(); e.preventDefault(); }
     if (k === 'c' || k === 'r' || k === 'R' || k === 'Shift') { doRaise(); e.preventDefault(); }
-    if (k === 'v' || k === 'Enter') { fireSpecial(true); e.preventDefault(); }
+    if (k === 'v' || k === 'Enter') { if (!e.repeat) fireSpecial(true); e.preventDefault(); }
     if (k === 'g' || k === 'G') { spawnTrainSlab(); e.preventDefault(); }
     if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
     if ((k === 'q' || k === 'Q' || k === 't' || k === 'T') && !e.repeat) { tagSwap(); e.preventDefault(); }
@@ -12091,7 +12152,8 @@ function flashCpuAct(label) {
      it rises), a touch on the frame counts for the nearest gem, and a swap asked for while
      gems are still falling waits a moment instead of being lost. One finger at a time. */
   const TOUCH_BUFFER_MS = 220;     // how long a tap swap waits for falling gems to land
-  const DRAG_WAIT_MS = 260;        // how long a drag swap waits for them
+  const DRAG_WAIT_MS = 260;
+  const KEY_BUFFER_MS = 320;       // how long a swap key waits for them (a fall can run about 400 ms)        // how long a drag swap waits for them
   let drag = null;                 // the finger (or mouse button) on the board
   let pendSwap = null;             // { t }: swap at the cursor as soon as the gems land
   const boardWrap = document.getElementById('board-wrap');
@@ -12119,6 +12181,12 @@ function flashCpuAct(label) {
     draw();
   }
   // 'ok' swapped, 'busy' gems are still falling (try again soon), 'no' not allowed (garbage, ice, paused)
+  /* a swap key pressed while gems are still falling waits for them to land, as a tap does */
+  function keySwap() {
+    if (S.screen !== 'battle' || S.over || S.paused) return;
+    if (resolving()) { pendSwap = { t: KEY_BUFFER_MS }; return; }
+    doSwap();
+  }
   function trySwap(c, r) {
     if (S.screen !== 'battle' || S.over || S.paused) return 'no';
     S.cur.c = Math.max(0, Math.min(COLS - 2, c));

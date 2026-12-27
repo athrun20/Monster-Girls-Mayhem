@@ -16,7 +16,7 @@ window.MGM_MUSIC_FILES = {
   battle: 'battle.mp3',   // Tokyo Battle Rush, future funk battle theme (Dec 26)
   danger: 'danger.mp3',   // Future funk danger theme (ElevenLabs, Dec 26)
   victory: 'victory.mp3', // Victory Chime
-  // defeat: 'defeat.mp3',
+  defeat: 'defeat.mp3',   // Defeat jingle, short descending sting (ElevenLabs, Dec 27)
 };
 
 /* Music volume, from 0 to 1. Sound effects play at about 0.55, so keep this below that. */
