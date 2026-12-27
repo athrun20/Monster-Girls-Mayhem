@@ -30,8 +30,9 @@ window.MGM_SFX_FILES = {
   incoming: 'incoming.mp3',      // two descending alert tones, 0.6 s
   garb_break: 'garb_break.mp3',  // crystal jelly cracking into sparkles, 0.6 s
   rise: 'rise.mp3',              // soft upward shimmer, 0.35 s
-  bolt: 'bolt.mp3',              // small sparkly zap, 0.45 s
-  bolt_big: 'bolt_big.mp3',      // big crackling zap, 0.6 s; plays for power 3 and up
+  bolt: 'bolt.mp3',              // small sparkly zap as the attack orb flies, 0.53 s; softened Dec 27:
+                                 // pitch down 15%, low-pass 2.8 kHz, treble -6 dB, 4.5 LU quieter
+  bolt_big: 'bolt_big.mp3',      // big crackling zap, 0.71 s; plays for power 3 and up; softened the same way
   sp_ready: 'sp_ready.mp3',      // rising sparkle chimes when the special meter fills, 1 s
   lose: 'lose.mp3',              // sad descending jingle, 2.5 s
   // A cute "Stop!" when your clock stops. ElevenLabs eleven_v4, voice "Lulu Lollipop" (library), 0.95 s.
