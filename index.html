@@ -3198,6 +3198,353 @@
     #app #s-mode .mcard .mc-art img.pk-act, #s-diff .pk-art img.pk-act, #app #s-char .cs-art, .pk-ready.on, .pk-stamp { animation: none !important; }
     #app .screen.on :is(.mcard, .dcard) { animation: none !important; }
   }
+
+  /* ===== Punchy screens: the same slanted comic look on every other menu =====
+     Ladder, puzzles, score attack, records, collection and options (class pk-sub on the screen, with one
+     girl's action pose in .pk-pose), the sound test, the pop-up cards (class pk-pop: tutorial offer, story,
+     reset, unlock, level up, puzzle cleared, pause), the results screen, the VS plates, the story scene box,
+     the countdown and the tutorial box. Built from the PR 60 pieces above (pk-rays, pk-band, slabs, stamps).
+     The battle board and its HUD are left alone. */
+  #app { --pk-f: "Dela Gothic One", "Arial Black", Impact, sans-serif; }
+
+  /* ---- backdrop: violet glow, moving stripes and halftone dots ---- */
+  #app .pk-sub { padding: 0; background: radial-gradient(ellipse at 78% -10%, #5a1196 0, #2a0752 42%, #14022a 80%); }
+  #app .pk-sub::before { content: ''; position: absolute; inset: -20%; z-index: 0; pointer-events: none; filter: none; transform: none; opacity: 0.11;
+    background: repeating-linear-gradient(-62deg, transparent 0 46px, #fff 46px 52px, transparent 52px 120px); animation: pkRays 6s linear infinite; }
+  #app .pk-sub::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.3;
+    background: radial-gradient(circle, #ff2bd6 1.6px, transparent 2.2px) 0 0 / 14px 14px;
+    -webkit-mask-image: linear-gradient(115deg, #000 0, transparent 28%, transparent 72%, #000 100%); mask-image: linear-gradient(115deg, #000 0, transparent 28%, transparent 72%, #000 100%); }
+  #app .pk-sub > :where(.sub-head, .sub-body, .tabs, .col-head) { position: relative; z-index: 1; }
+  /* the girl in her action pose: big at the right edge on wide screens, cropped into the header band on small ones */
+  .pk-pose { position: absolute; z-index: 0; pointer-events: none; max-width: none; user-select: none;
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(9px 6px 0 #12001f); }
+  .screen.on .pk-pose { animation: pkPoseIn 0.5s 0.12s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes pkPoseIn { from { translate: 30% 0; opacity: 0; } }
+  #app .pk-sub > .pk-pose { position: absolute; z-index: 0; }
+  @media (min-width: 1040px) and (min-height: 560px) {
+    /* the menu shifts left to make room for her at the right edge */
+    #app .pk-sub > .pk-pose { right: calc(50% - 680px); bottom: -2%; height: calc(100% - 64px); width: auto; }
+    #app .pk-sub .wrapw { margin-left: max(16px, calc(50% - 560px)); margin-right: auto; }
+    #app .pk-sub > :is(.tabs, .col-head):not(#pk-x) { width: min(760px, calc(100% - 32px)); margin-left: max(16px, calc(50% - 560px)); margin-right: auto; box-sizing: border-box; }
+    #app .pk-sub > .tabs:not(#pk-x) { padding-left: 0; padding-right: 0; }
+    #app #s-collect .wrapw.of-wrap { max-width: 760px; }
+  }
+  @media not ((min-width: 1040px) and (min-height: 560px)) {
+    #app .pk-sub > .pk-pose { z-index: 2; right: -4px; top: max(0px, env(safe-area-inset-top, 0px)); width: 128px; height: 82px; object-fit: cover; object-position: 50% 4%;
+      filter: drop-shadow(3px 3px 0 #12001f); }
+  }
+
+  /* ---- header: a stripe band with the title on a white slab ---- */
+  #app .pk-sub .sub-head { isolation: isolate; gap: 14px; padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: 14px; padding-right: 130px; }
+  #app .pk-sub .sub-head::before { content: ''; position: absolute; z-index: -1; left: -4%; right: -4%; top: 16%; bottom: 10%; transform: skewY(-1.6deg); pointer-events: none;
+    border-block: 3px solid #fff; outline: 4px solid var(--pk-bc, #ff2bd6);
+    background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,0.12) 70px 190px, transparent 190px 300px),
+      linear-gradient(180deg, color-mix(in srgb, var(--pk-bc, #ff2bd6) 70%, #12001f), #2a0548 32%, #2a0548 68%, color-mix(in srgb, var(--pk-bc, #ff2bd6) 70%, #12001f)); }
+  @media (min-width: 1040px) and (min-height: 560px) { #app .pk-sub .sub-head { padding-right: 16px; } }
+  #app :is(.pk-sub, #snd-test) .sub-head h1 { margin: 0; padding: 7px 18px 6px; background: #fff; color: #12001f; border: 4px solid #12001f; box-shadow: 6px 6px 0 var(--pk-bc, #ff2bd6);
+    font: 400 clamp(1rem, 3.4vw, 1.6rem)/1 var(--pk-f); letter-spacing: 0.5px; text-shadow: none; white-space: nowrap; transform: skewX(-12deg) rotate(-3deg);
+    animation: pkPop 0.32s cubic-bezier(.2,1.6,.4,1) both; }
+  #app .pk-sub .pz-total { position: relative; z-index: 2; border-radius: 0; background: #ff2bd6; color: #fff; border: 3px solid #12001f; box-shadow: 4px 4px 0 #12001f; rotate: 5deg;
+    font: 400 0.8rem/1 var(--pk-f); letter-spacing: 0.5px; padding: 7px 10px; white-space: nowrap; }
+  #s-ladder { --pk-bc: #ffd23f; } #s-puzzle { --pk-bc: #c084fc; } #s-solo { --pk-bc: #22d3ee; }
+  #s-records { --pk-bc: #ff4b3b; } #s-collect { --pk-bc: #a06bff; } #s-options { --pk-bc: #4ade80; }
+
+  /* ---- slab buttons, tabs and toggles (same build as the mode screen buttons) ---- */
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer, #gal-view) .btn {
+    --skew: -12deg; border: 4px solid var(--pk-k); border-radius: 0; background: #fff; color: var(--pk-k);
+    box-shadow: 6px 6px 0 var(--pk-m); text-shadow: none; letter-spacing: 0.5px; font-family: var(--pk-f); font-weight: 400; text-transform: uppercase; }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer, #gal-view) .btn::before { display: none; }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn > span { color: inherit; text-shadow: none; }
+  @media (hover: hover) { #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn:hover:not(:disabled) { --ty: -3px; filter: none; box-shadow: 9px 9px 0 var(--pk-m); } }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 9px 9px 0 var(--pk-m); }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn:active:not(:disabled) { --ty: 3px; box-shadow: 2px 2px 0 var(--pk-m); }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) :is(.btn.secondary, .btn.back) { background: var(--pk-k); color: #fff; border-color: #fff; }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn.back { --deco: none; padding-left: 14px !important; }
+  #app :is(.pk-sub, .pk-pop, #s-results, #s-scene, #story-ov, #confirm-ov, #tut-offer) .btn.studs { --deco: none; padding-left: 20px; padding-right: 20px; background: var(--pk-g); box-shadow: 7px 7px 0 var(--pk-k), 11px 11px 0 var(--pk-m); }
+  #app :is(.pk-pop, #s-results, #story-ov, #confirm-ov, #tut-offer) .btn.el-gold { background: var(--pk-g); }
+  #app :is(.pk-pop, #s-results, #story-ov, #confirm-ov, #tut-offer) .btn.el-electric { background: #7ef0ff; }
+  #app :is(.pk-pop, #s-results, #story-ov, #confirm-ov, #tut-offer) .btn.el-nature { background: #4ade80; }
+  #app :is(.pk-pop, #s-results, #story-ov, #confirm-ov, #tut-offer, .pk-sub) .btn.el-ruby { background: #ff4b6e; color: #fff; }
+  #app .pk-sub .sub-head .btn.back { min-height: 42px; }
+  #app :is(.pk-sub, #snd-test) .tabs { gap: 8px; padding: 2px 16px 12px; }
+  #app :is(.pk-sub, #snd-test) .tab, #app :is(.pk-sub, .pk-pop) .pill-btn {
+    --skew: -12deg; border: 3px solid #fff; border-radius: 0; background: #12001f; color: #fff; box-shadow: 4px 4px 0 var(--pk-bc, #ff2bd6);
+    font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; text-shadow: none; filter: none; }
+  #app :is(.pk-sub, #snd-test) .tab::before, #app :is(.pk-sub, .pk-pop) .pill-btn::before { display: none; }
+  #app :is(.pk-sub, #snd-test) .tab small { color: #ffd23f; font-family: var(--pk-f); font-weight: 400; }
+  #app :is(.pk-sub, #snd-test) .tab.on, #app :is(.pk-sub, .pk-pop) .pill-btn.on { --ty: -3px; background: #ffd23f; color: #12001f; border-color: #12001f; box-shadow: 4px 4px 0 #12001f, 7px 7px 0 var(--pk-bc, #ff2bd6); }
+  #app :is(.pk-sub, #snd-test) .tab.on small { color: #12001f; }
+  #app :is(.pk-sub, .pk-pop) .pill-btn:disabled { background: #2b0a4d; color: #9a86b8; border-color: #5b4a78; box-shadow: none; }
+  @media (hover: hover) { #app :is(.pk-sub, #snd-test) .tab:hover:not(.on), #app :is(.pk-sub, .pk-pop) .pill-btn:hover:not(:disabled):not(.on) { filter: none; background: color-mix(in srgb, var(--pk-bc, #ff2bd6) 30%, #12001f); } }
+
+  /* ---- section labels, plain text ---- */
+  #app :is(.pk-sub, .pk-pop) .sec-h { display: table; margin: 18px 2px 10px; padding: 5px 12px 4px; background: #12001f; color: #ffd23f; border: 2px solid #12001f; border-left: 7px solid var(--pk-bc, #ff2bd6);
+    box-shadow: 3px 3px 0 var(--pk-bc, #ff2bd6); transform: skewX(-12deg); font: 400 0.72rem/1.1 var(--pk-f); letter-spacing: 1px; }
+  #app .pk-sub .sec-h small { color: #fff; }
+  #app .pk-sub :is(.pz-how, .col-how, .opt-hint, .empty-note) { font-weight: 700; opacity: 1; color: #e9dcff; }
+  #app .pk-sub .lad-goals { display: inline-block; margin-top: 8px; padding: 4px 10px; background: #12001f; color: #ffd23f; border: 2px solid #ffd23f; transform: skewX(-10deg); font: 400 0.72rem/1.2 var(--pk-f); letter-spacing: 0.3px; }
+
+  /* ---- shared card look: ink outline, square corners, hard shadow, a slight tilt ---- */
+  #app .pk-sub :is(.lad-rung, .pz-daily, .pz-lv, .rec-tile, .rec-list, .girl-wins div, .unl, .story-girl, .tr-row, .vo-girl, .of-girl, .of-opt, .of-stage, .ga-card, .stage-opt, .col-head) {
+    border: 3px solid #12001f; border-radius: 0; box-shadow: 5px 5px 0 #12001f; }
+  #app .pk-sub :is(.lad-rung, .pz-daily, .pz-lv, .rec-tile, .girl-wins div, .unl, .story-girl, .tr-row, .vo-girl, .of-girl, .of-opt, .ga-card, .stage-opt) { transform: skewX(-5deg); }
+  #app .pk-sub :is(.rec-tile, .rec-list, .girl-wins div, .story-girl, .tr-row, .vo-girl, .of-girl, .of-opt, .unl) { background: #22073f; }
+  #app .pk-sub.on :is(.lad-rung, .pz-daily, .pz-lv, .unl, .ga-card, .tr-row, .story-girl, .vo-girl) { animation: pkRowIn 0.34s cubic-bezier(.2,1.3,.4,1) both; }
+  #app .pk-sub.on :is(.lad-rung, .pz-lv, .unl, .ga-card):nth-child(2) { animation-delay: 0.04s; }
+  #app .pk-sub.on :is(.lad-rung, .pz-lv, .unl, .ga-card):nth-child(3) { animation-delay: 0.08s; }
+  #app .pk-sub.on :is(.lad-rung, .pz-lv, .unl, .ga-card):nth-child(4) { animation-delay: 0.12s; }
+  #app .pk-sub.on :is(.lad-rung, .pz-lv, .unl, .ga-card):nth-child(5) { animation-delay: 0.16s; }
+  #app .pk-sub.on :is(.lad-rung, .pz-lv, .unl, .ga-card):nth-child(n+6) { animation-delay: 0.2s; }
+  @keyframes pkRowIn { from { opacity: 0; translate: 0 22px; } }
+  @keyframes pkNext { 50% { box-shadow: 0 0 0 4px var(--pk-g), 9px 9px 0 3px #12001f; } }
+  #app .pk-sub :is(.lad-rung, .pz-daily, .pz-lv, .of-girl, .of-opt, .ga-card, .stage-opt, .vo-line, .sg-parts button) { transition: transform 0.16s cubic-bezier(.2,1.5,.4,1), box-shadow 0.16s, translate 0.16s; }
+  @media (hover: hover) {
+    #app .pk-sub :is(.lad-rung:not(.locked), .pz-daily, .pz-lv:not(.locked), .of-girl, .of-opt:not(.lock), .ga-card:not(.lock), .stage-opt:not(.lock)):hover { translate: 0 -4px; box-shadow: 0 0 0 3px #fff, 8px 9px 0 2px #12001f; }
+  }
+  #app .pk-sub :is(.lad-rung, .pz-daily, .pz-lv, .of-girl, .of-opt, .ga-card, .stage-opt):active { translate: 0 2px; box-shadow: 2px 2px 0 #12001f; }
+  #app .pk-sub :is(.lad-rung, .pz-daily, .pz-lv, .of-girl, .of-opt, .ga-card, .stage-opt, .vo-line):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  /* faces as tilted ink-framed squares */
+  #app .pk-sub :is(.pz-daily > img, .lad-rung .lr-face img, .story-girl > img, .vo-girl > img, .girl-wins img, .solo-board img) {
+    border-radius: 0; border: 3px solid #12001f; box-shadow: 0 0 0 2px var(--acc, #ffd23f); clip-path: none; }
+  /* big chunky titles in place of the gold serif */
+  #app .pk-sub :is(.pzd-t b, .lr-t b, .pz-lv b, .tr-lv b, .rec-tile b) { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+  #app .pk-sub :is(.pzd-t small, .lr-t small, .rec-tile small, .lp-it small, .tr-it small, .vo-line small) { letter-spacing: 1.5px; }
+  #app .pk-sub :is(.pzd-s, .lr-s) { border-radius: 0; font-family: var(--pk-f); font-weight: 400; }
+
+  /* ---- ladder ---- */
+  #app #s-ladder .lad-list { gap: 14px; }
+  #app #s-ladder .lad-rung { background: linear-gradient(110deg, #160430 38%, rgba(22,4,48,0.4)), var(--bg) center / cover; padding: 12px 14px; }
+  #app #s-ladder .lad-rung .lr-n { border-radius: 0; left: -10px; top: -10px; width: 28px; height: 28px; background: #ffd23f; color: #12001f; border: 3px solid #12001f; box-shadow: none; font: 400 0.85rem/1 var(--pk-f); rotate: -8deg; }
+  #app #s-ladder .lad-rung .lr-t b { font-size: 1.05rem; text-shadow: 3px 3px 0 #12001f, 4px 4px 0 var(--acc, #ff2bd6); }
+  #app #s-ladder .lad-rung .lr-t small { display: inline-block; align-self: flex-start; padding: 2px 6px; background: #12001f; border: 2px solid var(--acc, #ff2bd6); color: #fff; text-shadow: none; }
+  #app #s-ladder .lad-rung .lr-s { color: #ffd23f; text-shadow: 2px 2px 0 #12001f; font-size: 1.1rem; }
+  #app #s-ladder .lad-rung.next { border-color: #fff; animation: pkRowIn 0.34s cubic-bezier(.2,1.3,.4,1) both, pkNext 1.3s 0.4s ease-in-out infinite; }
+  #app #s-ladder .lad-rung.locked { filter: grayscale(0.85) brightness(0.62); }
+
+  /* ---- puzzles and score attack ---- */
+  #app #s-puzzle .pz-daily { background: linear-gradient(110deg, #2a0752 40%, rgba(42,7,82,0.45)), url('assets/bg_luna.jpg') center / cover; padding: 12px 16px; margin: 6px 0 12px; }
+  #app #s-puzzle .pz-daily .pzd-t b { font-size: 1.4rem; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #c084fc; }
+  #app .pk-sub .pzd-t small { display: inline-block; align-self: flex-start; padding: 3px 7px; background: #12001f; border: 2px solid currentColor; }
+  #app .pk-sub .pzd-s { color: #12001f; background: #ffd23f; border: 3px solid #12001f; box-shadow: 3px 3px 0 #ff2bd6; padding: 7px 10px; rotate: 4deg; }
+  #app #s-puzzle .pz-daily:not(.done) .pzd-s { animation: pkPulse 1.1s ease-in-out infinite; }
+  #app #s-puzzle .pz-daily:not(.done) { animation: none; }
+  #app #s-puzzle .pz-grid { gap: 12px; }
+  #app #s-puzzle .pz-lv { background: linear-gradient(160deg, #3a0f6a, #1a0434); }
+  #app #s-puzzle .pz-lv b { font-size: 1.6rem; color: #fff; text-shadow: 3px 3px 0 #12001f, 4px 4px 0 #ff2bd6; }
+  #app #s-puzzle .pz-lv span { color: #ffd23f; text-shadow: 1px 1px 0 #12001f; }
+  #app #s-puzzle .pz-lv.done { background: linear-gradient(160deg, #6a1ba8, #2a0752); border-color: #12001f; box-shadow: 0 0 0 3px #ffd23f, 5px 5px 0 3px #12001f; }
+  #app #s-puzzle .pz-lv.next { border-color: #fff; animation: pkRowIn 0.34s cubic-bezier(.2,1.3,.4,1) both, pkNext 1.3s 0.4s ease-in-out infinite; }
+  #app #s-puzzle .pz-lv.locked { opacity: 1; filter: grayscale(0.8) brightness(0.55); }
+  #app #s-solo .solo-cards { gap: 16px; margin-top: 8px; }
+  #app #s-solo .solo-card { min-height: 104px; }
+  #app #s-solo .solo-card.endless { background: linear-gradient(110deg, #062a52 40%, rgba(6,42,82,0.45)), url('assets/bg_aqua.jpg') center / cover; box-shadow: 0 0 0 3px #22d3ee, 6px 6px 0 3px #12001f; }
+  #app #s-solo .solo-card.timeattack { background: linear-gradient(110deg, #4a3004 40%, rgba(74,48,4,0.45)), url('assets/bg_volt.jpg') center / cover; box-shadow: 0 0 0 3px #ffd700, 6px 6px 0 3px #12001f; }
+  #app #s-solo .solo-card .pzd-t b { font-size: 1.2rem; text-shadow: 3px 3px 0 #12001f; }
+  #app #s-solo .solo-card .pzd-t em { font-weight: 700; }
+  #app .pk-sub .rec-list { background: #1a0533; transform: skewX(-3deg); }
+  #app .pk-sub .rec-row + .rec-row { border-top: 2px solid #12001f; }
+  #app .pk-sub .rec-row:nth-child(even) { background: rgba(255,255,255,0.04); }
+  #app .pk-sub .rec-row b { color: #ffd23f; font-family: var(--pk-f); font-weight: 400; }
+  #app #s-solo .solo-board .sb-rank { font-family: var(--pk-f); font-weight: 400; color: #ffd23f; }
+  #app #s-solo .solo-board .rec-row.me { background: rgba(255,43,214,0.22); }
+
+  /* ---- records ---- */
+  #app #s-records .rec-top { gap: 12px; }
+  #app #s-records .rec-tile small { color: #ffd23f; }
+  #app #s-records .rec-tile b { color: #fff; text-shadow: 3px 3px 0 #12001f; }
+  #app #s-records .rec-tile.big { background: linear-gradient(110deg, #5a1196, #2a0752); box-shadow: 0 0 0 3px #ff4b3b, 6px 6px 0 3px #12001f; }
+  #app #s-records .rec-tile.big b { font-size: 2.2rem; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; }
+  #app #s-records .girl-wins { gap: 8px; }
+  #app #s-records .girl-wins div { box-shadow: 4px 4px 0 #12001f; }
+  #app #s-records .girl-wins b { font-family: var(--pk-f); font-weight: 400; }
+  #app #s-records .unl-grid { gap: 12px; }
+  #app #s-records .unl { box-shadow: 0 0 0 3px #ffd23f, 5px 5px 0 3px #12001f; }
+  #app #s-records .unl.lock { box-shadow: 5px 5px 0 #12001f; }
+  #app #s-records .unl .art { border-bottom: 3px solid #12001f; }
+  #app #s-records .unl .txt b { font-family: var(--pk-f); font-weight: 400; font-size: 0.74rem; letter-spacing: 0.2px; }
+  #app #s-records .unl .bar { border-radius: 0; height: 6px; border: 1px solid #12001f; }
+  #app #s-records .unl .bar i { background: #ff2bd6; }
+  #app #s-records .ua-word { font-family: var(--pk-f); font-weight: 400; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; }
+  #app #s-records .story-girl { margin-bottom: 12px; }
+  #app #s-records .story-girl b { font-family: var(--pk-f); font-weight: 400; }
+  #app .pk-sub .sg-parts button { border-radius: 0; border: 2px solid #12001f; background: var(--acc, #ff2bd6); color: #12001f; font-weight: 900; transform: skewX(-8deg); box-shadow: 2px 2px 0 #12001f; }
+  #app .pk-sub .sg-parts button:disabled { background: #2b0a4d; color: #8b78a8; border-color: #12001f; box-shadow: none; opacity: 1; }
+
+  /* ---- collection ---- */
+  #app #s-collect .col-head { margin: 0 16px 12px; background: #12001f; box-shadow: 0 0 0 3px #ffd23f, 6px 6px 0 3px #ff2bd6; transform: skewX(-5deg); }
+  #app :is(#s-collect .col-head, #s-results .res-xp) .lv-badge, #app #s-results .rx-badge { border-radius: 0; background: #ffd23f; color: #12001f; box-shadow: none; }
+  #app #s-collect .col-head .lv-badge { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 60px; height: 60px; }
+  #app #s-collect .col-head .lv-badge b { font-family: var(--pk-f); font-weight: 400; }
+  #app #s-collect .col-head .lv-badge small { display: none; }
+  #app :is(.pk-sub, #s-results, .pk-pop) .lv-bar { border-radius: 0; border: 2px solid #fff; background: #2b0a4d; transform: skewX(-20deg); }
+  #app :is(.pk-sub, #s-results, .pk-pop) .lv-bar i { border-radius: 0; background: repeating-linear-gradient(-45deg, #ff2bd6 0 8px, #ff6be4 8px 14px); box-shadow: none; }
+  #app #s-collect .ch-mid div:first-child { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; }
+  #app #s-collect .tr-list { gap: 10px; }
+  #app #s-collect .tr-row.big { background: linear-gradient(90deg, #4a2a06, #22073f); }
+  #app #s-collect .tr-row.cur { box-shadow: 0 0 0 3px #ffd23f, 6px 6px 0 3px #12001f; border-color: #12001f; }
+  #app #s-collect .tr-row.next { border: 3px dashed #4ade80; }
+  #app #s-collect .tr-lv b { color: #ffd23f; text-shadow: 2px 2px 0 #12001f; }
+  #app #s-collect .tr-st { font-family: var(--pk-f); font-weight: 400; }
+  #app #s-collect .of-girls { gap: 8px; margin-bottom: 12px; }
+  #app #s-collect .of-girl { padding: 4px 3px 3px; }
+  #app #s-collect .of-girl img { border-radius: 0; }
+  #app #s-collect .of-girl small { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; }
+  #app #s-collect .of-girl.on { background: var(--acc); color: #12001f; box-shadow: 0 0 0 3px #fff, 6px 6px 0 3px #12001f; translate: 0 -4px; }
+  #app #s-collect .of-stage { box-shadow: 0 0 0 4px var(--acc), 8px 8px 0 4px #12001f; }
+  #app #s-collect .of-sw { gap: 10px; margin-top: 12px; }
+  #app #s-collect .of-opt b { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; }
+  #app #s-collect .of-opt i { border: 3px solid #12001f; box-shadow: 0 0 0 2px #fff; }
+  #app #s-collect .of-opt.on { background: #ffd23f; color: #12001f; box-shadow: 0 0 0 3px #12001f, 6px 6px 0 3px #ff2bd6; }
+  #app #s-collect .of-opt.on small { color: #12001f; }
+  #app #s-collect .ga-grid { gap: 12px; }
+  #app #s-collect .ga-card { background: #1a0533; }
+  #app #s-collect .ga-card span { background: #12001f; border-top: 2px solid var(--acc, #ff2bd6); padding: 4px; font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; }
+  #app #s-collect .ga-card.lock span { color: #ffd23f; }
+  #app #s-collect .vo-girl { margin-bottom: 12px; border-left: 7px solid var(--acc); }
+  #app #s-collect .vo-lines > b { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; color: #fff; text-shadow: 2px 2px 0 var(--acc); }
+  #app #s-collect .vo-line { border-radius: 0; border: 2px solid #12001f; background: #2b0a4d; transform: skewX(-6deg); box-shadow: 3px 3px 0 #12001f; }
+  #app #s-collect .vo-line i { border-radius: 0; border: 2px solid #12001f; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 28px; height: 28px; }
+  #app #s-collect .vo-line:not(.lock):active { translate: 0 2px; box-shadow: 1px 1px 0 #12001f; }
+
+  /* ---- options and the sound test ---- */
+  #app #s-options .rec-list .opt-row > span { font-family: var(--pk-f); font-weight: 400; font-size: 0.86rem; letter-spacing: 0.3px; }
+  #app #s-options .opt-row > span small { font-family: system-ui, sans-serif; font-weight: 600; opacity: 0.8; letter-spacing: 0; }
+  #app #s-options .pill-btn { min-width: 84px; padding: 9px 12px; font-size: 0.72rem; }
+  #app #s-options .stage-grid { gap: 10px; padding: 4px 14px 14px; }
+  #app #s-options .stage-opt span { background: #12001f; border-top: 2px solid #ff2bd6; font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; padding: 3px 5px; }
+  #app #s-options .stage-opt.on { border-color: #12001f; box-shadow: 0 0 0 3px #ffd23f, 6px 6px 0 3px #ff2bd6; translate: 0 -3px; }
+  #app #snd-test { background: radial-gradient(ellipse at 78% -10%, #5a1196 0, #2a0752 42%, #14022a 80%); }
+  #app #snd-test .sub-head { position: relative; isolation: isolate; padding-top: max(14px, env(safe-area-inset-top, 0px)); padding-bottom: 14px; }
+  #app #snd-test .sub-head::before { content: ''; position: absolute; z-index: -1; left: -4%; right: -4%; top: 16%; bottom: 10%; transform: skewY(-1.6deg); border-block: 3px solid #fff; outline: 4px solid #4ade80; background: #2a0548; }
+  #app #snd-test .sub-head h1 { box-shadow: 6px 6px 0 #4ade80; }
+  #app #snd-test .st-girls button { border-radius: 0; border: 3px solid #12001f; transform: skewX(-8deg); box-shadow: 3px 3px 0 #12001f; }
+  #app #snd-test .st-girls button.on { box-shadow: 0 0 0 3px var(--acc), 4px 4px 0 3px #12001f; }
+  #app #snd-test .st-btns { gap: 10px; }
+  #app #snd-test .st-btns .pill-btn { --skew: -12deg; border: 3px solid #fff; border-radius: 0; background: #12001f; color: #fff; box-shadow: 4px 4px 0 #ff2bd6; font-family: var(--pk-f); font-weight: 400; text-shadow: none; filter: none; }
+  #app #snd-test .st-btns .pill-btn::before { display: none; }
+  #app #snd-test .st-btns .pill-btn.on { background: #ffd23f; color: #12001f; border-color: #12001f; box-shadow: 4px 4px 0 #12001f, 7px 7px 0 #ff2bd6; }
+
+  /* ---- pop-up cards: a tilted ink-framed slab with a magenta drop ---- */
+  #app .pk-pop { border-radius: 0 !important; border: 5px solid #12001f !important; background: linear-gradient(165deg, #3a0d6e, #1a0433 70%) !important;
+    box-shadow: 0 0 0 3px #fff, 10px 10px 0 3px #ff2bd6 !important; rotate: -1.5deg; }
+  #app .pk-pop :is(h3, h1, .up-kicker) { font-family: var(--pk-f) !important; font-weight: 400 !important; letter-spacing: 0.5px !important; text-transform: uppercase; color: #fff !important;
+    -webkit-text-stroke: 0; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6 !important; }
+  #app .pk-pop .up-kicker { display: inline-block; padding: 5px 12px; background: #ff2bd6; border: 3px solid #12001f; box-shadow: 4px 4px 0 #12001f; text-shadow: none !important; rotate: -4deg; }
+  #app .pk-pop > img, #app .pk-pop #story-ov-img { border-radius: 0 !important; border: 4px solid #12001f !important; box-shadow: 0 0 0 3px #ffd23f, 5px 5px 0 3px #12001f; rotate: 3deg; }
+  #app .pk-pop:not(#pause-ov) { max-width: calc(100% - 24px); }
+  #app .pk-pop p { font-weight: 600; }
+  #app .pk-pop .up-art { border-radius: 0; border: 3px solid #12001f; box-shadow: 4px 4px 0 #12001f; }
+  #app .pk-pop .up-name { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.3px; }
+  #app .pk-pop .lp-lv { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #ffd23f; color: #12001f; box-shadow: none; font-family: var(--pk-f); font-weight: 400; }
+  #app .pk-pop .lp-it { border-radius: 0; border: 3px solid #12001f; background: #22073f; box-shadow: 3px 3px 0 #12001f; transform: skewX(-5deg); }
+  #app .pk-pop .pz-stars { color: #ffd23f; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; }
+  #app .pk-pop .pz-xp { color: #7dffb0; font-family: var(--pk-f); font-weight: 400; text-shadow: 2px 2px 0 #12001f; }
+  #app .pk-pop::before { opacity: 0.6; }
+  /* pause: the same slab menu over a dark dot screen */
+  #app #pause-ov.pk-pop { rotate: none; border: 0 !important; box-shadow: none !important;
+    background: radial-gradient(circle, rgba(255,43,214,0.28) 1.6px, transparent 2.2px) 0 0 / 14px 14px, rgba(20,2,42,0.86) !important; }
+  #app #pause-ov h1 { padding: 6px 20px; background: #fff; color: #12001f !important; border: 4px solid #12001f; box-shadow: 6px 6px 0 #ff2bd6; transform: skewX(-12deg) rotate(-3deg);
+    text-shadow: none !important; font-size: 1.6rem; margin: 0 0 10px; }
+  #app #pause-ov .btn { width: min(300px, 82%); }
+  #app #pause-ov .btn.el-gold { background: #fff; }
+  /* the gallery viewer arrows and close */
+  #app #gal-view :is(.gv-btn, #gv-close) { border-radius: 0; border: 3px solid #12001f; background: #ffd23f; color: #12001f; box-shadow: 4px 4px 0 #ff2bd6; transform: skewX(-10deg); font-family: var(--pk-f); font-weight: 400; }
+  #app #gal-view .gv-cap b { font-family: var(--pk-f); font-weight: 400; text-shadow: 3px 3px 0 #12001f; }
+
+  /* ---- results: big chunky VICTORY, slab stats and buttons ---- */
+  #app #s-results .wp-stamp { font: 400 clamp(2.4rem, 5.6vw, 4.4rem)/1 var(--pk-f); letter-spacing: 0; color: #ffd23f; -webkit-text-stroke: 3px #12001f; paint-order: stroke fill;
+    text-shadow: 5px 5px 0 #12001f, 9px 9px 0 #ff2bd6; filter: none; }
+  #app #s-results .wp-stamp.lose { color: #ff2bd6; -webkit-text-stroke-color: #12001f; text-shadow: 5px 5px 0 #12001f, 9px 9px 0 #7a3ff0; }
+  #app #s-results #res-winner { display: inline-block; padding: 4px 12px; background: #12001f; border: 2px solid var(--wacc, #ff2bd6); transform: skewX(-12deg); font: 400 0.82rem/1.2 var(--pk-f); letter-spacing: 1px; color: #fff; text-shadow: none; }
+  #app #s-results #res-winner:empty { display: none; }
+  #app #s-results .res-stats, #app #s-results .res-xp { border-radius: 0; border: 3px solid #12001f; background: #1a0533; box-shadow: 0 0 0 2px var(--wacc, #ff2bd6), 6px 6px 0 2px #12001f; transform: skewX(-5deg); }
+  #app #s-results .res-score { color: #ffd23f; font-family: var(--pk-f); letter-spacing: 1px; }
+  #app #s-results .res-score b { font-family: var(--pk-f); font-weight: 400; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; }
+  #app #s-results .res-grid b { color: #ffd23f; }
+  #app #s-results .rx-up { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; color: #ffd23f; text-shadow: 2px 2px 0 #12001f, 3px 3px 0 #ff2bd6; }
+  #app #s-results .wp-quote { border-radius: 16px 16px 16px 3px; background: #fff; color: #12001f; border: 4px solid #12001f; box-shadow: 6px 6px 0 var(--wacc, #ff2bd6); }
+  #app #s-results .wp-quote::after { background: #fff; border-color: #12001f; border-width: 0 4px 4px 0; }
+  #app #s-results .wp-quote b { color: #12001f; font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; }
+  #app #s-results .wp-quote #wp-qtext { color: #12001f; }
+  #app #s-results .wp-art { filter: var(--of,) drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(9px 6px 0 #12001f); }
+  #app #s-results .wp-art.dim { filter: var(--of,) grayscale(0.6) brightness(0.55) drop-shadow(9px 6px 0 #12001f); }
+  #app #s-results .wp-art.shadow { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  #app #s-results .wp-band { mix-blend-mode: normal; opacity: 1; background: repeating-linear-gradient(-62deg, transparent 0 40px, rgba(255,255,255,0.14) 40px 46px, transparent 46px 100px),
+    linear-gradient(115deg, color-mix(in srgb, var(--wacc) 75%, #12001f), color-mix(in srgb, var(--wacc) 20%, #14022a) 70%); }
+  #app #s-results .wp-loser img { border-radius: 0; border: 3px solid #12001f; box-shadow: 3px 3px 0 #12001f; }
+  #app #s-results .wp-loser span { font-family: var(--pk-f); font-weight: 400; }
+  #app #s-results .new-tag { border-radius: 0; background: #ffd23f; border: 2px solid #12001f; color: #12001f; transform: skewX(-10deg); }
+
+  /* ---- VS: chunky names and a stripe band behind each ---- */
+  #app #s-vs .vs-plate b { font: 400 clamp(2rem, 6vw, 4.4rem)/0.95 var(--pk-f); letter-spacing: 0; color: #fff; -webkit-text-stroke: 3px #12001f; paint-order: stroke fill;
+    text-shadow: 5px 5px 0 #12001f, 8px 8px 0 var(--a1, #ff2bd6); }
+  #app #s-vs .vs-half.p2 .vs-plate b { text-shadow: 5px 5px 0 #12001f, 8px 8px 0 var(--a2, #ff2bd6); }
+  #app #s-vs .vs-plate small { align-self: inherit; padding: 4px 9px; background: #12001f; border: 2px solid #ffd23f; transform: skewX(-12deg); color: #ffd23f; text-shadow: none; }
+  #app #s-vs .vs-big { font-family: var(--pk-f); font-weight: 400; letter-spacing: 0; -webkit-text-stroke: 4px #12001f; filter: drop-shadow(6px 6px 0 #12001f) drop-shadow(5px 5px 0 #ff2bd6); }
+  #app #s-vs #vs-line, #app #s-vs #vs-mu { border-radius: 0; background: #fff; color: #12001f; border: 3px solid #12001f; box-shadow: 5px 5px 0 #ff2bd6; font-weight: 700; transform: skewX(-6deg); }
+  #app #s-vs #vs-mu b { color: #a3007a; }
+  #app #s-vs #vs-mu.super em, #app #s-vs #vs-mu em.tg2.super { color: #067a32; }
+  #app #s-vs #vs-mu.resist em, #app #s-vs #vs-mu em.tg2.resist { color: #c4002f; }
+  #app #s-vs #vs-mu.even em, #app #s-vs #vs-mu em.tg2.even { color: #3a2a8a; }
+  #app #s-vs #vs-label { padding: 3px 10px; background: #ff2bd6; color: #fff; border: 3px solid #12001f; box-shadow: 3px 3px 0 #12001f; font-family: var(--pk-f); font-weight: 400; letter-spacing: 1px; rotate: -3deg; text-shadow: none; }
+  #app #s-vs #vs-label:empty { display: none; }
+  #app #s-vs .vs-skip { font-family: var(--pk-f); font-weight: 400; letter-spacing: 1px; }
+
+  /* ---- story scene: comic caption box, name tag and title slab ---- */
+  #app #s-scene .sc-box { border-radius: 0; border: 4px solid #12001f; background: #fff; color: #12001f; box-shadow: 0 0 0 3px var(--acc, #ff2bd6), 9px 9px 0 3px #12001f; }
+  #app #s-scene .sc-text { color: #12001f; text-shadow: none; font-weight: 700; }
+  #app #s-scene .sc-box.narr { background: #12001f; color: #fff; box-shadow: 0 0 0 3px #ffd23f, 9px 9px 0 3px #ff2bd6; }
+  #app #s-scene .sc-box.narr .sc-text { color: #e9dcff; }
+  #app #s-scene .sc-next { color: #ff2bd6; }
+  #app #s-scene .sc-name { top: -22px; border-radius: 0; border: 3px solid #12001f; box-shadow: 4px 4px 0 #12001f; transform: skewX(-12deg) rotate(-3deg); font: 400 1rem/1 var(--pk-f); letter-spacing: 0.5px; text-shadow: 2px 2px 0 #12001f; }
+  #app #s-scene .sc-title { border-radius: 0; background: #12001f; color: #ffd23f; border: 3px solid #ffd23f; box-shadow: 4px 4px 0 #ff2bd6; transform: skewX(-12deg); font: 400 0.8rem/1.1 var(--pk-f); letter-spacing: 1px; text-shadow: none; }
+  #app #s-scene .sc-girl { filter: drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(8px 4px 0 #12001f); }
+
+  /* ---- countdown and the tutorial coach box ---- */
+  #app #count-num { font: 400 clamp(5rem, 22vmin, 10rem)/1 var(--pk-f); color: #ffd23f; -webkit-text-stroke: 5px #12001f; paint-order: stroke fill; text-shadow: 7px 7px 0 #12001f, 12px 12px 0 #ff2bd6; rotate: -8deg; }
+  #app #tut .tut-box { border-radius: 0; border: 4px solid #12001f; background: #fff; color: #12001f; box-shadow: 0 0 0 3px #ff7a3c, 7px 7px 0 3px #12001f; }
+  #app #tut .tut-face { border-radius: 0; border: 3px solid #12001f; box-shadow: 0 0 0 2px #ff7a3c; }
+  #app #tut .tut-top b { color: #a3007a; font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; }
+  #app #tut .tut-top span { color: #4a3a60; opacity: 1; }
+  #app #tut p { font-weight: 600; }
+  #app #tut .tut-acts button { border-radius: 0; border: 3px solid #12001f; background: #12001f; color: #fff; transform: skewX(-12deg); box-shadow: 3px 3px 0 #ff2bd6; font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; }
+  #app #tut .tut-acts button.go { background: #ffd23f; color: #12001f; border-color: #12001f; box-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; }
+  #app #tut .tut-acts button:active { translate: 0 2px; box-shadow: 1px 1px 0 #ff2bd6; }
+
+  /* ---- small screens ---- */
+  @media (max-width: 560px) {
+    #app .pk-sub .sub-head { gap: 8px; padding-right: 96px; }
+    #app .pk-sub > .pk-pose { width: 92px; }
+    #app :is(.pk-sub, #snd-test) .sub-head h1 { font-size: min(1.05rem, 4.1vw); padding: 6px 10px 5px; box-shadow: 4px 4px 0 var(--pk-bc, #ff2bd6); }
+    #app .pk-sub .sub-head .btn.back { min-width: 72px; font-size: 0.78rem; }
+    #app .pk-sub .pz-total { font-size: 0.66rem; padding: 5px 7px; }
+    #app :is(.pk-sub, #snd-test) .tab { font-size: 0.6rem; padding: 8px 2px; letter-spacing: 0; }
+    #app :is(.pk-sub, #snd-test) .tabs { gap: 5px; padding: 0 12px 10px; }
+    #app .pk-sub .lad-goals { font-size: 0.62rem; max-width: calc(100% - 8px); }
+    #app #s-records .rec-tile.big b { font-size: 1.8rem; }
+    #app #s-records .girl-wins { gap: 5px; }
+    #app #s-records .girl-wins div { box-shadow: 3px 3px 0 #12001f; }
+  }
+  @media (max-width: 380px) {
+    #app .pk-sub .sub-head .btn.back { min-width: 64px; font-size: 0.7rem; }
+    #app :is(.pk-sub, #snd-test) .sub-head h1 { padding: 5px 8px 4px; }
+    #app .pk-sub .pz-total { font-size: 0.6rem; padding: 4px 5px; }
+  }
+  @media (max-height: 520px) {
+    #app .pk-sub .sub-head { padding-top: max(8px, env(safe-area-inset-top, 0px)); padding-bottom: 8px; }
+    #app :is(.pk-sub, #snd-test) .sub-head h1 { font-size: 1rem; padding: 5px 12px 4px; }
+    #app .pk-sub .sub-head .btn.back { min-height: 36px; }
+    #app .pk-sub > .pk-pose { height: 62px; width: 110px; }
+    #app :is(.pk-sub, #snd-test) .tabs { padding-bottom: 8px; }
+    #app #pause-ov h1 { font-size: 1.2rem; margin: 0; }
+    #app #pause-ov .btn { width: auto; }
+    #app #pause-ov h1 { justify-self: center; }
+    #app #pause-ov #btn-resume { width: min(320px, 100%); }
+    #app #count-num { font-size: 6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #app .pk-sub::before, .screen.on .pk-pose, #app :is(.pk-sub, #snd-test) .sub-head h1, #app .pk-sub.on *, #app .pk-sub .pzd-s { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -3298,7 +3645,7 @@
       <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
     </div>
     <div id="tut-offer" role="dialog" aria-labelledby="tut-offer-h">
-      <div class="tut-card">
+      <div class="tut-card pk-pop">
         <img src="assets/ember/face_taunt.webp" alt="Ember" />
         <h3 id="tut-offer-h">New here?</h3>
         <p>I can show you the basics in about a minute.</p>
@@ -3549,7 +3896,7 @@
       </div>
     </div>
     <div id="pz-ov" role="dialog" aria-labelledby="pz-ov-h">
-      <div class="pz-card">
+      <div class="pz-card pk-pop">
         <h1 id="pz-ov-h">CLEARED!</h1>
         <div class="pz-stars" id="pz-ov-stars"></div>
         <p id="pz-ov-p"></p>
@@ -3559,7 +3906,7 @@
         <button class="btn secondary" type="button" id="btn-pz-list">PUZZLES</button>
       </div>
     </div>
-    <div id="pause-ov">
+    <div id="pause-ov" class="pk-pop">
       <h1>PAUSED</h1>
       <button class="btn studs peek-aqua" type="button" id="btn-resume">RESUME</button>
       <button class="btn el-gold" type="button" id="btn-restart">RESTART</button>
@@ -3620,7 +3967,8 @@
     </div>
   </div>
 
-  <div id="s-puzzle" class="screen">
+  <div id="s-puzzle" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_luna.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-pz-back">BACK</button>
       <h1>PUZZLES</h1>
@@ -3639,7 +3987,8 @@
     </div>
   </div>
 
-  <div id="s-solo" class="screen">
+  <div id="s-solo" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_aqua.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-solo-back">BACK</button>
       <h1>SCORE ATTACK</h1>
@@ -3666,7 +4015,8 @@
     </div>
   </div>
 
-  <div id="s-ladder" class="screen">
+  <div id="s-ladder" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_volt.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-lad-back">BACK</button>
       <h1>LADDER</h1>
@@ -3681,7 +4031,8 @@
     </div>
   </div>
 
-  <div id="s-records" class="screen">
+  <div id="s-records" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_ember.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-rec-back">BACK</button>
       <h1>RECORDS</h1>
@@ -3696,7 +4047,8 @@
     <div class="sub-body" id="story-body" hidden></div>
   </div>
 
-  <div id="s-collect" class="screen">
+  <div id="s-collect" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_shade.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-col-back">BACK</button>
       <h1>COLLECTION</h1>
@@ -3714,7 +4066,8 @@
     <div class="sub-body" id="col-body"></div>
   </div>
 
-  <div id="s-options" class="screen">
+  <div id="s-options" class="screen pk-sub">
+    <img class="pk-pose" src="assets/menu/pose_ivy.webp" alt="" aria-hidden="true" loading="lazy" />
     <div class="sub-head">
       <button class="btn secondary small back" type="button" id="btn-opt-back">BACK</button>
       <h1>OPTIONS</h1>
@@ -3732,7 +4085,7 @@
   </div>
 
   <div id="story-ov" role="dialog" aria-labelledby="story-ov-h">
-    <div class="tut-card">
+    <div class="tut-card pk-pop">
       <h3 id="story-ov-h">Continue your story?</h3>
       <img id="story-ov-img" alt="" />
       <p id="story-ov-p"></p>
@@ -3743,7 +4096,7 @@
   </div>
 
   <div id="confirm-ov" role="dialog" aria-labelledby="confirm-h">
-    <div class="tut-card">
+    <div class="tut-card pk-pop">
       <h3 id="confirm-h">Reset records?</h3>
       <p id="confirm-p"></p>
       <button class="btn el-ruby" type="button" id="btn-confirm-yes">RESET</button>
@@ -3752,7 +4105,7 @@
   </div>
 
   <div id="unlock-pop" role="status" aria-live="polite">
-    <div class="up-card">
+    <div class="up-card pk-pop">
       <div class="up-kicker">NEW UNLOCK!</div>
       <div class="up-art" id="up-art"></div>
       <div class="up-name" id="up-name"></div>
@@ -3761,7 +4114,7 @@
     </div>
   </div>
   <div id="lvl-pop" role="dialog" aria-labelledby="lp-kicker">
-    <div class="up-card">
+    <div class="up-card pk-pop">
       <div class="up-kicker" id="lp-kicker">LEVEL UP!</div>
       <div class="lp-lv" id="lp-lv">LV 2</div>
       <div class="lp-sub" id="lp-sub"></div>
@@ -4998,8 +5351,8 @@
   const ctx = canvas.getContext('2d');
   let panel = 40, W = 240, H = 480;
 
-  // Punchy menus: a stripe wipes across when moving between the title, mode, difficulty and fighter screens
-  const PK_MENUS = ['title', 'mode', 'diff', 'char'];
+  // Punchy menus: a stripe wipes across when moving between the menu screens (title, mode, difficulty, fighters and the sub-menus)
+  const PK_MENUS = ['title', 'mode', 'diff', 'char', 'puzzle', 'solo', 'ladder', 'records', 'collect', 'options'];
   const pkCalm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pkWipe() {
     const w = document.getElementById('pk-wipe');
