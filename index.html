@@ -10444,10 +10444,76 @@ function flashCpuAct(label) {
     const d = { t: dv(1.45, 1, 0.68, 0.52), m: dv(0.22, 0, -0.05, -0.08) };
     return { think: base.think * d.t, miss: Math.max(0.02, base.miss + d.m), raise: base.raise };
   }
+  /* ---- CPU skill chains (Hard and Mayhem) ----
+     The CPU's board pauses between chain links (cpuStop). On Hard and Mayhem, when that pause comes
+     and nothing is left to fall into a match, the CPU looks for one swap that makes a new match and
+     can be reached before the pause runs out, so its chain carries on the way a player's skill
+     chain does. Mayhem reacts faster and tries more often. Easy, Normal and 2 Players are unchanged. */
+  const CPU_SKILL = { hard: { react: 220, try: 0.35, max: 1 }, mayhem: { react: 170, try: 0.4, max: 1 } };   // max: skill links per chain
+  function cpuSkillOn() { return !!S.cpu && !duoOn() && S.mode !== 'tutorial' && !!CPU_SKILL[S.diff]; }
+  function cpuSkillSwapHits(b, c, r) {
+    const a = b[r][c], d = b[r][c + 1];
+    if (a == null && d == null) return false;
+    if (isGarb(a) || isGarb(d) || a === d) return false;
+    const t = b.map(function (row) { return row.slice(); });
+    t[r][c] = d; t[r][c + 1] = a;
+    for (let cc = c; cc <= c + 1; cc++) {
+      /* the two swapped columns settle as they would after the swap; garbage holds still */
+      let w = ROWS - 1;
+      for (let rr = ROWS - 1; rr >= 0; rr--) {
+        const v = t[rr][cc];
+        if (v == null) continue;
+        if (isGarb(v)) { w = rr - 1; continue; }
+        if (w !== rr) { t[w][cc] = v; t[rr][cc] = null; }
+        w--;
+      }
+    }
+    return !!findMatches(t, false);
+  }
+  function cpuSkillTick(dt) {
+    const sk = S.cpuSkill;
+    if (!sk || !cpuSkillOn()) return;
+    const cfg = CPU_SKILL[S.diff];
+    const step = dv(70, 70, 48, 40);
+    sk.t += dt;
+    if (!sk.tgt) {
+      if (sk.t < cfg.react) return;
+      S.cpuSkill = null;   // one look per link
+      if ((S.cpuChain | 0) < 1 || findMatches(S.cpu, false)) return;   // the chain goes on by itself
+      if ((S.cpuSkillUsed | 0) >= cfg.max) return;
+      if (Math.random() >= cfg.try) return;
+      const left = (S.cpuStop || 0) * 16;
+      const cur = S.cpuCur;
+      let best = null;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 1; c++) {
+        if (iceBlocksCpu(c)) continue;
+        const dist = Math.abs(cur.c - c) + Math.abs(cur.r - r);
+        if (dist * step + 28 > left) continue;
+        if (best && dist >= best.dist) continue;
+        if (cpuSkillSwapHits(S.cpu, c, r)) best = { c: c, r: r, dist: dist };
+      }
+      if (best) S.cpuSkill = { t: 0, tgt: best };
+      return;
+    }
+    if (sk.t < (sk.moved ? step : 28)) return;
+    sk.t = 0;
+    const cur = S.cpuCur, tg = sk.tgt;
+    if (cur.c < tg.c) cur.c++;
+    else if (cur.c > tg.c) cur.c--;
+    else if (cur.r < tg.r) cur.r++;
+    else if (cur.r > tg.r) cur.r--;
+    else {
+      S.cpuSkill = null;
+      if (swap(S.cpu, S.cpuCur)) { gravity(S.cpu); S.cpuSkillLinks = (S.cpuSkillLinks | 0) + 1; S.cpuSkillUsed = (S.cpuSkillUsed | 0) + 1; }
+      return;
+    }
+    sk.moved = true;
+  }
   function runAI(dt) {
     if (!S.cpu || S.over) return;
     /* cpuFreeze only holds the CPU's own stack (Lunar Halt); a time stop also sets cpuStop */
-    if (S.cpuStop > 0) return;
+    if (S.cpuStop > 0) { cpuSkillTick(dt); return; }
+    S.cpuSkill = null;
     S.aiT += dt;
     const per = persona();
     const interval = dv(720, 380, 260, 210) * per.think;
@@ -12092,7 +12158,7 @@ function flashCpuAct(label) {
         }
         if (S.cpuStop <= 0) {
           const hit = process(S.cpu, false);
-          if (hit) S.cpuStop = Math.max(S.cpuStop, 24);
+          if (hit) { S.cpuStop = Math.max(S.cpuStop, 24); if ((S.cpuChain | 0) <= 1) S.cpuSkillUsed = 0; S.cpuSkill = cpuSkillOn() ? { t: 0, tgt: null } : null; }
         }
         if (!duoOn()) runAI(dt);
         if (!topOccupied(S.cpu)) S.cpuTopGrace = 0;
@@ -12152,7 +12218,7 @@ function flashCpuAct(label) {
     S.over = false; S.won = false; S.paused = false;
     superReset(); finClear();
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
-    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.cpuSkill = null; S.cpuSkillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     S.rules = null; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
