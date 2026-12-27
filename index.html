@@ -6,7 +6,7 @@
 <title>Monster Girls Mayhem</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Dela+Gothic+One&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #140a22;
@@ -2928,17 +2928,292 @@
     #s-battle:not(.duo) #pause-fab { position: fixed; top: calc(14px + var(--ring)); left: auto; right: 18px; }
     #s-battle:not(.duo) #board-wrap { padding-top: 6px; padding-bottom: 6px; }
   }
+
+  /* ===== Punchy menus: the title, mode, difficulty and fighter screens in a slanted comic style =====
+     Tilted panels, thick ink outlines, hard offset shadows and chunky angled type, built from the same
+     stripe band as the super move cut-ins. Picked cards switch the girl to her attack pose, a stripe
+     wipes across between these screens (#pk-wipe, see pkWipe in the script), and Select shows her
+     victory pose. Everything here is scoped to #app #s-title, #s-mode, #s-diff and #s-char. */
+  #app { --pk-k: #12001f; --pk-m: #ff2bd6; --pk-g: #ffd23f; }
+  #app #s-title, #app #s-mode, #app #s-diff, #app #s-char { --pk-k: #12001f; --pk-m: #ff2bd6; --pk-g: #ffd23f; }
+  .pk-dg { font-family: "Dela Gothic One", "Arial Black", Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
+  /* moving diagonal stripes and halftone dots behind the menus */
+  .pk-rays { position: absolute; inset: -20%; z-index: 2; pointer-events: none; opacity: 0.16;
+    background: repeating-linear-gradient(-62deg, transparent 0 46px, rgba(255,255,255,0.6) 46px 52px, transparent 52px 120px);
+    animation: pkRays 6s linear infinite; }
+  .pk-dots { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.32;
+    background: radial-gradient(circle, #ff2bd6 1.6px, transparent 2.2px) 0 0 / 14px 14px;
+    -webkit-mask-image: linear-gradient(115deg, #000 0, transparent 30%, transparent 70%, #000 100%);
+    mask-image: linear-gradient(115deg, #000 0, transparent 30%, transparent 70%, #000 100%); }
+  @keyframes pkRays { to { background-position: 240px 0; } }
+  /* the stripe band (same build as the super cut-in) */
+  .pk-band { position: absolute; left: -12%; right: -12%; pointer-events: none; overflow: hidden; transform: skewY(-7deg);
+    border-block: 5px solid #fff; outline: 6px solid var(--pk-bc, #ff2bd6);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pk-bc, #ff2bd6) 75%, #12001f), #2a0548 30%, #2a0548 70%, color-mix(in srgb, var(--pk-bc, #ff2bd6) 75%, #12001f)); }
+  .pk-band::before { content: ''; position: absolute; inset: 0; opacity: 0.45;
+    background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,0.6) 70px 190px, transparent 190px 300px);
+    -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px); mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px);
+    animation: pkLines 0.5s linear infinite; }
+  @keyframes pkLines { to { background-position: 300px 0; } }
+  @keyframes pkTick { from { translate: 0 0; } to { translate: -50% 0; } }
+  @keyframes pkPop { from { scale: 0.4; rotate: -14deg; opacity: 0; } }
+  @keyframes pkPulse { 50% { scale: 1.06; } }
+  @keyframes pkSpin { to { rotate: 360deg; } }
+  @keyframes pkBob { 50% { translate: 0 -5px; } }
+  @keyframes pkAct { 0% { opacity: 0; scale: 0.86; translate: 0 26px; } 60% { scale: 1.07; } 100% { opacity: 1; } }
+  /* screen wipe between the menu screens */
+  #pk-wipe { position: absolute; top: -10%; bottom: -10%; left: -40%; width: 180%; z-index: 9000; pointer-events: none; display: none; transform: skewX(-20deg);
+    background: linear-gradient(90deg, transparent 0 4%, #ffd23f 4% 9%, #ff2bd6 9% 16%, #12001f 16% 100%); }
+  #pk-wipe.go { display: block; animation: pkWipe 0.5s cubic-bezier(.75,0,.25,1) forwards; }
+  @keyframes pkWipe { from { translate: -8% 0; } to { translate: 120% 0; } }
+  /* slanted slabs: the punchy button look on these four screens */
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn {
+    --skew: -12deg; border: 4px solid var(--pk-k); border-radius: 0; background: #fff; color: var(--pk-k);
+    box-shadow: 6px 6px 0 var(--pk-m); text-shadow: none; letter-spacing: 0.5px;
+    font-family: "Dela Gothic One", "Arial Black", Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn::before { display: none; }
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn > span, #app :is(#s-mode) .btn small { color: inherit; text-shadow: none; }
+  @media (hover: hover) { #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn:hover:not(:disabled) { --ty: -3px; filter: none; box-shadow: 9px 9px 0 var(--pk-m); } }
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; box-shadow: 9px 9px 0 var(--pk-m); }
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn:active:not(:disabled) { --ty: 3px; box-shadow: 2px 2px 0 var(--pk-m); }
+  #app :is(#s-mode, #s-diff, #s-char) .btn.secondary, #app :is(#s-mode, #s-diff, #s-char) .btn.back { background: var(--pk-k); color: #fff; border-color: #fff; }
+  #app :is(#s-mode, #s-diff, #s-char) .btn.back { --deco: none; padding-left: 14px !important; }
+  #app :is(#s-title, #s-mode, #s-diff, #s-char) .btn.studs { --deco: none; padding-left: 20px; padding-right: 20px; }
+  #app :is(#s-title, #s-diff, #s-char) .btn.studs, #app #s-char #btn-char-go, #app #s-diff #btn-diff-next { background: var(--pk-g); box-shadow: 7px 7px 0 var(--pk-k), 11px 11px 0 var(--pk-m); }
+  #app #s-mode .btn.el-gold { background: var(--pk-g); }
+  #app #s-mode .btn.el-electric { background: #7ef0ff; }
+
+  /* ---- title ---- */
+  #app #s-title { background: radial-gradient(ellipse at 50% 35%, #5a1196 0, #2a0752 40%, #14022a 78%); padding-bottom: 56px; }
+  #app #s-title .t-bg { z-index: 0; }
+  #app #s-title .t-rays { opacity: 0.6; }
+  #s-title .pk-band { top: 42%; height: 26%; z-index: 0; }
+  #s-title .pk-band b { position: absolute; inset: 0; display: flex; align-items: center; white-space: nowrap; font: 400 clamp(60px, 12vmin, 120px)/1 "Dela Gothic One", "Arial Black", sans-serif;
+    color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,0.22); animation: pkTick 16s linear infinite; }
+  #s-title .pk-girl { position: absolute; bottom: 30px; height: min(94%, 125vw); width: auto; max-width: none; z-index: 0; pointer-events: none;
+    filter: drop-shadow(4px 0 0 var(--ga)) drop-shadow(-4px 0 0 var(--ga)) drop-shadow(0 -4px 0 var(--ga)) drop-shadow(9px 6px 0 #12001f); }
+  #s-title .pk-girl.l { left: -4%; animation: pkGirlL 0.6s 0.2s cubic-bezier(.2,.9,.25,1) both; }
+  #s-title .pk-girl.r { right: -5%; transform: scaleX(-1); animation: pkGirlR 0.6s 0.2s cubic-bezier(.2,.9,.25,1) both; }
+  @keyframes pkGirlL { from { translate: -40% 0; opacity: 0; } }
+  @keyframes pkGirlR { from { translate: 40% 0; opacity: 0; } }
+  #app #s-title .art { z-index: 2; }
+  #app #s-title .t-logo { filter: drop-shadow(8px 8px 0 #12001f); rotate: -3deg; }
+  #s-title .pk-go { position: relative; z-index: 3; display: grid; place-items: center; width: min(420px, 84%); flex-shrink: 0; }
+  #s-title .pk-burst { position: absolute; left: -10%; top: -60%; width: 120%; height: 220%; z-index: -1; pointer-events: none; animation: pkBurst 1.3s 1.6s ease-in-out infinite; }
+  @keyframes pkBurst { 50% { scale: 1.06 1.12; } }
+  #app #s-title #btn-start { width: 100%; max-width: none; min-height: 64px; margin: 0; font-size: clamp(1.4rem, 5.4vw, 2.3rem); rotate: -4deg; }
+  #app #s-title .btn[class*="peek-"]::after { right: 24px; }
+  #s-title .pk-stk { position: absolute; right: 4%; top: 7%; z-index: 4; rotate: 9deg; background: #ff2bd6; color: #fff; border: 4px solid #12001f; box-shadow: 5px 5px 0 #12001f;
+    padding: 8px 14px; font: 400 clamp(0.8rem, 2.4vmin, 1.15rem)/1.1 "Dela Gothic One", "Arial Black", sans-serif; text-align: center; animation: pkPop 0.4s 1s both; pointer-events: none; }
+  #s-title .pk-stk small { display: block; font: 800 0.62em/1.2 system-ui, sans-serif; letter-spacing: 0.06em; }
+  .pk-tick { position: absolute; left: -4%; right: -4%; bottom: 10px; height: 34px; z-index: 4; overflow: hidden; white-space: nowrap; rotate: -2deg; pointer-events: none;
+    background: #12001f; border-block: 3px solid #ffd23f; }
+  .pk-tick span { display: inline-block; font: 400 15px/28px "Dela Gothic One", "Arial Black", sans-serif; color: #ffd23f; letter-spacing: 0.04em; animation: pkTick 24s linear infinite; }
+  @media (max-width: 700px) {
+    #s-title .pk-girl { height: 52%; bottom: 120px; }
+    #s-title .pk-girl.l { left: -26%; } #s-title .pk-girl.r { right: -30%; }
+    #s-title .pk-band { top: 40%; height: 18%; }
+    #s-title .pk-stk { top: auto; bottom: 150px; right: 3%; font-size: 0.78rem; padding: 6px 9px; }
+    #app #s-title { padding-bottom: max(56px, calc(env(safe-area-inset-bottom, 0px) + 50px)); }
+    .pk-tick { height: 30px; } .pk-tick span { font-size: 13px; line-height: 24px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #s-title .pk-girl { height: 96%; bottom: 0; }
+    #s-title .pk-stk { display: none; }
+    #app #s-title #btn-start { min-height: 46px; font-size: 1.3rem; }
+    #s-title .pk-go { width: min(340px, 50%); }
+    #app #s-char #btn-char-go { font-size: 1.05rem; }
+  }
+
+  /* ---- mode and difficulty: backdrop, headings ---- */
+  #app #s-mode, #app #s-diff { background: #14022a; }
+  #app :is(#s-mode, #s-diff) .mm-bgl { filter: brightness(0.42) saturate(1.3) hue-rotate(-10deg); }
+  #app :is(#s-mode, #s-diff) .mm-bg::after { background: linear-gradient(180deg, rgba(42,7,82,0.7), rgba(42,7,82,0.25) 30%, rgba(20,2,42,0.3) 62%, rgba(20,2,42,0.92)); }
+  #app :is(#s-mode, #s-diff) .mm-bg::before { display: none; }
+  #app :is(#s-mode, #s-diff) .mm-head { flex-direction: row; align-items: center; gap: 16px; }
+  #app :is(#s-mode, #s-diff) .mm-logo { height: clamp(52px, 11vh, 96px); rotate: -6deg; filter: drop-shadow(5px 5px 0 #12001f); }
+  #app :is(#s-mode, #s-diff) .mm-ribbon { margin: 0; padding: 8px 22px; clip-path: none; background: #fff; color: #12001f; border: 4px solid #12001f; box-shadow: 6px 6px 0 #ff2bd6;
+    font: 400 clamp(1rem, 3vh, 1.6rem)/1 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 0.5px; text-shadow: none; filter: none; transform: skewX(-12deg) rotate(-4deg); }
+  #app :is(#s-mode, #s-diff) .mm-ribbon::before, #app :is(#s-mode, #s-diff) .mm-ribbon::after { display: none; }
+  #app #s-diff .mm-head { flex-direction: row; }
+  #app #s-diff .dd-mode { margin: 0; padding: 6px 10px; background: #ff2bd6; color: #fff; border: 3px solid #12001f; box-shadow: 4px 4px 0 #12001f; rotate: 4deg; letter-spacing: 1px; opacity: 1; text-shadow: none; }
+  #app #s-mode .mm-lv { border-radius: 0; transform: skewX(-12deg); background: #12001f; border: 3px solid #ffd23f; box-shadow: 5px 5px 0 #ff2bd6; }
+  #app #s-mode .mm-lv > * { transform: skewX(12deg); }
+  #app #s-mode .mm-lv .lv-badge { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #ffd23f; color: #12001f; box-shadow: none; }
+  #app #s-mode .mm-lv .lv-bar { border-radius: 0; border: 2px solid #fff; }
+  #app #s-mode .mm-lv .lv-bar i { border-radius: 0; background: #ff2bd6; box-shadow: none; }
+
+  /* ---- shared card look: tilted, ink outline, hard shadow ---- */
+  #app :is(#s-mode .mcard, #s-diff .dcard) {
+    --pk-a: var(--c2); transform: skewX(-6deg); border: 5px solid #12001f; border-radius: 0; background: var(--c3);
+    box-shadow: 8px 8px 0 #12001f; transition: transform 0.18s cubic-bezier(.2,1.5,.4,1), box-shadow 0.18s, filter 0.2s; }
+  #app :is(#s-mode .mcard, #s-diff .dcard)::before { display: none; }
+  #app :is(#s-mode .mcard, #s-diff .dcard)::after { display: none; }
+  #app .screen.on :is(.mcard, .dcard) { animation-name: pkCardIn; }
+  @keyframes pkCardIn { from { opacity: 0; transform: skewX(-6deg) translateY(50px); } }
+  #app :is(#s-mode .mc-bg, #s-diff .dc-bg) { border-radius: 0; filter: saturate(1.25); }
+  #app :is(#s-mode .mcard, #s-diff .dcard):focus-visible { outline: 4px solid #fff; outline-offset: 5px; }
+  /* the stamp that pops on the picked card */
+  .pk-stamp { position: absolute; z-index: 9; left: -16px; top: -24px; width: 74px; height: 74px; display: none; place-items: center; pointer-events: none;
+    transform: skewX(6deg) rotate(-10deg); font: 400 22px/1 "Dela Gothic One", "Arial Black", sans-serif; color: #12001f; }
+  .pk-stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; animation: pkSpin 6s linear infinite; }
+
+  /* ---- mode cards ---- */
+  #app #s-mode .mc-art { transform: skewX(6deg); clip-path: inset(0); }
+  #app #s-mode .mc-art img.pk-act { opacity: 0; animation: none; }
+  #app #s-mode .mc-plate { left: -8px; right: -12px; bottom: 16px; padding: 6px 14px 8px 18px; border-radius: 0; background: #12001f;
+    border-block: 4px solid var(--c2); transform: skewX(6deg) rotate(-4deg); gap: 3px; }
+  #app #s-mode .mc-plate::before { display: none; }
+  #app #s-mode .mc-plate b { font: 400 clamp(0.9rem, 12cqw, 2rem)/1 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 0; text-transform: uppercase; text-shadow: 3px 3px 0 var(--c2); }
+  #app #s-mode .mc-plate small { opacity: 1; }
+  #app #s-mode .mc-tag { border-radius: 0; background: #ffd23f; color: #12001f; border: 3px solid #12001f; box-shadow: none; transform: skewX(6deg) rotate(6deg); padding: 5px 8px; }
+  #app #s-mode .mc-ico { display: none; }
+  #app #s-mode .mc-tut .mc-art img:not(.pk-act) { border-radius: 0; border: 4px solid #12001f; box-shadow: 6px 6px 0 #12001f, 0 0 0 4px var(--c2); clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%); }
+  #app #s-mode .mc-bubble { border-radius: 14px 14px 14px 3px; border: 3px solid #12001f; box-shadow: 4px 4px 0 var(--c2); color: #12001f; font-family: system-ui, sans-serif; font-style: italic; }
+  @media (hover: hover) {
+    #app #s-mode .mcard:hover { transform: skewX(-6deg) translateY(-10px); box-shadow: 0 0 0 4px var(--c2), 12px 14px 0 3px #12001f; }
+    #app #s-mode .mcard:hover .mc-art img { transform: translateX(-50%) translateX(var(--x, 0%)); }
+  }
+  #app #s-mode .mcard:focus-visible, #app #s-mode .mcard.pk-on { transform: skewX(-6deg) translateY(-10px); border-color: #fff; box-shadow: 0 0 0 4px var(--c2), 12px 14px 0 3px #12001f; }
+  #app #s-mode .mcard:active { transform: skewX(-6deg) translateY(2px) scale(0.985); }
+  #app #s-mode .mm-cards:has(.pk-on) .mcard:not(.pk-on) { filter: brightness(0.6) saturate(0.8); }
+  /* pointing at a card (or tapping it) switches its girl to her attack pose */
+  #app #s-mode .mcard:is(.pk-on, :focus-visible) .mc-art img.pk-act { opacity: 1; animation: pkAct 0.38s cubic-bezier(.2,1.5,.4,1); }
+  #app #s-mode .mcard:is(.pk-on, :focus-visible) .mc-art img:not(.pk-act) { opacity: 0 !important; animation: none; }
+  @media (hover: hover) {
+    #app #s-mode .mcard:hover .mc-art img.pk-act { opacity: 1; animation: pkAct 0.38s cubic-bezier(.2,1.5,.4,1); }
+    #app #s-mode .mcard:hover .mc-art img:not(.pk-act) { opacity: 0 !important; animation: none; }
+  }
+  #app #s-mode .mcard:is(.pk-on, :focus-visible) .pk-stamp { display: grid; animation: pkPop 0.3s cubic-bezier(.2,1.6,.4,1) both; }
+  @media (hover: hover) { #app #s-mode .mcard:hover .pk-stamp { display: grid; animation: pkPop 0.3s cubic-bezier(.2,1.6,.4,1) both; } }
+  #app #s-mode .mc-tut .mc-art img.pk-act { top: 0; bottom: auto; height: 132%; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; clip-path: none; background: none; filter: drop-shadow(4px 0 0 #12001f); transform: translateX(-50%); }
+  #app #s-mode .mc-tut:is(.pk-on, :focus-visible) .mc-bubble { opacity: 0; }
+  @media (hover: hover) { #app #s-mode .mc-tut:hover .mc-bubble { opacity: 0; } }
+  /* the buttons under the cards */
+  #app #s-mode .mm-more .btn { background: #2b0a4d; color: #fff; border-color: #12001f; box-shadow: 5px 5px 0 var(--pk-c, #ff2bd6); }
+  #app #s-mode .mm-more .btn small { opacity: 0.85; font-family: system-ui, sans-serif; text-transform: none; }
+  #app #s-mode .mm-more .peek-luna { --pk-c: #c084fc; } #app #s-mode .mm-more .peek-ivy { --pk-c: #4ade80; } #app #s-mode .mm-more .peek-shade { --pk-c: #a06bff; }
+  #app #s-mode .mm-more .peek-aqua { --pk-c: #22d3ee; } #app #s-mode .mm-more .peek-volt { --pk-c: #ffd700; }
+  @media (hover: hover) { #app #s-mode .mm-more .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--pk-c, #ff2bd6) 30%, #2b0a4d); box-shadow: 8px 8px 0 var(--pk-c, #ff2bd6); } }
+  #app #s-mode .mode-foot .btn { font-size: 0.78rem; }
+
+  /* ---- difficulty cards: the girl pops out of the top and attacks when her level is picked ---- */
+  #app #s-diff .dcard { justify-content: flex-end; padding: 8px 10px 10px; gap: 1.8cqh; overflow: visible; }
+  #app #s-diff .dc-face { display: none; }
+  #app #s-diff .dc-bars { margin-top: 0; }
+  #app #s-diff .dc-bg::after { background: linear-gradient(180deg, rgba(8,3,16,0.1) 0%, var(--tint) 45%, rgba(8,3,16,0.92) 78%); }
+  #s-diff .pk-art { position: absolute !important; left: 0; right: 0; top: -14%; bottom: 44%; z-index: 1 !important; pointer-events: none; overflow: hidden; transform: skewX(6deg); }
+  #s-diff .pk-art img { position: absolute; left: 50%; top: 0; height: 112%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(4px 0 0 #12001f) drop-shadow(-3px 0 0 #12001f); }
+  #s-diff .pk-art img.pk-act { opacity: 0; }
+  #app #s-diff .dc-name { font: 400 clamp(0.9rem, 13cqw, 1.9rem)/1 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 0; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 var(--c2); rotate: -4deg; }
+  #app #s-diff .dc-pips i { width: 12px; height: 12px; border: 2px solid #12001f; background: #3a1560; }
+  #app #s-diff .dc-pips i.on { background: #ffd23f; box-shadow: none; }
+  #app #s-diff .dc-bar i { border-radius: 0; height: 10px; border: 2px solid #12001f; transform: skewX(-20deg); background: #3a1560; }
+  #app #s-diff .dc-bar i::after { border-radius: 0; background: var(--c2); box-shadow: none; }
+  #app #s-diff .dc-chips span { border-radius: 0; background: #12001f; border: 2px solid var(--c2); transform: skewX(-12deg); }
+  #app #s-diff .dcard.secondary { transform: skewX(-6deg); filter: brightness(0.62) saturate(0.75); }
+  #app #s-diff .dcard:not(.secondary) { transform: skewX(-6deg) translateY(-12px); border-color: #fff; box-shadow: 0 0 0 5px var(--c2), 13px 14px 0 3px #12001f; }
+  #app #s-diff .dcard:not(.secondary) .pk-art img.pk-act { opacity: 1; animation: pkAct 0.38s cubic-bezier(.2,1.5,.4,1); }
+  #app #s-diff .dcard:not(.secondary) .pk-art img:not(.pk-act) { opacity: 0; }
+  #app #s-diff .dcard:not(.secondary) .pk-stamp { display: grid; animation: pkPop 0.3s cubic-bezier(.2,1.6,.4,1) both; }
+  #app #s-diff .dcard.locked { transform: skewX(-6deg); filter: grayscale(0.9) brightness(0.5); }
+  #app #s-diff .dcard.locked .pk-stamp { display: none; }
+  #app #s-diff .dc-lock { top: 10%; background: #12001f; border: 4px solid #ffd23f; }
+  @media (hover: hover) { #app #s-diff .dcard.secondary:hover:not(.locked) { transform: skewX(-6deg) translateY(-6px); filter: brightness(0.85); } }
+  #app #s-diff .dc-mayhem:not(.secondary):not(.locked) { animation: pkRumble 0.25s linear 3; }
+  @keyframes pkRumble { 0%, 100% { translate: 0 0; } 33% { translate: -4px 2px; } 66% { translate: 3px -2px; } }
+  #app #s-diff .diff-hint { max-width: min(640px, 92%); padding: 8px 18px; background: #12001f; border: 3px solid #ff2bd6; box-shadow: 5px 5px 0 #ff2bd6; transform: skewX(-12deg); color: #fff; font-weight: 700; text-shadow: none; }
+  #app #s-diff .diff-hint.frost { border-color: #7fd3ff; box-shadow: 5px 5px 0 #7fd3ff; color: #dff3ff; }
+  #app #s-diff #btn-diff-next { font-size: 1.5rem; rotate: -3deg; }
+
+  /* ---- fighter select ---- */
+  #app #s-char { background: #14022a; }
+  #app #s-char .world { filter: saturate(1.3) brightness(0.5) hue-rotate(-8deg); }
+  #app #s-char .world::after { background: linear-gradient(180deg, rgba(42,7,82,0.55) 0%, rgba(42,7,82,0) 18%, rgba(20,2,42,0) 46%, rgba(20,2,42,0.94) 80%); }
+  #app #s-char .cs-streaks { opacity: 0.55; mix-blend-mode: normal;
+    background: repeating-linear-gradient(-62deg, transparent 0 30px, color-mix(in srgb, var(--a1) 40%, transparent) 30px 34px, transparent 34px 80px); }
+  #app #s-char #char-mode { display: inline-block; padding: 5px 12px; background: #fff; color: #12001f; border: 3px solid #12001f; box-shadow: 4px 4px 0 #ff2bd6; transform: skewX(-12deg);
+    font: 400 0.72rem/1.1 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 0.5px; text-shadow: none; }
+  #app #s-char .cs-art { filter: drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(8px 4px 0 #12001f); }
+  #app #s-char .cs-side.p1 .cs-art.aura { filter: drop-shadow(4px 0 0 var(--aura)) drop-shadow(-3px 0 0 var(--aura)) drop-shadow(0 0 16px var(--aura)); }
+  #app #s-char .cs-side.shadow .cs-art { filter: brightness(0.35) saturate(0.4) hue-rotate(230deg) drop-shadow(0 0 18px #b026ff); }
+  #app #s-char .cs-art.pk-atk { animation: pkHit 0.45s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pkHit { 0% { translate: -14% 0; opacity: 0; } 55% { translate: 2% 0; opacity: 1; } 75% { translate: -1% 0; } 100% { translate: 0 0; } }
+  #app #s-char .cs-side.p2 .cs-art.pk-atk { animation-name: pkHit2; }
+  @keyframes pkHit2 { 0% { translate: 14% 0; opacity: 0; } 55% { translate: -2% 0; opacity: 1; } 100% { translate: 0 0; } }
+  #app #s-char .cs-art.pk-win { animation: pkJump 0.5s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes pkJump { 0% { translate: 0 30px; } 60% { translate: 0 -16px; } 100% { translate: 0 0; } }
+  #app #s-char .cs-plate { isolation: isolate; gap: 3px; }
+  #app #s-char .cs-plate::before { content: ''; position: absolute; z-index: -1; left: -40px; right: -50px; top: 22%; bottom: 2%; transform: skewY(-6deg);
+    border-block: 4px solid #fff; background: repeating-linear-gradient(90deg, transparent 0 60px, rgba(255,255,255,0.35) 60px 150px, transparent 150px 240px),
+      linear-gradient(180deg, color-mix(in srgb, var(--acc) 80%, #12001f), #2a0548 35%, #2a0548 65%, color-mix(in srgb, var(--acc) 80%, #12001f));
+    outline: 4px solid var(--acc); }
+  #app #s-char .cs-side.empty .cs-plate::before { display: none; }
+  #app #s-char .cs-tag { border-radius: 0; background: #ff2bd6; border: 3px solid #12001f; font: 400 0.7rem/1 "Dela Gothic One", "Arial Black", sans-serif; padding: 4px 7px; rotate: -6deg; }
+  #app #s-char .cs-sub { padding: 4px 9px; background: #12001f; border: 2px solid #ffd23f; transform: skewX(-12deg); color: #ffd23f; letter-spacing: 2px; }
+  #app #s-char .cs-name { font: 400 clamp(2.2rem, 11vw, 4.4rem)/0.95 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 0; color: #fff; rotate: -6deg; transform-origin: left;
+    -webkit-text-stroke: 3px #12001f; paint-order: stroke fill; text-shadow: 5px 5px 0 #12001f, 8px 8px 0 var(--acc); }
+  #app #s-char .cs-side.p2 .cs-name { transform-origin: right; }
+  #app #s-char .cs-el { padding: 3px 9px 3px 3px; background: #12001f; border: 2px solid var(--acc); transform: skewX(-10deg); }
+  #app #s-char .cs-line { margin-top: 8px; border: 3px solid #12001f; border-radius: 16px 16px 16px 3px; background: #fff; color: #12001f; font-weight: 800; box-shadow: 4px 4px 0 var(--acc); }
+  #app #s-char .cs-side.p2 .cs-line { border: 3px solid #12001f; border-radius: 16px 16px 3px 16px; }
+  .pk-ready { position: absolute; z-index: 7; left: 50%; top: 40%; translate: -50% -50%; rotate: -12deg; pointer-events: none; display: none;
+    font: 400 clamp(3rem, 9vw, 6rem)/1 "Dela Gothic One", "Arial Black", sans-serif; color: #ffd23f; -webkit-text-stroke: 4px #12001f; paint-order: stroke fill;
+    text-shadow: 6px 6px 0 #12001f, 10px 10px 0 #ff2bd6; }
+  .pk-ready.on { display: block; animation: pkSlam 0.45s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes pkSlam { 0% { scale: 2.2; opacity: 0; } 60% { scale: 0.92; opacity: 1; } 100% { scale: 1; } }
+  #app #s-char .cs-tile { transform: skewX(-10deg); border: 4px solid #12001f; border-radius: 0; background: color-mix(in srgb, var(--acc) 45%, #1a0430); box-shadow: 4px 4px 0 #12001f; overflow: hidden; }
+  #app #s-char .cs-tile img { transform: skewX(10deg); }
+  #app #s-char .cs-tile span { transform: none; background: #12001f; border-top: 2px solid var(--acc); padding: 2px 0; font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; }
+  #app #s-char .cs-tile i { border-radius: 0; background: #ff2bd6; border: 2px solid #12001f; font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; }
+  #app #s-char .cs-tile.on { border-color: #fff; box-shadow: 0 0 0 3px var(--acc), 6px 6px 0 2px #12001f; transform: skewX(-10deg) translateY(-5px); }
+  #app #s-char .cs-tile.mark { border-color: color-mix(in srgb, var(--acc) 70%, #fff); }
+  #app #s-char .cs-tile.locked { background: #1a0a2e; }
+  #app #s-char .char-info { border-radius: 0; background: #1a0533; border: 4px solid #12001f; box-shadow: 6px 6px 0 var(--a1); }
+  #app #s-char .char-info > div:first-child b { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; }
+  #app #s-char #btn-char-go { --skew: -10deg; border-radius: 0; color: #12001f !important; background: #ffd23f !important; box-shadow: 7px 7px 0 #12001f, 11px 11px 0 #ff2bd6 !important; font-size: 1.35rem; }
+  #app #s-char .aura-chip { border-radius: 0; transform: skewX(-10deg); border: 3px solid #12001f; }
+  @media (min-width: 800px) {
+    #app #s-char .cs-plate::before { left: -40px; right: -40px; }
+    #app #s-char .cs-name { font-size: clamp(2.2rem, 5vw, 4.4rem); }
+    #app #s-char .cs-side.p2 .cs-name { font-size: clamp(2rem, 4.2vw, 3.8rem); }
+  }
+  @media (min-width: 800px) and (max-height: 520px) { #app #s-char .cs-name, #app #s-char .cs-side.p2 .cs-name { font-size: clamp(1.6rem, 3.6vw, 2.4rem); } }
+
+  /* upright phones: the mode heading sits left of the level chip, smaller type so nothing is cut */
+  @media (orientation: portrait) and (max-width: 760px) {
+    #app #s-mode .mm-head { align-self: flex-start; gap: 8px; margin-top: 2px; }
+    #app #s-mode .mm-ribbon { font-size: min(0.86rem, 3.9vw); padding: 6px 12px; }
+    #app #s-mode .mm-logo { height: 40px; }
+    #app :is(#s-mode, #s-diff) .mm-logo { height: 46px; }
+    #app :is(#s-mode, #s-diff) .mm-ribbon { font-size: min(1.05rem, 4.6vw); padding: 6px 14px; box-shadow: 4px 4px 0 #ff2bd6; }
+    #app #s-diff .mm-head { flex-wrap: wrap; justify-content: center; gap: 10px; }
+    #app #s-diff .dd-mode { font-size: 0.6rem; }
+    #app #s-mode .mode-foot .btn.small { font-size: 0.56rem; letter-spacing: 0; padding: 8px 2px; }
+    #app #s-diff #btn-diff-next { font-size: 1.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pk-rays, .pk-band::before, .pk-band b, .pk-tick span, #s-title .pk-girl, #s-title .pk-burst, #s-title .pk-stk, .pk-stamp svg { animation: none !important; }
+    #pk-wipe { display: none !important; }
+    #app #s-mode .mcard .mc-art img.pk-act, #s-diff .pk-art img.pk-act, #app #s-char .cs-art, .pk-ready.on, .pk-stamp { animation: none !important; }
+    #app .screen.on :is(.mcard, .dcard) { animation: none !important; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
+  <div id="pk-wipe" aria-hidden="true"></div>
 
   <div id="s-title" class="screen on">
     <div class="t-bg" aria-hidden="true">
       <div class="t-rays"></div>
       <div class="t-glow"></div>
       <div class="t-gems" id="t-gems"></div>
+      <div class="pk-rays"></div><div class="pk-dots"></div>
+      <div class="pk-band"><b>MONSTER GIRLS MAYHEM &nbsp; MONSTER GIRLS MAYHEM &nbsp; MONSTER GIRLS MAYHEM &nbsp; MONSTER GIRLS MAYHEM &nbsp;</b></div>
     </div>
+    <img class="pk-girl l" src="assets/fighters/ember.webp" alt="" aria-hidden="true" style="--ga:#ff4b3b" />
+    <img class="pk-girl r" src="assets/fighters/shade.webp" alt="" aria-hidden="true" style="--ga:#a06bff" />
     <div class="art">
       <div class="t-logo">
         <div class="t-float">
@@ -2956,11 +3231,14 @@
     </div>
     <div class="logo" style="display:none;">MONSTER GIRLS</div>
     <div class="logo2" style="display:none;">MAYHEM</div>
-    <button class="btn studs peek-ember" id="btn-start" type="button">TAP TO PLAY</button>
+    <div class="pk-go"><svg class="pk-burst" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="50.0,0.0 56.3,14.5 67.1,3.0 68.0,18.8 82.1,11.7 77.6,26.9 93.3,25.0 83.8,37.7 99.2,41.3 86.0,50.0 99.2,58.7 83.8,62.3 93.3,75.0 77.6,73.1 82.1,88.3 68.0,81.2 67.1,97.0 56.3,85.5 50.0,100.0 43.7,85.5 32.9,97.0 32.0,81.2 17.9,88.3 22.4,73.1 6.7,75.0 16.2,62.3 0.8,58.7 14.0,50.0 0.8,41.3 16.2,37.7 6.7,25.0 22.4,26.9 17.9,11.7 32.0,18.8 32.9,3.0 43.7,14.5" fill="#ff2bd6" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg><button class="btn studs peek-ember" id="btn-start" type="button">TAP TO PLAY</button></div>
+    <span class="pk-stk" aria-hidden="true">6 FIGHTERS<small>AND ONE SECRET</small></span>
+    <div class="pk-tick" aria-hidden="true"><span>STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ 2 PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ </span></div>
   </div>
 
   <div id="s-mode" class="screen">
     <div class="mm-bg" aria-hidden="true">
+      <i class="pk-rays"></i><i class="pk-dots"></i>
       <i class="mm-bgl base"></i>
       <i class="mm-bgl" data-k="story" style="--img:url(assets/bg_ember.jpg)"></i>
       <i class="mm-bgl" data-k="vscpu" style="--img:url(assets/bg_volt.jpg)"></i>
@@ -2976,7 +3254,7 @@
     <div class="mm-cards">
       <button class="mcard el-flame" type="button" data-mode="story">
         <span class="mc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
-        <span class="mc-art"><img src="assets/fighters/ember.webp" alt="" /></span>
+        <span class="mc-art"><img src="assets/fighters/ember.webp" alt="" /><img class="pk-act" src="assets/ember/attacking.png" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-tag" id="mc-story-tag">6 STAGES</span>
         <span class="mc-plate"><b>STORY</b><small>Fight your way through six rivals</small></span>
@@ -2986,21 +3264,21 @@
         <span class="mc-bg c2" style="--img:url(assets/bg_luna.jpg)"></span>
         <span class="mc-bg c3" style="--img:url(assets/bg_aqua.jpg)"></span>
         <span class="mc-bg c4" style="--img:url(assets/bg_shade.jpg)"></span>
-        <span class="mc-art"><img class="c1" src="assets/fighters/volt.webp" alt="" /><img class="c2" src="assets/fighters/luna.webp" alt="" /><img class="c3" src="assets/fighters/aqua.webp" alt="" /><img class="c4" src="assets/fighters/shade.webp" alt="" /></span>
+        <span class="mc-art"><img class="c1" src="assets/fighters/volt.webp" alt="" /><img class="c2" src="assets/fighters/luna.webp" alt="" /><img class="c3" src="assets/fighters/aqua.webp" alt="" /><img class="c4" src="assets/fighters/shade.webp" alt="" /><img class="pk-act" src="assets/poses/volt/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-tag">ANY RIVAL</span>
         <span class="mc-plate"><b>VS CPU</b><small>Challenge a Monster Girl</small></span>
       </button>
       <button class="mcard el-nature" type="button" data-mode="training">
         <span class="mc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
-        <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /></span>
+        <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-tag">NO RIVAL</span>
         <span class="mc-plate"><b>TRAINING</b><small>Practice chains at your pace</small></span>
       </button>
       <button class="mcard el-water mc-tut" type="button" data-mode="tutorial">
         <span class="mc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
-        <span class="mc-art"><span class="mc-bubble">Let me show you!</span><img src="assets/ember/face_taunt.webp" alt="" /></span>
+        <span class="mc-art"><span class="mc-bubble">Let me show you!</span><img src="assets/ember/face_taunt.webp" alt="" /><img class="pk-act" src="assets/ember/victory.png" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-tag">1 MINUTE</span>
         <span class="mc-plate"><b>TUTORIAL</b><small>Learn the basics with Ember</small></span>
@@ -3033,6 +3311,7 @@
 
   <div id="s-diff" class="screen" data-level="normal">
     <div class="mm-bg" aria-hidden="true">
+      <i class="pk-rays"></i><i class="pk-dots"></i>
       <i class="mm-bgl" data-k="easy" style="--img:url(assets/bg_ivy.jpg)"></i>
       <i class="mm-bgl" data-k="normal" style="--img:url(assets/bg_aqua.jpg)"></i>
       <i class="mm-bgl" data-k="hard" style="--img:url(assets/bg_ember.jpg)"></i>
@@ -3047,6 +3326,7 @@
     <div class="diffs">
       <button class="dcard el-nature secondary" type="button" data-diff="easy" aria-pressed="false">
         <span class="dc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
+        <span class="pk-art" aria-hidden="true"><img src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>!</span>
         <span class="dc-face"><img src="assets/fighters/ivy_face.webp" alt="" /></span>
         <span class="dc-name">EASY</span>
         <span class="dc-pips" aria-label="Level 1 of 4"><i class="on"></i><i></i><i></i><i></i></span>
@@ -3056,6 +3336,7 @@
       </button>
       <button class="dcard el-water" type="button" data-diff="normal" aria-pressed="true">
         <span class="dc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="pk-art" aria-hidden="true"><img src="assets/fighters/aqua.webp" alt="" /><img class="pk-act" src="assets/poses/aqua/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>!</span>
         <span class="dc-face"><img src="assets/fighters/aqua_face.webp" alt="" /></span>
         <span class="dc-name">NORMAL</span>
         <span class="dc-pips" aria-label="Level 2 of 4"><i class="on"></i><i class="on"></i><i></i><i></i></span>
@@ -3065,6 +3346,7 @@
       </button>
       <button class="dcard el-flame secondary" type="button" data-diff="hard" aria-pressed="false">
         <span class="dc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
+        <span class="pk-art" aria-hidden="true"><img src="assets/fighters/ember.webp" alt="" /><img class="pk-act" src="assets/ember/attacking.png" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>!</span>
         <span class="dc-face"><img src="assets/ember/face_attacking.webp" alt="" /></span>
         <span class="dc-name">HARD</span>
         <span class="dc-pips" aria-label="Level 3 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
@@ -3074,6 +3356,7 @@
       </button>
       <button class="dcard el-shadow dc-mayhem secondary" type="button" data-diff="mayhem" id="diff-mayhem" aria-pressed="false">
         <span class="dc-bg" style="--img:url(assets/bg_shade.jpg)"></span>
+        <span class="pk-art" aria-hidden="true"><img src="assets/fighters/shade.webp" alt="" /><img class="pk-act" src="assets/poses/shade/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>!</span>
         <span class="dc-face"><img src="assets/poses/shade/face_attacking.webp" alt="" /></span>
         <span class="dc-name">MAYHEM</span>
         <span class="dc-pips" aria-label="Level 4 of 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
@@ -3103,6 +3386,7 @@
         <span class="cs-line"></span>
       </div>
       <button type="button" class="aura-chip" id="btn-aura" hidden></button>
+      <div class="pk-ready" id="pk-ready" aria-hidden="true">READY!</div>
     </div>
     <div class="cs-side p2" id="cs-p2">
       <img class="cs-art" src="" alt="" />
@@ -4714,7 +4998,40 @@
   const ctx = canvas.getContext('2d');
   let panel = 40, W = 240, H = 480;
 
+  // Punchy menus: a stripe wipes across when moving between the title, mode, difficulty and fighter screens
+  const PK_MENUS = ['title', 'mode', 'diff', 'char'];
+  const pkCalm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pkWipe() {
+    const w = document.getElementById('pk-wipe');
+    if (!w || pkCalm()) return;
+    w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+  }
+  document.getElementById('pk-wipe').addEventListener('animationend', function () { this.classList.remove('go'); });
+  // a tapped mode card shows her attack pose and a GO! stamp for a moment before the next screen
+  let pkBusy = false, pkPre = false;
+  function pkTap(card, go) {
+    if (pkBusy) return;
+    if (pkCalm()) { go(); return; }
+    pkBusy = true;
+    card.classList.add('pk-on');
+    setTimeout(function () { pkBusy = false; go(); setTimeout(function () { card.classList.remove('pk-on'); }, 700); }, 420);
+  }
+  // Select on the fighter screen: the player's girl jumps into her victory pose under a READY! stamp
+  function pkWin(go) {
+    if (pkBusy) return;
+    const s1 = document.getElementById('cs-p1'), art = s1 && s1.querySelector('.cs-art'), id = s1 ? parseInt(s1.dataset.g, 10) : -1;
+    const v = POSE_ART[id] && POSE_ART[id].VICTORY;
+    if (pkCalm() || !art || !v) { go(); return; }
+    pkBusy = true;
+    art.src = v;
+    art.classList.remove('pk-atk', 'pk-win'); void art.offsetWidth; art.classList.add('pk-win');
+    const r = document.getElementById('pk-ready');
+    if (r) { r.classList.remove('on'); void r.offsetWidth; r.classList.add('on'); }
+    setTimeout(function () { pkBusy = false; if (r) r.classList.remove('on'); go(); }, 650);
+  }
   function show(name) {
+    if (PK_MENUS.indexOf(name) >= 0 && PK_MENUS.indexOf(S.screen) >= 0 && name !== S.screen) pkWipe();
+    if (name === 'char' && !pkPre) { pkPre = true; Object.keys(POSE_ART).forEach(function (k) { ['ATTACKING', 'VICTORY'].forEach(function (p) { if (POSE_ART[k][p]) { const im = new Image(); im.src = POSE_ART[k][p]; } }); }); }
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('on'));
     const el = document.getElementById('s-' + name);
     if (el) el.classList.add('on');
@@ -11925,7 +12242,12 @@ function flashCpuAct(label) {
     side.style.setProperty('--acc', ch ? ch.accent : '#888');
     side.classList.toggle('empty', !ch);
     const art = side.querySelector('.cs-art');
-    if (ch && art.getAttribute('src') !== ch.art) art.src = ch.art;
+    const cid = ch ? CHARS.indexOf(ch) : -1;
+    const atk = !!(opts.pose && POSE_ART[cid] && POSE_ART[cid].ATTACKING && !opts.shadow);
+    const want = ch ? (atk ? POSE_ART[cid].ATTACKING : ch.art) : null;   // a tapped pick jumps into her attack pose
+    if (ch && art.getAttribute('src') !== want) art.src = want;
+    art.classList.remove('pk-atk', 'pk-win');
+    if (atk) { void art.offsetWidth; art.classList.add('pk-atk'); }
     if (side.classList.contains('p1')) paintOf(art, ch && !opts.shadow ? CHARS.indexOf(ch) : -1);   // outfit colour
     side.querySelector('.cs-sub').textContent = ch ? ch.subtitle : 'OPPONENT';
     side.querySelector('.cs-name').textContent = ch ? ch.name.toUpperCase() : '???';
@@ -12027,9 +12349,9 @@ function flashCpuAct(label) {
     scr.style.setProperty('--a2', p2c ? p2c.accent : ch.accent);
     s1.classList.toggle('solo', !p2c && training);
     s2.classList.toggle('gone', training);
-    csFill(s1, p1c, { slide: first || String(tag2 ? S.tagB : S.p1) !== was1 });
+    csFill(s1, p1c, { slide: first || String(tag2 ? S.tagB : S.p1) !== was1, pose: tapped && !first && !cpuPhase });
     s1.dataset.g = String(tag2 ? S.tagB : S.p1);
-    csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2 });
+    csFill(s2, p2c, { slide: !!p2c && (first || String(S.p2) !== was2), shadow: S.mode === 'story' && !S.frost && p2c && S.p1 === S.p2, pose: tapped && !first && cpuPhase });
     s2.dataset.g = p2c ? String(S.p2) : '';
     document.getElementById('cs-tag1').textContent = tag2 ? 'TAG PARTNER' : (cpuPhase && S.tagOn && S.tagB != null) ? 'P1 ✓ + ' + CHARS[S.tagB].name.toUpperCase() : cpuPhase ? 'P1 ✓' : 'P1';
     document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : ladOn() ? 'RUNG ' + (S.lad.i + 1) : S.mode === 'vs2p' ? 'P2' : 'CPU';
@@ -12364,7 +12686,7 @@ function flashCpuAct(label) {
     tutOffer();
   };
   document.querySelectorAll('[data-mode]').forEach(btn => {
-    btn.onclick = () => {
+    btn.onclick = () => pkTap(btn, () => {
       if (btn.getAttribute('data-mode') === 'tutorial') { startTutorial(); return; }
       S.mode = btn.getAttribute('data-mode');
       S.tagOn = false;
@@ -12373,7 +12695,7 @@ function flashCpuAct(label) {
       // Frost was earned but not beaten yet (the game was closed, or the player left): offer her first
       if (S.mode === 'story' && REC && REC.frostReady) { frostAsk(); return; }
       storyStart();
-    };
+    });
   });
   const storyOv = document.getElementById('story-ov');
   function storyStart() {
@@ -12487,8 +12809,10 @@ function flashCpuAct(label) {
       buildChars();
       return;
     }
-    if (S.mode === 'story') { setStoryGirl(clampChar(S.p1, 0), false); storyBeforeFight(goVs); }
-    else goVs();
+    pkWin(() => {
+      if (S.mode === 'story') { setStoryGirl(clampChar(S.p1, 0), false); storyBeforeFight(goVs); }
+      else goVs();
+    });
   };
   document.getElementById('btn-char-back').onclick = () => {
     if (S.mode === 'vscpu' && S.tagOn && S.pickPhase === 'tag2') {
