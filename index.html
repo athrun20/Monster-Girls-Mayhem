@@ -3652,6 +3652,32 @@
   /* outfit preview: the whole girl, not cut at the knees */
   .of-big { top: 3%; height: 95%; }
   @media (max-height: 520px) and (orientation: landscape) { #app #s-collect .of-stage { height: max(140px, calc(100dvh - 206px)); } }
+
+  /* ===== Bubbles, mode tags and the countdown on phones =====
+     Results: the speech bubble's tail sits outside the text (on an upright phone it points right at the winner
+     from the bubble's side), so it no longer covers her name or the quote. Mode cards: the yellow tag (6 stages, Any rival...) sits on the card's
+     title plate, under the girl's face. Countdown: the stage is blurred and both girls stand in full in front
+     of it, and MAYHEM! is sized to fit the screen width. */
+  #app #s-results .wp-quote::after { bottom: -18px; }
+  @media (orientation: portrait), (max-width: 559px) {
+    #app #s-results .wp-quote::after { left: auto; right: -17px; top: 42%; bottom: auto; transform: rotate(-45deg) skew(10deg, 10deg); }
+  }
+  #app #s-mode .mc-plate .mc-tag { top: -28px; right: 12px; transform: rotate(10deg); }
+  #s-count { padding: 0; overflow: hidden; background: #0a0614 !important; }
+  #s-count .cnt-bg { position: absolute; inset: -6%; background: center / cover no-repeat; filter: blur(7px) brightness(0.42) saturate(1.25); }
+  #s-count .cnt-girl { position: absolute; bottom: 0; height: min(92%, 760px); width: auto; max-width: 58%; object-fit: contain; object-position: center bottom; pointer-events: none;
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(8px 6px 0 #12001f); }
+  #s-count .cnt-girl.l { left: 2%; }
+  #s-count .cnt-girl.r { right: 2%; transform: scaleX(-1); }
+  #s-count .cnt-girl[hidden] { display: none; }
+  #s-count.solo .cnt-girl.l { left: 50%; transform: translateX(-50%); max-width: 90%; }
+  @media (orientation: portrait) {
+    #s-count.on { justify-content: flex-start; padding-top: 14vh; }
+    #s-count .cnt-girl { height: 68%; max-width: 82%; } #s-count .cnt-girl.l { left: -16%; } #s-count .cnt-girl.r { right: -16%; }
+    #s-count.solo .cnt-girl.l { left: 50%; height: 72%; }
+  }
+  #s-count #count-num { position: relative; z-index: 2; }
+  #app #count-num.long { font-size: min(10rem, 15vw, 22vmin); -webkit-text-stroke-width: 4px; }
 </style>
 </head>
 <body>
@@ -3710,8 +3736,7 @@
         <span class="mc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
         <span class="mc-art"><img src="assets/fighters/ember.webp" alt="" /><img class="pk-act" src="assets/ember/attacking.png" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
-        <span class="mc-tag" id="mc-story-tag">6 STAGES</span>
-        <span class="mc-plate"><b>STORY</b><small>Fight your way through six rivals</small></span>
+        <span class="mc-plate"><span class="mc-tag" id="mc-story-tag">6 STAGES</span><b>STORY</b><small>Fight your way through six rivals</small></span>
       </button>
       <button class="mcard el-electric mc-cycle" type="button" data-mode="vscpu">
         <span class="mc-bg c1" style="--img:url(assets/bg_volt.jpg)"></span>
@@ -3720,22 +3745,19 @@
         <span class="mc-bg c4" style="--img:url(assets/bg_shade.jpg)"></span>
         <span class="mc-art"><img class="c1" src="assets/fighters/volt.webp" alt="" /><img class="c2" src="assets/fighters/luna.webp" alt="" /><img class="c3" src="assets/fighters/aqua.webp" alt="" /><img class="c4" src="assets/fighters/shade.webp" alt="" /><img class="pk-act" src="assets/poses/volt/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
-        <span class="mc-tag">ANY RIVAL</span>
-        <span class="mc-plate"><b>VS CPU</b><small>Challenge a Monster Girl</small></span>
+        <span class="mc-plate"><span class="mc-tag">ANY RIVAL</span><b>VS CPU</b><small>Challenge a Monster Girl</small></span>
       </button>
       <button class="mcard el-nature" type="button" data-mode="training">
         <span class="mc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
         <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
-        <span class="mc-tag">NO RIVAL</span>
-        <span class="mc-plate"><b>TRAINING</b><small>Practice chains at your pace</small></span>
+        <span class="mc-plate"><span class="mc-tag">NO RIVAL</span><b>TRAINING</b><small>Practice chains at your pace</small></span>
       </button>
       <button class="mcard el-water mc-tut" type="button" data-mode="tutorial">
         <span class="mc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
         <span class="mc-art"><span class="mc-bubble">Let me show you!</span><img src="assets/ember/taunt.png" alt="" /><img class="pk-act" src="assets/ember/victory.png" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
-        <span class="mc-tag">1 MINUTE</span>
-        <span class="mc-plate"><b>TUTORIAL</b><small>Learn the basics with Ember</small></span>
+        <span class="mc-plate"><span class="mc-tag">1 MINUTE</span><b>TUTORIAL</b><small>Learn the basics with Ember</small></span>
       </button>
     </div>
     <div class="mm-more">
@@ -3886,6 +3908,9 @@
   </div>
 
   <div id="s-count" class="screen">
+    <div class="cnt-bg" id="cnt-bg" aria-hidden="true"></div>
+    <img class="cnt-girl l" id="cnt-p1" alt="" aria-hidden="true" />
+    <img class="cnt-girl r" id="cnt-p2" alt="" aria-hidden="true" />
     <div id="count-num">3</div>
   </div>
 
@@ -12809,7 +12834,12 @@ function flashCpuAct(label) {
     }
     const stageBg = solo ? a.bg : b.bg;
     document.getElementById('vs-bg').style.backgroundImage = 'url("' + stageBg + '")';
-    document.getElementById('s-count').style.backgroundImage = 'url("' + stageBg + '")';
+    document.getElementById('cnt-bg').style.backgroundImage = 'url("' + stageBg + '")';
+    // the countdown shows both girls in full over the blurred stage (the stage art has a girl painted in it)
+    const c1 = document.getElementById('cnt-p1'), c2 = document.getElementById('cnt-p2');
+    c1.src = a.art; paintOf(c1, S.playerChar);
+    c2.src = b.art; c2.hidden = solo;
+    document.getElementById('s-count').classList.toggle('solo', solo);
     clearTimeout(vsRun.timer); clearTimeout(vsRun.slam);
     scr.classList.remove('go', 'shake');
     show('vs');
@@ -12828,10 +12858,11 @@ function flashCpuAct(label) {
       let n = 3;
       const el = document.getElementById('count-num');
       el.textContent = '3';
+      el.classList.remove('long');
       const iv = setInterval(() => {
         n--;
         if (n > 0) el.textContent = String(n);
-        else if (n === 0) el.textContent = 'MAYHEM!';
+        else if (n === 0) { el.textContent = 'MAYHEM!'; el.classList.add('long'); }
         else { clearInterval(iv); startBattle(); }
       }, 550);
     };
