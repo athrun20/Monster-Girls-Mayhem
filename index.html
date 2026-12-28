@@ -3679,6 +3679,16 @@
   }
   #s-count #count-num { position: relative; z-index: 2; }
   #app #count-num.long { font-size: min(10rem, 15vw, 22vmin); -webkit-text-stroke-width: 4px; }
+  /* controllers */
+  #pad-toast { position: fixed; left: 50%; bottom: 18px; z-index: 9999; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(92vw, 640px);
+    padding: 9px 16px; border-radius: 999px; background: rgba(18,0,31,0.92); color: #fff; border: 2px solid #ffe08a; box-shadow: 0 6px 22px rgba(0,0,0,0.5);
+    font: 800 0.86rem/1.25 system-ui, "Segoe UI", Arial, sans-serif; text-align: center; transition: opacity .25s, transform .25s; }
+  #pad-toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .pause-pad { grid-column: 1 / -1; margin: 0; text-align: center; font: 800 0.78rem/1.3 system-ui, "Segoe UI", Arial, sans-serif; color: #fff; opacity: 0.9; text-shadow: 0 1px 2px #000; }
+  .pause-pad[hidden] { display: none; }
+  .pad-row b, .opt-row b.pad-on { font: 900 0.78rem/1.2 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 1px; color: var(--yellow, #ffd24a); white-space: nowrap; text-align: right; }
+  .pad-row span { font-size: 0.86rem; }
+  html.pad-nav #dock .dbtn:focus, html.pad-nav #tut .tut-acts button:focus { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255,224,138,0.7); border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -4044,6 +4054,7 @@
     </div>
     <div id="pause-ov" class="pk-pop">
       <h1>PAUSED</h1>
+      <p id="pause-pad" class="pause-pad" hidden></p>
       <button class="btn studs peek-aqua" type="button" id="btn-resume">RESUME</button>
       <button class="btn el-gold" type="button" id="btn-restart">RESTART</button>
       <button class="btn secondary" type="button" id="btn-gemstyle">GEMS: ICONS</button>
@@ -8469,6 +8480,7 @@
           (ok ? '' : ' disabled aria-label="Locked: beat ' + (ch.secret ? 'the secret boss' : ch.name) + '"') + ' style="background-image:url(\'' + ch.bg + '\')"><span>' +
           (ok ? titleCase(ch.world) : ch.secret ? '???' : 'Beat ' + ch.name) + '</span></button>';
       }).join('') + '</div></div>';
+    h += padOptions();
     h += '<div class="sec-h">RECORDS</div><div class="rec-list"><div class="opt-row"><span>Reset records<small>Unlocks you have earned stay</small></span>' +
       pill('reset', 'RESET', false, ' style="border-color:#ff5a7a"') + '</div></div>';
     h += '</div>';
@@ -13122,7 +13134,7 @@ function flashCpuAct(label) {
     } else {
       document.getElementById('vs-label').textContent = S.mode === 'vs2p' ? 'P1 VS P2' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
       document.getElementById('vs-line').textContent = S.mode === 'vs2p'
-        ? (matchMedia('(hover: hover)').matches ? 'P1: W A S D · Space swap · Q rise · E special   |   P2: arrows · Enter swap · K rise · J special' : 'Each player taps their own board')
+        ? (padList().length ? padVsLine() : matchMedia('(hover: hover)').matches ? 'P1: W A S D · Space swap · Q rise · E special   |   P2: arrows · Enter swap · K rise · J special' : 'Each player taps their own board')
         : b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
     const vm = document.getElementById('vs-mu');
@@ -13502,7 +13514,7 @@ function flashCpuAct(label) {
   }
   function tutSay(title, text, face, step) {
     tutEl('tut-title').textContent = title;
-    tutEl('tut-text').textContent = text;
+    tutEl('tut-text').textContent = padTutText(text);
     tutEl('tut-face').src = tutFaceFor(face || 'taunt');
     tutEl('tut-face').alt = TUT.kind === 'tut' ? 'Ember' : (CHARS[sideChar(true)] || CHARS[0]).name;
     tutEl('tut-step').textContent = step || '';
@@ -14136,6 +14148,302 @@ function flashCpuAct(label) {
     if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
     if ((k === 'q' || k === 'Q' || k === 't' || k === 'T') && !e.repeat) { tagSwap(); e.preventDefault(); }
   });
+
+  /* ---- Game controllers (the browser's standard gamepad layout) ----
+     A controller drives the same keys a keyboard does, so every screen that takes keys takes a pad:
+       D-pad or left stick  move the cursor / hop between buttons (held: repeats)
+       A or B               swap  ·  in menus A presses, B goes back
+       X                    special or super
+       Y                    tag swap (Tag Team) · drop a slab (Training)
+       LB RB LT RT          rise (held: keeps rising)
+       Start                pause / resume  ·  in menus it presses like A
+       Back (View)          in a fight: reach the coach's and Training's buttons (B or Back returns to the board)
+     In 2 Players the first controller is P1 and the second is P2; with one controller it plays P1 and
+     the keyboard can play P2 on the arrows. Button names follow the pad (Xbox letters, PlayStation
+     shapes, Nintendo letters). Chrome and Edge show a pad only after one of its buttons is pressed. */
+  const PAD = { loop: 0, prev: {}, hold: {}, seen: {}, blocked: false, btnMode: false, dirs: ['up', 'down', 'left', 'right'] };
+  const PAD_DELAY = 180, PAD_RATE = 65, PAD_MENU_RATE = 150, PAD_RISE_RATE = 130, PAD_STICK = 0.55;
+  function padList() {
+    let raw = [];
+    try { raw = navigator.getGamepads ? navigator.getGamepads() : []; }
+    catch (err) { PAD.blocked = true; return []; }   // a page in a frame without the gamepad permission
+    return Array.prototype.filter.call(raw || [], function (g) { return g && g.connected; })
+      .sort(function (a, b) { return a.index - b.index; });
+  }
+  function padKind(id) {
+    id = String(id || '').toLowerCase();
+    if (/xbox|xinput|045e/.test(id)) return 'xbox';
+    if (/054c|playstation|dualshock|dualsense|^wireless controller/.test(id)) return 'ps';
+    if (/057e|nintendo|pro controller|joy-con/.test(id)) return 'nin';
+    return 'xbox';
+  }
+  function padNames(id) {
+    const k = padKind(id);
+    if (k === 'ps') return { a: '✕', b: '○', x: '□', y: '△', lb: 'L1', rb: 'R1', lt: 'L2', rt: 'R2', start: 'OPTIONS', back: 'CREATE' };
+    if (k === 'nin') return { a: 'B', b: 'A', x: 'Y', y: 'X', lb: 'L', rb: 'R', lt: 'ZL', rt: 'ZR', start: '+', back: '−' };
+    return { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', start: 'START', back: 'VIEW' };
+  }
+  function padShortName(g) {
+    const n = String((g && g.id) || 'Controller').replace(/\s*\(.*$/, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim();
+    return n.length > 32 ? n.slice(0, 31) + '…' : (n || 'Controller');
+  }
+  function padHint(g, what) {
+    const N = padNames(g && g.id);
+    if (what === 'duo') return N.a + ' swap · ' + N.x + ' special · ' + N.lb + '/' + N.rb + ' rise';
+    return N.a + ' swap · ' + N.x + ' special · ' + N.lb + '/' + N.rb + ' rise · ' + N.start + ' pause';
+  }
+  function padVsLine() {
+    const list = padList();
+    if (list.length > 1) return '🎮 P1: controller 1 · P2: controller 2 · ' + padHint(list[0], 'duo');
+    return '🎮 P1: controller · ' + padHint(list[0], 'duo') + '   |   P2: arrows · Enter swap · K rise · J special';
+  }
+  /* the coach's words name the controller's buttons while one is connected */
+  function padTutText(text) {
+    const list = padList();
+    if (!list.length) return text;
+    const N = padNames(list[0].id);
+    return String(text)
+      .replace('Tap inside the glowing box to swap its two gems, or drag the glowing gem right.', 'Move the cursor onto the glowing box and press ' + N.a + ' to swap its two gems.')
+      .replace(/press RISE/gi, function (m) { return m + ' (' + N.lb + '/' + N.rb + ')'; })
+      .replace(/press SPECIAL/gi, function (m) { return m + ' (' + N.x + ')'; });
+  }
+  function padRead(g) {
+    const B = g.buttons || [], A = g.axes || [];
+    const on = function (i) { const b = B[i]; return !!b && (b.pressed || b.value > 0.5); };
+    const ax = A[0] || 0, ay = A[1] || 0, big = Math.max(Math.abs(ax), Math.abs(ay));
+    const sx = big > PAD_STICK && Math.abs(ax) >= Math.abs(ay) ? Math.sign(ax) : 0;
+    const sy = big > PAD_STICK && Math.abs(ay) > Math.abs(ax) ? Math.sign(ay) : 0;
+    return {
+      up: on(12) || sy < 0, down: on(13) || sy > 0, left: on(14) || sx < 0, right: on(15) || sx > 0,
+      a: on(0), b: on(1), x: on(2), y: on(3), lb: on(4), rb: on(5), lt: on(6), rt: on(7), back: on(8), start: on(9)
+    };
+  }
+  function padKey(key, code) {
+    const t = document.activeElement && document.activeElement !== document.body ? document.activeElement : document.body;
+    const ev = new KeyboardEvent('keydown', { key: key, code: code || '', bubbles: true, cancelable: true });
+    t.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }
+  function padNav(on) { document.documentElement.classList.toggle('pad-nav', !!on); }
+  function padShown(b) {
+    if (!b || b.disabled || b.hidden || b.closest('[hidden]')) return false;
+    const r = b.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden';
+  }
+  /* buttons a fight puts beside the board: the coach's (tutorial, lessons) and Training's dock */
+  function padFightButtons() {
+    const out = [];
+    document.querySelectorAll('#tut .tut-acts button, #train-dock button').forEach(function (b) { if (padShown(b)) out.push(b); });
+    return out;
+  }
+  function padBtnMode(on) {
+    PAD.btnMode = !!on;
+    if (on) {
+      const list = padFightButtons();
+      if (!list.length) { PAD.btnMode = false; sfx('blocked'); return; }
+      const go = list.find(function (b) { return b.classList.contains('go'); }) || list[0];
+      go.focus(); sfx('move');
+    } else if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#tut, #dock')) {
+      document.activeElement.blur();
+    }
+  }
+  function padBtnStep(d) {
+    const list = padFightButtons(), i = list.indexOf(document.activeElement);
+    if (!list.length) { PAD.btnMode = false; return; }
+    list[(i < 0 ? 0 : (i + d + list.length) % list.length)].focus();
+    sfx('move');
+  }
+  function padTutEnd() {
+    /* a lesson or the tutorial has ended: its buttons are the only thing left to press */
+    return typeof TUT !== 'undefined' && TUT.on && (TUT.phase === 'done') &&
+      padFightButtons().some(function (b) { return b.closest('#tut'); });
+  }
+  /* one press (or a held repeat) of button `b` on the controller in `slot` (0 = first pad) */
+  function padPress(slot, b, rep) {
+    const scr = S.screen;
+    if (scr === 'scene') {
+      if (rep) return;
+      if (b === 'a' || b === 'x' || b === 'right') padKey('Enter');
+      else if (b === 'b' || b === 'start') padKey('Escape');
+      return;
+    }
+    if (scr === 'vs') { if (!rep && PAD.dirs.indexOf(b) < 0) padKey('Enter'); return; }
+    const root = menuRoot();
+    const fight = scr === 'battle' && !root;
+    if (!fight) { PAD.btnMode = false; padMenu(b, rep, root); return; }
+    if (!PAD.btnMode && !rep && padTutEnd() && (b === 'a' || b === 'start' || PAD.dirs.indexOf(b) >= 0)) { padBtnMode(true); return; }   // first press lights a button
+    if (PAD.btnMode) {
+      if (b === 'left' || b === 'up') { padBtnStep(-1); return; }
+      if (b === 'right' || b === 'down') { padBtnStep(1); return; }
+      if (rep) return;
+      if (b === 'a') {
+        const f = document.activeElement;
+        if (padFightButtons().indexOf(f) < 0) { padBtnMode(true); return; }
+        if (f.closest('#dock')) f.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true }));   // the dock's buttons answer a finger lifting
+        else f.click();
+        return;
+      }
+      if (b === 'b' || b === 'back') { padBtnMode(false); return; }
+      if (b === 'start') { padBtnMode(false); padKey('Escape'); }
+      return;
+    }
+    if (b === 'start') { if (!rep) { padKey('Escape'); padNav(true); } return; }
+    if (b === 'back') { if (!rep) padBtnMode(true); return; }
+    if (b === 'a' && !rep) {
+      const nx = document.getElementById('tut-next');
+      if (padShown(nx)) { nx.click(); return; }
+    }
+    const rise = b === 'lb' || b === 'rb' || b === 'lt' || b === 'rt';
+    if (rep && !rise && PAD.dirs.indexOf(b) < 0) return;
+    const p2 = duoOn() && slot === 1;
+    if (duoOn()) {
+      const K = p2
+        ? { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: 'Enter', b: 'Enter', x: 'j', rise: 'k' }
+        : { up: 'w', down: 's', left: 'a', right: 'd', a: ' ', b: ' ', x: 'e', rise: 'q' };
+      if (rise) { if (!rep) padKey(K.rise); return; }   // like the keyboard: one rise per press
+      if (K[b]) padKey(K[b]);
+      return;
+    }
+    const K1 = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', a: ' ', b: ' ', x: 'Enter' };
+    if (rise) { padKey('Shift'); return; }
+    if (b === 'y') { if (S.mode === 'training') padKey('g'); else padKey('t'); return; }
+    if (K1[b]) padKey(K1[b]);
+  }
+  function padMenu(b, rep, root) {
+    padNav(true);
+    const dirKey = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[b];
+    if (dirKey) { padKey(dirKey); return; }
+    if (rep) return;
+    if (b === 'b' || b === 'back') { padKey('Escape'); return; }
+    if (b === 'start' && root && root.id === 'pause-ov') { padKey('Escape'); return; }
+    if (b === 'a' || b === 'start') {
+      const f = document.activeElement;
+      if (f && f.tagName === 'BUTTON' && !f.disabled && (!root || root.contains(f)) && padShown(f)) { f.click(); return; }
+      padKey('ArrowDown');   // nothing picked yet: the first button lights up, a second press presses it
+    }
+  }
+  function padOptions() {
+    const list = padList(), N = padNames(list[0] && list[0].id);
+    let h = '<div class="sec-h">CONTROLLER</div><div class="rec-list">';
+    if (PAD.blocked) h += '<div class="opt-hint" style="padding-top:10px">This page isn\'t allowed to read controllers. Open the game file in your browser to play with one.</div>';
+    else if (!list.length) h += '<div class="opt-hint" style="padding-top:10px">🎮 Connect a controller and press any button on it.</div>';
+    else list.forEach(function (g, i) {
+      h += '<div class="opt-row"><span>' + (list.length > 1 ? 'Controller ' + (i + 1) : 'Controller') + '<small>' + padShortName(g).replace(/[<>&"]/g, '') + (list.length > 1 ? ' · plays ' + (i ? 'P2' : 'P1') + ' in 2 Players' : '') + '</small></span><b class="pad-on">CONNECTED</b></div>';
+    });
+    const row = function (k, v) { return '<div class="opt-row pad-row"><span>' + v + '</span><b>' + k + '</b></div>'; };
+    h += row('D-PAD / STICK', 'Move the cursor · pick a button') +
+      row(N.a + ' or ' + N.b, 'Swap · in menus ' + N.a + ' picks, ' + N.b + ' goes back') +
+      row(N.x, 'Special or super') +
+      row(N.lb + ' ' + N.rb + ' ' + N.lt + ' ' + N.rt, 'Rise (hold to keep rising)') +
+      row(N.y, 'Tag swap · drop a slab in Training') +
+      row(N.start, 'Pause and resume') +
+      row(N.back, 'Coach and Training buttons in a fight') +
+      '<div class="opt-hint">2 Players: the first controller is P1, the second is P2. With one controller, P2 can play on the keyboard arrows.</div></div>';
+    return h;
+  }
+  function padTick(now) {
+    PAD.loop = 0;
+    const list = padList();
+    if (!list.length) { PAD.prev = {}; PAD.hold = {}; return; }
+    list.forEach(function (g, slot) {
+      const st = padRead(g), key = g.index, was = PAD.prev[key], hold = PAD.hold[key] || (PAD.hold[key] = {});
+      PAD.prev[key] = st;
+      if (!was) return;   // the press that woke the pad up does nothing on its own
+      Object.keys(st).forEach(function (b) {
+        if (!st[b]) { hold[b] = 0; return; }
+        const rise = b === 'lb' || b === 'rb' || b === 'lt' || b === 'rt';
+        if (!was[b]) { hold[b] = now + (rise ? PAD_RISE_RATE : PAD_DELAY); padPress(slot, b, false); }
+        else if ((PAD.dirs.indexOf(b) >= 0 || rise) && hold[b] && now >= hold[b]) {
+          hold[b] = now + (rise ? PAD_RISE_RATE : S.screen === 'battle' && !S.paused && !PAD.btnMode ? PAD_RATE : PAD_MENU_RATE);
+          padPress(slot, b, true);
+        }
+      });
+    });
+    padAutoFocus(now);
+    PAD.loop = requestAnimationFrame(padTick);
+  }
+  /* while the controller is in use, a new screen or pop-up lights its first button so A has something to press */
+  function padAutoFocus(now) {
+    if (!document.documentElement.classList.contains('pad-nav')) { PAD.root = null; PAD.rootT = 0; return; }
+    const scr = S.screen;
+    const root = scr === 'vs' || scr === 'scene' || scr === 'count' || scr === 'ko' ? null : menuRoot();
+    if (root !== PAD.root) { PAD.root = root; PAD.rootT = root ? now + 150 : 0; return; }
+    if (!PAD.rootT || now < PAD.rootT) return;
+    PAD.rootT = 0;
+    const f = document.activeElement;
+    if (!root.contains(f) || !padShown(f)) padKey('ArrowDown');
+  }
+  function padStart() { if (!PAD.loop) PAD.loop = requestAnimationFrame(padTick); }
+  function padToast(text) {
+    let el = document.getElementById('pad-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'pad-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = text;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    clearTimeout(PAD.toastT); PAD.toastT = setTimeout(function () { el.classList.remove('on'); }, 4200);
+  }
+  function padRefreshUi() {
+    const list = padList(), p = document.getElementById('pause-pad');
+    if (p) { p.hidden = !list.length; if (list.length) p.textContent = '🎮 ' + padHint(list[0]); }
+    if (S.screen === 'options' && typeof renderOptions === 'function') renderOptions();
+  }
+  /* :focus-visible rules also light the button a controller picked (a script's focus doesn't always count) */
+  function padFocusCss() {
+    if (document.getElementById('pad-focus-css')) return;
+    function split(sel) {
+      const out = []; let depth = 0, cur = '';
+      for (let i = 0; i < sel.length; i++) {
+        const ch = sel[i];
+        if (ch === '(') depth++; else if (ch === ')') depth--;
+        if (ch === ',' && depth === 0) { out.push(cur); cur = ''; } else cur += ch;
+      }
+      out.push(cur);
+      return out.map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    function grab(rules) {
+      let css = '';
+      Array.prototype.forEach.call(rules || [], function (r) {
+        if (r.selectorText && r.selectorText.indexOf(':focus-visible') >= 0) {
+          css += split(r.selectorText).map(function (s) { return 'html.pad-nav ' + s.replace(/:focus-visible/g, ':focus'); }).join(', ') +
+            ' {' + r.style.cssText + '}\n';
+        } else if (r.media && r.cssRules) {
+          const inner = grab(r.cssRules);
+          if (inner) css += '@media ' + r.media.mediaText + ' {\n' + inner + '}\n';
+        }
+      });
+      return css;
+    }
+    let css = '';
+    Array.prototype.forEach.call(document.styleSheets, function (sh) { try { css += grab(sh.cssRules); } catch (err) { /* another site's sheet */ } });
+    const st = document.createElement('style');
+    st.id = 'pad-focus-css';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+  function padConnected() {
+    const list = padList();
+    padFocusCss();
+    padStart();
+    if (S.screen !== 'battle') padNav(true);   // light the screen's first button so A has something to press
+    list.forEach(function (g) {
+      if (PAD.seen[g.index]) return;
+      PAD.seen[g.index] = true;
+      padToast('🎮 ' + (list.length > 1 ? 'Controller ' + (list.indexOf(g) + 1) + ': ' : '') + padShortName(g) + ' · ' + padHint(g));
+    });
+    padRefreshUi();
+  }
+  window.addEventListener('gamepadconnected', padConnected);
+  window.addEventListener('gamepaddisconnected', function () {
+    const list = padList(), keep = {};
+    list.forEach(function (g) { keep[g.index] = true; });
+    Object.keys(PAD.seen).forEach(function (k) { if (!keep[k]) { delete PAD.seen[k]; delete PAD.prev[k]; } });
+    padToast(list.length ? '🎮 A controller left. ' + list.length + ' still connected.' : '🎮 Controller disconnected');
+    PAD.btnMode = false;
+    padRefreshUi();
+  });
+  ['pointerdown', 'mousedown'].forEach(function (t) { window.addEventListener(t, function () { padNav(false); PAD.btnMode = false; }, true); });
+  window.addEventListener('keydown', function (e) { if (e.isTrusted) padNav(false); }, true);
+  if (padList().length) padConnected();
+  window.__mgmPad = { list: padList, names: padNames, hint: padHint, state: function () { return { btnMode: PAD.btnMode, blocked: PAD.blocked, seen: Object.keys(PAD.seen).length }; } };
 
   /* Touch / mouse on the board:
      - tap a gem outside the cursor: the cursor moves there, centred on your finger (nothing swaps)
