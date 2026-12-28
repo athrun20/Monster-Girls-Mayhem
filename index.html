@@ -1009,8 +1009,9 @@
   #b-special { background-image: url("assets/ui/btn_special.svg"); }
   #b-special.on { background-image: url("assets/ui/btn_special_ready.svg"); }
   #b-special.on:active, #b-special.on.down { background-image: url("assets/ui/btn_special_ready_down.svg"); }
-  #b-slab { background-image: url("assets/ui/btn_plate.svg"); }
-  #b-slab:active, #b-slab.down { background-image: url("assets/ui/btn_plate_down.svg"); }
+  #b-slab, #b-tquirk, #b-tchain { background-image: url("assets/ui/btn_plate.svg"); }
+  #b-slab:active, #b-slab.down, #b-tquirk:active, #b-tquirk.down, #b-tchain:active, #b-tchain.down { background-image: url("assets/ui/btn_plate_down.svg"); }
+  #train-dock { gap: 8px; }
   #b-special.art, #b-raise.art { background-size: 118% 118%; }
   .dbtn.art.round .ic { justify-content: flex-end; padding-bottom: 19%; }
   .dbtn.art.round small { font-family: "Cinzel", Georgia, serif; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
@@ -3751,7 +3752,7 @@
         <span class="mc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
         <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
-        <span class="mc-plate"><span class="mc-tag">NO RIVAL</span><b>TRAINING</b><small>Practice chains at your pace</small></span>
+        <span class="mc-plate"><span class="mc-tag">NO RIVAL</span><b>TRAINING</b><small>Learn chains and quirks</small></span>
       </button>
       <button class="mcard el-water mc-tut" type="button" data-mode="tutorial">
         <span class="mc-bg" style="--img:url(assets/bg_aqua.jpg)"></span>
@@ -4002,6 +4003,8 @@
         <button class="dbtn round special art" type="button" id="b-special" aria-label="Special" disabled><span class="shape"></span><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 1l2.2 7.8L22 12l-7.8 2.2L12 23l-2.2-8.8L2 12l7.8-3.2z"/></svg><small>SPECIAL</small></span></button>
       </div>
       <div class="dock-row" id="train-dock" style="display:none;margin-top:6px;">
+        <button class="dbtn hex arrow slab art" type="button" id="b-tquirk" aria-label="Quirk lesson"><span class="shape"></span><span class="ic"><small>QUIRK</small></span></button>
+        <button class="dbtn hex arrow slab art" type="button" id="b-tchain" aria-label="Chains lesson"><span class="shape"></span><span class="ic"><small>CHAINS</small></span></button>
         <button class="dbtn hex arrow slab art" type="button" id="b-slab"><span class="shape"></span><span class="ic"><small>SLAB</small></span></button>
       </div>
       <button class="dbtn tiny hidden-ctrl" type="button" id="b-up">▲</button>
@@ -4023,6 +4026,7 @@
             <button type="button" id="tut-next" class="go" hidden>NEXT</button>
             <button type="button" id="tut-modes" hidden>MODE SELECT</button>
             <button type="button" id="tut-play" class="go" hidden>PLAY VS CPU</button>
+            <button type="button" id="tut-train" class="go" hidden>KEEP TRAINING</button>
           </div>
         </div>
       </div>
@@ -4480,8 +4484,9 @@
      One quirk gem at a time per board, picked where one swap can clear it when there is such a
      spot. It glows for 9 s (the white arc on the badge runs down) and then fades. It rides along
      with its gem through swaps, falls and rises, and is lost (with no trick) if a special or a wash
-     clears that gem. Quirks need a rival, so they are off in the tutorial, puzzles, training and
-     the score modes; 2 Players has them on both boards. The CPU plays for its quirk gem too, more
+     clears that gem. Quirks need a rival, so they are off in the tutorial, puzzles and the score
+     modes; Training turns on a practice version with its QUIRK lesson (no rival there, so a trick
+     that acts on one only shows its pop). 2 Players has them on both boards. The CPU plays for its quirk gem too, more
      on the harder levels. The numbers come from bot matches, in which every girl lands at
      47-54% on Normal (PR "Each girl gets a quirk"). */
   const QUIRKS = [
@@ -4495,7 +4500,9 @@
   ];
   const QK_FIRST = 4000, QK_GAP = 3500, QK_DEPTH = 3, QK_LIFE = 9000, QK_CPU_AIM = [0.35, 0.55, 0.65], QK_MIRROR_W = 6, QK_MIRROR_H = 1, QK_MIRROR_HIT = 4, QK_SPARK_SP = 30, QK_SEED_N = 2, QK_FIRE_N = 2, QK_STEAL = 15, QK_SNOW_MS = 3000, QK_SNOW_HIT = 4, QK_HEAL = 8;
   function qkOn() {
-    return !!S.cpu && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.mode !== 'training' && !soloOn();
+    /* Training has no rival, but its QUIRK lesson turns on a practice version for your girl */
+    if (S.mode === 'training') return !!S.qkPractice;
+    return !!S.cpu && S.mode !== 'tutorial' && S.mode !== 'puzzle' && !soloOn();
   }
   function qkSide(b) { return b === S.board ? true : b === S.cpu ? false : null; }
   function qkOf(isPlayer) {
@@ -4600,7 +4607,17 @@
     const x = (at.c + 0.5) * panel, y = (at.r + 0.5) * panel - (S.rising || 0) * panel;
     const id = sideChar(isPlayer);
     let pop = k.pop;
-    if (k.key === 'mirror') {
+    /* Training practice: no rival, so a trick that acts on one only shows its pop (the coach
+       says what it does in a match); Shadow Thief takes from a practice rival who always has 15 */
+    const practice = S.mode === 'training' && !S.cpu;
+    if (practice && (k.key === 'mirror' || k.key === 'snow' || k.key === 'bubble')) {
+      if (k.key === 'bubble') pop = '+' + hpShow(QK_HEAL * DMG_SCALE) + ' HP';
+      if (k.key === 'mirror') pop = 'MIRROR MOON! RIVAL HIT';
+      if (k.key === 'snow') pop = 'SNOWDRIFT! COLD HIT';
+    } else if (practice && k.key === 'thief') {
+      spGain(isPlayer, QK_STEAL);
+      pop = 'STOLEN! +' + QK_STEAL + ' SP';
+    } else if (k.key === 'mirror') {
       sendGarbage(!isPlayer, [{ w: QK_MIRROR_W, h: QK_MIRROR_H, kind: 'combo' }]);
       queueAttack(!isPlayer, QK_MIRROR_HIT, 1, false);   // and a hit like a 4-gem combo
     } else if (k.key === 'seed') {
@@ -4640,6 +4657,7 @@
     }
     if (isPlayer) { burstParts(x, y, id, 16, 1.5); pulseShake(2.2); sfx('bolt'); }
     rulePop(isPlayer, pop);
+    if (isPlayer) tutEvent({ type: 'quirk', key: k.key });
   }
   function qkSwapBonus(board, c, r, hit) {
     /* the CPU (and the test bots) play for the quirk gem: how much a match that clears it is worth */
@@ -6764,7 +6782,7 @@
      The cleared cells glow and a pink bar drains while the window is open. Longer on Easy, shorter
      on the harder levels (Normal slides from Easy to Hard as it climbs). Only your own board: the
      CPU keeps its old timing, and in 2 Players the right board already lets swaps carry a chain. */
-  function clearHoldMs() { return dv(560, 460, 400, 360); }
+  function clearHoldMs() { const L = TUT.on ? tutL() : null; return (L && L.hold) || dv(560, 460, 400, 360); }
   function startClearHold(m) {
     const cells = [];
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (m && m[r][c]) cells.push({ r: r, c: c });
@@ -6987,7 +7005,8 @@
     return n;
   }
   function currentRise(cpuSide) {
-    if (S.mode === 'training' || S.mode === 'tutorial') return 0;
+    if (S.mode === 'training') return trainRiseOn() ? TRAIN_RISE : 0;
+    if (S.mode === 'tutorial') return 0;
     if (soloOn()) return soloRise();
     const p = battlePhase();
     const table = S.diff === 'easy'
@@ -7320,6 +7339,7 @@
   function spawnTrainSlab() {
     if (S.screen !== 'battle' || S.over || S.paused || SUP.busy) return false;
     if (S.mode !== 'training' || !S.board) return false;
+    if (!tutAllow('slab')) { sfx('blocked'); return false; }
     const pat = [{ c: 0, r: 0, w: 4, h: 2 }];
     let ok = placePattern(S.board, pat, garbageOwner());
     if (!ok) {
@@ -7464,7 +7484,7 @@
       }
       if (S.chain >= 2) sfx('chain', S.chain);
       else sfx(count >= 4 ? 'match_big' : 'match');
-      tutEvent({ type: 'match', chain: S.chain, count: count });
+      tutEvent({ type: 'match', chain: S.chain, count: count, skill: skill });
     } else {
       S.cpuChain++;
       if (duoOn()) S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 3 + garbN * 3);   // P2 fills like P1
@@ -10141,6 +10161,7 @@ function flashCpuAct(label) {
     b[r][c] = d; b[r][c + 1] = a;
     qkSwapped(b, r, c);
     if (b === S.board && S.mode === 'puzzle') pzSwapped();
+    if (b === S.board) tutEvent({ type: 'swap', c: c, r: r });
     return true;
   }
 
@@ -12414,7 +12435,7 @@ function flashCpuAct(label) {
       } else if (S.riseQueued && S.fallT <= 0) {
         S.riseQueued = false;
         startManualRise();
-      } else if (S.mode !== 'training' && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
+      } else if ((S.mode !== 'training' || trainRiseOn()) && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
         if (topOccupied(S.board)) {
           /* The top row is taken: the stack holds still so that row stays in full view (it used to
              slide up out of sight before each blocked rise). The blocked rise still comes round at
@@ -12568,7 +12589,7 @@ function flashCpuAct(label) {
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.cpuSkill = null; S.cpuSkillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
-    S.rules = null; S.qk = null; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
+    S.rules = null; S.qk = null; S.qkPractice = false; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop(true);
     voiceStop();
@@ -13334,7 +13355,7 @@ function flashCpuAct(label) {
 
   // --- Tutorial: Ember walks a new player through five short lessons on set boards ---
   const TUT_KEY = 'mgm_tutorial';   // 'done' or 'skipped' once offered
-  const TUT = { on: false, i: 0, phase: 'off', miss: false, missT: 0, t: 0, spFrom: 0, spT: 0 };
+  const TUT = { on: false, i: 0, phase: 'off', miss: false, missT: 0, t: 0, spFrom: 0, spT: 0, kind: 'tut', set: null, step: 0, n: 0 };
   /* Boards list the bottom rows, top to bottom. Gems: 0 flame, 1 star, 2 moon, 3 leaf, 4 water. */
   const TUT_LESSONS = [
     { title: 'Swap and match', face: 'taunt',
@@ -13366,25 +13387,130 @@ function flashCpuAct(label) {
       want: function (ev) { return ev.type === 'special'; },
       yay: 'Boom! Every girl has her own special, so try them all.', yayFace: 'victory' }
   ];
+  /* ---- Training lessons: the same coach teaches chains and each girl's quirk inside Training ----
+     QUIRK and CHAINS on the Training dock start them. The coach is the girl you picked. Lessons
+     with a set board lock RISE, SPECIAL and SLAB so the board stays as built; TRY AGAIN resets it.
+     A lesson can list cells (one glowing swap per step), need a count of wins, slow the skill
+     chain window (hold, ms) so a new player can see it, or turn on a slow rise (rise). */
+  const TRAIN_RISE = 0.0018;
+  const CHAIN_LESSONS = [
+    { title: 'Two links', face: 'taunt',
+      text: 'A chain is a match made by falling gems. Swap the glowing gem: the gems above drop into place and match again.',
+      board: [[2, 3, 4, 3, 2, 0], [4, 2, 3, 4, 3, 4], [3, 1, 1, 2, 3, 2], [0, 0, 1, 0, 2, 3]],
+      cell: { r: 11, c: 2 }, retry: true,
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 2; },
+      yay: 'x2! Every link hits harder, sends more garbage and stops time a little longer.', yayFace: 'winning' },
+    { title: 'Three links', face: 'attacking',
+      text: 'One swap, three matches. Swap the glowing gem and watch each row drop onto the next one.',
+      board: [[4, 2, 2, 3, 0, 1], [2, 1, 1, 3, 4, 0], [0, 0, 1, 0, 3, 4]],
+      cell: { r: 11, c: 2 }, retry: true,
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 3; },
+      yay: 'x3! Big chains come from stacking colours so each clear drops the next match into place.', yayFace: 'victory' },
+    { title: 'Skill chain', face: 'special',
+      text: 'Clear the left column. While the cleared spots glow pink, swap the second glowing pair to add a link.',
+      board: [[0, 3, 4, 1, 3, 4], [0, 4, 1, 3, 4, 1], [1, 0, 2, 2, 3, 2]],
+      cells: [{ r: 11, c: 0 }, { r: 11, c: 4 }], retry: true, hold: 1800,
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 2 && ev.skill; },
+      yay: 'Skill chain! The pink window is slowed down here. In a match it lasts about half a second, so look ahead.', yayFace: 'victory' },
+    { title: 'Set it up', face: 'taunt',
+      text: 'Nothing chains yet. First swap the glowing pair to drop a star over the match. Then swap the second pair to fire it.',
+      board: [[3, 4, 2, 3, 0, 1], [4, 2, 2, 1, 3, 0], [0, 0, 1, 0, 1, 4]],
+      cells: [{ r: 10, c: 2 }, { r: 11, c: 2 }], retry: true,
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 3; },
+      yay: 'x3 from a board with no chain on it! Set up first, fire second. That is how the big ones are built.', yayFace: 'victory' },
+    { title: 'Under pressure', face: 'danger', seed: 5, rise: true, free: true, need: 1,
+      text: 'Now the stack rises. Find a match, set a gem above it to fall into a new match, then fire. Make a x2 or more.',
+      want: function (ev) { return ev.type === 'match' && ev.chain >= 2; },
+      yay: 'Nice! Keep the stack low and build while it climbs. That is the whole game.', yayFace: 'victory' }
+  ];
+  const QK_LESSON_YAY = {
+    foxfire: 'Whoosh! The gems beside it burned up too, so one swap clears a lot more.',
+    spark: 'Zap! On its own it charges 30 special. Clear it in a chain and it adds a link.',
+    mirror: 'Mirror Moon! In a match that hits your rival and sends a full row of garbage to their board.',
+    seed: 'Seedling! The gems around it turned its colour, so new rows of three line up and chain.',
+    bubble: 'Bubble heal! In a match that gives you back 32 HP, so it saves you when you are hurt.',
+    thief: 'Stolen! In a match you take 15 special from your rival and add it to yours.',
+    snow: 'Snowdrift! In a match that hits your rival, and garbage coming at you waits 3 s longer.'
+  };
+  function quirkLessons(id) {
+    const ch = CHARS[id] || CHARS[0], k = QUIRKS[id] || QUIRKS[0];
+    const hit = function (ev) { return ev.type === 'quirk'; };
+    return [
+      { title: ch.name + ': ' + k.name, face: 'special',
+        text: 'Her ' + ch.icon + ' ' + k.gem + ': ' + k.text.charAt(0).toLowerCase() + k.text.slice(1) + ' Swap the glowing pair!',
+        board: [[3, 4, 2, 4, 3, 1], [2, 3, 4, 1, 2, 4], [4, 2, 3, 2, 4, 3], [1, 2, 0, 3, 0, 0]],
+        cell: { r: 11, c: 2 }, qk: { r: 11, c: 2 }, retry: true,
+        want: hit, yay: QK_LESSON_YAY[k.key] || k.text, yayFace: 'victory' },
+      { title: 'Find it in play', face: 'taunt', seed: 5, free: true, need: 2, qkNow: true,
+        text: 'In a match her ' + k.gem + ' lights up by itself every few seconds. It fades when the white ring runs out. Clear it twice.',
+        want: hit, yay: 'That is ' + k.name + '! While you train here her quirk gem keeps showing up.', yayFace: 'winning' }
+    ];
+  }
+  function tutL() { return (TUT.set || TUT_LESSONS)[TUT.i]; }
+  function tutLen() { return (TUT.set || TUT_LESSONS).length; }
+  function tutTrain() { return TUT.on && TUT.kind !== 'tut'; }
+  function tutCell(L) {
+    if (!L) return null;
+    if (L.cells) return L.cells[Math.min(TUT.step, L.cells.length - 1)];
+    return L.cell || null;
+  }
+  function trainRiseOn() {
+    if (S.mode !== 'training' || !tutTrain() || (TUT.phase !== 'wait' && TUT.phase !== 'yay')) return false;
+    const L = tutL();
+    if (!L || !L.rise || !S.board) return false;
+    const top = Math.max(3, Math.min(8, (TUT.cover | 0) + 1));
+    for (let r = 0; r < top; r++) for (let c = 0; c < COLS; c++) if (S.board[r][c] != null) return false;   // stops short of the coach box
+    return true;
+  }
+  function tutStepLabel() {
+    const n = (TUT.i + 1) + ' / ' + tutLen();
+    if (TUT.kind === 'chain') return 'CHAINS ' + n;
+    if (TUT.kind === 'quirk') return 'QUIRK ' + n;
+    return n;
+  }
+  function trainLesson(kind) {
+    if (S.mode !== 'training' || S.screen !== 'battle' || S.over || S.paused || SUP.busy) return;
+    if (TUT.on) tutHide();
+    TUT.kind = kind;
+    TUT.set = kind === 'quirk' ? quirkLessons(sideChar(true)) : CHAIN_LESSONS;
+    if (kind === 'quirk') S.qkPractice = true;
+    TUT.on = true;
+    tutEl('tut').classList.add('on');
+    tutLesson(0);
+    requestAnimationFrame(tutPlace);
+  }
+  function trainLessonEnd() {
+    /* back to free training on a fresh board; a quirk lesson leaves her quirk gem on */
+    tutHide();
+    if (S.mode === 'training' && S.screen === 'battle') tutBoard({ seed: 6 });
+  }
   function tutEl(id) { return document.getElementById(id); }
   function tutFace(name) { return 'assets/ember/face_' + name + '.webp'; }
+  function tutFaceFor(name) {
+    /* the tutorial is Ember's; a Training lesson is coached by the girl you picked */
+    if (TUT.kind === 'tut') return tutFace(name);
+    const id = sideChar(true);
+    return id === 0 ? tutFace(name) : ((CHARS[id] || CHARS[0]).face);
+  }
   function tutSeen() { try { return !!localStorage.getItem(TUT_KEY); } catch (e) { return true; } }
   function tutMark(v) { try { if (v === 'done' || !localStorage.getItem(TUT_KEY)) localStorage.setItem(TUT_KEY, v); } catch (e) {} }
   function tutAllow(what) {
     if (!TUT.on) return true;
-    const L = TUT_LESSONS[TUT.i];
+    const L = tutL();
+    if (TUT.kind !== 'tut') return !L || !L.board || L.allow === what;   // Training: only set boards are locked
     return TUT.phase === 'wait' && !!L && L.allow === what;
   }
   function tutSay(title, text, face, step) {
     tutEl('tut-title').textContent = title;
     tutEl('tut-text').textContent = text;
-    tutEl('tut-face').src = tutFace(face || 'taunt');
+    tutEl('tut-face').src = tutFaceFor(face || 'taunt');
+    tutEl('tut-face').alt = TUT.kind === 'tut' ? 'Ember' : (CHARS[sideChar(true)] || CHARS[0]).name;
     tutEl('tut-step').textContent = step || '';
     const box = document.querySelector('#tut .tut-box');
     if (box) { box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; }
   }
   function tutButtons(which) {
-    ['tut-reset', 'tut-skip', 'tut-next', 'tut-modes', 'tut-play'].forEach(function (id) {
+    ['tut-reset', 'tut-skip', 'tut-next', 'tut-modes', 'tut-play', 'tut-train'].forEach(function (id) {
       tutEl(id).hidden = which.indexOf(id.slice(4)) < 0;
     });
   }
@@ -13405,7 +13531,10 @@ function flashCpuAct(label) {
     S.garbXform = []; S.garbNext = []; S.garbBreak = []; S.garbHits = {}; S.garbMax = {}; S.garbFx = [];
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null;
     endTimeStop(true);
-    if (L.cell) S.cur = { c: L.cell.c, r: L.cell.r };
+    if (L.qk) { b.qk = { r: L.qk.r, c: L.qk.c, life: 1e9 }; }   // a lesson's quirk gem waits for you
+    if (L.qkNow) { qkState(true).t = QK_GAP; }   // the next one lights up right away
+    const cl = L.cells ? L.cells[0] : L.cell;
+    if (cl) S.cur = { c: cl.c, r: cl.r };
     else S.cur = { c: 2, r: ROWS - 2 };
     S.curDraw = null;
     if (!L.fillSp && S.sp >= 100) { S.sp = 80; setSpUi('p1', S.sp); updateSpecial(); }
@@ -13427,11 +13556,12 @@ function flashCpuAct(label) {
     burstParts((g.c + g.w / 2) * panel, 8 * panel, garbageOwner(), 10, 1.1);
   }
   function tutLesson(i, again) {
-    const L = TUT_LESSONS[i];
-    TUT.i = i; TUT.miss = false; TUT.missT = 0; TUT.t = 0;
+    TUT.i = i; TUT.miss = false; TUT.missT = 0; TUT.t = 0; TUT.step = 0; TUT.n = 0;
+    const L = tutL();
     tutBoard(L);
-    const step = (i + 1) + ' / ' + TUT_LESSONS.length;
-    tutSay(L.title, again ? 'So close! ' + L.text : L.text, again ? 'hurt' : L.face, step);
+    const step = tutStepLabel();
+    tutSay(L.title, (again ? 'So close! ' : '') + L.text + (L.need > 1 ? ' (0 / ' + L.need + ')' : ''), again ? 'hurt' : L.face, step);
+    tutEl('tut-skip').textContent = TUT.kind === 'tut' ? 'SKIP' : 'END';
     tutButtons(L.retry ? ['reset', 'skip'] : ['skip']);
     if (L.garb) { TUT.phase = 'drop'; TUT.t = again ? 250 : 700; }
     else TUT.phase = 'wait';
@@ -13443,6 +13573,7 @@ function flashCpuAct(label) {
     S.mode = 'tutorial'; S.diff = 'normal'; S.pickPhase = 'player';
     S.p1 = 0; S.playerChar = 0; S.p2 = 1; S.cpuChar = 1;
     startBattle();
+    TUT.kind = 'tut'; TUT.set = null;
     TUT.on = true;
     tutEl('tut').classList.add('on');
     tutLesson(0);
@@ -13450,6 +13581,7 @@ function flashCpuAct(label) {
   }
   function tutHide() {
     TUT.on = false; TUT.phase = 'off';
+    if (TUT.kind !== 'tut') { TUT.kind = 'tut'; TUT.set = null; S.rising = 0; S.topWait = 0; }
     const t = tutEl('tut');
     if (t) t.classList.remove('on');
     tutEl('tut-ring').classList.remove('on');
@@ -13458,18 +13590,37 @@ function flashCpuAct(label) {
   }
   function tutEvent(ev) {
     if (!TUT.on || TUT.phase !== 'wait') return;
-    const L = TUT_LESSONS[TUT.i];
+    const L = tutL();
+    if (ev.type === 'swap' && L.cells) {
+      /* a lesson with steps: the ring moves on after the right swap; any other swap is a miss */
+      const cl = tutCell(L);
+      if (cl && ev.c === cl.c && ev.r === cl.r) { TUT.step++; tutPlace(); }
+      else if (L.retry) TUT.miss = true;
+      return;
+    }
+    if (L.want(ev) && L.need > 1 && ++TUT.n < L.need) {
+      tutEl('tut-text').textContent = L.text + ' (' + TUT.n + ' / ' + L.need + ')';
+      return;
+    }
     if (L.want(ev)) {
       TUT.phase = 'yay'; TUT.miss = false; TUT.t = 0;
-      tutSay(L.title, L.yay, L.yayFace, (TUT.i + 1) + ' / ' + TUT_LESSONS.length);
+      tutSay(L.title, L.yay, L.yayFace, tutStepLabel());
       tutButtons(['skip']);
       tutPlace();
       setTimeout(function () { if (TUT.on && TUT.phase === 'yay') { tutButtons(['skip', 'next']); tutPlace(); } }, 700);
     } else if (ev.type === 'match' && L.retry) TUT.miss = true;
   }
   function tutNext() {
-    if (TUT.i + 1 < TUT_LESSONS.length) { tutLesson(TUT.i + 1); return; }
+    if (TUT.i + 1 < tutLen()) { tutLesson(TUT.i + 1); return; }
     TUT.phase = 'done';
+    if (TUT.kind !== 'tut') {
+      const ch = CHARS[sideChar(true)] || CHARS[0];
+      if (TUT.kind === 'quirk') tutSay('Quirk learned!', 'Now you know ' + ch.name + '’s trick. Pick another girl in Training to learn hers.', 'victory', '');
+      else tutSay('Chains learned!', 'Big chains hit hard, stop time and bury your rival in garbage. Practice them here as long as you like.', 'victory', '');
+      tutButtons(['train']);
+      tutPlace();
+      return;
+    }
     tutMark('done');
     if (!LV.tut) {   // player level XP, once
       LV.tut = 1;
@@ -13484,7 +13635,7 @@ function flashCpuAct(label) {
     if (!TUT.on) return;
     if (TUT.phase === 'drop') {
       TUT.t -= dt;
-      if (TUT.t <= 0) { tutDropGarb(TUT_LESSONS[TUT.i].garb); TUT.phase = 'wait'; }
+      if (TUT.t <= 0) { tutDropGarb(tutL().garb); TUT.phase = 'wait'; }
     } else if (TUT.phase === 'fill') {
       TUT.spT += dt;
       const k = Math.min(1, TUT.spT / 900);
@@ -13512,16 +13663,23 @@ function flashCpuAct(label) {
     left = Math.max(6, Math.min(host.width - w - 6, left));
     tut.style.left = Math.round(left) + 'px';
     tut.style.top = Math.round(Math.max(4, fr.top - host.top + 6)) + 'px';
-    const L = TUT_LESSONS[TUT.i];
+    {
+      /* how many board rows the coach box hides, so a rising lesson stops below it */
+      const cr = canvas.getBoundingClientRect(), tb = tut.getBoundingClientRect();
+      const rowH = cr.height / ROWS;
+      TUT.cover = rowH > 0 ? Math.max(0, Math.ceil((tb.bottom - cr.top) / rowH)) : 0;
+    }
+    const L = tutL();
     const ring = tutEl('tut-ring'), arrow = tutEl('tut-arrow'), tap = tutEl('tut-tap');
     let box = null, round = false;
+    const cl = tutCell(L);
     if (TUT.phase === 'wait' && L) {
-      if (L.cell) {
+      if (cl) {
         const cr = canvas.getBoundingClientRect();
         const k = cr.width / W;
         box = {
-          x: cr.left - host.left + L.cell.c * panel * k, y: cr.top - host.top + (L.cell.r - S.rising) * panel * k,
-          w: panel * k * 2, h: panel * k, ax: cr.left - host.left + (L.cell.c + 0.5) * panel * k, cell: true
+          x: cr.left - host.left + cl.c * panel * k, y: cr.top - host.top + (cl.r - S.rising) * panel * k,
+          w: panel * k * 2, h: panel * k, ax: cr.left - host.left + (cl.c + 0.5) * panel * k, cell: true
         };
       } else if (L.btn) {
         const br = tutEl(L.btn).getBoundingClientRect();
@@ -13564,7 +13722,11 @@ function flashCpuAct(label) {
   tutEl('btn-tut-no').onclick = function () { tutMark('skipped'); tutHideOffer(); };
   tutEl('tut-next').onclick = tutNext;
   tutEl('tut-reset').onclick = function () { if (TUT.on && TUT.phase === 'wait') tutLesson(TUT.i); };
-  tutEl('tut-skip').onclick = function () { tutMark('skipped'); tutHide(); show('mode'); };
+  tutEl('tut-skip').onclick = function () {
+    if (TUT.kind !== 'tut') { trainLessonEnd(); return; }
+    tutMark('skipped'); tutHide(); show('mode');
+  };
+  tutEl('tut-train').onclick = trainLessonEnd;
   tutEl('tut-modes').onclick = function () { tutHide(); show('mode'); };
   tutEl('tut-play').onclick = function () {
     tutHide();
@@ -13818,6 +13980,8 @@ function flashCpuAct(label) {
   bind('b-raise', doRaise);
   bind('b-special', () => { if (!S.paused) fireSpecial(true); });
   bind('b-slab', spawnTrainSlab);
+  bind('b-tquirk', function () { trainLesson('quirk'); });
+  bind('b-tchain', function () { trainLesson('chain'); });
   function setPaused(on) {
     S.paused = !!on;
     EV.pause(S.paused);   // Ember video
@@ -14143,6 +14307,7 @@ function flashCpuAct(label) {
     scoreSwap: scoreSwap,
     raise: function () { return commitRise('manual'); },
     getTut: function () { return TUT; },
+    trainLesson: trainLesson,
     ts: { sec: comboStopSec, mul: comboStopMul, combo: comboTimeStop, cpu: cpuComboTimeStop },
     fx: {
       chain: function (n) { showChain(n || 3); },
