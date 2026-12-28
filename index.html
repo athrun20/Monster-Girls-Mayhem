@@ -4513,11 +4513,14 @@
   function qkOn() {
     /* Training has no rival, but its QUIRK lesson turns on a practice version for your girl */
     if (S.mode === 'training') return !!S.qkPractice;
+    /* the Tutorial's quirk lesson shows Ember's own gem on a set board; no others spawn there */
+    if (S.mode === 'tutorial') return TUT.on && TUT.kind === 'tut' && !!(tutL() || {}).qk;
     return !!S.cpu && S.mode !== 'tutorial' && S.mode !== 'puzzle' && !soloOn();
   }
   function qkSide(b) { return b === S.board ? true : b === S.cpu ? false : null; }
   function qkOf(isPlayer) {
     if (!qkOn()) return null;
+    if (S.mode === 'tutorial' && !isPlayer) return null;
     return QUIRKS[sideChar(isPlayer)] || null;
   }
   function qkState(isPlayer) {
@@ -4527,7 +4530,7 @@
   function qkSpawn(b) {
     /* once the wait is up, one of the top few gems of a column becomes her quirk gem */
     const side = qkSide(b);
-    if (side == null || b.qk || !qkOf(side)) return;
+    if (side == null || b.qk || !qkOf(side) || S.mode === 'tutorial') return;
     const st = qkState(side);
     if (st.t < QK_GAP) return;
     if (side ? (S.fallT > 0 || !!S.swapAnim || holdOn()) : (S.cpuStop || 0) > 0) return;   // wait until the board is still
@@ -13365,7 +13368,7 @@ function flashCpuAct(label) {
     else { ti.addEventListener('load', go); ti.addEventListener('error', go); setTimeout(go, 3000); }
   })();
 
-  // --- Tutorial: Ember walks a new player through five short lessons on set boards ---
+  // --- Tutorial: Ember walks a new player through six short lessons on set boards ---
   const TUT_KEY = 'mgm_tutorial';   // 'done' or 'skipped' once offered
   const TUT = { on: false, i: 0, phase: 'off', miss: false, missT: 0, t: 0, spFrom: 0, spT: 0, kind: 'tut', set: null, step: 0, n: 0 };
   /* Boards list the bottom rows, top to bottom. Gems: 0 flame, 1 star, 2 moon, 3 leaf, 4 water. */
@@ -13397,7 +13400,13 @@ function flashCpuAct(label) {
       text: 'Matches fill your SP ring. Yours is full, so press SPECIAL!',
       seed: 5, btn: 'b-special', allow: 'special', fillSp: true,
       want: function (ev) { return ev.type === 'special'; },
-      yay: 'Boom! Every girl has her own special, so try them all.', yayFace: 'victory' }
+      yay: 'Boom! Every girl has her own special, so try them all.', yayFace: 'victory' },
+    { title: 'My quirk gem', face: 'taunt',
+      text: 'See the ringed gem? That is my quirk, the Fox Fire gem. Clear it and the gems beside it burn up too. Swap the glowing pair!',
+      board: [[3, 4, 2, 4, 3, 1], [2, 3, 4, 1, 2, 4], [4, 2, 3, 2, 4, 3], [1, 2, 0, 3, 0, 0]],
+      cell: { r: 11, c: 2 }, qk: { r: 11, c: 2 }, retry: true,
+      want: function (ev) { return ev.type === 'quirk'; },
+      yay: 'Whoosh! Every girl has her own quirk gem, and in a match it lights up every few seconds. Learn them all under QUIRK in Training.', yayFace: 'victory' }
   ];
   /* ---- Training lessons: the same coach teaches chains and each girl's quirk inside Training ----
      QUIRK and CHAINS on the Training dock start them. The coach is the girl you picked. Lessons
