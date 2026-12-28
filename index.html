@@ -4472,6 +4472,271 @@
     p.grow--;
     if (p.w < 6) { p.w++; p.hitT = 0; garbTrayDirty = true; }
   }
+  /* ---- Each girl's quirk: her own gem ----
+     Every few seconds one gem near the top of a column on her board lights up as her own gem: a
+     normal gem of its colour with a glowing ring and her icon in the corner. It matches like any
+     other gem, and when it clears it does her trick. The rule and the attack style above work
+     quietly; the quirk is the one you can see on the board and play for.
+     One quirk gem at a time per board, picked where one swap can clear it when there is such a
+     spot. It glows for 9 s (the white arc on the badge runs down) and then fades. It rides along
+     with its gem through swaps, falls and rises, and is lost (with no trick) if a special or a wash
+     clears that gem. Quirks need a rival, so they are off in the tutorial, puzzles, training and
+     the score modes; 2 Players has them on both boards. The CPU plays for its quirk gem too, more
+     on the harder levels. The numbers come from bot matches, in which every girl lands at
+     47-54% on Normal (PR "Each girl gets a quirk"). */
+  const QUIRKS = [
+    { key: 'foxfire', name: 'Fox Fire', gem: 'Fox Fire gem', text: 'Clear it and the gems beside it in its row burn up too.', pop: 'FOX FIRE!' },
+    { key: 'spark', name: 'Spark', gem: 'Spark gem', text: 'In a chain it adds a link; on its own it charges 30 special.', pop: 'SPARK +1!' },
+    { key: 'mirror', name: 'Mirror Moon', gem: 'Mirror gem', text: 'Clear it to hit your rival and send a full-width row back.', pop: 'MIRROR MOON!' },
+    { key: 'seed', name: 'Seedling', gem: 'Seed gem', text: 'Clear it and the gems around it turn its colour, often setting off a chain.', pop: 'SEEDLING!' },
+    { key: 'bubble', name: 'Bubble', gem: 'Bubble gem', text: 'Clear it to heal 32 HP.', pop: 'BUBBLE HEAL!' },
+    { key: 'thief', name: 'Shadow Thief', gem: 'Shadow gem', text: 'Clear it to steal 15 special from your rival.', pop: 'STOLEN!' },
+    { key: 'snow', name: 'Snowdrift', gem: 'Snow gem', text: 'Clear it for a cold hit; garbage coming at you waits 3 s longer.', pop: 'SNOWDRIFT!' }
+  ];
+  const QK_FIRST = 4000, QK_GAP = 3500, QK_DEPTH = 3, QK_LIFE = 9000, QK_CPU_AIM = [0.35, 0.55, 0.65], QK_MIRROR_W = 6, QK_MIRROR_H = 1, QK_MIRROR_HIT = 4, QK_SPARK_SP = 30, QK_SEED_N = 2, QK_FIRE_N = 2, QK_STEAL = 15, QK_SNOW_MS = 3000, QK_SNOW_HIT = 4, QK_HEAL = 8;
+  function qkOn() {
+    return !!S.cpu && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.mode !== 'training' && !soloOn();
+  }
+  function qkSide(b) { return b === S.board ? true : b === S.cpu ? false : null; }
+  function qkOf(isPlayer) {
+    if (!qkOn()) return null;
+    return QUIRKS[sideChar(isPlayer)] || null;
+  }
+  function qkState(isPlayer) {
+    if (!S.qk) S.qk = { p: { t: QK_GAP - QK_FIRST }, c: { t: QK_GAP - QK_FIRST } };
+    return isPlayer ? S.qk.p : S.qk.c;
+  }
+  function qkSpawn(b) {
+    /* once the wait is up, one of the top few gems of a column becomes her quirk gem */
+    const side = qkSide(b);
+    if (side == null || b.qk || !qkOf(side)) return;
+    const st = qkState(side);
+    if (st.t < QK_GAP) return;
+    if (side ? (S.fallT > 0 || !!S.swapAnim || holdOn()) : (S.cpuStop || 0) > 0) return;   // wait until the board is still
+    const cells = [];
+    for (let c = 0; c < COLS; c++) {
+      /* one of the top few gems of a column, where it can be reached and matched, not in the top rows */
+      if (side ? (frostFight() && S.iceCol[c] > 0) : (frostP1() && S.p2Ice[c] > 0)) continue;   // not under Frost's ice
+      let top = 0;
+      while (top < ROWS && b[top][c] == null) top++;
+      for (let r = Math.max(2, top); r < Math.min(ROWS, top + QK_DEPTH); r++) {
+        const v = b[r][c];
+        if (v == null || isGarb(v)) break;
+        cells.push({ r: r, c: c });
+      }
+    }
+    if (!cells.length) return;
+    /* prefer a gem that one swap can match right now, so there is always a way to go for it */
+    const near = cells.filter(function (p) { return qkReach(b, p.r, p.c); });
+    const pool = near.length ? near : cells;
+    b.qk = pool[(Math.random() * pool.length) | 0];
+    b.qk.life = QK_LIFE;
+    st.t = 0;
+    if (!st.seen) { st.seen = true; if (side) rulePop(true, qkOf(true).gem.toUpperCase() + '!'); }
+  }
+  function qkReach(b, r, c) {
+    /* can one swap put the gem at r, c into a match? */
+    for (let rr = Math.max(0, r - 2); rr <= Math.min(ROWS - 1, r + 2); rr++) {
+      for (let cc = Math.max(0, c - 3); cc <= Math.min(COLS - 2, c + 2); cc++) {
+        const x = b[rr][cc], y = b[rr][cc + 1];
+        if (x == null || y == null || isGarb(x) || isGarb(y) || x === y) continue;
+        b[rr][cc] = y; b[rr][cc + 1] = x;
+        const m = markMatches(b);
+        b[rr][cc] = x; b[rr][cc + 1] = y;
+        let pr = r, pc = c;
+        if (rr === r && cc === c) pc = c + 1; else if (rr === r && cc + 1 === c) pc = c;
+        if (m && m[pr][pc]) return true;
+      }
+    }
+    return false;
+  }
+  function qkSwapped(b, r, c) {
+    const q = b.qk;
+    if (!q || q.r !== r) return;
+    if (q.c === c) q.c = c + 1;
+    else if (q.c === c + 1) q.c = c;
+  }
+  function qkFell(b, org) {
+    const q = b.qk;
+    if (!q) return;
+    for (let r = 0; r < ROWS; r++) if (org[r][q.c] === q.r && b[r][q.c] != null && r !== q.r) { q.r = r; return; }
+  }
+  function qkTick(dt) {
+    [true, false].forEach(function (isPlayer) {
+      const b = isPlayer ? S.board : S.cpu;
+      if (!b) return;
+      if (!qkOf(isPlayer)) { b.qk = null; return; }
+      const q = b.qk;
+      if (q && (b[q.r] == null || b[q.r][q.c] == null || isGarb(b[q.r][q.c]))) { b.qk = null; qkState(isPlayer).t = QK_GAP * 0.4; }
+      else if (q && !(isPlayer ? holdOn() : false) && (q.life -= dt) <= 0) { b.qk = null; qkState(isPlayer).t = QK_GAP * 0.4; }   // it fades if nobody clears it in time
+      if (!b.qk) { const st = qkState(isPlayer); st.t = Math.min(QK_GAP, st.t + dt); qkSpawn(b); }
+    });
+  }
+  function qkHit(b, m) {
+    const q = b.qk;
+    return !!(q && m && m[q.r] && m[q.r][q.c]);
+  }
+  function qkBefore(b, m, isPlayer) {
+    /* tricks that change the match itself, before it clears; returns the quirk that fired */
+    if (!qkHit(b, m)) return null;
+    let k = qkOf(isPlayer);
+    if (!k) return null;
+    const q = b.qk;
+    if (k.key === 'foxfire') {
+      for (let c = Math.max(0, q.c - QK_FIRE_N); c <= Math.min(COLS - 1, q.c + QK_FIRE_N); c++) if (b[q.r][c] != null && !isGarb(b[q.r][c])) m[q.r][c] = true;
+    } else if (k.key === 'spark') {
+      /* in a chain (a link after the first, or a skill chain swap) it adds a link; alone it charges her special */
+      const ch = isPlayer ? (S.chain | 0) : (S.cpuChain | 0);
+      if (ch >= 1) { if (isPlayer) S.chain = ch + 1; else S.cpuChain = ch + 1; }
+      else { k = Object.assign({}, k, { pop: 'SPARK!', solo: true }); spGain(isPlayer, QK_SPARK_SP); }
+    }
+    return k;
+  }
+  function qkAfter(b, k, isPlayer, at, col) {
+    /* tricks that happen once the match has cleared (gems above have not fallen yet) */
+    if (!k) return;
+    b.qk = null;
+    qkState(isPlayer).t = 0;
+    const x = (at.c + 0.5) * panel, y = (at.r + 0.5) * panel - (S.rising || 0) * panel;
+    const id = sideChar(isPlayer);
+    let pop = k.pop;
+    if (k.key === 'mirror') {
+      sendGarbage(!isPlayer, [{ w: QK_MIRROR_W, h: QK_MIRROR_H, kind: 'combo' }]);
+      queueAttack(!isPlayer, QK_MIRROR_HIT, 1, false);   // and a hit like a 4-gem combo
+    } else if (k.key === 'seed') {
+      /* the nearest gem above, below, left and right of the spot turn its colour; the one above
+         falls into the gap, so a row of three often lines up and the chain goes on by itself */
+      let n = 0;
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(function (d) {
+        let got = 0;
+        for (let rr = at.r + d[0], cc = at.c + d[1]; rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && got < QK_SEED_N; rr += d[0], cc += d[1]) {
+          const v = b[rr][cc];
+          if (v == null) { if (d[0]) continue; break; }
+          if (isGarb(v) || col == null) break;
+          if (v !== col) { b[rr][cc] = col; n++; }
+          got++;
+        }
+      });
+      if (n && isPlayer) burstParts(x, y, 3, 10, 1.2);
+    } else if (k.key === 'bubble') {
+      const h = QK_HEAL * DMG_SCALE;
+      if (isPlayer) { S.pHp = Math.min(100, (S.pHp == null ? 100 : S.pHp) + h); setHpUi('p1', S.pHp); }
+      else { S.cpuHp = Math.min(100, (S.cpuHp == null ? 100 : S.cpuHp) + h); setHpUi('cpu', S.cpuHp); }
+      if (isPlayer) burstParts(x, y, 4, 12, 1.2);
+      pop = '+' + hpShow(h) + ' HP';
+    } else if (k.key === 'thief') {
+      const from = isPlayer ? (S.cpuSp | 0) : (S.sp | 0);
+      const n = Math.min(QK_STEAL, from);
+      if (n > 0) {
+        if (isPlayer) { S.cpuSp = from - n; setSpUi('cpu', S.cpuSp); }
+        else { S.sp = from - n; setSpUi('p1', S.sp); updateSpecial(); }
+        spGain(isPlayer, n);
+      } else pop = 'SHADOW GEM';
+    } else if (k.key === 'snow') {
+      const q = isPlayer ? S.pendingIn : S.pendingOut;
+      for (let i = 0; i < (q || []).length; i++) { q[i].t += QK_SNOW_MS; q[i].max += QK_SNOW_MS; }
+      garbTrayDirty = true;
+      queueAttack(!isPlayer, QK_SNOW_HIT, 1, false);   // and a cold hit like a 4-gem combo
+    }
+    if (isPlayer) { burstParts(x, y, id, 16, 1.5); pulseShake(2.2); sfx('bolt'); }
+    rulePop(isPlayer, pop);
+  }
+  function qkSwapBonus(board, c, r, hit) {
+    /* the CPU (and the test bots) play for the quirk gem: how much a match that clears it is worth */
+    const q = board.qk;
+    if (!q || !hit) return 0;
+    let qr = q.r, qc = q.c;
+    if (qr === r && qc === c) qc = c + 1; else if (qr === r && qc === c + 1) qc = c;
+    if (!hit[qr] || !hit[qr][qc]) return 0;
+    const isPlayer = board === S.board;
+    const k = qkOf(isPlayer);
+    if (!k) return 0;
+    if (k.key === 'mirror') return 30;
+    if (k.key === 'thief') return 8 + Math.min(QK_STEAL, isPlayer ? (S.cpuSp | 0) : (S.sp | 0)) * 1.4;
+    if (k.key === 'snow') return ((isPlayer ? S.pendingIn : S.pendingOut) || []).length ? 40 : 26;
+    if (k.key === 'bubble') return ((isPlayer ? S.pHp : S.cpuHp) || 100) < 100 ? 30 : 4;
+    return 26;
+  }
+  function qkTry(b, p, c, r) {
+    /* a copy of the board after one swap (the two columns settle); p follows the quirk gem */
+    const a = b[r][c], d = b[r][c + 1];
+    if (isGarb(a) || isGarb(d) || a === d) return null;
+    const n = b.map(function (row) { return row.slice(); });
+    const q = { r: p.r, c: p.c };
+    n[r][c] = d; n[r][c + 1] = a;
+    if (q.r === r && q.c === c) q.c = c + 1; else if (q.r === r && q.c === c + 1) q.c = c;
+    for (let cc = c; cc <= c + 1; cc++) {
+      let w = ROWS - 1;
+      for (let rr = ROWS - 1; rr >= 0; rr--) {
+        const v = n[rr][cc];
+        if (v == null) continue;
+        if (isGarb(v)) { w = rr - 1; continue; }
+        if (w !== rr) { n[w][cc] = v; n[rr][cc] = null; if (q.c === cc && q.r === rr) q.r = w; }
+        w--;
+      }
+    }
+    return { n: n, q: q };
+  }
+  function qkAim(b, blocked) {
+    /* the CPU on Normal and up: a swap that clears its quirk gem now, or sets it up for the next swap */
+    const p = b.qk;
+    if (!p) return null;
+    let two = null;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS - 1; c++) {
+      if (blocked && blocked(c)) continue;
+      const s = qkTry(b, p, c, r);
+      if (!s) continue;
+      const m = markMatches(s.n);
+      if (m) { if (m[s.q.r][s.q.c]) return { c: c, r: r }; continue; }
+      if (two || Math.abs(r - p.r) > 3) continue;
+      for (let r2 = Math.max(0, s.q.r - 2); r2 <= Math.min(ROWS - 1, s.q.r + 2) && !two; r2++) {
+        for (let c2 = Math.max(0, s.q.c - 3); c2 <= Math.min(COLS - 2, s.q.c + 2); c2++) {
+          const t = qkTry(s.n, s.q, c2, r2);
+          if (!t) continue;
+          const m2 = markMatches(t.n);
+          if (m2 && m2[t.q.r][t.q.c]) { two = { c: c, r: r }; break; }
+        }
+      }
+    }
+    return two;
+  }
+  function qkDraw(x, y, isPlayer, q) {
+    /* a pulsing ring in her colour around the gem and a badge with her icon */
+    const id = sideChar(isPlayer);
+    const ch = CHARS[id] || CHARS[0];
+    const t = performance.now();
+    const pulse = 0.55 + Math.sin(t / 220) * 0.3;
+    ctx.save();
+    ctx.shadowColor = ch.accent; ctx.shadowBlur = 12 + pulse * 14;
+    ctx.strokeStyle = ch.accent; ctx.lineWidth = Math.max(2.5, panel * 0.1);
+    ctx.globalAlpha = 0.7 + pulse * 0.3;
+    round(x + 2, y + 2, panel - 4, panel - 4, 7);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1, panel * 0.03); ctx.globalAlpha = 0.5 + pulse * 0.4;
+    round(x + 2, y + 2, panel - 4, panel - 4, 7);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    /* a badge in the top corner, so the gem's own colour stays easy to read */
+    const br = panel * 0.22, bx = x + panel - br - 1, by = y + br + 1;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(10,6,22,0.85)';
+    ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ch.accent; ctx.lineWidth = Math.max(1.2, panel * 0.04);
+    ctx.stroke();
+    if (q && q.life != null) {
+      /* the white arc runs down as the gem fades; it blinks near the end */
+      const u = Math.max(0, Math.min(1, q.life / QK_LIFE));
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, panel * 0.05);
+      ctx.beginPath(); ctx.arc(bx, by, br + 1.5, -Math.PI / 2, -Math.PI / 2 + u * Math.PI * 2); ctx.stroke();
+      if (u < 0.25) ctx.globalAlpha = 0.45 + 0.55 * Math.abs(Math.sin(t / 90));
+    }
+    ctx.font = Math.round(br * 1.35) + 'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(ch.icon, bx, by + br * 0.08);
+    ctx.restore();
+  }
   function ruleOf(isPlayer) {
     if (S.mode === 'tutorial' || S.mode === 'puzzle') return '';
     if (!isPlayer && !S.cpu) return '';
@@ -5768,6 +6033,13 @@
       const im = k >= 10 ? gemSprite(id) : null;   // tiny cells read better as plain colour
       if (im && (im.naturalWidth || im.width)) m.drawImage(im, x, y, k, k);
       else { m.fillStyle = COLORS[id] || '#888'; m.fillRect(x + 1, y + 1, k - 2, k - 2); }
+      if (b.qk && b.qk.r === r && b.qk.c === c) {
+        /* the CPU's quirk gem: a ring in her colour */
+        m.strokeStyle = (CHARS[sideChar(false)] || CHARS[0]).accent; m.lineWidth = Math.max(1.5, k * 0.16);
+        m.globalAlpha = 0.6 + Math.sin(performance.now() / 220) * 0.35;
+        m.strokeRect(x + 1, y + 1, k - 2, k - 2);
+        m.globalAlpha = 1;
+      }
     }
     if (frostP1()) {
       for (let c = 0; c < COLS; c++) {
@@ -6472,6 +6744,7 @@
       if (dropGarbMasses(b, null, org)) any = true;
       if (!any) break;
     }
+    qkFell(b, org);
     let moved = 0;
     const from = [];
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -7077,6 +7350,7 @@
       while (tries < 10 && c >= 2 && b[ROWS - 1][c - 1] === v && b[ROWS - 1][c - 2] === v);
       b[ROWS - 1][c] = v;
     }
+    if (b.qk) b.qk.r--;
     /* Grid shifts toward row 0; keep cursor on the same gems. */
     if (b === S.board) S.cur.r = Math.max(0, Math.min(ROWS - 1, (S.cur.r | 0) - 1));
     if (b === S.cpu && S.cpuCur) S.cpuCur.r = Math.max(0, Math.min(ROWS - 1, (S.cpuCur.r | 0) - 1));
@@ -7143,6 +7417,8 @@
       }
       return false;
     }
+    const qkAt = b.qk ? { r: b.qk.r, c: b.qk.c } : null, qkCol = qkAt ? gemVal(b[qkAt.r][qkAt.c]) : null;
+    const qk = qkBefore(b, m, isPlayer);   // her quirk gem is in this match
     if (isPlayer) {
       spawnPops(b, m);
       spawnTrail(m);
@@ -7150,6 +7426,7 @@
     linkHit(isPlayer);
     if (!isPlayer && duoOn()) duoPops(m, b);
     const cleared = clearMatched(b, m);
+    if (qk) qkAfter(b, qk, isPlayer, qkAt, qkCol);
     if (isPlayer) iceThaw(m); else iceThaw(m, true);
     const count = cleared.n;
     ruleCombo(isPlayer, count);
@@ -9862,6 +10139,7 @@ function flashCpuAct(label) {
     }
     if (b === S.board && S.mode === 'puzzle' && !pzSwapOk(a, d)) return false;
     b[r][c] = d; b[r][c + 1] = a;
+    qkSwapped(b, r, c);
     if (b === S.board && S.mode === 'puzzle') pzSwapped();
     return true;
   }
@@ -10459,6 +10737,7 @@ function flashCpuAct(label) {
       if (n >= 5) score += 22;
       if (n >= 6) score += 28;
       score += g * (danger >= 2 ? 28 : danger ? 16 : 8);
+      score += qkSwapBonus(board, c, r, hit);
       const next = simAfterMatch(board, hit);
       if (next) {
         const n2 = matchCount(next);
@@ -10600,7 +10879,11 @@ function flashCpuAct(label) {
         if (sc > 0) options.push({ c: c, r: r, sc: sc });
       }
       options.sort(function (a, b) { return b.sc - a.sc; });
-      if (options.length) {
+      /* her quirk gem: on Normal and up the CPU often works toward clearing it */
+      const aim = S.cpu.qk && !duoOn() && boardDanger(S.cpu) < 2 && Math.random() < dv(0, QK_CPU_AIM[0], QK_CPU_AIM[1], QK_CPU_AIM[2]) ? qkAim(S.cpu, iceBlocksCpu) : null;
+      if (aim && !(options.length && options[0].sc >= 90)) {
+        S.aiTarget = aim;
+      } else if (options.length) {
         if (Math.random() < per.miss && options.length > 1) {
           const pick = 1 + ((Math.random() * Math.min(3, options.length - 1)) | 0);
           S.aiTarget = options[pick];
@@ -12007,6 +12290,7 @@ function flashCpuAct(label) {
           else if (c === sa.c + 1) sx = -panel * (1 - se);
         }
         drawPanel(c * panel + sx, r * panel - off + fy, v, S.land ? S.land[r][c] : 0);
+        if (S.board.qk && S.board.qk.r === r && S.board.qk.c === c) qkDraw(c * panel + sx, r * panel - off + fy, true, S.board.qk);
         continue;
       }
       if (isXformingAt(r, c)) continue;
@@ -12106,6 +12390,7 @@ function flashCpuAct(label) {
       S.battleMs = (S.battleMs || 0) + dt;
       tickIce(dt);
       tickRules(dt);
+      qkTick(dt);
       tickTag(dt);
       tickDuo(dt);
       if (S.cpuAtkCool > 0) S.cpuAtkCool -= dt / 16;
@@ -12283,7 +12568,7 @@ function flashCpuAct(label) {
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
     S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.cpuSkill = null; S.cpuSkillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
-    S.rules = null; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
+    S.rules = null; S.qk = null; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop(true);
     voiceStop();
@@ -13001,6 +13286,7 @@ function flashCpuAct(label) {
       '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
       '<div class="blurb">' + ch.desc + '</div>' +
       '<div class="tags">' + ch.play + '</div>' +
+      (QUIRKS[i] ? '<div class="rule-line qk-line"><b style="color:' + ch.accent + '">QUIRK</b> · ' + ch.icon + ' ' + QUIRKS[i].gem + ' — ' + QUIRKS[i].text + '</div>' : '') +
       '<div class="rule-line"><b>RULE</b> · ' + ch.passive + '</div>' +
       (ATTACKS[i] ? '<div class="rule-line"><b>ATTACK</b> · ' + ATTACKS[i].name + ' — ' + ATTACKS[i].text + '</div>' : '') +
       matchupHtml(i) +
