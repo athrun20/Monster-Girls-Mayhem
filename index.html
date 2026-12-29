@@ -1543,7 +1543,7 @@
   .ev-card.art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; background: #0b0516; }
   .ev-card.art::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; pointer-events: none; z-index: 1; opacity: 0;
     background: radial-gradient(circle at 60% 40%, #fff 0%, rgba(255,255,255,0.85) 35%, var(--ev-glow, rgba(255,255,255,0.6)) 70%, transparent 100%); }
-  #ev-cut.on.art .ev-card.art img { animation: evZoom var(--ev-ms, 1.7s) cubic-bezier(.12,.9,.3,1) both; }
+  #ev-cut.on.art .ev-card.art img { animation: evZoom var(--ev-ms, 1.2s) cubic-bezier(.12,.9,.3,1) both; }
   #ev-cut.on.art .ev-card.art::before { animation: evFlash 0.42s ease-out both; }
   #ev-cut.held, #ev-cut.held .ev-card.art img, #ev-cut.held .ev-card.art::before { animation-play-state: paused !important; }
   @keyframes evZoom { 0% { transform: scale(1.45); filter: brightness(1.6) saturate(1.3); } 22% { transform: scale(1.06); filter: none; } 100% { transform: scale(1); } }
@@ -10295,7 +10295,8 @@ function flashCpuAct(label) {
   /* ---- Special video clips and super images -------------------------------------------
      As the super move band clears, a girl's special can show a super image or a clip (the match
      keeps running). SPECIAL_ART with pose: a cut-out super image takes the place of her fighter art
-     (same size and spot, with a quick flash) for ms, then her normal art comes back. SPECIAL_ART
+     (same size and spot, with a quick flash) for SUPER_ART_MS (1.2 s, or the entry's own ms),
+     then her normal art comes back. SPECIAL_ART
      with only src: a still image in a big framed card beside her. SPECIAL_VIDEOS: a short clip in
      that card (no sound; the game's own sound effects, music and voice lines play over it). Both tables are keyed by the girl's place in CHARS. To add
      one, put the file in assets/special/ (images) or assets/video/ (clips) and add an entry with its
@@ -10320,13 +10321,13 @@ function flashCpuAct(label) {
       glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
     }
   };
+  const SUPER_ART_MS = 1200;                     // how long a super image stays up unless its entry sets ms
   const SPECIAL_ART = {
     3: {                                         // Ivy: Bloom Clear (made in ElevenLabs from her attack pose)
       on: true,
       pose: 'assets/special/ivy_bloom_clear_pose.webp',   // cut-out: replaces her fighter art (add its face spot to BUST)
       src: 'assets/special/ivy_bloom_clear.webp',         // framed card version, used if pose is taken out
       w: 832, h: 1248,
-      ms: 1700,                                  // on screen for 1.7 s
       glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
     }
   };
@@ -10374,7 +10375,7 @@ function flashCpuAct(label) {
       el.style.setProperty('--ev-glow2', c.glow2);
       el.style.setProperty('--ev-inner', c.inner);
       el.style.setProperty('--ev-name', c.name);
-      if (p.art) el.style.setProperty('--ev-ms', (c.ms || 1700) + 'ms');
+      if (p.art) el.style.setProperty('--ev-ms', (c.ms || SUPER_ART_MS) + 'ms');
       el.appendChild(media(p));
       const n = document.createElement('div');
       n.className = 'ev-name';
@@ -10450,7 +10451,7 @@ function flashCpuAct(label) {
         // her super image takes her fighter art's place, then her normal art comes back
         hideCut(true);
         media(p);
-        setPose(isPlayer ? 'p1' : 'cpu', 'SUPER', p.cfg.ms || 1700);
+        setPose(isPlayer ? 'p1' : 'cpu', 'SUPER', p.cfg.ms || SUPER_ART_MS);
         return;
       }
       if (!cut) {
@@ -10478,7 +10479,7 @@ function flashCpuAct(label) {
       if (p.art) {
         showArt(p.key, function () {
           if (!show(' art')) return;
-          artLeft = p.cfg.ms || 1700; artAt = Date.now();
+          artLeft = p.cfg.ms || SUPER_ART_MS; artAt = Date.now();
           cutTimer = setTimeout(hideCut, artLeft);
         }, failed);
         return;
