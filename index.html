@@ -4962,26 +4962,147 @@
     if (isPlayer) return S.fallT > 0 || !!S.swapAnim || garbBusy(true) || (S.garbBreak && S.garbBreak.length > 0);
     return garbBusy(false) || (S.cpuStop || 0) > 0;
   }
-  function ruleBurn(isPlayer) {
-    /* Ember: the lowest row of the highest garbage block on her board burns into gems */
-    const b = isPlayer ? S.board : S.cpu;
-    const masses = garbMassesOn(b).filter(function (m) { return !massIsBusy(m); });
-    if (!masses.length) return false;
+  function burnTarget(b) {
+    /* Ember's Slow Burn picks the bottom row of the highest garbage block on her board */
+    if (!b) return null;
+    const blocks = garbBlocksOn(b).filter(function (m) { return !massIsBusy(m); });
+    if (!blocks.length) return null;
     let best = null, top = 99;
-    masses.forEach(function (m) {
+    blocks.forEach(function (m) {
       let t = 99;
       for (let i = 0; i < m.length; i++) t = Math.min(t, m[i].r);
       if (t < top) { top = t; best = m; }
     });
     const layer = bottomLayerCells(b, best);
-    if (!layer.length) return false;
-    if (!queueGarbLayer(b, layer, best.length, 0, 1, layer[0].c)) return false;
+    return layer.length ? { block: best, layer: layer } : null;
+  }
+  function ruleBurn(isPlayer) {
+    /* Ember: the lowest row of the highest garbage block on her board burns into gems. It is shown
+       on the board so it never looks like garbage vanishing by itself: the row smoulders for the
+       last two seconds before (drawBurnWarn), then burns with flames and a SLOW BURN label on it. */
+    const b = isPlayer ? S.board : S.cpu;
+    const tg = burnTarget(b);
+    if (!tg) return false;
+    const layer = tg.layer;
+    if (!queueGarbLayer(b, layer, tg.block.length, 0, 1, layer[0].c)) return false;
+    const big = isPlayer || duoOn();   // the boards drawn full size: yours, and P2's in 2 players
+    if (big) {
+      const fx = { r: layer[0].r, c0: Math.min.apply(null, layer.map(function (x) { return x.c; })), w: layer.length, t: 0, first: !(isPlayer ? S.burnSeen : S.p2BurnSeen) };
+      if (isPlayer) { if (!S.burnFx) S.burnFx = []; S.burnFx.push(fx); S.burnSeen = true; }
+      else { if (!S.p2BurnFx) S.p2BurnFx = []; S.p2BurnFx.push(fx); S.p2BurnSeen = true; }
+    }
     if (isPlayer) {
-      for (let i = 0; i < layer.length; i++) burstParts((layer[i].c + 0.5) * panel, (layer[i].r + 0.5) * panel - S.rising * panel, 0, 5, 1.2);
+      for (let i = 0; i < layer.length; i++) burstParts((layer[i].c + 0.5) * panel, (layer[i].r + 0.5) * panel - S.rising * panel, 0, 7, 1.3);
       sfx('special');
     }
     rulePop(isPlayer, 'SLOW BURN');
     return true;
+  }
+  const BURN_WARN_MS = 2000, BURN_FX_MS = 1300;
+  function drawFlame(x, base, w, fh, col, a) {
+    ctx.globalAlpha = a;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(x - w / 2, base);
+    ctx.quadraticCurveTo(x - w * 0.45, base - fh * 0.55, x, base - fh);
+    ctx.quadraticCurveTo(x + w * 0.45, base - fh * 0.55, x + w / 2, base);
+    ctx.closePath(); ctx.fill();
+  }
+  function drawBurnWarn(off) {
+    /* the row Ember is about to burn smoulders: it glows orange and little flames lick up its
+       front, growing as the burn gets close */
+    if (ruleOf(true) !== 'burn' || !S.rules || !S.rules.p || !S.board) return;
+    const left = BURN_MS - (S.rules.p.t || 0);
+    if (left > BURN_WARN_MS || (S.garbXform && S.garbXform.length)) return;
+    const tg = burnTarget(S.board);
+    if (!tg) return;
+    const u = 1 - Math.max(0, left) / BURN_WARN_MS;
+    const now = performance.now();
+    const calm = lowFx();
+    ctx.save();
+    for (let i = 0; i < tg.layer.length; i++) {
+      const x = tg.layer[i].c * panel, y = tg.layer[i].r * panel - off;
+      const fl = calm ? 0.85 : 0.75 + 0.25 * Math.sin(now / (120 - 60 * u) + i * 1.7);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = (0.22 + 0.33 * u) * fl;
+      const g = ctx.createLinearGradient(0, y + panel, 0, y);
+      g.addColorStop(0, '#ff3b00'); g.addColorStop(0.7, '#ff8a1a'); g.addColorStop(1, 'rgba(255,170,40,0.2)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x + 1, y + 1, panel - 2, panel - 2);
+      /* hot edge along the bottom of the row */
+      ctx.globalAlpha = (0.5 + 0.5 * u) * fl;
+      ctx.fillStyle = '#ffcf4a';
+      ctx.fillRect(x + 1, y + panel - Math.max(2, panel * 0.07), panel - 2, Math.max(2, panel * 0.07));
+      for (let k = 0; k < 3; k++) {
+        const wob = calm ? 1 : 0.65 + 0.35 * Math.sin(now / 80 + i * 2.3 + k * 2.1);
+        const fh = panel * (0.3 + 0.45 * u) * wob;
+        const fx = x + panel * (0.2 + 0.3 * k);
+        drawFlame(fx, y + panel - 1, panel * 0.26, fh, k === 1 ? '#ff4a12' : '#ff9a1a', (0.55 + 0.45 * u) * fl);
+        drawFlame(fx, y + panel - 1, panel * 0.12, fh * 0.55, '#ffe08a', (0.5 + 0.5 * u) * fl);
+      }
+    }
+    ctx.restore();
+  }
+  function drawBurnFx(off) {
+    /* the burn itself: flames over the row and a label saying what happened */
+    if (!S.burnFx || !S.burnFx.length) return;
+    const dt = S.fxDt || 16;
+    const keep = [];
+    ctx.save();
+    for (let i = 0; i < S.burnFx.length; i++) {
+      const f = S.burnFx[i];
+      f.t += dt;
+      if (f.t >= BURN_FX_MS) continue;
+      keep.push(f);
+      const u = f.t / BURN_FX_MS;
+      const x = f.c0 * panel, y = f.r * panel - off, w = f.w * panel;
+      const a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.65 * a;
+      const g = ctx.createLinearGradient(0, y + panel, 0, y - panel * 0.9);
+      g.addColorStop(0, '#ff3300'); g.addColorStop(0.45, '#ff9a1a'); g.addColorStop(1, 'rgba(255,220,80,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y - panel * 0.9, w, panel * 1.9);
+      ctx.globalCompositeOperation = 'source-over';
+      for (let k = 0; k < f.w * 2; k++) {
+        const wob = lowFx() ? 1 : 0.7 + 0.3 * Math.sin(f.t / 60 + k * 1.9);
+        const fh = panel * (0.6 + 0.7 * Math.sin(Math.min(1, u * 1.4) * Math.PI)) * wob;
+        drawFlame(x + panel * (0.25 + 0.5 * k), y + panel, panel * 0.42, fh, k % 2 ? '#ff4a12' : '#ff9a1a', 0.75 * a);
+        drawFlame(x + panel * (0.25 + 0.5 * k), y + panel, panel * 0.2, fh * 0.55, '#ffe08a', 0.75 * a);
+      }
+      ctx.globalAlpha = Math.min(1, a * 1.4);
+      const fs = Math.round(panel * 0.4);
+      ctx.font = '900 ' + fs + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.lineWidth = Math.max(2, fs * 0.16); ctx.strokeStyle = 'rgba(60,8,0,0.9)';
+      const lx = f.first ? W / 2 : Math.max(panel * 1.6, Math.min(W - panel * 1.6, x + w / 2));
+      const ly = Math.max(fs * 1.2, y - panel * 0.15 - u * panel * 0.5);
+      const label = '\uD83D\uDD25 SLOW BURN';
+      const tw = ctx.measureText(label).width;
+      const pillH = f.first ? fs * 2.25 : fs * 1.25;
+      const pillW = f.first ? Math.min(W - 8, Math.max(tw, fs * 7.4) + fs * 0.9) : tw + fs * 0.9;
+      const px = f.first ? W / 2 : lx;
+      ctx.globalAlpha = Math.min(1, a * 1.4) * 0.72;
+      ctx.fillStyle = 'rgba(40,6,0,0.95)';
+      round(px - pillW / 2, ly - fs * 1.1, pillW, pillH, fs * 0.45);
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, a * 1.4);
+      ctx.strokeText(label, lx, ly);
+      ctx.fillStyle = '#ffd27a';
+      ctx.fillText(label, lx, ly);
+      if (f.first) {
+        /* the first burn of a match says what it does */
+        const fs2 = Math.round(panel * 0.27);
+        ctx.font = '800 ' + fs2 + 'px system-ui, sans-serif';
+        ctx.lineWidth = Math.max(2, fs2 * 0.2);
+        const note = 'Ember burns garbage into gems';
+        ctx.strokeText(note, W / 2, ly + fs2 * 1.25);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(note, W / 2, ly + fs2 * 1.25);
+      }
+    }
+    ctx.restore();
+    S.burnFx = keep;
   }
   function ruleWash(isPlayer) {
     /* Aqua: the top two gems of her tallest column wash away (garbage stays) */
@@ -6139,7 +6260,7 @@
     ['parts', 'p2Parts'], ['trails', 'p2Trails'], ['rings', 'p2Rings'], ['flash', 'p2Flash'], ['rays', 'p2Rays'], ['floats', 'p2Floats'],
     ['garbFx', 'p2GarbFx'], ['garbHits', 'cpuGarbHits'], ['garbMax', 'cpuGarbMax'], ['garbSquash', 'p2GarbSquash'], ['garbXform', 'p2GarbXform'],
     ['hold', 'p2Hold'], ['playerChar', 'cpuChar'], ['p1', 'p2'], ['chain', 'cpuChain'], ['pendingIn', 'pendingOut'], ['shake', 'p2Shake'],
-    ['landPop', 'p2LandPop'], ['iceCol', 'p2Ice'], ['iceMax', 'p2IceMax'], ['iceShake', 'p2IceShake'], ['tideP', 'tideC']];
+    ['landPop', 'p2LandPop'], ['burnFx', 'p2BurnFx'], ['iceCol', 'p2Ice'], ['iceMax', 'p2IceMax'], ['iceShake', 'p2IceShake'], ['tideP', 'tideC']];
   function p2View() {
     for (let i = 0; i < P2_VIEW.length; i++) { const a = P2_VIEW[i][0], b = P2_VIEW[i][1], t = S[a]; S[a] = S[b]; S[b] = t; }
     if (S.rules) { const t = S.rules.p; S.rules.p = S.rules.c; S.rules.c = t; }
@@ -6661,8 +6782,10 @@
      A clear right next to garbage (a cleared gem directly under, over or beside one of its cells) breaks its bottom row; a combo of 4+ or a chain link breaks
      two rows. On your board the row cracks, then pops cell by cell outward from where it was hit,
      each cat-blob bursting into a gem that falls in. Rows above wait their turn, then crack too.
-     The gems freed this way can carry your chain on. */
+     The gems freed this way can carry your chain on. Every block breaks on its own: a block that
+     only sits beside or on top of the one you hit stays whole until a clear touches it. */
   const CRACK_MS = 170, POP_STEP = 60, POP_MS = 150;
+  let garbHoldFall = false;
   function queueGarbLayer(b, layer, massSize, matchN, left, origin) {
     if (!layer || !layer.length) return false;
     const player = (b === S.board);
@@ -6704,15 +6827,23 @@
     });
   }
   function massFromSeeds(b, seeds) {
-    const masses = garbMassesOn(b);
-    for (let i = 0; i < masses.length; i++) {
-      const set = {};
-      for (let j = 0; j < masses[i].length; j++) set[xformKey(masses[i][j].r, masses[i][j].c)] = 1;
-      for (let k = 0; k < seeds.length; k++) {
-        if (set[xformKey(seeds[k].r, seeds[k].c)]) return masses[i];
+    /* the block the next row belongs to, found by its id: the board may have risen or the block
+       dropped a row in the moment it waited, so the old spot alone could point at another block */
+    const blocks = garbBlocksOn(b);
+    const want = {};
+    for (let k = 0; k < seeds.length; k++) if (seeds[k].pid != null) want[seeds[k].pid] = 1;
+    let best = null, bestD = 1e9;
+    for (let i = 0; i < blocks.length; i++) {
+      const cells = blocks[i];
+      const pid = unpackG(b[cells[0].r][cells[0].c]).pid;
+      if (!want[pid]) continue;
+      let d = 1e9;
+      for (let j = 0; j < cells.length; j++) for (let k = 0; k < seeds.length; k++) {
+        d = Math.min(d, Math.abs(cells[j].r - seeds[k].r) + Math.abs(cells[j].c - seeds[k].c));
       }
+      if (d < bestD) { bestD = d; best = cells; }
     }
-    return null;
+    return best;
   }
   function garbRowsLeft(b, pid) {
     const rows = {};
@@ -6734,13 +6865,16 @@
       const r = job.cells[i].r, c = job.cells[i].c;
       if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
       if (!isGarb(b[r][c])) continue;
-      pids[unpackG(b[r][c]).pid] = 1;
+      const pid = unpackG(b[r][c]).pid;
+      if (job.cells[i].gv != null && unpackG(job.cells[i].gv).pid !== pid) continue;   // never a different block
+      pids[pid] = 1;
       let gem = job.cells[i].gem;
       const nc = nColors();
       if (gem == null || isGarb(gem) || gem < 0 || gem >= nc) gem = pickRevealGem(b, r, c);
       b[r][c] = gem;
       n++;
-      if (r > 0 && isGarb(b[r - 1][c])) seeds.push({ r: r - 1, c: c });
+      /* the next row up breaks only if it is the same block (a different block resting on top stays) */
+      if (r > 0 && isGarb(b[r - 1][c]) && unpackG(b[r - 1][c]).pid === pid) seeds.push({ r: r - 1, c: c, pid: pid });
     }
     if (!n) return;
     Object.keys(pids).forEach(function (k) {
@@ -6756,7 +6890,7 @@
       updateSpecial();
       S.landPop = 1;
       beginFall(b);
-    } else {
+    } else if (!garbHoldFall) {
       gravity(b);
     }
     if (seeds.length && job.left > 1) scheduleNextLayer(b, seeds, job.left - 1, job.cells[0] ? job.cells[0].c : null);
@@ -6840,9 +6974,17 @@
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (m[r][c]) { matchN++; sc += c; }
     const step = (b === S.board ? (S.chain | 0) : (S.cpuChain | 0)) + 1;
     const rows = (matchN >= 4 || step >= 2) ? 2 : 1;
-    const masses = garbMassesOn(b);
-    for (let i = 0; i < masses.length; i++) {
-      const cells = masses[i];
+    /* each block is checked on its own: only a block the clear sits right next to breaks. Blocks
+       side by side or stacked used to count as one big lump, so touching one also broke the bottom
+       row of the other (garbage seemed to vanish where you never cleared). */
+    const blocks = garbBlocksOn(b);
+    const rowCells = {};
+    /* the rival's board breaks at once; its gems settle after the clear (process runs gravity),
+       so the other blocks here are still where this list says they are */
+    garbHoldFall = true;
+    try {
+    for (let i = 0; i < blocks.length; i++) {
+      const cells = blocks[i];
       if (massIsBusy(cells)) continue;
       if (!massTouchedByMatch(cells, b, m)) continue;
       const layer = bottomLayerCells(b, cells);
@@ -6850,9 +6992,14 @@
       const mc = matchN ? sc / matchN : 0;
       let origin = layer.length ? layer[0].c : 0, best = 99;
       for (let k = 0; k < layer.length; k++) { const d = Math.abs(layer[k].c - mc); if (d < best) { best = d; origin = layer[k].c; } }
-      if (queueGarbLayer(b, layer, cells.length, matchN, rows, origin) && b === S.board && layer.length >= 6) {
+      if (queueGarbLayer(b, layer, cells.length, matchN, rows, origin) && layer.length) rowCells[layer[0].r] = (rowCells[layer[0].r] || 0) + layer.length;
+    }
+    } finally { garbHoldFall = false; }
+    if (b === S.board) for (const r in rowCells) {
+      if (rowCells[r] >= COLS) {
         /* breaking a full row of garbage stops time for a moment (longer for a double break) */
         startTimeStop(rows >= 2 ? 3.5 : 2.5);
+        break;
       }
     }
   }
@@ -6863,6 +7010,40 @@
     return m;
   }
 
+  function garbBlocksOn(b) {
+    /* each block of garbage on its own: touching cells of the same block (same pid). Blocks that
+       only sit next to each other are separate here, so breaking one never takes its neighbour
+       with it. (garbMassesOn joins every touching cell, which is what falling needs: blocks stacked
+       on each other drop together.) Sorted lowest block first, like garbMassesOn. */
+    const seen = Array.from({ length: ROWS }, function () { return Array(COLS).fill(false); });
+    const blocks = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!isGarb(b[r][c]) || seen[r][c]) continue;
+      const pid = unpackG(b[r][c]).pid;
+      const cells = [];
+      const q = [{ r: r, c: c }];
+      seen[r][c] = true;
+      while (q.length) {
+        const p = q.pop();
+        cells.push(p);
+        [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (d) {
+          const rr = p.r + d[1], cc = p.c + d[0];
+          if (rr < 0 || rr >= ROWS || cc < 0 || cc >= COLS) return;
+          if (seen[rr][cc] || !isGarb(b[rr][cc]) || unpackG(b[rr][cc]).pid !== pid) return;
+          seen[rr][cc] = true;
+          q.push({ r: rr, c: cc });
+        });
+      }
+      blocks.push(cells);
+    }
+    blocks.sort(function (a, c) {
+      let ma = 0, mc = 0;
+      for (let i = 0; i < a.length; i++) ma = Math.max(ma, a[i].r);
+      for (let i = 0; i < c.length; i++) mc = Math.max(mc, c[i].r);
+      return mc - ma;
+    });
+    return blocks;
+  }
   function garbMassesOn(b) {
     const seen = Array.from({ length: ROWS }, function () { return Array(COLS).fill(false); });
     const masses = [];
@@ -7572,6 +7753,11 @@
       b[ROWS - 1][c] = v;
     }
     if (b.qk) b.qk.r--;
+    /* garbage rows cracking or waiting to crack move up with the board, so they stay on their block */
+    const pl = b === S.board;
+    (S.garbXform || []).forEach(function (job) { if (job.player === pl) job.cells.forEach(function (cl) { cl.r--; }); });
+    (S.garbNext || []).forEach(function (nx) { if (nx.player === pl) nx.seeds.forEach(function (sd) { sd.r--; }); });
+    if (pl) (S.burnFx || []).forEach(function (f) { f.r--; });
     /* Grid shifts toward row 0; keep cursor on the same gems. */
     if (b === S.board) S.cur.r = Math.max(0, Math.min(ROWS - 1, (S.cur.r | 0) - 1));
     if (b === S.cpu && S.cpuCur) S.cpuCur.r = Math.max(0, Math.min(ROWS - 1, (S.cpuCur.r | 0) - 1));
@@ -12738,7 +12924,9 @@ function flashCpuAct(label) {
       seenP[gp] = 1;
       drawGarbPiece(gp, off);
     }
+    drawBurnWarn(off);
     drawGarbXform(off);
+    drawBurnFx(off);
     drawGarbGhost();
     drawFx(off);
     drawSkillWindow(off);
@@ -13005,7 +13193,7 @@ function flashCpuAct(label) {
     S.over = false; S.won = false; S.paused = false;
     superReset(); finClear();
     S.pHp = 100; S.cpuHp = 100; setHpUi('p1', 100); setHpUi('cpu', 100);
-    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.cpuSkill = null; S.cpuSkillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
+    S.pendingIn = []; S.pendingOut = []; S.incomingHold = null; S.incomingWait = 0; S.fx = []; S.parts = []; S.trails = []; S.lastClear = null; S.shake = 0; S.fallY = null; S.fallT = 0; S.fallD = null; S.fallHold = 0; S.holdCells = null; S.skillLinks = 0; S.cpuSkill = null; S.cpuSkillLinks = 0; S.land = null; S.swapAnim = null; S.rings = []; S.flash = null; S.rays = null; S.curDraw = null; S.cascade = false; S.floats = []; S.burnFx = []; S.p2BurnFx = []; S.burnSeen = false; S.p2BurnSeen = false; S.garbFx = []; S.garbBreak = []; S.garbXform = []; S.garbNext = []; S.garbHits = {}; S.cpuGarbHits = {}; S.garbMax = {}; S.cpuGarbMax = {}; S.lastGarbCol = -1; S.cpuLastGarbCol = -1; S.garbSquash = {}; S.garbNew = {}; S.garbLanded = null; S.garbStats = { sentP: 0, sentC: 0, cancelP: 0, cancelC: 0, landP: 0, landC: 0 }; garbTrayDirty = true; S.spReadyLatched = false; S.pMood = 'IDLE'; S.cpuMood = 'IDLE';
     S.freeze = 0; S.cpuFreeze = 0;
     S.rules = null; S.qk = null; S.qkPractice = false; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
