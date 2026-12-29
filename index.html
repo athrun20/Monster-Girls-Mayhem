@@ -2903,6 +2903,26 @@
   .vo-line.lock { cursor: default; opacity: 0.55; }
   .vo-line.lock i { background: rgba(255,255,255,0.2); }
   .vo-line.play { animation: voPlay 0.6s ease-out; }
+  /* bonds tab */
+  .bd-girl { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin-bottom: 8px; border-radius: 14px; background: rgba(20,8,40,0.6); border: 1px solid rgba(255,255,255,0.12); border-left: 4px solid var(--acc); }
+  .bd-girl > img { flex: none; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; border: 2px solid var(--acc); }
+  .bd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .bd-top { display: flex; align-items: baseline; gap: 8px; }
+  .bd-top b { font-size: 0.78rem; letter-spacing: 2px; color: color-mix(in srgb, var(--acc) 60%, #fff); }
+  .bd-top .bd-hearts { color: #ff6fa8; letter-spacing: 2px; font-size: 0.9rem; }
+  .bd-top small { margin-left: auto; font-size: 0.62rem; font-weight: 800; opacity: 0.75; }
+  .bd-bar { display: block; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .bd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff6fa8, var(--acc)); }
+  .bd-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 5px; }
+  .bd-sc { display: flex; flex-direction: column; text-align: left; padding: 6px 8px; border-radius: 10px; cursor: pointer; color: #fff; font: inherit;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.14); }
+  .bd-sc span { font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
+  .bd-sc small { font-size: 0.55rem; letter-spacing: 1.5px; opacity: 0.75; font-weight: 900; }
+  .bd-sc small em { color: #7dffb0; font-style: normal; }
+  .bd-sc:not(.lock):hover { border-color: var(--acc); }
+  .bd-sc.lock { cursor: default; opacity: 0.55; }
+  .ua-heart { position: absolute; right: -4px; bottom: -4px; font-size: 1.4rem; color: #ff6fa8; text-shadow: 0 0 8px #ff6fa8; font-style: normal; }
+  .ua-wrap { position: relative; display: inline-block; }
   @keyframes voPlay { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 10px transparent; } }
   @media (prefers-reduced-motion: reduce) {
     #lvl-pop .up-card, #lvl-pop .up-card::before, .lp-lv, .lp-it, .res-xp.up, .res-xp.up .rx-up, .res-xp.up .rx-badge, .of-big.pop, #gv-img, .vo-line.play { animation: none !important; }
@@ -4230,6 +4250,7 @@
       <button type="button" class="tab" id="ctab-outfits" role="tab">OUTFITS</button>
       <button type="button" class="tab" id="ctab-gallery" role="tab">GALLERY</button>
       <button type="button" class="tab" id="ctab-voices" role="tab">VOICES</button>
+      <button type="button" class="tab" id="ctab-bonds" role="tab">BONDS</button>
     </div>
     <div class="sub-body" id="col-body"></div>
   </div>
@@ -8379,6 +8400,7 @@
     else if (u.kind === 'aura') el.innerHTML = '<img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + AURA_COL[u.ci] + '">';
     else if (u.kind === 'gems') el.innerHTML = glossyArt();
     else if (u.kind === 'diff') el.innerHTML = '<span class="ua-word">MAYHEM</span>';
+    else if (u.kind === 'bond') el.innerHTML = '<span class="ua-wrap"><img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:#ff6fa8"><i class="ua-heart">♥</i></span>';
     else if (u.kind === 'girl') el.innerHTML = '<img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + CHARS[u.ci].accent + '">';
     else el.innerHTML = '<span class="ua-note">🎵</span>';
   }
@@ -9122,9 +9144,93 @@
     updateLvUi();
     return gain;
   }
+  /* ---- Bonds ----
+     Each girl has a heart meter (saved under mgm_bond, never cleared by RESET RECORDS). Matches
+     played as her fill it: a win in Story, VS CPU or the Ladder gives 3 and a loss 1 (both Tag
+     Team girls count); 2 Players gives each player's girl 2; a Score Attack run gives 1. Training,
+     Puzzles and the Tutorial give none. Her four scenes (MGM_STORY.bonds in story.js) open at
+     BOND_AT hearts and play from Collection > BONDS. A save from before bonds starts with 3
+     hearts for every win already on record. (var, so the dot code can ask before this runs.) */
+  const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
+  var BOND = (function () {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(BOND_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || !Array.isArray(d.h)) {
+      d = { h: [], fresh: {} };
+      for (let i = 0; i < CHARS.length; i++) d.h[i] = 3 * ((REC.winsChar && REC.winsChar[i]) | 0);
+    }
+    for (let i = 0; i < CHARS.length; i++) d.h[i] = Math.max(0, d.h[i] | 0);
+    if (!d.fresh || typeof d.fresh !== 'object') d.fresh = {};
+    // scenes an older save opens straight away are marked NEW in the BONDS tab
+    if (!localStorage.getItem(BOND_KEY)) d.h.forEach(function (v, i) { BOND_AT.forEach(function (at, k) { if (v >= at) d.fresh[i + ':' + k] = 1; }); });
+    return d;
+  })();
+  function bondSave() { try { localStorage.setItem(BOND_KEY, JSON.stringify(BOND)); } catch (e) {} }
+  bondSave();
+  function bondScenes(g) { const b = window.MGM_STORY && window.MGM_STORY.bonds; return (b && b[GIRL_KEY[g]]) || []; }
+  function bondOpen(g, k) { return (BOND.h[g] | 0) >= BOND_AT[k]; }
+  function bondFreshCount() {
+    if (!BOND) return 0;
+    return Object.keys(BOND.fresh).filter(function (k) { return +k.split(':')[0] !== FROST_ID || frostKnown(); }).length;
+  }
+  function bondGive(g, n) {
+    if (g == null || g < 0 || g >= CHARS.length || !n) return;
+    const before = BOND.h[g] | 0, sc = bondScenes(g);
+    BOND.h[g] = before + n;
+    BOND_AT.forEach(function (at, k) {
+      if (before < at && BOND.h[g] >= at && sc[k]) {
+        BOND.fresh[g + ':' + k] = 1;
+        unlockQueue.push({ id: 'bond_' + g + '_' + k, kind: 'bond', ci: g, name: 'Bond scene · ' + CHARS[g].name + ': ' + sc[k].title,
+          use: 'Watch it in Collection > BONDS.' });
+      }
+    });
+  }
+  function bondMatch(result) {
+    if (result === 'quit') return;
+    const m = S.mode, n = result === 'win' ? 3 : 1;
+    const me = (S.playerChar != null ? S.playerChar : S.p1) | 0;
+    if (m === 'story' || m === 'vscpu' || m === 'ladder') {
+      const ids = (m === 'vscpu' && S.tag && S.tag.ids) ? S.tag.ids.slice() : [me];
+      ids.forEach(function (g, i) { if (ids.indexOf(g) === i) bondGive(g | 0, n); });
+    } else if (m === 'vs2p') { bondGive(S.p1 | 0, 2); bondGive(S.p2 | 0, 2); }
+    else if (m === 'endless' || m === 'timeattack') bondGive(me, 1);
+    else return;
+    bondSave();
+    updateLvUi();
+  }
+  function bondsHtml() {
+    const max = BOND_AT[BOND_AT.length - 1];
+    let h = '<div class="wrapw"><p class="col-how">Play a girl to fill her hearts: a win in Story, VS CPU or the Ladder gives 3 and a loss 1, ' +
+      'a 2 player match 2 and a Score Attack run 1. Each new heart opens a scene with her.</p>';
+    CHARS.forEach(function (ch, g) {
+      if (g === FROST_ID && !frostKnown()) return;
+      const sc = bondScenes(g);
+      if (!sc.length) return;
+      const hv = BOND.h[g] | 0;
+      h += '<div class="bd-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="bd-main">' +
+        '<div class="bd-top"><b>' + ch.name.toUpperCase() + '</b><span class="bd-hearts" aria-label="' + BOND_AT.filter(function (at) { return hv >= at; }).length + ' of 4 hearts">' +
+        BOND_AT.map(function (at) { return hv >= at ? '♥' : '♡'; }).join('') + '</span><small>' + Math.min(hv, max) + ' / ' + max + '</small></div>' +
+        '<span class="bd-bar"><i style="width:' + Math.round(100 * Math.min(1, hv / max)) + '%"></i></span><div class="bd-scenes">';
+      sc.forEach(function (s, k) {
+        const ok = bondOpen(g, k), fresh = ok && BOND.fresh[g + ':' + k];
+        h += '<button type="button" class="bd-sc' + (ok ? '' : ' lock') + '" data-bond="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
+          '<small>SCENE ' + (k + 1) + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? s.title : '🔒 ' + (BOND_AT[k] - hv) + ' more ♥') + '</span></button>';
+      });
+      h += '</div></div></div>';
+    });
+    return h + '</div>';
+  }
+  function bondPlay(g, k) {
+    sndUnlock();
+    sfx('select');
+    delete BOND.fresh[g + ':' + k]; bondSave(); updateLvUi();
+    playScene(g, ['b' + k], function () { openCollection('bonds'); });
+  }
+  window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT };
   function awardMatch(result) {
     if (S.xpDone) return S.xpGain;
     S.xpDone = true;
+    bondMatch(result);   // her heart meter
     if (result === 'quit') { S.xpGain = null; return null; }
     return giveXp(matchXp(result));
   }
@@ -9263,7 +9369,7 @@
     if (f) f.style.width = Math.round(100 * li.into / li.need) + '%';
     if (t) t.textContent = li.lv >= REWARD_MAX_LV ? fmtNum(li.need - li.into) + ' XP to LV ' + (li.lv + 1) : 'Next reward LV ' + nextRewardLv(li.lv);
     const d = document.getElementById('col-dot');
-    const nn = newRewardCount();
+    const nn = newRewardCount() + bondFreshCount();
     if (d) d.hidden = !nn;
     const d2 = document.getElementById('mm-lv-dot');
     if (d2) d2.hidden = !nn;
@@ -9273,11 +9379,11 @@
   let colTab = 'track', colGirl = 0, galIdx = -1, galList = [];
   function openCollection(tab) {
     show('collect');
-    colShow(tab || (newRewardCount() ? 'track' : 'outfits'));
+    colShow(tab || (newRewardCount() ? 'track' : bondFreshCount() ? 'bonds' : 'outfits'));
   }
   function colShow(tab) {
     colTab = tab;
-    ['track', 'outfits', 'gallery', 'voices'].forEach(function (t) {
+    ['track', 'outfits', 'gallery', 'voices', 'bonds'].forEach(function (t) {
       document.getElementById('ctab-' + t).classList.toggle('on', t === tab);
     });
     const li = levelInfo(LV.xp);
@@ -9290,7 +9396,8 @@
     if (tab === 'track') body.innerHTML = trackHtml(li.lv);
     else if (tab === 'outfits') body.innerHTML = outfitsHtml();
     else if (tab === 'gallery') body.innerHTML = galleryHtml();
-    else body.innerHTML = voicesHtml();
+    else if (tab === 'voices') body.innerHTML = voicesHtml();
+    else body.innerHTML = bondsHtml();
     body.scrollTop = 0;
     if (tab === 'track') {
       const cur = body.querySelector('.tr-row.cur') || body.querySelector('.tr-row.next');
@@ -9396,6 +9503,8 @@
     }
     const ga = e.target.closest('[data-gal]');
     if (ga && !ga.disabled) { galOpen(galList.indexOf(ga.getAttribute('data-gal'))); return; }
+    const bd = e.target.closest('[data-bond]');
+    if (bd && !bd.disabled) { const q = bd.getAttribute('data-bond').split(':'); bondPlay(+q[0], +q[1]); return; }
     const vo = e.target.closest('[data-vo]');
     if (vo && !vo.disabled) {
       const p = vo.getAttribute('data-vo').split(':');
@@ -9404,7 +9513,7 @@
       vo.classList.remove('play'); void vo.offsetWidth; vo.classList.add('play');
     }
   });
-  ['track', 'outfits', 'gallery', 'voices'].forEach(function (t) {
+  ['track', 'outfits', 'gallery', 'voices', 'bonds'].forEach(function (t) {
     document.getElementById('ctab-' + t).onclick = function () { sfx('click'); colShow(t); };
   });
   document.getElementById('btn-col-back').onclick = function () { show('mode'); };
@@ -13023,6 +13132,7 @@ function flashCpuAct(label) {
   })();
   function sceneSeen(p, part) { const g = SEEN[VOICE_GIRLS[p]]; return !!(g && g[part]); }
   function markSeen(p, part) {
+    if (part[0] === 'b') return;   // bond scenes keep their own save (mgm_bond)
     const k = VOICE_GIRLS[p];
     if (!SEEN[k] || typeof SEEN[k] !== 'object') SEEN[k] = {};
     if (SEEN[k][part]) return;
@@ -13037,6 +13147,7 @@ function flashCpuAct(label) {
     else if (part === 'end') l = st.ending && st.ending[k];
     else if (part === 'fi') l = st.frostIntro && st.frostIntro[k];
     else if (part === 'fo') l = st.frostOutro && st.frostOutro[k];
+    else if (part[0] === 'b') { const b = st.bonds && st.bonds[k] && st.bonds[k][+part.slice(1)]; l = b && b.lines; }
     else l = st.stages && st.stages[k] && st.stages[k][+part.slice(1)];
     return Array.isArray(l) && l.length ? l : null;
   }
@@ -13044,6 +13155,7 @@ function flashCpuAct(label) {
     if (part === 'pro') return { title: 'PROLOGUE', other: -1, bg: CHARS[p].bg };
     if (part === 'end') return { title: 'ENDING', other: 5, bg: CHARS[5].bg };
     if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
+    if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)]; return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: CHARS[p].bg }; }
     const st = +part.slice(1), b = STORY[st].boss;
     return { title: STORY[st].title.toUpperCase(), other: b, bg: CHARS[b].bg };
   }
