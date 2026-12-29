@@ -34,7 +34,7 @@ window.MGM_SFX_FILES = {
   bolt_big: 'bolt_big.mp3',      // big crackling zap, 0.6 s; plays for power 3 and up
   sp_ready: 'sp_ready.mp3',      // rising sparkle chimes when the special meter fills, 1 s
   lose: 'lose.mp3',              // sad descending jingle, 2.5 s
-  // A cute "Stop!" when your clock stops. ElevenLabs eleven_v4, voice "Lulu Lollipop" (library), 0.95 s.
+  // "Time out!" when your clock stops. ElevenLabs eleven_v4, voice "Ayla" (library, Ember's voice), 1.1 s.
   // It plays as a voice line, so VOICES OFF on the pause menu silences it too.
   stop: 'stop.mp3',
   // win: the victory music chime plays instead; the coded win sound is only heard with music off
