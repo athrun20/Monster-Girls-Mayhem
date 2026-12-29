@@ -8345,7 +8345,8 @@
         // lost matches and retries are fine. A run whose flags were lost by an older save counts
         // when its final stage is won on Hard or MAYHEM.
         const run = r.run, flagsKept = run && run.v >= 2;
-        S.frostEarned = !!(run && run.next >= 6 && hardish() && (flagsKept ? !run.soft : true));
+        // Frost's own route ends with her ending: she can't storm in on herself
+        S.frostEarned = (S.playerChar | 0) !== FROST_ID && !!(run && run.next >= 6 && hardish() && (flagsKept ? !run.soft : true));
         if (S.frostEarned) { r.frostReady = S.diff === 'mayhem' ? 2 : 1; r.frostGirl = S.playerChar | 0; }
         if (r.run && r.run.next >= 6) {
           if (!r.fastestStory || r.run.ms < r.fastestStory) { news.push('FASTEST STORY CLEAR'); r.fastestStory = r.run.ms; }
@@ -11276,7 +11277,9 @@ function flashCpuAct(label) {
         saveProg(S.storyStage + 1);
         setStoryGirl(S.playerChar, false);
         note.textContent = S.storyStage >= 5
-          ? (S.frostEarned ? 'Campaign clear! ❄ Something cold is coming...' : 'Campaign clear! ❄ Clear it on Hard or MAYHEM to meet someone new.')
+          ? (S.frostEarned ? 'Campaign clear! ❄ Something cold is coming...'
+            : (S.playerChar | 0) === FROST_ID ? 'Campaign clear! ❄ Frost\'s story is done.'
+            : 'Campaign clear! ❄ Clear it on Hard or MAYHEM to meet someone new.')
           : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[STORY[Math.min(S.storyStage + 1, 5)].boss].name);
         if (cont) cont.style.display = (S.storyStage < 5 || S.frostEarned) ? 'block' : 'none';
         if (cont && S.storyStage >= 5 && S.frostEarned) cont.textContent = 'CONTINUE ❄';
@@ -13195,12 +13198,16 @@ function flashCpuAct(label) {
     const names = { pro: 'Prologue', end: 'Ending', fi: '❄ Frost', fo: '❄ After' };
     let any = false;
     let h = '<div class="wrapw"><p class="empty-note" id="story-note"></p>';
-    CHARS.slice(0, ROSTER).forEach(function (ch, i) {
-      const got = SCENE_PARTS.filter(function (pt) { return sceneSeen(i, pt); }).length;
+    /* Frost gets a row once she's playable (or her scenes were seen); her route has no secret-fight scenes */
+    const FROST_PARTS = SCENE_PARTS.filter(function (pt) { return pt !== 'fi' && pt !== 'fo'; });
+    const frostRow = frostOpen() || FROST_PARTS.some(function (pt) { return sceneSeen(FROST_ID, pt); });
+    CHARS.slice(0, frostRow ? ROSTER + 1 : ROSTER).forEach(function (ch, i) {
+      const parts = i === FROST_ID ? FROST_PARTS : SCENE_PARTS;
+      const got = parts.filter(function (pt) { return sceneSeen(i, pt); }).length;
       if (got) any = true;
       h += '<div class="story-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="sg-txt">' +
-        '<b>' + ch.name.toUpperCase() + '<small>' + got + '/' + SCENE_PARTS.length + ' scenes</small></b><div class="sg-parts">' +
-        SCENE_PARTS.map(function (pt) {
+        '<b>' + ch.name.toUpperCase() + '<small>' + got + '/' + parts.length + ' scenes</small></b><div class="sg-parts">' +
+        parts.map(function (pt) {
           const seen = sceneSeen(i, pt), label = names[pt] || String(+pt.slice(1) + 1);
           return '<button type="button" data-g="' + i + '" data-pt="' + pt + '"' + (seen ? '' : ' disabled') +
             ' aria-label="' + ch.name + ' ' + (names[pt] || 'stage ' + label) + (seen ? '' : ', not seen yet') + '">' + (seen ? label : '🔒') + '</button>';
