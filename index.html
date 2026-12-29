@@ -3214,6 +3214,76 @@
   #app #s-char .cs-tile.locked { background: #1a0a2e; }
   #app #s-char .char-info { border-radius: 0; background: #1a0533; border: 4px solid #12001f; box-shadow: 6px 6px 0 var(--a1); }
   #app #s-char .char-info > div:first-child b { font-family: "Dela Gothic One", "Arial Black", sans-serif; font-weight: 400; }
+  /* -- fighter select bio card: name row, play style, move tabs, one detail strip, matchups (no scrolling) -- */
+  #app #s-char .char-info { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px 9px; line-height: 1.3; max-height: none; overflow: visible; }
+  #s-char .ci-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+  #s-char .ci-name { font: 400 1.05rem/1 "Dela Gothic One", "Arial Black", sans-serif; letter-spacing: 1px; text-shadow: 2px 2px 0 #12001f; }
+  #s-char .ci-el { display: inline-flex; align-items: center; gap: 3px; font-size: 0.6rem; font-weight: 900; letter-spacing: 1px; padding: 1px 7px 1px 2px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; white-space: nowrap; }
+  #s-char .ci-el img { width: 1.45em; height: 1.45em; object-fit: contain; }
+  #s-char .ci-vs { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  #s-char .ci-vs .mu-vs { margin: 0; font-size: 0.56rem; padding: 3px 7px; border-radius: 0; border: 2px solid #12001f; transform: skewX(-10deg); white-space: nowrap; }
+  #s-char .ci-play { font-size: 0.56rem; font-weight: 800; letter-spacing: 1.5px; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #s-char .ci-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(30px, auto); gap: 5px; padding: 0 3px; }
+  #s-char .ci-tab { -webkit-appearance: none; appearance: none; min-width: 0; margin: 0; padding: 3px 6px 4px; text-align: left; cursor: pointer; color: #fff; font: inherit;
+    background: #12001f; border: 2px solid rgba(255,255,255,0.2); border-radius: 0; transform: skewX(-8deg); transition: background 0.12s, border-color 0.12s, transform 0.12s; }
+  #s-char .ci-tab > * { display: block; transform: skewX(8deg); }
+  #s-char .ci-tab small { font-size: 0.48rem; font-weight: 900; letter-spacing: 1.5px; opacity: 0.66; line-height: 1.2; }
+  #s-char .ci-tab b { font-size: 0.66rem; font-weight: 800; line-height: 1.15; min-height: 2.3em; overflow-wrap: break-word; }
+  #s-char .ci-tab.ci-about b { min-height: 0; }
+  #s-char .ci-tab.ci-about { display: grid; place-items: center; }
+  @media (max-width: 420px) { #s-char .ci-vs { flex-basis: 100%; } #s-char .ci-tabs { gap: 4px; } #s-char .ci-tab { padding: 3px 4px 4px; } #s-char .ci-tab b { font-size: 0.6rem; } }
+  #s-char .ci-tab.ci-about { text-align: center; padding-left: 4px; padding-right: 4px; }
+  #s-char .ci-tab.ci-about b { font-size: 0.95rem; line-height: 1; }
+  #s-char .ci-tab.ci-about small { display: none; }
+  #s-char .ci-tab.on { background: var(--a1); border-color: #fff; color: var(--ci-ink, #12001f); box-shadow: 3px 3px 0 #12001f; transform: skewX(-8deg) translateY(-1px); }
+  #s-char .ci-tab.on small { opacity: 0.8; }
+  @media (hover: hover) { #s-char .ci-tab:not(.on):hover { border-color: var(--a1); } }
+  #s-char .ci-tab:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #s-char .ci-detail { min-height: calc(2.6em + 8px); font-size: 0.72rem; line-height: 1.3; padding: 4px 8px; background: rgba(255,255,255,0.06); border-left: 3px solid var(--a1); }
+  #s-char .ci-detail > b { font-weight: 900; margin-right: 6px; color: #fff; }
+  #s-char .ci-detail .ci-txt { opacity: 0.92; }
+  #s-char .ci-stats, #s-char .ci-world { display: block; font-size: 0.6rem; font-weight: 800; letter-spacing: 1px; opacity: 0.85; margin-top: 2px; }
+  #s-char .ci-world { color: var(--cyan); }
+  #s-char .ci-mu { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; font-size: 0.56rem; }
+  #s-char .ci-mu .mu-g { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  #s-char .ci-mu b { letter-spacing: 1px; font-weight: 900; margin: 0; }
+  #s-char .ci-mu .ci-el { font-size: 0.56rem; letter-spacing: 0.3px; background: none; border: 0; padding: 0; gap: 2px; }
+  #s-char .ci-twist { font-size: 0.62rem; line-height: 1.3; color: #ffe27a; }
+  #s-char .ci-twist b { letter-spacing: 1px; }
+  @media (max-height: 600px) { #s-char .ci-play { display: none; } }
+  @media (min-width: 1500px) and (min-height: 760px) {
+    #app #s-char.on:not(.cs-one) { grid-template-columns: minmax(0, 1fr) minmax(320px, 470px) minmax(0, 1fr); }
+    #s-char .cs-grid { max-width: calc(4 * 96px + 3 * 10px); gap: 10px; }
+    #s-char .cs-tile { flex-basis: 96px; }
+  }
+  @media (min-width: 800px) and (min-height: 760px) {
+    #s-char .ci-name { font-size: 1.25rem; }
+    #s-char .ci-tab b { font-size: 0.74rem; }
+    #s-char .ci-tab small { font-size: 0.52rem; }
+    #s-char .ci-detail { font-size: 0.8rem; }
+    #s-char .ci-el, #s-char .ci-mu, #s-char .ci-mu .ci-el, #s-char .ci-play { font-size: 0.64rem; }
+    #s-char .ci-vs .mu-vs { font-size: 0.62rem; }
+  }
+  /* short landscape screens (phones on their side): tabs show just their label, matchups just icons */
+  @media (min-width: 800px) and (max-height: 520px), (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
+    #app #s-char .char-info { gap: 4px; padding: 5px 8px 6px; }
+    #s-char .ci-play { display: none; }
+    #s-char .ci-name { font-size: 0.85rem; }
+    #s-char .ci-head .ci-el { font-size: 0.5rem; }
+    #s-char .ci-vs { gap: 3px; }
+    #s-char .ci-vs .mu-vs { font-size: 0.48rem; padding: 2px 5px; border-width: 1px; }
+    #s-char .ci-tab { padding: 2px 4px; }
+    #s-char .ci-tab b { display: none; }
+    #s-char .ci-tab small { font-size: 0.5rem; opacity: 0.9; text-align: center; }
+    #s-char .ci-tab.ci-about b { display: block; font-size: 0.7rem; }
+    #s-char .ci-detail { font-size: 0.64rem; min-height: calc(2.6em + 6px); padding: 3px 7px; }
+    #s-char .ci-mu { flex-direction: row; gap: 10px; }
+    #s-char .ci-mu .ci-el { font-size: 0; gap: 0; }
+    #s-char .ci-mu .ci-el img { width: 13px; height: 13px; }
+    #s-char .ci-mu .mu-g { gap: 3px; }
+    #s-char .ci-twist { font-size: 0.56rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
   #app #s-char #btn-char-go { --skew: -10deg; border-radius: 0; color: #12001f !important; background: #ffd23f !important; box-shadow: 7px 7px 0 #12001f, 11px 11px 0 #ff2bd6 !important; font-size: 1.35rem; }
   #app #s-char .aura-chip { border-radius: 0; transform: skewX(-10deg); border: 3px solid #12001f; }
   @media (min-width: 800px), (orientation: landscape) and (min-width: 560px) {
@@ -5552,20 +5622,87 @@
   }
   window.__mgmSolo = { rec: function () { return SOLOREC; }, on: soloOn, level: soloLevel, rise: function () { return currentRise(); }, colors: function () { return nColors(); } };
   function elTag(el) { return '<span class="el-tag"><img src="assets/ui/el_' + el.toLowerCase() + '.svg" alt="">' + el + '</span>'; }
+  /* ---- Fighter select bio card ----
+     Name, element and how she plays on top; her four moves (quirk, rule, attack, special) as a
+     row of short tabs, and the picked one's full text in one strip under them; then her element
+     matchups as icons. ABOUT holds her blurb, stats and world. The tab you pick stays picked as
+     you look through the girls, so you can compare one move across the roster. */
+  const SPECIAL_TEXT = [
+    'Big hit · burns off all the garbage on her board and 5 gems.',
+    'Big hit · zaps 8 gems and stuns the rival for a moment.',
+    'Big hit · clears 4 gems and stops her stack rising for about 2 s.',
+    'Big hit · vines catch every block on its way to her, she heals, and 4 gems clear.',
+    'Big hit · washes away her bottom two rows.',
+    'Big hit · clears her top two rows.',
+    'Big hit · clears her garbage and 5 gems, and freezes three of her rival\u2019s columns.'
+  ];
+  const CI_TABS = ['quirk', 'rule', 'attack', 'special', 'about'];
+  let ciTab = 'quirk';
+  function elIconTag(el, cls) { return '<span class="ci-el' + (cls ? ' ' + cls : '') + '" title="' + el + '"><img src="assets/ui/el_' + el.toLowerCase() + '.svg" alt="">' + el + '</span>'; }
   function matchupHtml(id) {
-    /* "Strong vs ... / Weak to ..." with element icons */
+    /* "Beats ... / Weak to ..." with element icons */
     const ch = CHARS[id];
     if (!ch || !EL_BEATS[ch.el]) return '';
-    return '<div class="mu"><b class="mu-up">▲ STRONG VS</b> ' + EL_BEATS[ch.el].map(elTag).join('') +
-      ' <b class="mu-dn">▼ WEAK TO</b> ' + elWeakTo(ch.el).map(elTag).join('') + '</div>';
+    return '<div class="ci-mu"><span class="mu-g"><b class="mu-up">\u25B2 BEATS</b>' + EL_BEATS[ch.el].map(function (e) { return elIconTag(e); }).join('') + '</span>' +
+      '<span class="mu-g"><b class="mu-dn">\u25BC WEAK TO</b>' + elWeakTo(ch.el).map(function (e) { return elIconTag(e); }).join('') + '</span></div>';
   }
-  function muVsLine(me, foe) {
-    /* how your girl fares against a known opponent */
+  function muVsLine(me, foe, opts) {
+    /* how your girl fares against a known opponent, as a small chip */
     if (me == null || foe == null || !CHARS[me] || !CHARS[foe]) return '';
     const r = elRel(me, foe);
-    return '<div class="mu-vs ' + (r || 'even') + '">' + CHARS[me].name.toUpperCase() + ' VS ' + CHARS[foe].name.toUpperCase() + ' · ' +
-      (r === 'super' ? '▲ ADVANTAGE' : r === 'resist' ? '▼ TOUGH MATCH' : 'EVEN MATCH') + '</div>';
+    const who = opts && opts.from ? CHARS[me].name.toUpperCase() : 'VS ' + CHARS[foe].name.toUpperCase();
+    return '<span class="mu-vs ' + (r || 'even') + '">' + who + ' \u00B7 ' +
+      (r === 'super' ? '\u25B2 ADVANTAGE' : r === 'resist' ? '\u25BC TOUGH MATCH' : 'EVEN MATCH') + '</span>';
   }
+  function ciMoves(i) {
+    const ch = CHARS[i], q = QUIRKS[i], a = ATTACKS[i];
+    const pas = String(ch.passive || '').split(' \u2014 ');
+    return {
+      quirk: q ? { label: 'QUIRK', name: q.name, full: ch.icon + ' ' + q.gem, text: q.text } : null,
+      rule: { label: 'RULE', name: pas[0], full: pas[0], text: pas.slice(1).join(' \u2014 ') || ch.passive },
+      attack: a ? { label: 'ATTACK', name: a.name, full: a.name, text: a.text } : null,
+      special: { label: 'SPECIAL', name: ch.special, full: ch.special, text: SPECIAL_TEXT[i] || '' },
+      about: { label: 'ABOUT', name: '\u24D8', full: ch.subtitle, text: ch.desc,
+        extra: '<span class="ci-stats">' + ch.stats.replace(/\s{2,}/g, ' \u00B7 ') + '</span><span class="ci-world">WORLD \u00B7 ' + ch.world + '</span>' }
+    };
+  }
+  function ciDetail(m) {
+    return '<b>' + m.full + '</b><span class="ci-txt">' + m.text + '</span>' + (m.extra || '');
+  }
+  function charInfoHtml(i, vs) {
+    const ch = CHARS[i], mv = ciMoves(i);
+    if (!mv[ciTab]) ciTab = 'rule';
+    const tabs = CI_TABS.filter(function (k) { return mv[k]; }).map(function (k) {
+      const m = mv[k];
+      return '<button type="button" role="tab" class="ci-tab ci-' + k + (k === ciTab ? ' on' : '') + '" data-tab="' + k + '" aria-selected="' + (k === ciTab) + '">' +
+        '<small>' + m.label + '</small><b>' + m.name + '</b></button>';
+    }).join('');
+    return '<div class="ci-head"><b class="ci-name" style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b>' + elIconTag(ch.el, 'ci-own') +
+        (vs ? '<span class="ci-vs">' + vs + '</span>' : '') + '</div>' +
+      '<div class="ci-play">' + ch.play + '</div>' +
+      '<div class="ci-tabs" role="tablist" aria-label="' + ch.name + ' moves">' + tabs + '</div>' +
+      '<div class="ci-detail" role="tabpanel" aria-live="polite">' + ciDetail(mv[ciTab]) + '</div>' +
+      matchupHtml(i);
+  }
+  (function ciBind() {
+    const box = document.getElementById('char-info');
+    if (!box) return;
+    function pick(t, click) {
+      if (!t || !t.dataset.tab || !CHARS[box.dataset.g | 0]) return;
+      if (t.dataset.tab === ciTab && !click) return;
+      ciTab = t.dataset.tab;
+      box.querySelectorAll('.ci-tab').forEach(function (b) { const on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+      const d = box.querySelector('.ci-detail');
+      if (d) d.innerHTML = ciDetail(ciMoves(box.dataset.g | 0)[ciTab]);
+      if (click) sfx('move');
+    }
+    box.addEventListener('click', function (e) { pick(e.target.closest && e.target.closest('.ci-tab'), true); });
+    box.addEventListener('focusin', function (e) { pick(e.target.closest && e.target.closest('.ci-tab'), false); });
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      box.addEventListener('mouseover', function (e) { pick(e.target.closest && e.target.closest('.ci-tab'), false); });
+    }
+  })();
+  window.__mgmInfo = { tab: function () { return ciTab; }, moves: ciMoves };
 
   const gemImgs = COLORS.map((_, i) => {
     const im = new Image();
@@ -13591,20 +13728,17 @@ function flashCpuAct(label) {
     s2.dataset.g = p2c ? String(S.p2) : '';
     document.getElementById('cs-tag1').textContent = tag2 ? 'TAG PARTNER' : (cpuPhase && S.tagOn && S.tagB != null) ? 'P1 ✓ + ' + CHARS[S.tagB].name.toUpperCase() : cpuPhase ? 'P1 ✓' : 'P1';
     document.getElementById('cs-tag2').textContent = S.mode === 'story' ? 'STAGE ' + (S.storyStage + 1) : ladOn() ? 'RUNG ' + (S.lad.i + 1) : S.mode === 'vs2p' ? 'P2' : 'CPU';
-    document.getElementById('char-info').innerHTML =
-      '<div><b style="color:' + ch.accent + '">' + ch.name.toUpperCase() + '</b> · ' + ch.icon + ' ' + ch.el + '</div>' +
-      '<div class="blurb">' + ch.desc + '</div>' +
-      '<div class="tags">' + ch.play + '</div>' +
-      (QUIRKS[i] ? '<div class="rule-line qk-line"><b style="color:' + ch.accent + '">QUIRK</b> · ' + ch.icon + ' ' + QUIRKS[i].gem + ' — ' + QUIRKS[i].text + '</div>' : '') +
-      '<div class="rule-line"><b>RULE</b> · ' + ch.passive + '</div>' +
-      (ATTACKS[i] ? '<div class="rule-line"><b>ATTACK</b> · ' + ATTACKS[i].name + ' — ' + ATTACKS[i].text + '</div>' : '') +
-      matchupHtml(i) +
-      ((S.mode === 'story' || ladOn()) ? muVsLine(S.p1, S.cpuChar) : cpuPhase ? muVsLine(S.p1, i) + (S.tagOn && S.tagB != null ? muVsLine(S.tagB, i) : '') : '') +
-      '<div><b>SPECIAL</b> · ' + ch.special + '</div>' +
-      '<div class="statline">' + ch.stats + '</div>' +
-      '<div class="world-name">WORLD · ' + ch.world + '</div>' +
-      (S.mode === 'story' ? '<div class="world-name">OPPONENT · ' + CHARS[S.cpuChar].icon + ' ' + CHARS[S.cpuChar].name.toUpperCase() + ' — LOCKED</div>' : '') +
-      (ladOn() ? '<div class="world-name">TWIST · ' + LADDER[S.lad.i].name.toUpperCase() + ' — ' + LADDER[S.lad.i].text + '</div>' : '');
+    let vs = '';
+    if (S.mode === 'story' || ladOn()) vs = muVsLine(S.p1, S.cpuChar);
+    else if (cpuPhase) vs = muVsLine(S.p1, i, { from: true }) + (S.tagOn && S.tagB != null ? muVsLine(S.tagB, i, { from: true }) : '');
+    const info = document.getElementById('char-info');
+    info.dataset.g = String(i);
+    /* the picked tab is filled with her colour: dark text on a light colour, white on a dark one */
+    const hx = String(ch.accent || '#ff2bd6').replace('#', ''), rgb = [0, 2, 4].map(function (k) { return parseInt(hx.substr(k, 2), 16) / 255; });
+    const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    info.style.setProperty('--ci-ink', lum > 0.4 ? '#12001f' : '#fff');
+    info.innerHTML = charInfoHtml(i, vs) +
+      (ladOn() ? '<div class="ci-twist"><b>TWIST \u00B7 ' + LADDER[S.lad.i].name.toUpperCase() + '</b> ' + LADDER[S.lad.i].text + '</div>' : '');
     charAuraUi(tag2 ? S.tagB : S.p1);
     const lock = document.getElementById('btn-char-go');
     lock.style.background = 'linear-gradient(135deg,' + ch.accent + ',#b026ff)';
