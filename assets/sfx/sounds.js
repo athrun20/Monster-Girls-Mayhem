@@ -5,7 +5,8 @@
 
    click, back, select, fight, pause, move, swap, blocked, match, match_big, chain,
    mayhem, incoming, garb_land, garb_break, rise, attack, bolt, bolt_big, hit,
-   sp_ready, special, danger, win, lose, garb_thud, garb_pop, counter, stop
+   sp_ready, special, danger, win, lose, garb_thud, garb_pop, counter, stop,
+   cd_tick, cd_go, cd_shout
 
    "chain" is sped up a little for each step of a chain, so one file covers them all. */
 window.MGM_SFX_FILES = {
@@ -37,5 +38,12 @@ window.MGM_SFX_FILES = {
   // "Time out!" when your clock stops. ElevenLabs eleven_v4, voice "Ayla" (library, Ember's voice), 1.1 s.
   // It plays as a voice line, so VOICES OFF on the pause menu silences it too.
   stop: 'stop.mp3',
+  // The countdown before each match. cd_tick is Jimmy's pick of the ElevenLabs Sound Effects v3 beeps, trimmed to 0.4 s;
+  // it plays on 3, 2 and 1, a step higher each time. cd_go is Jimmy's pick of the round start impacts, on MAYHEM!, 1.6 s.
+  cd_tick: 'cd_tick.mp3',
+  cd_go: 'cd_go.mp3',
+  // "Mayhem!" on go: Jimmy's pick (ElevenLabs eleven_v4, voice "Aerisita", Ivy's voice), 1.2 s. Plays as a voice line,
+  // so VOICES OFF on the pause menu silences it too.
+  cd_shout: 'mayhem_shout.mp3',
   // win: the victory music chime plays instead; the coded win sound is only heard with music off
 };
