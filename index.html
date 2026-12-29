@@ -9450,6 +9450,9 @@
     'assets/poses/ivy/hurt.webp': [37.1, 17.3, 0.099],
     'assets/poses/ivy/attacking.webp': [47.3, 16.6, 0.099],
     'assets/special/ivy_bloom_clear_pose.webp': [44.2, 14.6, 0.067],
+    'assets/special/luna_lunar_halt_pose.webp': [54.7, 29, 0.07],
+    'assets/special/aqua_tidal_wash_pose.webp': [47.8, 25.5, 0.085],
+    'assets/special/frost_blizzard_pose.webp': [46, 40.5, 0.07],
     'assets/poses/aqua/hurt.webp': [67, 16.5, 0.09],
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.09],
     'assets/poses/shade/hurt.webp': [44, 17, 0.085],
@@ -10337,6 +10340,24 @@ function flashCpuAct(label) {
       src: 'assets/special/ivy_bloom_clear.webp',         // framed card version, used if pose is taken out
       w: 832, h: 1248,
       glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
+    },
+    2: {                                         // Luna: Lunar Halt (made in ElevenLabs from her attack pose)
+      on: true,
+      pose: 'assets/special/luna_lunar_halt_pose.webp',   // casting before a giant stopped moon clock, spirit bunny
+      w: 745, h: 1185,
+      glow: 'rgba(192,132,252,0.75)', glow2: 'rgba(226,232,240,0.4)', inner: 'rgba(192,132,252,0.5)', name: '#c084fc'
+    },
+    4: {                                         // Aqua: Tidal Wash (made in ElevenLabs from her attack pose)
+      on: true,
+      pose: 'assets/special/aqua_tidal_wash_pose.webp',   // riding a curling wave, wink, glowing jellyfish
+      w: 793, h: 1091,
+      glow: 'rgba(34,211,238,0.75)', glow2: 'rgba(244,114,182,0.4)', inner: 'rgba(34,211,238,0.5)', name: '#22d3ee'
+    },
+    6: {                                         // Frost: Blizzard (made in ElevenLabs from her attack pose)
+      on: true,
+      pose: 'assets/special/frost_blizzard_pose.webp',    // blizzard vortex with a roaring spirit polar bear
+      w: 805, h: 1207,
+      glow: 'rgba(63,164,224,0.75)', glow2: 'rgba(255,255,255,0.4)', inner: 'rgba(63,164,224,0.5)', name: '#3fa4e0'
     }
   };
   const EV = (function () {
