@@ -1525,14 +1525,14 @@
     box-shadow: inset 0 0 18px var(--ev-inner, rgba(255,90,40,0.55)), inset 0 0 0 1px rgba(255,230,160,0.35); }
   .ev-name { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; z-index: 1;
     padding: 3px 12px 4px; border-radius: 6px; font-family: Cinzel, Georgia, serif; font-weight: 900; letter-spacing: 0.08em;
-    font-size: clamp(0.62rem, 2.2vmin, 0.95rem); color: #ffe08a; text-shadow: 0 1px 0 #3a1600, 0 0 8px var(--ev-name, #ff5a1f);
+    font-size: clamp(0.7rem, 2.8vmin, 1.25rem); color: #ffe08a; text-shadow: 0 1px 0 #3a1600, 0 0 8px var(--ev-name, #ff5a1f);
     background: linear-gradient(#4a1c86, #1a0730); border: 2px solid #c9963a; box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
   #ev-cut { position: absolute; z-index: 10; display: none; pointer-events: auto; cursor: pointer; }
   #ev-cut.on { display: block; animation: evInL 0.28s cubic-bezier(.2,1.4,.4,1) both; }
   #ev-cut.on.right { animation-name: evInR; }
   #ev-cut.out { animation: evOut 0.25s ease-in both; }
-  @keyframes evInL { from { opacity: 0; transform: translateX(-40%) rotate(-6deg) scale(0.8); } to { opacity: 1; transform: none; } }
-  @keyframes evInR { from { opacity: 0; transform: translateX(40%) rotate(6deg) scale(0.8); } to { opacity: 1; transform: none; } }
+  @keyframes evInL { from { opacity: 0; transform: translateX(-30%) rotate(-8deg) scale(0.55); filter: brightness(2.2); } 60% { filter: brightness(1.4); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes evInR { from { opacity: 0; transform: translateX(30%) rotate(8deg) scale(0.55); filter: brightness(2.2); } 60% { filter: brightness(1.4); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes evOut { to { opacity: 0; transform: scale(0.92); } }
   @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out { animation: none !important; } }
   /* ===== Fighting-game screens: character select, versus splash, winner pose =====
@@ -10345,7 +10345,9 @@ function flashCpuAct(label) {
       const p = v.play();
       if (p && p.catch) p.catch(function () { clearTimeout(fail); if (!shown) onFail(); });
     }
-    // keep the card beside the firing fighter; on narrow screens it sits over the top of the board
+    // a big card beside the firing fighter, filling her side of the screen from under the HP bar to
+    // near the bottom; on narrow screens a large card over the top of the board. Every girl's clip
+    // gets the same size; only its shape (w / h in SPECIAL_VIDEOS) changes the width.
     function placeCut() {
       if (!cut || cur == null) return;
       const br = battle.getBoundingClientRect();
@@ -10353,14 +10355,16 @@ function flashCpuAct(label) {
       const fr = frame ? frame.getBoundingClientRect() : { left: br.left + br.width * 0.3, right: br.right - br.width * 0.3, top: br.top + br.height * 0.15, width: br.width * 0.4 };
       const AR = SPECIAL_VIDEOS[cur].w / SPECIAL_VIDEOS[cur].h;
       const gap = cutSide === 'left' ? fr.left - br.left : br.right - fr.right;
-      let h = br.height * 0.6, w = h * AR, x, y;
+      let h, w, x, y;
       if (gap >= 150) {
-        if (w > gap * 0.92) { w = gap * 0.92; h = w / AR; }
+        const top = br.height * 0.155, span = br.height * 0.815;
+        h = span; w = h * AR;
+        if (w > gap - 14) { w = gap - 14; h = w / AR; }
         x = cutSide === 'left' ? (gap - w) / 2 : br.width - gap + (gap - w) / 2;
-        y = Math.max(br.height * 0.12, (br.height - h) * 0.42);
+        y = top + (span - h) / 2;
       } else {
-        w = Math.min(fr.width * 0.5, 240); h = w / AR;
-        if (h > br.height * 0.4) { h = br.height * 0.4; w = h * AR; }
+        w = Math.min(fr.width * 0.62, 280); h = w / AR;
+        if (h > br.height * 0.42) { h = br.height * 0.42; w = h * AR; }
         x = cutSide === 'left' ? fr.left - br.left + 6 : fr.right - br.left - w - 6;
         y = fr.top - br.top + 10;
       }
@@ -10439,10 +10443,12 @@ function flashCpuAct(label) {
       setSpUi('cpu', 0);
     }
     sfx('special');
-    EV.special(isPlayer, id);   // special video
     if (isPlayer) flushSwap();
     // the super flash first (the match holds still), then the Special goes off and the super shot flies
-    superCut(id, isPlayer ? 'p1' : 'cpu', function () { specialGo(isPlayer, id); });
+    superCut(id, isPlayer ? 'p1' : 'cpu', function () {
+      EV.special(isPlayer, id);   // special video: starts as the band clears
+      specialGo(isPlayer, id);
+    });
   }
   function specialGo(isPlayer, id) {
     const b = isPlayer ? S.board : S.cpu;
