@@ -7059,7 +7059,9 @@
      Garbage waits above the board before it drops (the tray and the shadow at the top show it).
      While it waits, the side it is heading for can cancel it cell for cell with attacks of their
      own; whatever is left of their attack flies on to the other side. Waiting garbage holds still
-     while that side is in the middle of a chain. */
+     while that side is in the middle of a chain.
+     The CPU on Normal and up sends bigger blocks than this (see sendGarbage); on Easy her blocks
+     stay at most 4 wide. */
   const GARB_MAX_H = 5;
   function comboPieces(count) {
     count = count | 0;
@@ -7126,9 +7128,15 @@
       const p = pieces[i];
       if (!p) continue;
       let w = p.w;
-      if (fromCpu && (S.diff === 'easy' || (rampOn() && normalRamp() < 0.34)) && S.mode !== 'vs2p') w = Math.min(w, 4);
+      if (fromCpu && S.diff === 'easy' && S.mode !== 'vs2p') w = Math.min(w, 4);   // Easy: at most 4 wide
+      /* Normal and up: the CPU hits harder, so her garbage shows up on your board more:
+         her combos send a block one cell wider and her chain blocks come a row taller */
+      const big = fromCpu && S.diff !== 'easy' && S.mode !== 'vs2p';
+      let ph = p.h;
+      if (big && p.kind === 'chain') ph += 1;
+      else if (big) w = Math.min(6, w + 1);
       const heavy = fromCpu && ladTw() === 'heavy';   // ladder: Heavy Shadows
-      send.push({ w: w, h: Math.max(1, Math.min(capH + (heavy ? 1 : 0), p.h + (heavy ? 1 : 0))), kind: p.kind || 'combo' });
+      send.push({ w: w, h: Math.max(1, Math.min(capH + (heavy ? 1 : 0), ph + (heavy ? 1 : 0))), kind: p.kind || 'combo' });
     }
     if (!send.length) return 0;
     const style = atkOf(!fromCpu);   // the attacker's own attack style
