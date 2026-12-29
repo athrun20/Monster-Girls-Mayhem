@@ -11732,8 +11732,11 @@ function flashCpuAct(label) {
         if (cont) cont.style.display = 'none';
         if (retry) retry.textContent = 'RETRY';
       }
-      if (S.mode === 'story' && won && S.frost) storyFrostOutro(function () { show('results'); });
-      else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(function () { show('results'); });
+      /* the last scene of a Story run ends the game: back to the menu. A Hard or MAYHEM clear
+         goes from the ending straight into Frost's storm, and her fight's own scene ends that run. */
+      if (S.mode === 'story' && won && S.frost) storyFrostOutro(storyOver);
+      else if (S.mode === 'story' && won && S.storyStage >= 5 && S.frostEarned) storyEnding(storyFrostNext);
+      else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(storyOver);
       else show('results');
     });
   }
@@ -13628,6 +13631,25 @@ function flashCpuAct(label) {
   function storyFrostOutro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fo'], go); }
   function storyEnding(go) {
     playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['end'], go);
+  }
+  /* Story is over: the menu, with any LEVEL UP card that the results screen would have shown
+     (unlock cards show there by themselves) */
+  function storyOver() {
+    S.frost = false; S.frostEarned = false; S.storyReplay = null;
+    storyLvKeep();
+    show('mode');
+  }
+  function storyLvKeep() {
+    const g = S.xpGain;
+    if (g && g.lvTo > g.lvFrom && !g.popped) { g.popped = true; lvPending = g; }
+  }
+  // a Hard or MAYHEM clear: the snowstorm rolls in right after the ending
+  function storyFrostNext() {
+    storyLvKeep();   // shows once the Frost fight is over
+    S.frostEarned = false;
+    S.frost = true;
+    S.storyReplay = null;
+    storyFrostIntro(goVs);
   }
   // Records > STORY: watch seen scenes again
   function renderStoryTab() {
