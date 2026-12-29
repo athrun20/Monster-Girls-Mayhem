@@ -8503,7 +8503,7 @@
   /* "Mayhem!" as the countdown hits zero: Jimmy's shout (assets/sfx/mayhem_shout.mp3, listed in sounds.js as
      "cd_shout"), the same one for every girl and mode. It plays as a voice like "Time out!": VOICES OFF silences it,
      and it ducks the effects and the incoming battle music while it plays. */
-  const MAYHEM_VOICE_GAIN = 1.3, MAYHEM_DUCK_MS = 1000;
+  const MAYHEM_VOICE_GAIN = 1.3, MAYHEM_DUCK_MS = 1300;
   function voiceMayhem() {
     if (!Snd.ctx || Snd.muted || !Voc.on) return false;
     const f = Snd.files.cd_shout;
@@ -8518,12 +8518,12 @@
         s.buffer = f.buf; g.gain.value = MAYHEM_VOICE_GAIN;
         s.connect(g); g.connect(Voc.gain || Snd.master);
         s.start(Snd.ctx.currentTime + 0.01);
-        Voc.cur = { rank: 3, until: now + f.buf.duration * 1000, stop: function () { s.stop(); } };
+        Voc.cur = { rank: 3, shout: true, until: now + f.buf.duration * 1000, stop: function () { s.stop(); } };
       } else if (f.el) {
         const a = f.el.cloneNode();
         a.volume = 1;
         a.play().catch(function () {});
-        Voc.cur = { rank: 3, until: now + 1200, stop: function () { a.pause(); } };
+        Voc.cur = { rank: 3, shout: true, until: now + 1400, stop: function () { a.pause(); } };
       }
       return true;
     } catch (e) { return false; }
@@ -13295,7 +13295,8 @@ function flashCpuAct(label) {
     S.rules = null; S.qk = null; S.qkPractice = false; S.elCarryP = 0; S.elCarryC = 0; S.tideP = 0; S.tideC = 0;
     S.iceCol = Array(COLS).fill(0); S.iceMax = Array(COLS).fill(1); S.iceNext = 7000; S.iceShake = null;
     endTimeStop(true);
-    voiceStop();
+    // the countdown's "Mayhem!" is still going when the match starts: let it finish, stop anything else
+    if (!(Voc.cur && Voc.cur.shout && performance.now() < Voc.cur.until)) voiceStop();
     EV.reset();   // special video
     S.aiT = 0; S.aiPhase = 'think'; S.aiTarget = null;
 
