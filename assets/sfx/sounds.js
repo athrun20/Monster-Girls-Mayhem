@@ -42,7 +42,7 @@ window.MGM_SFX_FILES = {
   // it plays on 3, 2 and 1, a step higher each time. cd_go is Jimmy's pick of the round start impacts, on MAYHEM!, 1.6 s.
   cd_tick: 'cd_tick.mp3',
   cd_go: 'cd_go.mp3',
-  // "Mayhem!" on go: Jimmy's pick (ElevenLabs eleven_v4, voice "Aerisita", Ivy's voice), 1.2 s. Plays as a voice line,
+  // "Mayhem!" on go: Jimmy's pick (ElevenLabs eleven_v4, voice "Aerisita", Ivy's voice), 1.3 s. Plays as a voice line,
   // so VOICES OFF on the pause menu silences it too.
   cd_shout: 'mayhem_shout.mp3',
   // win: the victory music chime plays instead; the coded win sound is only heard with music off
