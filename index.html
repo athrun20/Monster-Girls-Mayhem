@@ -6150,7 +6150,8 @@
   function storyGirl() {
     try {
       const v = JSON.parse(localStorage.getItem(STORY_GIRL_KEY) || 'null');
-      if (v && Number.isInteger(v.g) && v.g >= 0 && v.g < 6) return v;
+      // Frost (6) counts once she's playable: her own route runs Stages 1 to 6
+      if (v && Number.isInteger(v.g) && v.g >= 0 && (v.g < ROSTER || (v.g === FROST_ID && frostOpen()))) return v;
     } catch (e) {}
     return null;
   }
@@ -13868,7 +13869,7 @@ function flashCpuAct(label) {
     document.getElementById('char-mode').textContent = modeLabel;
     document.getElementById('btn-char-go').textContent = (S.pickPhase === 'cpu' && S.mode === 'vs2p') ? 'SELECT · P2' : S.pickPhase === 'cpu' ? 'SELECT OPPONENT' : S.pickPhase === 'tag2' ? 'SELECT PARTNER' : 'SELECT';
     let cur = (S.pickPhase === 'cpu') ? S.p2 : (S.pickPhase === 'tag2') ? S.tagB : S.p1;
-    const frostHere = frostOpen() && S.mode !== 'story';   // Story's scenes are written for the six girls
+    const frostHere = frostOpen();   // once playable she's picked like the others, Story included (her own route)
     if (cur === FROST_ID && !frostHere) cur = 0;
     CHARS.slice(0, frostHere ? ROSTER + 1 : ROSTER).forEach((ch, i) => {
       const d = document.createElement('button');
@@ -13880,7 +13881,7 @@ function flashCpuAct(label) {
       d.onclick = () => selectChar(i, true);
       row.appendChild(d);
     });
-    // Frost: locked until a Story clear on Hard or MAYHEM; once open she is picked like the others (not in Story)
+    // Frost: locked until a Story clear on Hard or MAYHEM; once open she is picked like the others
     const fr = CHARS[FROST_ID];
     if (fr && !frostHere) {
       const met = csMet() || frostOpen();
@@ -13889,8 +13890,8 @@ function flashCpuAct(label) {
       d.className = 'cs-tile locked' + (met ? ' met' : '');
       d.style.setProperty('--acc', fr.accent);
       d.disabled = true;
-      d.setAttribute('aria-label', frostOpen() ? 'Frost, not playable in Story' : met ? 'Frost, secret boss, locked' : 'Locked secret. Clear Story on Hard to find her');
-      d.title = frostOpen() ? 'Frost sits out Story. Pick her in any other mode.' : 'A secret fighter waits for anyone who clears Story on Hard';
+      d.setAttribute('aria-label', met ? 'Frost, secret boss, locked' : 'Locked secret. Clear Story on Hard to find her');
+      d.title = 'A secret fighter waits for anyone who clears Story on Hard';
       d.innerHTML = '<img src="' + fr.face + '" alt="" /><b>' + (met ? '🔒' : '?') + '</b><span>' + (met ? 'FROST' : '???') + '</span>';
       row.appendChild(d);
     }
