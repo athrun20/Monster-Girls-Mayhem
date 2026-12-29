@@ -285,6 +285,11 @@
   .fighter.p-danger img { filter: drop-shadow(0 0 14px rgba(255,40,60,0.75)); }
   .fighter.p-down img { filter: grayscale(0.7) brightness(0.55); }
   .fighter.p-win .ft-in { animation: ftWin 0.9s ease-in-out infinite; }
+  .fighter.p-super .ft-in { animation: ftSuperPop 0.45s cubic-bezier(.2,1.4,.4,1); }
+  .fighter.p-super img { animation: ftSuperFlash 0.5s ease-out; }
+  @keyframes ftSuperPop { 0% { transform: scale(1.1); } 100% { transform: none; } }
+  @keyframes ftSuperFlash { 0% { filter: brightness(2.4) saturate(1.4) drop-shadow(0 0 16px rgba(0,0,0,0.6)); } 100% { filter: drop-shadow(0 0 16px rgba(0,0,0,0.6)); } }
+  @media (prefers-reduced-motion: reduce) { .fighter.p-super .ft-in, .fighter.p-super img { animation: none !important; } }
   @keyframes ftHurt { 0%,100% { transform: none; } 20% { transform: translateX(-10px) rotate(-1.5deg); } 45% { transform: translateX(9px); } 70% { transform: translateX(-5px); } }
   @keyframes ftLungeL { 0%,100% { transform: none; } 35% { transform: translateX(28px) scale(1.03); } }
   @keyframes ftLungeR { 0%,100% { transform: none; } 35% { transform: translateX(-28px) scale(1.03); } }
@@ -9436,6 +9441,7 @@
     'assets/poses/luna/attacking.webp': [61.6, 18.1, 0.087],
     'assets/poses/ivy/hurt.webp': [37.1, 17.3, 0.099],
     'assets/poses/ivy/attacking.webp': [47.3, 16.6, 0.099],
+    'assets/special/ivy_bloom_clear_pose.webp': [44.2, 14.6, 0.067],
     'assets/poses/aqua/hurt.webp': [67, 16.5, 0.09],
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.09],
     'assets/poses/shade/hurt.webp': [44, 17, 0.085],
@@ -9530,9 +9536,11 @@
   function portraitSrc(id) {
     return (CHARS[id] && (CHARS[id].art || CHARS[id].img)) || 'assets/fighters/ember.webp';
   }
-  const POSE_CLASS = { HURT: 'p-hurt', ATTACKING: 'p-atk', SPECIAL_READY: 'p-ready', DANGER: 'p-danger', DEFEAT: 'p-down', VICTORY: 'p-win', WINNING: 'p-atk', TAUNT: 'p-win' };
+  const POSE_CLASS = { HURT: 'p-hurt', ATTACKING: 'p-atk', SPECIAL_READY: 'p-ready', DANGER: 'p-danger', DEFEAT: 'p-down', VICTORY: 'p-win', WINNING: 'p-atk', TAUNT: 'p-win', SUPER: 'p-super' };
   const CUTOUTS = CHARS.map(function (c) { return c.art; });
   function fighterSrc(id, pose) {
+    // her super image (SPECIAL_ART pose), shown in place of her fighter art while her special goes off
+    if (pose === 'SUPER' && SPECIAL_ART[id] && SPECIAL_ART[id].pose) return SPECIAL_ART[id].pose;
     const p = POSE_ART[id];
     if (p && p[pose]) return p[pose];
     return CUTOUTS[id] || portraitSrc(id);
@@ -9555,6 +9563,9 @@
     }
   }
   function setPose(who, pose, hold, nextPose, nextHold) {
+    // while her super image is up, only the end of the match (or another super) replaces it
+    const curPose = who === 'cpu' ? S.cpuPose : S.pPose, curHold = who === 'cpu' ? S.cpuPoseHold : S.pPoseHold;
+    if (curPose === 'SUPER' && (curHold || 0) > 0 && pose !== 'SUPER' && pose !== 'DEFEAT' && pose !== 'VICTORY') return;
     if (who === 'cpu') {
       S.cpuPose = pose;
       S.cpuPoseHold = hold || 0;
@@ -10282,10 +10293,11 @@ function flashCpuAct(label) {
   }
 
   /* ---- Special video clips and super images -------------------------------------------
-     A girl's special can show a big framed cut-in beside her as the super move band clears (the
-     match keeps running). It is either a still super image (SPECIAL_ART: it zooms in with a flash
-     and stays for ms) or a short video clip (SPECIAL_VIDEOS: no sound; the game's own sound effects,
-     music and voice lines play over it). Both tables are keyed by the girl's place in CHARS. To add
+     As the super move band clears, a girl's special can show a super image or a clip (the match
+     keeps running). SPECIAL_ART with pose: a cut-out super image takes the place of her fighter art
+     (same size and spot, with a quick flash) for ms, then her normal art comes back. SPECIAL_ART
+     with only src: a still image in a big framed card beside her. SPECIAL_VIDEOS: a short clip in
+     that card (no sound; the game's own sound effects, music and voice lines play over it). Both tables are keyed by the girl's place in CHARS. To add
      one, put the file in assets/special/ (images) or assets/video/ (clips) and add an entry with its
      file, size and glow colours. If a girl has both turned on, the image wins. To turn one off set
      its on: false. If the file can't load or play, the game carries on as before.
@@ -10311,9 +10323,10 @@ function flashCpuAct(label) {
   const SPECIAL_ART = {
     3: {                                         // Ivy: Bloom Clear (made in ElevenLabs from her attack pose)
       on: true,
-      src: 'assets/special/ivy_bloom_clear.webp',
+      pose: 'assets/special/ivy_bloom_clear_pose.webp',   // cut-out: replaces her fighter art (add its face spot to BUST)
+      src: 'assets/special/ivy_bloom_clear.webp',         // framed card version, used if pose is taken out
       w: 832, h: 1248,
-      ms: 1700,                                  // on screen for 1.7 s, then a 0.25 s fade
+      ms: 1700,                                  // on screen for 1.7 s
       glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
     }
   };
@@ -10351,7 +10364,7 @@ function flashCpuAct(label) {
       imgs[key] = im;
       return im;
     }
-    function media(p) { return p.art ? img(p.key, p.cfg.src) : vid(p.key, p.cfg.src); }
+    function media(p) { return p.art ? img(p.key, p.cfg.pose || p.cfg.src) : vid(p.key, p.cfg.src); }
     function card(p, id) {
       if (cards[p.key]) return cards[p.key];
       const c = p.cfg, el = document.createElement('div');
@@ -10433,6 +10446,13 @@ function flashCpuAct(label) {
     function special(isPlayer, id) {
       const p = pick(id);
       if (!p) return;
+      if (p.art && p.cfg.pose) {
+        // her super image takes her fighter art's place, then her normal art comes back
+        hideCut(true);
+        media(p);
+        setPose(isPlayer ? 'p1' : 'cpu', 'SUPER', p.cfg.ms || 1700);
+        return;
+      }
       if (!cut) {
         cut = document.createElement('div');
         cut.id = 'ev-cut';
