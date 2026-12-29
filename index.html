@@ -2955,23 +2955,29 @@
   #app #s-title, #app #s-mode, #app #s-diff, #app #s-char { --pk-k: #12001f; --pk-m: #ff2bd6; --pk-g: #ffd23f; }
   .pk-dg { font-family: "Dela Gothic One", "Arial Black", Impact, sans-serif; font-weight: 400; text-transform: uppercase; }
   /* moving diagonal stripes and halftone dots behind the menus */
-  .pk-rays { position: absolute; inset: -20%; z-index: 2; pointer-events: none; opacity: 0.16;
-    background: repeating-linear-gradient(-62deg, transparent 0 46px, rgba(255,255,255,0.6) 46px 52px, transparent 52px 120px);
-    animation: pkRays 6s linear infinite; }
+  /* The stripes slide by moving a wider copy (transform), not by animating background-position:
+     the old way repainted the whole screen every frame and made the title screen stutter on laptops.
+     The copy keeps the old tile size and start, so it looks the same. */
+  .pk-rays { position: absolute; inset: -20%; z-index: 2; pointer-events: none; opacity: 0.16; overflow: hidden; }
+  .pk-rays::before { content: ''; position: absolute; top: 0; bottom: 0; left: -240px; width: calc(100% + 240px);
+    background: repeating-linear-gradient(-62deg, transparent 0 46px, rgba(255,255,255,0.6) 46px 52px, transparent 52px 120px) 240px 0 / calc(100% - 240px) 100%;
+    animation: pkSlide240 6s linear infinite; will-change: transform; }
   .pk-dots { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0.32;
     background: radial-gradient(circle, #ff2bd6 1.6px, transparent 2.2px) 0 0 / 14px 14px;
     -webkit-mask-image: linear-gradient(115deg, #000 0, transparent 30%, transparent 70%, #000 100%);
     mask-image: linear-gradient(115deg, #000 0, transparent 30%, transparent 70%, #000 100%); }
   @keyframes pkRays { to { background-position: 240px 0; } }
+  @keyframes pkSlide240 { from { transform: translateX(0); } to { transform: translateX(240px); } }
   /* the stripe band (same build as the super cut-in) */
   .pk-band { position: absolute; left: -12%; right: -12%; pointer-events: none; overflow: hidden; transform: skewY(-7deg);
     border-block: 5px solid #fff; outline: 6px solid var(--pk-bc, #ff2bd6);
     background: linear-gradient(180deg, color-mix(in srgb, var(--pk-bc, #ff2bd6) 75%, #12001f), #2a0548 30%, #2a0548 70%, color-mix(in srgb, var(--pk-bc, #ff2bd6) 75%, #12001f)); }
-  .pk-band::before { content: ''; position: absolute; inset: 0; opacity: 0.45;
-    background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,0.6) 70px 190px, transparent 190px 300px);
+  /* speed lines: same trick as the stripes, a wider copy slides one 300px period with a transform (the line mask runs sideways, so it stays put) */
+  .pk-band::before { content: ''; position: absolute; top: 0; bottom: 0; left: -300px; width: calc(100% + 300px); opacity: 0.45;
+    background: repeating-linear-gradient(90deg, transparent 0 70px, rgba(255,255,255,0.6) 70px 190px, transparent 190px 300px) 300px 0 / calc(100% - 300px) 100%;
     -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px); mask-image: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 11px);
-    animation: pkLines 0.5s linear infinite; }
-  @keyframes pkLines { to { background-position: 300px 0; } }
+    animation: pkSlide300 0.5s linear infinite; will-change: transform; }
+  @keyframes pkSlide300 { from { transform: translateX(0); } to { transform: translateX(300px); } }
   @keyframes pkTick { from { translate: 0 0; } to { translate: -50% 0; } }
   @keyframes pkPop { from { scale: 0.4; rotate: -14deg; opacity: 0; } }
   @keyframes pkPulse { 50% { scale: 1.06; } }
@@ -3210,7 +3216,7 @@
     #app #s-diff #btn-diff-next { font-size: 1.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pk-rays, .pk-band::before, .pk-band b, .pk-tick span, #s-title .pk-girl, #s-title .pk-burst, #s-title .pk-stk, .pk-stamp svg { animation: none !important; }
+    .pk-rays, .pk-rays::before, .pk-band::before, .pk-band b, .pk-tick span, #s-title .pk-girl, #s-title .pk-burst, #s-title .pk-stk, .pk-stamp svg { animation: none !important; }
     #pk-wipe { display: none !important; }
     #app #s-mode .mcard .mc-art img.pk-act, #s-diff .pk-art img.pk-act, #app #s-char .cs-art, .pk-ready.on, .pk-stamp { animation: none !important; }
     #app .screen.on :is(.mcard, .dcard) { animation: none !important; }
