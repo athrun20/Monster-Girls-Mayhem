@@ -1534,7 +1534,16 @@
   @keyframes evInL { from { opacity: 0; transform: translateX(-30%) rotate(-8deg) scale(0.55); filter: brightness(2.2); } 60% { filter: brightness(1.4); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes evInR { from { opacity: 0; transform: translateX(30%) rotate(8deg) scale(0.55); filter: brightness(2.2); } 60% { filter: brightness(1.4); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes evOut { to { opacity: 0; transform: scale(0.92); } }
-  @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out { animation: none !important; } }
+  .ev-card.art { overflow: hidden; }
+  .ev-card.art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; background: #0b0516; }
+  .ev-card.art::before { content: ''; position: absolute; inset: 3px; border-radius: 8px; pointer-events: none; z-index: 1; opacity: 0;
+    background: radial-gradient(circle at 60% 40%, #fff 0%, rgba(255,255,255,0.85) 35%, var(--ev-glow, rgba(255,255,255,0.6)) 70%, transparent 100%); }
+  #ev-cut.on.art .ev-card.art img { animation: evZoom var(--ev-ms, 1.7s) cubic-bezier(.12,.9,.3,1) both; }
+  #ev-cut.on.art .ev-card.art::before { animation: evFlash 0.42s ease-out both; }
+  #ev-cut.held, #ev-cut.held .ev-card.art img, #ev-cut.held .ev-card.art::before { animation-play-state: paused !important; }
+  @keyframes evZoom { 0% { transform: scale(1.45); filter: brightness(1.6) saturate(1.3); } 22% { transform: scale(1.06); filter: none; } 100% { transform: scale(1); } }
+  @keyframes evFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #ev-cut.on, #ev-cut.out, #ev-cut.on.art .ev-card.art img, #ev-cut.on.art .ev-card.art::before { animation: none !important; } }
   /* ===== Fighting-game screens: character select, versus splash, winner pose =====
      Colours come from each girl's accent, set from the script as --a1 / --a2 / --wacc. */
   @keyframes fgShake { 0%,100% { transform: none; } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 2px); } }
@@ -10272,12 +10281,14 @@ function flashCpuAct(label) {
     screenFlash(col, true);
   }
 
-  /* ---- Special video clips ----------------------------------------------------------
-     A girl's special can play a short framed cut-in beside her (the match keeps running).
-     The clips have no sound: the game's own sound effects, music and voice lines play over them.
-     Each girl has her own entry in SPECIAL_VIDEOS, keyed by her place in CHARS. To add one,
-     put the clip in assets/video/ and add an entry with its file, size, rate and glow colours.
-     To turn one off set its on: false. If a clip can't load or play, the game carries on as before.
+  /* ---- Special video clips and super images -------------------------------------------
+     A girl's special can show a big framed cut-in beside her as the super move band clears (the
+     match keeps running). It is either a still super image (SPECIAL_ART: it zooms in with a flash
+     and stays for ms) or a short video clip (SPECIAL_VIDEOS: no sound; the game's own sound effects,
+     music and voice lines play over it). Both tables are keyed by the girl's place in CHARS. To add
+     one, put the file in assets/special/ (images) or assets/video/ (clips) and add an entry with its
+     file, size and glow colours. If a girl has both turned on, the image wins. To turn one off set
+     its on: false. If the file can't load or play, the game carries on as before.
      (Ember's win clip was taken out: it covered the winner pose on the results screen.)
      To remove them all, delete this block, the "Special video clips" CSS block and the lines
      marked "special video" (and assets/video/). */
@@ -10290,60 +10301,98 @@ function flashCpuAct(label) {
       glow: 'rgba(255,59,59,0.75)', glow2: 'rgba(255,120,40,0.35)', inner: 'rgba(255,90,40,0.55)', name: '#ff5a1f'
     },
     3: {                                         // Ivy: Bloom Clear
-      on: true,
+      on: false,                                 // replaced by her super image; set true to bring the clip back
       src: 'assets/video/ivy_special.mp4',       // 1.58 s: vines catch the blocks, petal burst, green glow
       w: 504, h: 812,
       rate: 1.5,                                 // shows for about 1 s
       glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
     }
   };
+  const SPECIAL_ART = {
+    3: {                                         // Ivy: Bloom Clear (made in ElevenLabs from her attack pose)
+      on: true,
+      src: 'assets/special/ivy_bloom_clear.webp',
+      w: 832, h: 1248,
+      ms: 1700,                                  // on screen for 1.7 s, then a 0.25 s fade
+      glow: 'rgba(74,222,128,0.75)', glow2: 'rgba(225,29,72,0.4)', inner: 'rgba(74,222,128,0.5)', name: '#22c55e'
+    }
+  };
   const EV = (function () {
     const battle = document.getElementById('s-battle');
-    const vids = {}, cards = {}, bad = {}, pending = {};
-    let cut = null, cur = null, cutTimer = 0, cutOutTimer = 0, cutSide = 'left';
-    function clip(id) { const c = SPECIAL_VIDEOS[id]; return c && c.on && S.mode !== 'tutorial' ? c : null; }
-    function vid(id) {
-      if (vids[id]) return vids[id];
+    const vids = {}, imgs = {}, cards = {}, bad = {}, pending = {};
+    let cut = null, cur = null, curArt = false, cutTimer = 0, cutOutTimer = 0, cutSide = 'left', artLeft = 0, artAt = 0;
+    // which cut-in a girl gets: her super image if it's on, else her video clip if that's on
+    function pick(id) {
+      if (S.mode === 'tutorial') return null;
+      const a = SPECIAL_ART[id];
+      if (a && a.on && !bad['a' + id]) return { key: 'a' + id, cfg: a, art: true };
+      const c = SPECIAL_VIDEOS[id];
+      if (c && c.on && !bad['v' + id]) return { key: 'v' + id, cfg: c, art: false };
+      return null;
+    }
+    function vid(key, src) {
+      if (vids[key]) return vids[key];
       const v = document.createElement('video');
       v.muted = true; v.defaultMuted = true; v.playsInline = true;
       v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
       v.preload = 'auto';
-      v.addEventListener('error', function () { bad[id] = true; if (cur === id) hideCut(true); });
-      v.addEventListener('ended', function () { if (cur === id) hideCut(); });
-      v.src = SPECIAL_VIDEOS[id].src;
-      vids[id] = v;
+      v.addEventListener('error', function () { bad[key] = true; if (cur === key) hideCut(true); });
+      v.addEventListener('ended', function () { if (cur === key) hideCut(); });
+      v.src = src;
+      vids[key] = v;
       return v;
     }
-    function card(id) {
-      if (cards[id]) return cards[id];
-      const c = SPECIAL_VIDEOS[id], el = document.createElement('div');
-      el.className = 'ev-card';
+    function img(key, src) {
+      if (imgs[key]) return imgs[key];
+      const im = new Image();
+      im.alt = ''; im.decoding = 'async'; im.setAttribute('aria-hidden', 'true');
+      im.addEventListener('error', function () { bad[key] = true; if (cur === key) hideCut(true); });
+      im.src = src;
+      imgs[key] = im;
+      return im;
+    }
+    function media(p) { return p.art ? img(p.key, p.cfg.src) : vid(p.key, p.cfg.src); }
+    function card(p, id) {
+      if (cards[p.key]) return cards[p.key];
+      const c = p.cfg, el = document.createElement('div');
+      el.className = 'ev-card' + (p.art ? ' art' : '');
       el.style.aspectRatio = c.w + ' / ' + c.h;
       el.style.setProperty('--ev-glow', c.glow);
       el.style.setProperty('--ev-glow2', c.glow2);
       el.style.setProperty('--ev-inner', c.inner);
       el.style.setProperty('--ev-name', c.name);
-      el.appendChild(vid(id));
+      if (p.art) el.style.setProperty('--ev-ms', (c.ms || 1700) + 'ms');
+      el.appendChild(media(p));
       const n = document.createElement('div');
       n.className = 'ev-name';
       n.textContent = (CHARS[id].special || 'Special').toUpperCase() + '!';
       el.appendChild(n);
-      cards[id] = el;
+      cards[p.key] = el;
       return el;
     }
     // start a clip; onShow runs once frames are coming, onFail if it can't play in time
-    function start(id, rate, onShow, onFail) {
-      const v = vid(id);
+    function start(key, rate, onShow, onFail) {
+      const v = vids[key];
       let shown = false;
-      if (pending[id]) { v.removeEventListener('playing', pending[id].go); clearTimeout(pending[id].fail); }
+      if (pending[key]) { v.removeEventListener('playing', pending[key].go); clearTimeout(pending[key].fail); }
       const fail = setTimeout(function () { if (!shown) { try { v.pause(); } catch (e) {} onFail(); } }, 900);
       function go() { if (shown) return; shown = true; clearTimeout(fail); onShow(v); }
       try { v.pause(); v.currentTime = 0; } catch (e) {}
       try { v.playbackRate = Math.max(0.5, Math.min(2, rate || 1)); } catch (e) {}
-      pending[id] = { go: go, fail: fail };
+      pending[key] = { go: go, fail: fail };
       v.addEventListener('playing', go, { once: true });
       const p = v.play();
       if (p && p.catch) p.catch(function () { clearTimeout(fail); if (!shown) onFail(); });
+    }
+    // a still image: show it once it's decoded (a card that isn't ready in 900 ms is skipped)
+    function showArt(key, onShow, onFail) {
+      const im = imgs[key];
+      let done = false;
+      const fail = setTimeout(function () { if (!done) { done = true; onFail(); } }, 900);
+      function go() { if (done) return; done = true; clearTimeout(fail); onShow(im); }
+      if (im.complete && im.naturalWidth) { go(); return; }
+      (im.decode ? im.decode() : Promise.reject()).then(go, function () { if (im.complete && im.naturalWidth) go(); });
+      im.addEventListener('load', go, { once: true });
     }
     // a big card beside the firing fighter, filling her side of the screen from under the HP bar to
     // near the bottom; on narrow screens a large card over the top of the board. Every girl's clip
@@ -10353,7 +10402,8 @@ function flashCpuAct(label) {
       const br = battle.getBoundingClientRect();
       const frame = battle.querySelector('.board-frame');
       const fr = frame ? frame.getBoundingClientRect() : { left: br.left + br.width * 0.3, right: br.right - br.width * 0.3, top: br.top + br.height * 0.15, width: br.width * 0.4 };
-      const AR = SPECIAL_VIDEOS[cur].w / SPECIAL_VIDEOS[cur].h;
+      const cfg = (curArt ? SPECIAL_ART : SPECIAL_VIDEOS)[cur.slice(1)];
+      const AR = cfg.w / cfg.h;
       const gap = cutSide === 'left' ? fr.left - br.left : br.right - fr.right;
       let h, w, x, y;
       if (gap >= 150) {
@@ -10374,15 +10424,15 @@ function flashCpuAct(label) {
     function hideCut(now) {
       clearTimeout(cutTimer);
       if (!cut || !cut.classList.contains('on')) return;
-      const v = vids[cur];
+      const v = curArt ? null : vids[cur];
       if (now) { cut.className = ''; if (v) try { v.pause(); } catch (e) {} return; }
       cut.classList.add('out');
       clearTimeout(cutOutTimer);
       cutOutTimer = setTimeout(function () { cut.className = ''; if (v) try { v.pause(); } catch (e) {} }, 260);
     }
     function special(isPlayer, id) {
-      const c = clip(id);
-      if (!c || bad[id]) return;
+      const p = pick(id);
+      if (!p) return;
       if (!cut) {
         cut = document.createElement('div');
         cut.id = 'ev-cut';
@@ -10391,32 +10441,52 @@ function flashCpuAct(label) {
         window.addEventListener('resize', placeCut);
       }
       clearTimeout(cutOutTimer); clearTimeout(cutTimer);
-      if (cur != null && cur !== id && vids[cur]) { try { vids[cur].pause(); } catch (e) {} }
-      cur = id;
-      const el = card(id);
+      if (cur != null && cur !== p.key && vids[cur]) { try { vids[cur].pause(); } catch (e) {} }
+      cur = p.key; curArt = p.art;
+      const el = card(p, id);
       if (el.parentNode !== cut) { cut.textContent = ''; cut.appendChild(el); }
       cutSide = isPlayer ? 'left' : 'right';
       cut.className = '';
-      start(id, c.rate, function (v) {
-        if (S.screen !== 'battle' || cur !== id) { try { v.pause(); } catch (e) {} return; }
+      function show(extra) {
+        if (S.screen !== 'battle' || cur !== p.key) return false;
         placeCut();
         void cut.offsetWidth;
-        cut.className = 'on ' + cutSide;
+        cut.className = 'on ' + cutSide + (extra || '');
+        return true;
+      }
+      function failed() { if (cur === p.key) hideCut(true); }
+      if (p.art) {
+        showArt(p.key, function () {
+          if (!show(' art')) return;
+          artLeft = p.cfg.ms || 1700; artAt = Date.now();
+          cutTimer = setTimeout(hideCut, artLeft);
+        }, failed);
+        return;
+      }
+      start(p.key, p.cfg.rate, function (v) {
+        if (!show('')) { try { v.pause(); } catch (e) {} return; }
         // safety net in case 'ended' never fires
         cutTimer = setTimeout(hideCut, ((v.duration || 3) / (v.playbackRate || 1)) * 1000 + 1200);
-      }, function () { if (cur === id) hideCut(true); });
+      }, failed);
     }
     function pause(on) {
+      if (!cut || !cut.classList.contains('on') || cut.classList.contains('out')) return;
+      if (curArt) {
+        // the image holds still with the match and gets the rest of its time back after
+        if (on) { clearTimeout(cutTimer); artLeft = Math.max(0, artLeft - (Date.now() - artAt)); cut.classList.add('held'); }
+        else { cut.classList.remove('held'); artAt = Date.now(); cutTimer = setTimeout(hideCut, Math.max(300, artLeft)); }
+        return;
+      }
       const v = vids[cur];
-      if (!v || !cut || !cut.classList.contains('on')) return;
+      if (!v) return;
       if (on) { clearTimeout(cutTimer); try { v.pause(); } catch (e) {} }
       else { const p = v.play(); if (p && p.catch) p.catch(function () { hideCut(true); }); cutTimer = setTimeout(hideCut, 5000); }
     }
     // a clip problem must never break the special
     function safe(fn, undo) { return function () { try { return fn.apply(null, arguments); } catch (e) { try { undo(); } catch (e2) {} return false; } }; }
     return {
-      // load the clips of the girls in the match so they start at once
-      prime: safe(function (a, b) { [a, b].forEach(function (id) { if (clip(id) && !bad[id]) vid(id); }); }, function () {}),
+      // load the cut-ins of the girls in the match so they start at once
+      prime: safe(function (a, b) { [a, b].forEach(function (id) { const p = pick(id); if (p) media(p); }); }, function () {}),
       special: safe(special, function () { hideCut(true); }),
       pause: safe(pause, function () { hideCut(true); }),
       leave: function (name) { if (name !== 'battle') hideCut(true); },
