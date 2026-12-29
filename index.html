@@ -9893,6 +9893,7 @@
     'assets/special/luna_lunar_halt_pose.webp': [54.7, 29, 0.07],
     'assets/special/aqua_tidal_wash_pose.webp': [47.8, 25.5, 0.085],
     'assets/special/frost_blizzard_pose.webp': [46, 40.5, 0.07],
+    'assets/special/volt_static_burst_pose.webp': [62.5, 29.5, 0.085],
     'assets/poses/aqua/hurt.webp': [67, 16.5, 0.09],
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.09],
     'assets/poses/shade/hurt.webp': [44, 17, 0.085],
@@ -10774,6 +10775,12 @@ function flashCpuAct(label) {
   };
   const SUPER_ART_MS = 1200;                     // how long a super image stays up unless its entry sets ms
   const SPECIAL_ART = {
+    1: {                                         // Volt: Static Burst (made in ElevenLabs from her attack pose)
+      on: true,
+      pose: 'assets/special/volt_static_burst_pose.webp', // leaping lightning punch with a pouncing spirit panther of lightning
+      w: 798, h: 1269,
+      glow: 'rgba(255,215,0,0.75)', glow2: 'rgba(255,255,255,0.4)', inner: 'rgba(255,215,0,0.5)', name: '#ffd700'
+    },
     3: {                                         // Ivy: Bloom Clear (made in ElevenLabs from her attack pose)
       on: true,
       pose: 'assets/special/ivy_bloom_clear_pose.webp',   // cut-out: replaces her fighter art (add its face spot to BUST)
