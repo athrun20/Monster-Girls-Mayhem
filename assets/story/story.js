@@ -8,7 +8,8 @@
            the normal portrait.
    The girl you play stands on the left; whoever else speaks stands on the right.
    Stages run Ember, Volt, Luna, Ivy, Aqua, Shade. When the stage is your own girl,
-   you fight a shadow copy of yourself. */
+   you fight a shadow copy of yourself. Frost (playable once unlocked) has her own route:
+   none of the six stages is hers, so she meets six real opponents and has no secret fight. */
 (function () {
   'use strict';
   const N = 'n';
@@ -63,6 +64,12 @@
       luna: INVITE.concat([['luna', 'A full moon every single night... that would be so nice.', 'happy']]),
       ivy: INVITE.concat([['ivy', 'A flower on every rooftop in town! Let\'s grow!', 'happy']]),
       aqua: INVITE.concat([['aqua', 'A beach day that never ends. Yeah, I\'m in.', 'happy']]),
+      frost: [
+        [N, 'On the longest night of the year, a snowstorm carries one invitation far up the mountain.'],
+        [N, 'It lands in a cave where a snow bear is napping. On it is a picture of a glowing gem.'],
+        ['frost', '*yawn* ...Wait. That\'s MY Wish Gem! The one I lost in the storm!', 'atk'],
+        ['frost', 'Somebody\'s giving it away? Not without a fight. ...After my snack.', 'happy']
+      ],
       shade: [
         [N, 'On the longest night of the year, six invitations go out. Shade wrote every one.'],
         ['shade', 'Win the Mayhem Cup, the Wish Gem is yours. ...It\'s a marble. Close enough.'],
@@ -182,6 +189,26 @@
         [['shadow', 'Send them home. It\'s quieter alone.'],
          ['shade', 'Quiet was boring. I invited them.', 'atk'],
          ['shadow', 'Then show me you mean it.', 'atk']]
+      ],
+      frost: [
+        [['ember', 'Whoa, a snow bear in the city? You\'re gonna melt out here!'],
+         ['frost', 'That gem is mine. I can stay frosty long enough to take it.', 'atk'],
+         ['ember', 'Fire beats ice, fuzzy. That one I\'m SURE about!', 'atk']],
+        [['volt', 'Big paws, slow swaps. This\'ll be quick.'],
+         ['frost', 'Bears look sleepy. Right up until we pounce.', 'atk'],
+         ['volt', '...Okay, that was a little scary. Bring it!', 'atk']],
+        [['luna', '*yawn* ...A snow bear? Are you sleepy too?'],
+         ['frost', 'Always. But the gem comes first. Then a big nap.'],
+         ['luna', 'Then whoever wins gets the comfy spot.', 'atk']],
+        [['ivy', 'Snow?! My poor flowers! Please don\'t frost the garden!', 'hurt'],
+         ['frost', 'Sorry. It snows when I get excited.', 'hurt'],
+         ['ivy', 'Then I\'ll beat you before you get too excited!', 'atk']],
+        [['aqua', 'Water girl meets ice girl. Family reunion?', 'happy'],
+         ['frost', 'Then you\'ll share the gem with family, right?', 'happy'],
+         ['aqua', 'Cute try. Let\'s see who freezes first.', 'atk']],
+        [['shade', 'Another guest? I only sent six invitations.'],
+         ['frost', 'The wind brought me one. And that gem is MINE.', 'atk'],
+         ['shade', '...Then come and take it, snow bear.', 'atk']]
       ]
     },
 
@@ -191,6 +218,17 @@
       luna: ending('luna', 'Oh... that\'s okay. The moon was full tonight anyway.', 'Then my wish is that you\'re never lonely on a full moon again.'),
       ivy: ending('ivy', 'Aww, it\'s still so shiny though!', 'I\'m planting a garden in here. Glowing mushrooms only!'),
       aqua: ending('aqua', 'Ha! You got me good.', 'Beach day\'s cancelled. Arcade night is forever.'),
+      frost: [
+        ['shade', 'You win. Here. The Wish Gem.', 'hurt'],
+        ['shade', '...It\'s a painted marble. There is no Wish Gem.'],
+        ['frost', '...Oh. Mine wasn\'t a gem either. It was a snowball. A really shiny one. It melted.', 'hurt'],
+        ['shade', 'I sent the invitations. I just... wanted someone to play with.'],
+        ['frost', 'Me too. It gets lonely up on the mountain.'],
+        ['frost', 'New wish: friends to share snacks with. Cold ones.', 'happy'],
+        [N, 'The marble starts to glow, and snow drifts down inside the arcade.'],
+        ['shade', '...It\'s cold. I think it worked.', 'happy'],
+        [N, 'Now the Mayhem Cup runs every Friday night. Frost brings the ice pops.']
+      ],
       shade: [
         ['ember', 'So YOU sent the invitations?!', 'hurt'],
         ['shade', '...Yes. The gem is fake. I just wanted company.', 'hurt'],
