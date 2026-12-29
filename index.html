@@ -3653,7 +3653,7 @@
     #app #pause-ov .btn { width: auto; }
     #app #pause-ov h1 { justify-self: center; }
     #app #pause-ov #btn-resume { width: min(320px, 100%); }
-    #app #count-num { font-size: 6rem; }
+    #app #count-num, #app #s-count #count-num { font-size: 7rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     #app .pk-sub::before, .screen.on .pk-pose, #app :is(.pk-sub, #snd-test) .sub-head h1, #app .pk-sub.on *, #app .pk-sub .pzd-s { animation: none !important; }
@@ -3790,6 +3790,45 @@
   }
   #s-count #count-num { position: relative; z-index: 2; }
   #app #count-num.long { font-size: min(10rem, 15vw, 22vmin); -webkit-text-stroke-width: 4px; }
+  /* Countdown punch: each number slams in big with a ring, a flash and a shake in its colour (--cc: 3 cyan, 2 pink,
+     1 yellow); MAYHEM! lands bigger, with a white flash, spinning rays and both girls lunging forward. */
+  #app #s-count #count-num { font-size: clamp(6rem, 30vmin, 14rem); color: var(--cc, #ffd23f); }
+  #app #s-count #count-num.long { font-size: min(11rem, 16vw, 24vmin); color: #ffd23f; text-shadow: 7px 7px 0 #12001f, 12px 12px 0 #ff2bd6, 0 0 40px rgba(255, 210, 63, 0.7); }
+  #s-count #count-num::after { content: ''; position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -0.5em 0 0 -0.5em; border-radius: 50%;
+    border: 0.09em solid var(--cc, #ffd23f); box-shadow: 0 0 0 0.03em #12001f, inset 0 0 0 0.03em #12001f; opacity: 0; pointer-events: none; }
+  #s-count .cnt-rays { position: absolute; left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; pointer-events: none; opacity: 0;
+    background: repeating-conic-gradient(from 0deg, var(--cc, #ffd23f) 0deg 6deg, transparent 6deg 22deg); mix-blend-mode: screen;
+    -webkit-mask: radial-gradient(circle, transparent 6%, #000 22%, transparent 62%); mask: radial-gradient(circle, transparent 6%, #000 22%, transparent 62%); }
+  @media (orientation: portrait) { #app #s-count #count-num.long { font-size: min(11rem, 13.5vw, 24vmin); } }
+  @media (orientation: portrait) { #s-count .cnt-rays { top: calc(14vh + 0.5 * clamp(6rem, 30vmin, 14rem)); } }
+  #s-count .cnt-flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff 0%, var(--cc, #ffd23f) 55%, transparent 100%); }
+  #s-count.beat #count-num { animation: cdSlam 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  #s-count.beat #count-num::after { animation: cdRing 0.5s ease-out both; }
+  #s-count.beat .cnt-flash { animation: cdFlash 0.28s ease-out both; --fl: 0.28; }
+  #s-count.beat .cnt-rays { animation: cdRays 0.55s ease-out both; --ro: 0.35; }
+  #s-count.beat .cnt-girl { animation: cdBump 0.3s ease-out both; }
+  #s-count.beat { animation: cdShake 0.22s linear both; --sh: 6px; }
+  #s-count.go #count-num { animation: cdSlamGo 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  #s-count.go #count-num::after { animation: cdRing 0.55s ease-out both; border-width: 0.06em; width: 1.6em; height: 1.6em; margin: -0.8em 0 0 -0.8em; }
+  #s-count.go .cnt-flash { animation: cdFlash 0.45s ease-out both; --fl: 0.85; }
+  #s-count.go .cnt-rays { animation: cdRaysGo 0.55s linear both; --ro: 0.6; }
+  #s-count.go .cnt-girl { animation: cdLunge 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+  #s-count.go { animation: cdShake 0.4s linear both; --sh: 14px; }
+  @keyframes cdSlam { 0% { scale: 3.2; rotate: -24deg; opacity: 0; } 45% { scale: 0.86; rotate: -5deg; opacity: 1; } 70% { scale: 1.08; } 100% { scale: 1; rotate: -8deg; } }
+  @keyframes cdSlamGo { 0% { scale: 4; rotate: -20deg; opacity: 0; filter: brightness(3); } 40% { scale: 0.82; rotate: -4deg; opacity: 1; } 65% { scale: 1.12; filter: none; } 100% { scale: 1; rotate: -8deg; } }
+  @keyframes cdRing { 0% { scale: 0.3; opacity: 1; } 100% { scale: 2.6; opacity: 0; } }
+  @keyframes cdFlash { 0% { opacity: var(--fl); } 100% { opacity: 0; } }
+  @keyframes cdRays { 0% { opacity: var(--ro); rotate: 0deg; scale: 0.7; } 100% { opacity: 0; rotate: 18deg; scale: 1.1; } }
+  @keyframes cdRaysGo { 0% { opacity: var(--ro); rotate: 0deg; scale: 0.6; } 60% { opacity: var(--ro); } 100% { opacity: 0.25; rotate: 40deg; scale: 1.25; } }
+  @keyframes cdBump { 0% { scale: 1.04; filter: brightness(1.35) drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(8px 6px 0 #12001f); } 100% { scale: 1; } }
+  @keyframes cdLunge { 0% { scale: 1; } 35% { scale: 1.1; translate: 0 -3%; filter: brightness(1.6) drop-shadow(4px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(8px 6px 0 #12001f); } 100% { scale: 1.06; translate: 0 -1.5%; } }
+  @keyframes cdShake { 0%, 100% { translate: 0 0; } 15% { translate: calc(var(--sh) * -1) calc(var(--sh) * 0.5); } 30% { translate: var(--sh) calc(var(--sh) * -0.4); }
+    45% { translate: calc(var(--sh) * -0.6) calc(var(--sh) * -0.5); } 60% { translate: calc(var(--sh) * 0.5) calc(var(--sh) * 0.4); } 80% { translate: calc(var(--sh) * -0.2) 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    #s-count.beat, #s-count.go, #s-count .cnt-girl, #s-count .cnt-rays, #s-count #count-num::after { animation: none !important; }
+    #s-count.beat #count-num, #s-count.go #count-num { animation: cdFade 0.2s ease-out both !important; }
+  }
+  @keyframes cdFade { from { opacity: 0; } }
   /* controllers */
   #pad-toast { position: fixed; left: 50%; bottom: 18px; z-index: 9999; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; max-width: min(92vw, 640px);
     padding: 9px 16px; border-radius: 999px; background: rgba(18,0,31,0.92); color: #fff; border: 2px solid #ffe08a; box-shadow: 0 6px 22px rgba(0,0,0,0.5);
@@ -4031,8 +4070,10 @@
 
   <div id="s-count" class="screen">
     <div class="cnt-bg" id="cnt-bg" aria-hidden="true"></div>
+    <div class="cnt-rays" aria-hidden="true"></div>
     <img class="cnt-girl l" id="cnt-p1" alt="" aria-hidden="true" />
     <img class="cnt-girl r" id="cnt-p2" alt="" aria-hidden="true" />
+    <div class="cnt-flash" aria-hidden="true"></div>
     <div id="count-num">3</div>
   </div>
 
@@ -7902,7 +7943,7 @@
      Audio starts on the first tap or key press, as browsers require. */
   const SFX_NAMES = ['click', 'back', 'select', 'fight', 'pause', 'move', 'swap', 'blocked', 'match', 'match_big',
     'chain', 'mayhem', 'incoming', 'garb_land', 'garb_break', 'rise', 'attack', 'bolt', 'bolt_big', 'hit',
-    'sp_ready', 'special', 'danger', 'win', 'lose', 'garb_thud', 'garb_pop', 'counter', 'stop'];
+    'sp_ready', 'special', 'danger', 'win', 'lose', 'garb_thud', 'garb_pop', 'counter', 'stop', 'cd_tick', 'cd_go', 'cd_shout'];
   const SOUND_KEY = 'mgm_sound';
   const Snd = { ctx: null, master: null, muted: false, files: {}, probed: false, last: {}, noise: null };
   try { Snd.muted = localStorage.getItem(SOUND_KEY) === 'off'; } catch (e) {}
@@ -8126,6 +8167,21 @@
       [523, 784].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'square', vol: 0.04, lp: 2000 }); });
       noise(t + 0.38, 0.8, { filter: 'highpass', f: 7000, vol: 0.05 });
     },
+    // countdown beep (3, 2, 1): bright blip on a drum thump; n = semitones up
+    cd_tick: function (t, n) {
+      const up = Math.pow(2, (n | 0) / 12);
+      tone(t, 988 * up, 0.12, { type: 'square', vol: 0.07, lp: 4200 });
+      tone(t, 1976 * up, 0.06, { type: 'triangle', vol: 0.05 });
+      tone(t, 150, 0.2, { type: 'sine', vol: 0.45, to: 50 });
+      noise(t, 0.05, { filter: 'highpass', f: 3000, vol: 0.1 });
+    },
+    // the big hit on MAYHEM!: a boom, a crash and a sparkle
+    cd_go: function (t) {
+      tone(t, 90, 0.7, { type: 'sine', vol: 0.6, to: 30 });
+      noise(t, 0.5, { filter: 'lowpass', f: 1800, vol: 0.35 });
+      noise(t, 0.9, { filter: 'highpass', f: 5000, vol: 0.1 });
+      [1319, 1568, 2093].forEach(function (f, i) { bell(t + 0.04 + i * 0.05, f, 0.6, 0.06); });
+    },
     // the "Time out!" voice's stand-in when assets/sfx/stop.mp3 can't load: two bright blips stepping down
     stop: function (t) {
       tone(t, 1319, 0.09, { type: 'square', vol: 0.05, lp: 3500 });
@@ -8147,7 +8203,9 @@
       if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
       const t = Snd.ctx.currentTime + 0.005;
       // chain steps climb in pitch; a recorded chain sound is sped up the same way
-      const rate = name === 'chain' ? Math.pow(2, Math.min(12, Math.max(0, ((n | 0) - 2) * 2)) / 12) : 1;
+      // the countdown beep climbs n semitones (3, 2, 1 go up a step each)
+      const rate = name === 'chain' ? Math.pow(2, Math.min(12, Math.max(0, ((n | 0) - 2) * 2)) / 12)
+        : name === 'cd_tick' ? Math.pow(2, (n | 0) / 12) : 1;
       const f = Snd.files[name];
       if (f && f.buf) {
         const s = Snd.ctx.createBufferSource();
@@ -8441,6 +8499,34 @@
       Mus.duck = 1;
       Object.keys(Mus.tracks).forEach(function (k) { musicApply(Mus.tracks[k]); });
     }, ms + 100);
+  }
+  /* "Mayhem!" as the countdown hits zero: Jimmy's shout (assets/sfx/mayhem_shout.mp3, listed in sounds.js as
+     "cd_shout"), the same one for every girl and mode. It plays as a voice like "Time out!": VOICES OFF silences it,
+     and it ducks the effects and the incoming battle music while it plays. */
+  const MAYHEM_VOICE_GAIN = 1.3, MAYHEM_DUCK_MS = 1000;
+  function voiceMayhem() {
+    if (!Snd.ctx || Snd.muted || !Voc.on) return false;
+    const f = Snd.files.cd_shout;
+    if (!f) return false;
+    voiceStop();
+    try {
+      if (Snd.ctx.state === 'suspended') Snd.ctx.resume();
+      duckForVoice(MAYHEM_DUCK_MS);
+      const now = performance.now();
+      if (f.buf) {
+        const s = Snd.ctx.createBufferSource(), g = Snd.ctx.createGain();
+        s.buffer = f.buf; g.gain.value = MAYHEM_VOICE_GAIN;
+        s.connect(g); g.connect(Voc.gain || Snd.master);
+        s.start(Snd.ctx.currentTime + 0.01);
+        Voc.cur = { rank: 3, until: now + f.buf.duration * 1000, stop: function () { s.stop(); } };
+      } else if (f.el) {
+        const a = f.el.cloneNode();
+        a.volume = 1;
+        a.play().catch(function () {});
+        Voc.cur = { rank: 3, until: now + 1200, stop: function () { a.pause(); } };
+      }
+      return true;
+    } catch (e) { return false; }
   }
   function voiceTimeStop() {
     if (!Snd.ctx || Snd.muted || !Voc.on) return;
@@ -13263,7 +13349,8 @@ function flashCpuAct(label) {
     updateSpecial();
     show('battle');
     duoRotate();
-    sfx('fight');
+    if (!(performance.now() - (S.cdHitAt || 0) < 1500)) sfx('fight');   // the countdown's MAYHEM! hit already played
+    S.cdHitAt = 0;
   }
   function dressBattle() {
     const vs = !!S.cpu;
@@ -13804,18 +13891,39 @@ function flashCpuAct(label) {
       if (S.screen !== 'vs') return;
       scr.classList.remove('go', 'shake');
       show('count');
-      let n = 3;
-      const el = document.getElementById('count-num');
-      el.textContent = '3';
-      el.classList.remove('long');
-      const iv = setInterval(() => {
-        n--;
-        if (n > 0) el.textContent = String(n);
-        else if (n === 0) { el.textContent = 'MAYHEM!'; el.classList.add('long'); }
-        else { clearInterval(iv); startBattle(); }
-      }, 550);
+      runCountdown();
     };
     vsRun.timer = setTimeout(vsDone, VS_MS);
+  }
+  /* ---- Countdown: 3, 2, 1 each slam in with a beep that climbs a step, then MAYHEM! lands with a big hit,
+     a flash, a shake and Jimmy's "Mayhem!" shout. Same 2.2 s as before, so matches don't start any later. ---- */
+  const CD_STEP = 550;
+  const CD_COL = { 3: '#3fe0ff', 2: '#ff2bd6', 1: '#ffd23f' };
+  function runCountdown() {
+    const scr = document.getElementById('s-count');
+    const el = document.getElementById('count-num');
+    let n = 3;
+    function beat() {
+      const go = n === 0;
+      el.textContent = go ? 'MAYHEM!' : String(n);
+      el.classList.toggle('long', go);
+      scr.style.setProperty('--cc', go ? '#ffd23f' : CD_COL[n]);
+      scr.classList.remove('beat', 'go');
+      void scr.offsetWidth;   // restart the slam, ring and shake
+      scr.classList.add(go ? 'go' : 'beat');
+      if (go) {
+        sfx('cd_go');
+        voiceMayhem();
+        S.cdHitAt = performance.now();
+      } else sfx('cd_tick', (3 - n) * 2);
+    }
+    beat();
+    const iv = setInterval(function () {
+      if (S.screen !== 'count') { clearInterval(iv); scr.classList.remove('beat', 'go'); return; }
+      n--;
+      if (n >= 0) beat();
+      else { clearInterval(iv); scr.classList.remove('beat', 'go'); startBattle(); }
+    }, CD_STEP);
   }
   document.getElementById('s-vs').addEventListener('pointerdown', function (e) {
     if (S.screen !== 'vs') return;
