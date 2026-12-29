@@ -6399,7 +6399,7 @@
      x2 / x3 / x4 / x5 / x6+ gives 3 / 4 / 5 / 6 / 7 s, and both at once add 0.5 s. One stop can
      be stretched by more combos and chain links, but never past TS_CAP_MS in total, and after a combo
      stop runs out the next one waits TS_COOL_MS, so you can't keep the clock frozen forever.
-     A new stop plays the cute "Stop!" voice (assets/sfx/stop.mp3, see voiceTimeStop); the other
+     A new stop plays the "Time out!" voice (assets/sfx/stop.mp3, see voiceTimeStop); the other
      sounds and the music dip for a moment so it can be heard over the match.
      The CPU's big combos and chains stop its own rising the same way, without the banner or voice. */
   const TS_CAP_MS = 10000, TS_COOL_MS = 2000;
@@ -7558,7 +7558,7 @@
         const comp = Snd.ctx.createDynamicsCompressor();
         comp.threshold.value = -14; comp.ratio.value = 4;
         Snd.master.connect(comp); comp.connect(Snd.ctx.destination);
-        Snd.fx = Snd.ctx.createGain();   // all effects go through here so they can dip under the "Stop!" voice
+        Snd.fx = Snd.ctx.createGain();   // all effects go through here so they can dip under the "Time out!" voice
         Snd.fx.connect(Snd.master);
         const len = Snd.ctx.sampleRate;
         Snd.noise = Snd.ctx.createBuffer(1, len, Snd.ctx.sampleRate);
@@ -7767,7 +7767,7 @@
       [523, 784].forEach(function (f) { tone(t + 0.38, f, 1.1, { type: 'square', vol: 0.04, lp: 2000 }); });
       noise(t + 0.38, 0.8, { filter: 'highpass', f: 7000, vol: 0.05 });
     },
-    // the "Stop!" voice's stand-in when assets/sfx/stop.mp3 can't load: two bright blips stepping down
+    // the "Time out!" voice's stand-in when assets/sfx/stop.mp3 can't load: two bright blips stepping down
     stop: function (t) {
       tone(t, 1319, 0.09, { type: 'square', vol: 0.05, lp: 3500 });
       tone(t + 0.1, 988, 0.16, { type: 'square', vol: 0.05, lp: 3000 });
@@ -8058,12 +8058,12 @@
       }
     } catch (e) {}
   }
-  /* The cute "Stop!" when your clock stops (time stop banner). The file is listed in
+  /* The "Time out!" when your clock stops (time stop banner). The file is listed in
      assets/sfx/sounds.js as "stop" but plays as a voice: VOICES OFF silences it, it cuts off a
      girl's small attack, hurt or chain cry, and those wait while it plays. */
   /* It starts on the same frame as the match, attack and zap sounds, so while it plays the effects
      drop to DUCK_FX and the music to DUCK_MUSIC of their level (DUCK_MS), then come back. */
-  const DUCK_FX = 0.25, DUCK_MUSIC = 0.35, DUCK_MS = 950, STOP_VOICE_GAIN = 1.3;
+  const DUCK_FX = 0.25, DUCK_MUSIC = 0.35, DUCK_MS = 1100, STOP_VOICE_GAIN = 1.3;
   function duckForVoice(ms) {
     const now = performance.now();
     Snd.duckUntil = now + ms;
