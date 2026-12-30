@@ -21,6 +21,12 @@ window.MGM_MUSIC_FILES = {
   victory: 'victory.mp3', // Victory Chime
   defeat: 'defeat.mp3',   // Defeat jingle, short descending sting (ElevenLabs, Dec 27)
   stage_ember: 'stage_ember.mp3',  // Ember's Kyoto night stage: festival taiko, shamisen and rock, 150 BPM (ElevenLabs, Dec 30)
+  stage_volt: 'stage_volt.mp3',    // Volt: city pop with chiptune leads, 135 BPM (ElevenLabs, Dec 30)
+  stage_luna: 'stage_luna.mp3',    // Luna: dreamy night city pop with soft bells, 120 BPM (ElevenLabs, Dec 30)
+  stage_ivy: 'stage_ivy.mp3',      // Ivy: sunny city pop with flute, 128 BPM (ElevenLabs, Dec 30)
+  stage_aqua: 'stage_aqua.mp3',    // Aqua: breezy summer city pop with steel drums, 125 BPM (ElevenLabs, Dec 30)
+  stage_shade: 'stage_shade.mp3',  // Shade: moody late-night city pop with sax, 118 BPM (ElevenLabs, Dec 30)
+  stage_frost: 'stage_frost.mp3',  // Frost: winter city pop with crystal chimes, 130 BPM (ElevenLabs, Dec 30)
 };
 
 /* Music volume, from 0 to 1. Sound effects play at about 0.55, so keep this below that. */
