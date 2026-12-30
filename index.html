@@ -2947,6 +2947,11 @@
   .bd-sc small em { color: #7dffb0; font-style: normal; }
   .bd-sc:not(.lock):hover { border-color: var(--acc); }
   .bd-sc.lock { cursor: default; opacity: 0.55; }
+  .bd-pin { position: relative; overflow: hidden; border-color: #ff6fa8; }
+  .bd-pin[style] { background: linear-gradient(90deg, rgba(10,4,24,0.88) 30%, rgba(10,4,24,0.2)), var(--pin) center 30% / cover; }
+  .bd-pin small { color: #ff9cc4; }
+  #gal-view.solo .gv-btn { display: none; }
+  #gal-view.solo #gv-img { max-height: min(84%, calc(100% - 100px)); }
   .ua-heart { position: absolute; right: -4px; bottom: -4px; font-size: 1.4rem; color: #ff6fa8; text-shadow: 0 0 8px #ff6fa8; font-style: normal; }
   .ua-wrap { position: relative; display: inline-block; }
   @keyframes voPlay { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 10px transparent; } }
@@ -9602,8 +9607,14 @@
      Team girls count); 2 Players gives each player's girl 2; a Score Attack run gives 1. Training,
      Puzzles and the Tutorial give none. Her four scenes (MGM_STORY.bonds in story.js) open at
      BOND_AT hearts and play from Collection > BONDS. A save from before bonds starts with 3
-     hearts for every win already on record. (var, so the dot code can ask before this runs.) */
+     hearts for every win already on record. (var, so the dot code can ask before this runs.)
+     A girl listed in BOND_PINUP also has a pin-up that opens with her last scene. To give another
+     girl one, add her line below with the picture in assets/bonds/; nothing else needs to change,
+     and players who already have her last scene get it marked NEW. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
+  const BOND_PINUP = {
+    ember: { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' }
+  };
   var BOND = (function () {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(BOND_KEY) || 'null'); } catch (e) { d = null; }
@@ -9613,14 +9624,21 @@
     }
     for (let i = 0; i < CHARS.length; i++) d.h[i] = Math.max(0, d.h[i] | 0);
     if (!d.fresh || typeof d.fresh !== 'object') d.fresh = {};
+    if (!d.pin || typeof d.pin !== 'object') d.pin = {};
     // scenes an older save opens straight away are marked NEW in the BONDS tab
     if (!localStorage.getItem(BOND_KEY)) d.h.forEach(function (v, i) { BOND_AT.forEach(function (at, k) { if (v >= at) d.fresh[i + ':' + k] = 1; }); });
+    // a pin-up added after her last scene was already open is marked NEW too
+    d.h.forEach(function (v, i) {
+      if (BOND_PINUP[GIRL_KEY[i]] && v >= BOND_AT[BOND_AT.length - 1] && !d.pin[i]) { d.pin[i] = 1; d.fresh[i + ':p'] = 1; }
+    });
     return d;
   })();
   function bondSave() { try { localStorage.setItem(BOND_KEY, JSON.stringify(BOND)); } catch (e) {} }
   bondSave();
   function bondScenes(g) { const b = window.MGM_STORY && window.MGM_STORY.bonds; return (b && b[GIRL_KEY[g]]) || []; }
   function bondOpen(g, k) { return (BOND.h[g] | 0) >= BOND_AT[k]; }
+  function bondPinup(g) { return BOND_PINUP[GIRL_KEY[g]] || null; }
+  function bondPinOpen(g) { return !!bondPinup(g) && bondOpen(g, BOND_AT.length - 1); }
   function bondFreshCount() {
     if (!BOND) return 0;
     return Object.keys(BOND.fresh).filter(function (k) { return +k.split(':')[0] !== FROST_ID || frostKnown(); }).length;
@@ -9636,6 +9654,12 @@
           use: 'Watch it in Collection > BONDS.' });
       }
     });
+    const pu = bondPinup(g);
+    if (pu && bondPinOpen(g) && !BOND.pin[g]) {
+      BOND.pin[g] = 1; BOND.fresh[g + ':p'] = 1;
+      unlockQueue.push({ id: 'bond_' + g + '_pin', kind: 'bond', ci: g, name: 'Bond pin-up · ' + CHARS[g].name + ': ' + pu.title,
+        use: 'See it in Collection > BONDS.' });
+    }
   }
   function bondMatch(result) {
     if (result === 'quit') return;
@@ -9668,6 +9692,13 @@
         h += '<button type="button" class="bd-sc' + (ok ? '' : ' lock') + '" data-bond="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
           '<small>SCENE ' + (k + 1) + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? s.title : '🔒 ' + (BOND_AT[k] - hv) + ' more ♥') + '</span></button>';
       });
+      const pu = bondPinup(g);
+      if (pu) {
+        const ok = bondPinOpen(g), fresh = ok && BOND.fresh[g + ':p'];
+        h += '<button type="button" class="bd-sc bd-pin' + (ok ? '' : ' lock') + '" data-pin="' + g + '"' + (ok ? '' : ' disabled') +
+          (ok ? ' style="--pin:url(\'' + pu.src + '\')"' : '') + '>' +
+          '<small>PIN-UP' + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? pu.title : '🔒 With scene ' + BOND_AT.length) + '</span></button>';
+      }
       h += '</div></div></div>';
     });
     return h + '</div>';
@@ -9675,10 +9706,25 @@
   function bondPlay(g, k) {
     sndUnlock();
     sfx('select');
+    const firstLast = k === BOND_AT.length - 1 && BOND.fresh[g + ':' + k] && bondPinOpen(g) && BOND.fresh[g + ':p'];
     delete BOND.fresh[g + ':' + k]; bondSave(); updateLvUi();
-    playScene(g, ['b' + k], function () { openCollection('bonds'); });
+    playScene(g, ['b' + k], function () { openCollection('bonds'); if (firstLast) pinView(g); });
   }
-  window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT };
+  // her pin-up, full screen in the gallery viewer (no prev/next)
+  function pinView(g) {
+    const pu = bondPinup(g);
+    if (!pu || !bondPinOpen(g)) return;
+    if (BOND.fresh[g + ':p']) { delete BOND.fresh[g + ':p']; bondSave(); updateLvUi(); if (colTab === 'bonds' && document.getElementById('s-collect').classList.contains('on')) { const b = document.getElementById('col-body'), keep = b.scrollTop; colShow('bonds'); b.scrollTop = keep; } }
+    galSolo = true;
+    const img = document.getElementById('gv-img');
+    img.src = pu.src;
+    img.alt = CHARS[g].name + ', ' + pu.title;
+    img.classList.add('wide');
+    document.getElementById('gv-name').textContent = CHARS[g].name + ' · ' + pu.title;
+    document.getElementById('gv-n').textContent = 'Bond pin-up';
+    galEl.classList.add('on', 'solo');
+  }
+  window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT, pinups: BOND_PINUP, pin: function (g) { pinView(g); } };
   function awardMatch(result) {
     if (S.xpDone) return S.xpGain;
     S.xpDone = true;
@@ -9957,6 +10003,8 @@
     if (ga && !ga.disabled) { galOpen(galList.indexOf(ga.getAttribute('data-gal'))); return; }
     const bd = e.target.closest('[data-bond]');
     if (bd && !bd.disabled) { const q = bd.getAttribute('data-bond').split(':'); bondPlay(+q[0], +q[1]); return; }
+    const pn = e.target.closest('[data-pin]');
+    if (pn && !pn.disabled) { sndUnlock(); sfx('select'); pinView(+pn.getAttribute('data-pin')); return; }
     const vo = e.target.closest('[data-vo]');
     if (vo && !vo.disabled) {
       const p = vo.getAttribute('data-vo').split(':');
@@ -9972,9 +10020,11 @@
 
   /* -- gallery viewer -- */
   const galEl = document.getElementById('gal-view');
+  var galSolo = false;   // true while a bond pin-up is shown: no prev/next
   function galOpen(i) {
     if (i < 0 || i >= galList.length) return;
     galIdx = i;
+    galSolo = false; galEl.classList.remove('solo');
     const it = GAL_BY[galList[i]];
     const img = document.getElementById('gv-img');
     img.src = it.src;
@@ -9984,9 +10034,9 @@
     document.getElementById('gv-n').textContent = (i + 1) + ' / ' + galList.length;
     galEl.classList.add('on');
   }
-  function galClose() { galEl.classList.remove('on'); }
-  document.getElementById('gv-prev').onclick = function (e) { e.stopPropagation(); galOpen((galIdx - 1 + galList.length) % galList.length); };
-  document.getElementById('gv-next').onclick = function (e) { e.stopPropagation(); galOpen((galIdx + 1) % galList.length); };
+  function galClose() { galEl.classList.remove('on', 'solo'); galSolo = false; }
+  document.getElementById('gv-prev').onclick = function (e) { e.stopPropagation(); if (!galSolo) galOpen((galIdx - 1 + galList.length) % galList.length); };
+  document.getElementById('gv-next').onclick = function (e) { e.stopPropagation(); if (!galSolo) galOpen((galIdx + 1) % galList.length); };
   document.getElementById('gv-close').onclick = galClose;
   galEl.addEventListener('click', function (e) { if (e.target === galEl || e.target.id === 'gv-img') galClose(); });
   document.addEventListener('keydown', function (e) {
