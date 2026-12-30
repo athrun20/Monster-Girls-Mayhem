@@ -3779,7 +3779,7 @@
   .pk-pose[src*="pose_ember"] { --fx: 0.477; --fy: 0.208; --ar: 0.681; }
   .pk-pose[src*="pose_ivy"] { --fx: 0.473; --fy: 0.166; --ar: 0.669; }
   .pk-pose[src*="pose_luna"] { --fx: 0.616; --fy: 0.181; --ar: 0.688; }
-  .pk-pose[src*="pose_shade"] { --fx: 0.5; --fy: 0.125; --ar: 0.666; }
+  .pk-pose[src*="pose_shade"] { --fx: 0.57; --fy: 0.137; --ar: 0.667; }
   .pk-pose[src*="pose_volt"] { --fx: 0.63; --fy: 0.14; --ar: 0.664; }
   @media not ((min-width: 1040px) and (min-height: 560px)) {
     #app .pk-sub > .pk-pose { --bw: 128px; --bh: 82px; --zh: calc(var(--bh) * 4.4); --iw: calc(var(--zh) * var(--ar, 0.666));
@@ -10013,7 +10013,7 @@
     'assets/fighters/luna.webp': [49.5, 14, 0.1],
     'assets/fighters/ivy.webp': [46.8, 14.6, 0.101],
     'assets/fighters/aqua.webp': [47, 14.5, 0.09],
-    'assets/fighters/shade.webp': [52, 18, 0.075],
+    'assets/fighters/shade.webp': [52, 13.7, 0.09],
     'assets/fighters/frost.webp': [45, 12, 0.085],
     'assets/poses/volt/hurt.webp': [41, 12.5, 0.09],
     'assets/poses/volt/attacking.webp': [55, 20, 0.09],
@@ -10027,23 +10027,24 @@
     'assets/special/aqua_tidal_wash_pose.webp': [47.8, 25.5, 0.085],
     'assets/special/frost_blizzard_pose.webp': [46, 40.5, 0.07],
     'assets/special/volt_static_burst_pose.webp': [62.5, 29.5, 0.085],
+    'assets/special/shade_umbra_veil_pose.webp': [46.5, 31.5, 0.065],
     'assets/poses/aqua/hurt.webp': [67, 16.5, 0.09],
     'assets/poses/aqua/attacking.webp': [51, 16.5, 0.09],
-    'assets/poses/shade/hurt.webp': [44, 17, 0.085],
-    'assets/poses/shade/attacking.webp': [56, 21, 0.085],
+    'assets/poses/shade/hurt.webp': [73, 16, 0.09],
+    'assets/poses/shade/attacking.webp': [57, 13.7, 0.09],
     'assets/poses/frost/hurt.webp': [35, 15.5, 0.085],
     'assets/poses/frost/attacking.webp': [57, 15, 0.085],
     'assets/poses/volt/victory.webp': [61, 23, 0.085],
     'assets/poses/luna/victory.webp': [52.1, 16.8, 0.085],
     'assets/poses/ivy/victory.webp': [44.0, 19.0, 0.098],
     'assets/poses/aqua/victory.webp': [48, 15, 0.09],
-    'assets/poses/shade/victory.webp': [49, 14, 0.085],
+    'assets/poses/shade/victory.webp': [53.5, 11, 0.09],
     'assets/poses/frost/victory.webp': [46.5, 18.5, 0.085],
     'assets/poses/volt/defeat.webp': [58, 27, 0.085],
     'assets/poses/luna/defeat.webp': [48.0, 20.5, 0.1],
     'assets/poses/ivy/defeat.webp': [46.1, 20.1, 0.103],
     'assets/poses/aqua/defeat.webp': [48.5, 21.5, 0.09],
-    'assets/poses/shade/defeat.webp': [43.7, 27, 0.085],
+    'assets/poses/shade/defeat.webp': [57, 19.6, 0.088],
     'assets/poses/frost/defeat.webp': [47.3, 22.7, 0.085],
     'assets/ember/attacking.png': [48, 15.5, 0.068],
     'assets/ember/hurt.png': [47, 14.5, 0.068],
@@ -10941,6 +10942,12 @@ function flashCpuAct(label) {
       pose: 'assets/special/aqua_tidal_wash_pose.webp',   // riding a curling wave, wink, glowing jellyfish
       w: 793, h: 1091,
       glow: 'rgba(34,211,238,0.75)', glow2: 'rgba(244,114,182,0.4)', inner: 'rgba(34,211,238,0.5)', name: '#22d3ee'
+    },
+    5: {                                         // Shade: Umbra Veil (made in ElevenLabs from her bat-winged demon attack pose)
+      on: true,
+      pose: 'assets/special/shade_umbra_veil_pose.webp',  // sweeping veil of shadow, her puffball pet swelled into a giant shadow beast
+      w: 834, h: 1250,
+      glow: 'rgba(168,85,247,0.75)', glow2: 'rgba(244,114,182,0.4)', inner: 'rgba(168,85,247,0.5)', name: '#a855f7'
     },
     6: {                                         // Frost: Blizzard (made in ElevenLabs from her attack pose)
       on: true,
