@@ -9610,13 +9610,23 @@
      Puzzles and the Tutorial give none. Her four scenes (MGM_STORY.bonds in story.js) open at
      BOND_AT hearts and play from Collection > BONDS. A save from before bonds starts with 3
      hearts for every win already on record. (var, so the dot code can ask before this runs.)
-     A girl listed in BOND_PINUP also has a pin-up that opens with her last scene. To give another
-     girl one, add her line below with the picture in assets/bonds/; nothing else needs to change,
-     and players who already have her last scene get it marked NEW. */
+     A girl listed in BOND_PINUP also has pin-ups that open with one of her scenes: her last one, or
+     the scene numbered by at (0 = scene 1). To give another girl one, add her line below with the
+     picture in assets/bonds/ (a list gives her several); nothing else needs to change, and players
+     who already have that scene get it marked NEW.
+     Her first pin-up is saved under pin[g] and fresh 'g:p', later ones under pin['g_j'] and 'g:pj'. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
   const BOND_PINUP = {
-    ember: { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' }
+    ember: { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' },
+    luna: [
+      { src: 'assets/bonds/luna_pinup.webp', title: 'Moonlit Lake' },
+      { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2 }
+    ]
   };
+  function pinList(key) { const v = BOND_PINUP[key]; return !v ? [] : Array.isArray(v) ? v : [v]; }
+  function pinSaveKey(g, j) { return j ? g + '_' + j : g; }
+  function pinFreshKey(g, j) { return g + ':p' + (j ? j : ''); }
+  function pinAt(pu) { return pu && pu.at != null ? pu.at : BOND_AT.length - 1; }
   var BOND = (function () {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(BOND_KEY) || 'null'); } catch (e) { d = null; }
@@ -9631,7 +9641,9 @@
     if (!localStorage.getItem(BOND_KEY)) d.h.forEach(function (v, i) { BOND_AT.forEach(function (at, k) { if (v >= at) d.fresh[i + ':' + k] = 1; }); });
     // a pin-up added after her last scene was already open is marked NEW too
     d.h.forEach(function (v, i) {
-      if (BOND_PINUP[GIRL_KEY[i]] && v >= BOND_AT[BOND_AT.length - 1] && !d.pin[i]) { d.pin[i] = 1; d.fresh[i + ':p'] = 1; }
+      pinList(GIRL_KEY[i]).forEach(function (pu, j) {
+        if (v >= BOND_AT[pinAt(pu)] && !d.pin[pinSaveKey(i, j)]) { d.pin[pinSaveKey(i, j)] = 1; d.fresh[pinFreshKey(i, j)] = 1; }
+      });
     });
     return d;
   })();
@@ -9639,8 +9651,8 @@
   bondSave();
   function bondScenes(g) { const b = window.MGM_STORY && window.MGM_STORY.bonds; return (b && b[GIRL_KEY[g]]) || []; }
   function bondOpen(g, k) { return (BOND.h[g] | 0) >= BOND_AT[k]; }
-  function bondPinup(g) { return BOND_PINUP[GIRL_KEY[g]] || null; }
-  function bondPinOpen(g) { return !!bondPinup(g) && bondOpen(g, BOND_AT.length - 1); }
+  function bondPinups(g) { return pinList(GIRL_KEY[g]); }
+  function bondPinOpen(g, j) { const pu = bondPinups(g)[j | 0]; return !!pu && bondOpen(g, pinAt(pu)); }
   function bondFreshCount() {
     if (!BOND) return 0;
     return Object.keys(BOND.fresh).filter(function (k) { return +k.split(':')[0] !== FROST_ID || frostKnown(); }).length;
@@ -9656,12 +9668,12 @@
           use: 'Watch it in Collection > BONDS.' });
       }
     });
-    const pu = bondPinup(g);
-    if (pu && bondPinOpen(g) && !BOND.pin[g]) {
-      BOND.pin[g] = 1; BOND.fresh[g + ':p'] = 1;
-      unlockQueue.push({ id: 'bond_' + g + '_pin', kind: 'bond', ci: g, name: 'Bond pin-up · ' + CHARS[g].name + ': ' + pu.title,
+    bondPinups(g).forEach(function (pu, j) {
+      if (!bondPinOpen(g, j) || BOND.pin[pinSaveKey(g, j)]) return;
+      BOND.pin[pinSaveKey(g, j)] = 1; BOND.fresh[pinFreshKey(g, j)] = 1;
+      unlockQueue.push({ id: 'bond_' + g + '_pin' + (j ? j : ''), kind: 'bond', ci: g, name: 'Bond pin-up · ' + CHARS[g].name + ': ' + pu.title,
         use: 'See it in Collection > BONDS.' });
-    }
+    });
   }
   function bondMatch(result) {
     if (result === 'quit') return;
@@ -9694,13 +9706,13 @@
         h += '<button type="button" class="bd-sc' + (ok ? '' : ' lock') + '" data-bond="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
           '<small>SCENE ' + (k + 1) + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? s.title : '🔒 ' + (BOND_AT[k] - hv) + ' more ♥') + '</span></button>';
       });
-      const pu = bondPinup(g);
-      if (pu) {
-        const ok = bondPinOpen(g), fresh = ok && BOND.fresh[g + ':p'];
-        h += '<button type="button" class="bd-sc bd-pin' + (ok ? '' : ' lock') + '" data-pin="' + g + '"' + (ok ? '' : ' disabled') +
+      const pins = bondPinups(g);
+      pins.map(function (pu, j) { return j; }).sort(function (a, b) { return pinAt(pins[a]) - pinAt(pins[b]) || a - b; }).forEach(function (j, n) {
+        const pu = pins[j], ok = bondPinOpen(g, j), fresh = ok && BOND.fresh[pinFreshKey(g, j)];
+        h += '<button type="button" class="bd-sc bd-pin' + (ok ? '' : ' lock') + '" data-pin="' + g + ':' + j + '"' + (ok ? '' : ' disabled') +
           (ok ? ' style="--pin:url(\'' + pu.src + '\')"' : '') + '>' +
-          '<small>PIN-UP' + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? pu.title : '🔒 With scene ' + BOND_AT.length) + '</span></button>';
-      }
+          '<small>PIN-UP' + (pins.length > 1 ? ' ' + (n + 1) : '') + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? pu.title : '🔒 With scene ' + (pinAt(pu) + 1)) + '</span></button>';
+      });
       h += '</div></div></div>';
     });
     return h + '</div>';
@@ -9708,15 +9720,18 @@
   function bondPlay(g, k) {
     sndUnlock();
     sfx('select');
-    const firstLast = k === BOND_AT.length - 1 && BOND.fresh[g + ':' + k] && bondPinOpen(g) && BOND.fresh[g + ':p'];
+    let firstPin = -1;
+    if (BOND.fresh[g + ':' + k])
+      firstPin = bondPinups(g).findIndex(function (pu, j) { return pinAt(pu) === k && bondPinOpen(g, j) && BOND.fresh[pinFreshKey(g, j)]; });
     delete BOND.fresh[g + ':' + k]; bondSave(); updateLvUi();
-    playScene(g, ['b' + k], function () { openCollection('bonds'); if (firstLast) pinView(g); });
+    playScene(g, ['b' + k], function () { openCollection('bonds'); if (firstPin >= 0) pinView(g, firstPin); });
   }
   // her pin-up, full screen in the gallery viewer (no prev/next)
-  function pinView(g) {
-    const pu = bondPinup(g);
-    if (!pu || !bondPinOpen(g)) return;
-    if (BOND.fresh[g + ':p']) { delete BOND.fresh[g + ':p']; bondSave(); updateLvUi(); if (colTab === 'bonds' && document.getElementById('s-collect').classList.contains('on')) { const b = document.getElementById('col-body'), keep = b.scrollTop; colShow('bonds'); b.scrollTop = keep; } }
+  function pinView(g, j) {
+    j = j | 0;
+    const pu = bondPinups(g)[j];
+    if (!pu || !bondPinOpen(g, j)) return;
+    if (BOND.fresh[pinFreshKey(g, j)]) { delete BOND.fresh[pinFreshKey(g, j)]; bondSave(); updateLvUi(); if (colTab === 'bonds' && document.getElementById('s-collect').classList.contains('on')) { const b = document.getElementById('col-body'), keep = b.scrollTop; colShow('bonds'); b.scrollTop = keep; } }
     galSolo = true;
     const img = document.getElementById('gv-img');
     img.src = pu.src;
@@ -9726,7 +9741,7 @@
     document.getElementById('gv-n').textContent = 'Bond pin-up';
     galEl.classList.add('on', 'solo');
   }
-  window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT, pinups: BOND_PINUP, pin: function (g) { pinView(g); } };
+  window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT, pinups: BOND_PINUP, pin: function (g, j) { pinView(g, j); } };
   function awardMatch(result) {
     if (S.xpDone) return S.xpGain;
     S.xpDone = true;
@@ -10006,7 +10021,7 @@
     const bd = e.target.closest('[data-bond]');
     if (bd && !bd.disabled) { const q = bd.getAttribute('data-bond').split(':'); bondPlay(+q[0], +q[1]); return; }
     const pn = e.target.closest('[data-pin]');
-    if (pn && !pn.disabled) { sndUnlock(); sfx('select'); pinView(+pn.getAttribute('data-pin')); return; }
+    if (pn && !pn.disabled) { const q = pn.getAttribute('data-pin').split(':'); sndUnlock(); sfx('select'); pinView(+q[0], +(q[1] || 0)); return; }
     const vo = e.target.closest('[data-vo]');
     if (vo && !vo.disabled) {
       const p = vo.getAttribute('data-vo').split(':');
