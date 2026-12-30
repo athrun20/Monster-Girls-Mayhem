@@ -2007,6 +2007,7 @@
   .el-nature   { --icon: url('assets/ui/el_nature.svg'); }
   .el-water    { --icon: url('assets/ui/el_water.svg'); }
   .el-shadow   { --icon: url('assets/ui/el_shadow.svg'); }
+  .el-moon     { --icon: url('assets/ui/el_moon.svg'); }
   /* gem studs at both ends of the wide buttons */
   .btn.studs { --deco: url('assets/ui/btn_stud.svg') left 10px center / 16px no-repeat padding-box, url('assets/ui/btn_stud.svg') right 10px center / 16px no-repeat padding-box;
     padding-left: 34px; padding-right: 34px; }
@@ -2087,7 +2088,7 @@
   #s-mode[data-focus="training"] .mm-bgl[data-k="training"], #s-mode[data-focus="tutorial"] .mm-bgl[data-k="tutorial"],
   #s-diff[data-level="easy"] .mm-bgl[data-k="easy"], #s-diff[data-level="normal"] .mm-bgl[data-k="normal"],
   #s-diff[data-level="hard"] .mm-bgl[data-k="hard"], #s-diff[data-level="mayhem"] .mm-bgl[data-k="mayhem"] { opacity: 1; }
-  #s-mode[data-focus="story"] { --fx: #ff9a4a; } #s-mode[data-focus="vscpu"] { --fx: #ffe14a; }
+  #s-mode[data-focus="story"] { --fx: #d6a4ff; } #s-mode[data-focus="vscpu"] { --fx: #ffe14a; }
   #s-mode[data-focus="training"] { --fx: #9dff7a; } #s-mode[data-focus="tutorial"] { --fx: #8fe3ff; }
   @keyframes mmDrift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.07) translate(-1.5%, -1%); } }
   @keyframes mmSpin { to { transform: rotate(360deg); } }
@@ -2139,6 +2140,7 @@
   .mcard.el-electric, .dcard.el-electric { --c1: #fff7a8; --c2: #ffbf1a; --c3: #c56500; --ink: #5a2600; --glow: rgba(255,210,40,0.7);  --tint: rgba(130,70,0,0.6); }
   .mcard.el-nature, .dcard.el-nature     { --c1: #c4ff98; --c2: #3cc94e; --c3: #0f6a28; --ink: #073614; --glow: rgba(80,220,90,0.65);  --tint: rgba(10,90,36,0.6); }
   .mcard.el-water, .dcard.el-water       { --c1: #a8f2ff; --c2: #2aa2ff; --c3: #0b48b0; --ink: #062a66; --glow: rgba(60,170,255,0.7);  --tint: rgba(8,60,150,0.6); }
+  .mcard.el-moon                         { --c1: #f1e2ff; --c2: #c084fc; --c3: #6a2bb0; --ink: #2a0b4d; --glow: rgba(200,150,255,0.7); --tint: rgba(64,22,118,0.6); }
   .mcard.el-shadow, .dcard.el-shadow     { --c1: #d29cff; --c2: #7330d8; --c3: #250850; --ink: #15032e; --glow: rgba(190,80,255,0.7);  --tint: rgba(60,12,110,0.62); }
   .dcard.dc-mayhem { --c1: #ffb0c4; --c2: #e0163f; --c3: #3a0214; --ink: #2a0010; --glow: rgba(255,30,70,0.8); --tint: rgba(110,0,36,0.6); }
 
@@ -3922,7 +3924,7 @@
     <div class="mm-bg" aria-hidden="true">
       <i class="pk-rays"></i><i class="pk-dots"></i>
       <i class="mm-bgl base"></i>
-      <i class="mm-bgl" data-k="story" style="--img:url(assets/bg_ember.jpg)"></i>
+      <i class="mm-bgl" data-k="story" style="--img:url(assets/bg_luna.jpg)"></i>
       <i class="mm-bgl" data-k="vscpu" style="--img:url(assets/bg_volt.jpg)"></i>
       <i class="mm-bgl" data-k="training" style="--img:url(assets/bg_ivy.jpg)"></i>
       <i class="mm-bgl" data-k="tutorial" style="--img:url(assets/bg_aqua.jpg)"></i>
@@ -3934,9 +3936,9 @@
       <h2 class="mm-ribbon">SELECT MODE</h2>
     </header>
     <div class="mm-cards">
-      <button class="mcard el-flame" type="button" data-mode="story">
-        <span class="mc-bg" style="--img:url(assets/bg_ember.jpg)"></span>
-        <span class="mc-art"><img src="assets/fighters/ember.webp" alt="" /><img class="pk-act" src="assets/poses/ember/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
+      <button class="mcard el-moon" type="button" data-mode="story">
+        <span class="mc-bg" style="--img:url(assets/bg_luna.jpg)"></span>
+        <span class="mc-art"><img src="assets/fighters/luna.webp" alt="" /><img class="pk-act" src="assets/poses/luna/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-plate"><span class="mc-tag" id="mc-story-tag">6 STAGES</span><b>STORY</b><small>Fight your way through six rivals</small></span>
       </button>
