@@ -3233,7 +3233,9 @@
   #app #s-char .cs-el { padding: 3px 9px 3px 3px; background: #12001f; border: 2px solid var(--acc); transform: skewX(-10deg); }
   #app #s-char .cs-line { margin-top: 8px; border: 3px solid #12001f; border-radius: 16px 16px 16px 3px; background: #fff; color: #12001f; font-weight: 800; box-shadow: 4px 4px 0 var(--acc); }
   #app #s-char .cs-side.p2 .cs-line { border: 3px solid #12001f; border-radius: 16px 16px 3px 16px; }
-  .pk-ready { position: absolute; z-index: 7; left: 50%; top: 40%; translate: -50% -50%; rotate: -12deg; pointer-events: none; display: none;
+  /* centred on the P1 panel, but never closer to its left edge than half the word's tilted width, so on
+     laptop screens and phones on their side (where the panel is narrower than the word) READY! isn't cut off */
+  .pk-ready { position: absolute; z-index: 7; left: max(50%, calc(2.4em + 8px)); top: 40%; translate: -50% -50%; rotate: -12deg; pointer-events: none; display: none;
     font: 400 clamp(3rem, 9vw, 6rem)/1 "Dela Gothic One", "Arial Black", sans-serif; color: #ffd23f; -webkit-text-stroke: 4px #12001f; paint-order: stroke fill;
     text-shadow: 6px 6px 0 #12001f, 10px 10px 0 #ff2bd6; }
   .pk-ready.on { display: block; animation: pkSlam 0.45s cubic-bezier(.2,1.3,.4,1) both; }
