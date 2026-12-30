@@ -10021,6 +10021,7 @@
     'assets/poses/luna/attacking.webp': [61.6, 18.1, 0.087],
     'assets/poses/ivy/hurt.webp': [37.1, 17.3, 0.099],
     'assets/poses/ivy/attacking.webp': [47.3, 16.6, 0.099],
+    'assets/special/ember_inferno_burst_pose.webp': [43.9, 26, 0.065],
     'assets/special/ivy_bloom_clear_pose.webp': [44.2, 14.6, 0.067],
     'assets/special/luna_lunar_halt_pose.webp': [54.7, 29, 0.07],
     'assets/special/aqua_tidal_wash_pose.webp': [47.8, 25.5, 0.085],
@@ -10910,6 +10911,12 @@ function flashCpuAct(label) {
   };
   const SUPER_ART_MS = 1200;                     // how long a super image stays up unless its entry sets ms
   const SPECIAL_ART = {
+    0: {                                         // Ember: Inferno Burst (made in ElevenLabs from her fire fox attack pose)
+      on: true,
+      pose: 'assets/special/ember_inferno_burst_pose.webp', // foxfire vortex from both palms, tails ablaze, giant roaring flame fox behind her
+      w: 838, h: 1250,
+      glow: 'rgba(255,59,59,0.75)', glow2: 'rgba(255,120,40,0.35)', inner: 'rgba(255,90,40,0.55)', name: '#ff5a1f'
+    },
     1: {                                         // Volt: Static Burst (made in ElevenLabs from her attack pose)
       on: true,
       pose: 'assets/special/volt_static_burst_pose.webp', // leaping lightning punch with a pouncing spirit panther of lightning
