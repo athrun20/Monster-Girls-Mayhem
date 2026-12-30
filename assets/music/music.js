@@ -8,6 +8,9 @@
      danger   during a match while your stack is near the top (loops, falls back to battle)
      victory  when you win a match (plays once, in place of the coded win sound)
      defeat   when you lose a match (plays once, in place of the coded lose sound)
+     stage_<girl>  a stage's own match track, in place of battle (loops). The stage is the one
+              picked in Options, or else the rival's world. Girls: ember, volt, luna, ivy, aqua,
+              shade, frost. A stage with no track plays battle; danger still takes over near the top.
 
    To change whether a track loops, write it as { file: 'name.mp3', loop: false }.
    Music turns off with MUSIC on the pause menu; SOUND or the M key silences everything. */
@@ -17,6 +20,7 @@ window.MGM_MUSIC_FILES = {
   danger: 'danger.mp3',   // Future funk danger theme (ElevenLabs, Dec 26)
   victory: 'victory.mp3', // Victory Chime
   defeat: 'defeat.mp3',   // Defeat jingle, short descending sting (ElevenLabs, Dec 27)
+  stage_ember: 'stage_ember.mp3',  // Ember's Kyoto night stage: festival taiko, shamisen and rock, 150 BPM (ElevenLabs, Dec 30)
 };
 
 /* Music volume, from 0 to 1. Sound effects play at about 0.55, so keep this below that. */

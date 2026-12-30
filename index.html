@@ -8276,7 +8276,8 @@
   /* ---- Music ----
      Tracks are listed by slot in assets/music/music.js (window.MGM_MUSIC_FILES):
      menu, battle, danger, victory, defeat. Each screen picks a slot (MUSIC_FOR_SCREEN);
-     a slot with no file is silence. Changing slots crossfades. Music waits for the first
+     a slot with no file is silence. A stage with its own track (slot stage_<girl>, such as
+     stage_ember) plays it in place of battle; danger still takes over near the top. Changing slots crossfades. Music waits for the first
      tap or key press, as browsers require, and is turned off on its own with the MUSIC
      switch (saved in localStorage) or with everything else by SOUND / the M key. */
   const MUSIC_KEY = 'mgm_music';
@@ -8307,8 +8308,15 @@
     let slot = MUSIC_FOR_SCREEN[S.screen];
     if (slot === '@result') slot = (S.won || S.mode === 'vs2p') ? 'victory' : 'defeat';   // 2 players: someone always wins
     if (slot === 'battle' && Mus.danger && musicEntry('danger')) slot = 'danger';
+    else if (slot === 'battle' && musicEntry(stageSlot())) slot = stageSlot();
     return slot && musicEntry(slot) ? slot : null;
   }
+  // the stage girl's own track: the stage picked in Options, or the world the board takes (S.theme)
+  function stageSlot() {
+    const n = S.theme != null ? BOARD_THEMES[S.theme] : null;   // S.theme is only set once BOARD_THEMES exists
+    return n ? 'stage_' + n : '';
+  }
+  function musicInMatch(slot) { return /^(battle|danger|stage_\w+)$/.test(slot || ''); }
   function musicTrack(slot) {
     let t = Mus.tracks[slot];
     if (t) return t;
@@ -8361,7 +8369,7 @@
     const want = musicWanted();
     if (want !== Mus.cur) {
       const prev = Mus.cur;
-      const swap = prev && want && /^(battle|danger)$/.test(prev) && /^(battle|danger)$/.test(want);
+      const swap = prev && want && musicInMatch(prev) && musicInMatch(want);
       if (prev && Mus.tracks[prev]) {
         const p = Mus.tracks[prev];
         p.target = 0; p.rate = swap ? MUSIC_FADE.swap : MUSIC_FADE.out;
@@ -8370,8 +8378,8 @@
       Mus.swapIn = !!swap;
       if (want) {
         const t = musicTrack(want);
-        // battle picks up where it left off after a danger spell; everything else starts over
-        if (t && !(swap && want === 'battle')) {
+        // battle (or the stage track) picks up where it left off after a danger spell; everything else starts over
+        if (t && !(swap && want !== 'danger')) {
           try { t.el.currentTime = 0; } catch (e) {}
           t.done = false;
           t.level = 0; musicApply(t);
@@ -9064,12 +9072,14 @@
     musicUpdate();
   }
   function renderSoundTest() {
-    const slots = Object.keys(MUSIC_NAMES).filter(function (k) { return musicEntry(k); });
+    const names = Object.assign({}, MUSIC_NAMES);
+    BOARD_THEMES.forEach(function (n, i) { if (CHARS[i] && (i < ROSTER || csMet())) names['stage_' + n] = CHARS[i].name + ' stage'; });
+    const slots = Object.keys(names).filter(function (k) { return musicEntry(k); });
     let h = '<div class="wrapw">';
     if (Snd.muted) h += '<div class="st-note">Sound is off. Turn it on in Options to hear anything.</div>';
     else if (!Mus.on) h += '<div class="st-note">Music is off in Options, so only voices and effects play.</div>';
     h += '<div class="sec-h" style="padding:0 12px">MUSIC</div><div class="st-btns">' +
-      slots.map(function (k) { return '<button type="button" class="pill-btn st-play' + (Mus.test === k ? ' on' : '') + '" data-st="m:' + k + '">▶ ' + MUSIC_NAMES[k] + '</button>'; }).join('') +
+      slots.map(function (k) { return '<button type="button" class="pill-btn st-play' + (Mus.test === k ? ' on' : '') + '" data-st="m:' + k + '">▶ ' + names[k] + '</button>'; }).join('') +
       '<button type="button" class="pill-btn st-play" data-st="m:">■ STOP</button></div>';
     h += '<div class="sec-h" style="padding:0 12px">VOICES</div><div class="st-girls">' + CHARS.slice(0, csMet() ? ROSTER + 1 : ROSTER).map(function (ch, i) {
       return '<button type="button" class="st-play' + (i === stGirl ? ' on' : '') + '" data-st="g:' + i + '" style="--acc:' + ch.accent + '" aria-label="' + ch.name + '"><img src="' + ch.face + '" alt=""></button>';
