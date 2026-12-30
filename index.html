@@ -1769,7 +1769,7 @@
   .vs-half.gone { display: none; }
   .vs-plate { position: absolute; display: flex; flex-direction: column; gap: 2px; z-index: 2; }
   .vs-half.p1 .vs-plate { left: 4%; bottom: 6%; align-items: flex-start; }
-  .vs-half.p2 .vs-plate { right: 4%; top: 6%; align-items: flex-end; text-align: right; }
+  .vs-half.p2 .vs-plate { right: 4%; bottom: 6%; align-items: flex-end; text-align: right; }   /* bottom right: faces sit near the top */
   .vs-plate small { font-size: 0.66rem; letter-spacing: 3px; font-weight: 900; color: var(--yellow); text-shadow: 0 1px 0 #000; }
   .vs-plate b {
     font: 900 clamp(2rem, 6vw, 4.4rem)/0.95 "Cinzel", Georgia, serif; letter-spacing: 3px; color: #fff;
@@ -3810,6 +3810,10 @@
   @media (orientation: portrait) {
     #s-vs .vs-mid { top: 39%; }
     #s-vs .vs-half.p2 img { height: 90%; bottom: -2%; }
+  }
+  /* short upright phone: drop the quote so the matchup box stays off the rival's face */
+  @media (orientation: portrait) and (max-height: 700px) {
+    #s-vs #vs-line { display: none; }
   }
   /* outfit preview: the whole girl, not cut at the knees */
   .of-big { top: 3%; height: 95%; }
