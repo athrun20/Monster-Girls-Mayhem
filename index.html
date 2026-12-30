@@ -2950,7 +2950,7 @@
   .bd-sc:not(.lock):hover { border-color: var(--acc); }
   .bd-sc.lock { cursor: default; opacity: 0.55; }
   .bd-pin { position: relative; overflow: hidden; border-color: #ff6fa8; }
-  .bd-pin[style] { background: linear-gradient(90deg, rgba(10,4,24,0.88) 30%, rgba(10,4,24,0.2)), var(--pin) center 30% / cover; }
+  .bd-pin[style] { background: linear-gradient(90deg, rgba(10,4,24,0.88) 30%, rgba(10,4,24,0.2)), var(--pin) var(--pin-pos, center 30%) / cover; }
   .bd-pin small { color: #ff9cc4; }
   #gal-view.solo .gv-btn { display: none; }
   #gal-view.solo #gv-img { max-height: min(84%, calc(100% - 100px)); }
@@ -9630,6 +9630,7 @@
      the scene numbered by at (0 = scene 1). To give another girl one, add her line below with the
      picture in assets/bonds/ (a list gives her several); nothing else needs to change, and players
      who already have that scene get it marked NEW.
+     A tall picture can set pos (a background position) to choose which part shows on its BONDS tile.
      Her first pin-up is saved under pin[g] and fresh 'g:p', later ones under pin['g_j'] and 'g:pj'. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
   const BOND_PINUP = {
@@ -9641,7 +9642,8 @@
     frost: { src: 'assets/bonds/frost_pinup.webp', title: 'Cabin Porch' },
     ivy: { src: 'assets/bonds/ivy_pinup.webp', title: 'Greenhouse Garden' },
     volt: { src: 'assets/bonds/volt_pinup.webp', title: 'Arcade After Hours' },
-    aqua: { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon' }
+    aqua: { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon' },
+    shade: { src: 'assets/bonds/shade_pinup.webp', title: 'Midnight Graveyard', pos: 'center 9%' }
   };
   function pinList(key) { const v = BOND_PINUP[key]; return !v ? [] : Array.isArray(v) ? v : [v]; }
   function pinSaveKey(g, j) { return j ? g + '_' + j : g; }
@@ -9730,7 +9732,7 @@
       pins.map(function (pu, j) { return j; }).sort(function (a, b) { return pinAt(pins[a]) - pinAt(pins[b]) || a - b; }).forEach(function (j, n) {
         const pu = pins[j], ok = bondPinOpen(g, j), fresh = ok && BOND.fresh[pinFreshKey(g, j)];
         h += '<button type="button" class="bd-sc bd-pin' + (ok ? '' : ' lock') + '" data-pin="' + g + ':' + j + '"' + (ok ? '' : ' disabled') +
-          (ok ? ' style="--pin:url(\'' + pu.src + '\')"' : '') + '>' +
+          (ok ? ' style="--pin:url(\'' + pu.src + '\')' + (pu.pos ? ';--pin-pos:' + pu.pos : '') + '"' : '') + '>' +
           '<small>PIN-UP' + (pins.length > 1 ? ' ' + (n + 1) : '') + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? pu.title : '🔒 With scene ' + (pinAt(pu) + 1)) + '</span></button>';
       });
       h += '</div></div></div>';
