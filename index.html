@@ -1511,7 +1511,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .sc-girl.pop, .sc-girl.hop { animation: none; } .sc-box.ready .sc-next { animation: none; } }
   /* story picture (STORY_ART): fills the screen; on a tall phone it sits as a square full-width card (the middle of the picture) over a blurred copy */
-  #s-scene .sc-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 45%;
+  #s-scene .sc-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--art-x, 50%) 45%;
     z-index: 1; pointer-events: none; animation: scArtIn .7s ease-out; }
   #s-scene .sc-art[hidden] { display: none; }
   #s-scene.has-art .sc-bg { filter: blur(16px) brightness(0.4) saturate(1.2); }
@@ -1519,7 +1519,7 @@
   #s-scene.has-art .sc-shade { background: linear-gradient(to bottom, rgba(7,3,15,0.5), rgba(7,3,15,0) 16%, rgba(7,3,15,0) 64%, rgba(7,3,15,0.75) 100%); }
   @keyframes scArtIn { from { opacity: 0; } to { opacity: 1; } }
   @media (orientation: portrait) and (max-aspect-ratio: 4/5) {
-    #s-scene .sc-art { top: 40%; height: auto; aspect-ratio: 1 / 1; max-height: 60%; object-position: center 40%; transform: translateY(-50%); box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px #12001f, 0 14px 34px rgba(0,0,0,0.6); }
+    #s-scene .sc-art { top: 40%; height: auto; aspect-ratio: 1 / 1; max-height: 60%; object-position: var(--art-x, 50%) 40%; transform: translateY(-50%); box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px #12001f, 0 14px 34px rgba(0,0,0,0.6); }
     #s-scene.has-art .sc-shade { background: linear-gradient(to bottom, rgba(7,3,15,0.4), rgba(7,3,15,0) 20%, rgba(7,3,15,0) 70%, rgba(7,3,15,0.7) 100%); }
   }
   @media (prefers-reduced-motion: reduce) { #s-scene .sc-art { animation: none; } }
@@ -13742,13 +13742,26 @@ function flashCpuAct(label) {
     return Array.isArray(l) && l.length ? l : null;
   }
   /* Story pictures: a part listed here shows its picture full screen in place of the stage and the portraits.
-     To give another girl a prologue picture, add a line: girl key -> image. */
+     A line is girl key -> image, or [image, 'x%'] to say where across the picture to keep when a
+     screen crops its sides (an upright phone shows a square from it; 50% is the middle). */
   const STORY_ART = {
-    pro: { ember: 'assets/story/intro_ember.webp' }
+    pro: {
+      ember: 'assets/story/intro_ember.webp',
+      volt: 'assets/story/intro_volt.webp',
+      luna: 'assets/story/intro_luna.webp',
+      ivy: 'assets/story/intro_ivy.webp',
+      aqua: 'assets/story/intro_aqua.webp',
+      shade: ['assets/story/intro_shade.webp', '22%'],   // keeps the stack of invitations in view
+      frost: 'assets/story/intro_frost.webp'
+    }
   };
-  function storyArt(p, part) { const a = STORY_ART[part]; return (a && a[VOICE_GIRLS[p]]) || ''; }
+  function storyArt(p, part) {
+    const a = STORY_ART[part], e = a && a[VOICE_GIRLS[p]];
+    if (!e) return null;
+    return Array.isArray(e) ? { src: e[0], x: e[1] || '' } : { src: e, x: '' };
+  }
   function partInfo(p, part) {
-    if (part === 'pro') { const art = storyArt(p, part); return { title: 'PROLOGUE', other: -1, bg: art || CHARS[p].bg, art: art }; }
+    if (part === 'pro') { const a = storyArt(p, part); return { title: 'PROLOGUE', other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
     if (part === 'end') return { title: 'ENDING', other: 5, bg: CHARS[5].bg };
     if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
     if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)]; return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: CHARS[p].bg }; }
@@ -13798,9 +13811,10 @@ function flashCpuAct(label) {
     show('scene');
     sceneLine();
   }
-  function scArt(src) {
+  function scArt(src, x) {
     scEl.scr.classList.toggle('has-art', !!src);
     if (!src) { scEl.art.hidden = true; scEl.art.removeAttribute('src'); return; }
+    if (x) scEl.art.style.setProperty('--art-x', x); else scEl.art.style.removeProperty('--art-x');
     if (scEl.art.getAttribute('src') !== src) scEl.art.src = src;
     scEl.art.hidden = false;
   }
@@ -13811,7 +13825,7 @@ function flashCpuAct(label) {
       markSeen(p, it.part);
       scEl.title.textContent = it.info.title;
       scEl.bg.style.backgroundImage = 'url("' + it.info.bg + '")';
-      scArt(it.info.art || '');
+      scArt(it.info.art || '', it.info.artX);
       const o = it.info.other;
       if (o < 0) scRight(-1, false);
       else if (o === p) { scRight(p, true); scSet(scEl.r, CHARS[p].art); }
