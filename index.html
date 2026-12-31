@@ -4679,16 +4679,74 @@
   ];
   const ROSTER = 6;          // CHARS[0..5] are the playable girls; Frost (6) joins them once a Story clear on Hard or MAYHEM unlocks her (frostOpen)
   const FROST_ID = 6;        // the secret boss
+  /* STORY[girl id]: each rival's line on the VS screen. Which rival a stage brings is in the run's
+     order (storyBoss below); STORY[6] is the secret Frost fight. */
   const STORY = [
-    { boss: 0, title: 'Stage 1 · Ember', line: 'The streets heat up.' },
-    { boss: 1, title: 'Stage 2 · Volt', line: 'Sparks fly in the alley.' },
-    { boss: 2, title: 'Stage 3 · Luna', line: 'Moonlight softens the board.' },
-    { boss: 3, title: 'Stage 4 · Ivy', line: 'Vines claim every gap.' },
-    { boss: 4, title: 'Stage 5 · Aqua', line: 'The tide rises.' },
-    { boss: 5, title: 'Stage 6 · Shade', line: 'Night falls on the arcade.' },
+    { boss: 0, line: 'The streets heat up.' },
+    { boss: 1, line: 'Sparks fly in the alley.' },
+    { boss: 2, line: 'Moonlight softens the board.' },
+    { boss: 3, line: 'Vines claim every gap.' },
+    { boss: 4, line: 'The tide rises.' },
+    { boss: 5, line: 'Night falls on the arcade.' },
     { boss: 6, title: 'Secret · Frost', line: 'A snowstorm blows into the arcade.' }
   ];
   const STORY_KEY = 'mgm_clean_story';
+  /* ---- Story rival order ----
+     Each new run shuffles Stages 1 to 5 (the other girls, and your own shadow when it's your
+     girl's stage). Stage 6 is always Shade, the host who sent the invitations; on Shade's own
+     route that is her shadow. The first rival is never the girl you play (her shadow moves to
+     Stage 2) and, when it can be, not the girl who opened the last run.
+     Saved in mgm_story_order as { o: girl id per stage, prev: the last run's first rival,
+     played: 1 once a girl is picked for this run }. A run saved before the shuffle keeps the
+     old order, Ember to Shade. */
+  const STORY_ORDER_KEY = 'mgm_story_order';
+  const STORY_OLD_ORDER = [0, 1, 2, 3, 4, 5];
+  function storyOrderSaved() {
+    try { const v = JSON.parse(localStorage.getItem(STORY_ORDER_KEY) || 'null'); return v && typeof v === 'object' ? v : null; }
+    catch (e) { return null; }
+  }
+  function storyOrderOk(o) {
+    return Array.isArray(o) && o.length === 6 && o[5] === 5 && o.slice().sort().join() === '0,1,2,3,4,5';
+  }
+  function storyOrder() {
+    const v = storyOrderSaved();
+    return v && storyOrderOk(v.o) ? v.o.slice() : STORY_OLD_ORDER.slice();
+  }
+  function storyOrderSave(o, prev, played) {
+    try { localStorage.setItem(STORY_ORDER_KEY, JSON.stringify({ o: o, prev: prev, played: played ? 1 : 0 })); } catch (e) {}
+  }
+  // a new run: a fresh order (before any girl is picked)
+  function storyShuffle() {
+    const v = storyOrderSaved();
+    let prev = 0;   // runs before the shuffle always opened with Ember
+    if (v && storyOrderOk(v.o)) prev = v.played ? v.o[0] : (Number.isInteger(v.prev) ? v.prev : v.o[0]);
+    const rest = [0, 1, 2, 3, 4].filter(function (g) { return g !== prev; });
+    for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+    /* the last opener can come back from Stage 3 on, so neither of the first two stages repeats her */
+    if (prev >= 0 && prev <= 4) rest.splice(2 + Math.floor(Math.random() * 3), 0, prev);
+    const o = rest.concat([5]);
+    storyOrderSave(o, prev, false);
+    return o;
+  }
+  // the girl for a stage (0 to 5; 6 is Frost). Until Stage 1 is won, the girl being picked never opens.
+  function storyBoss(st) {
+    st = st | 0;
+    if (st >= 6) return FROST_ID;
+    const o = storyOrder();
+    if (st < 2 && loadProg() === 0 && o[0] === S.p1) return o[1 - st];
+    return o[Math.max(0, st)];
+  }
+  function storyTitle(st) {
+    st = st | 0;
+    return st >= 6 ? STORY[6].title : 'Stage ' + (st + 1) + ' · ' + CHARS[storyBoss(st)].name;
+  }
+  // the girl is set for Stage 1: keep the order she sees (her shadow out of the opener)
+  function storyOrderLock(g) {
+    if (loadProg() !== 0) return;
+    const v = storyOrderSaved(), o = storyOrder();
+    if (o[0] === g) { const t = o[0]; o[0] = o[1]; o[1] = t; }
+    storyOrderSave(o, v && Number.isInteger(v.prev) ? v.prev : 0, true);
+  }
 
   /* ---- Element matchups and each girl's own rule ----
      Every girl has an element, and every element beats two others and loses to two (Frost too).
@@ -8985,7 +9043,8 @@
   // Saves from before records existed: story progress counts as beating those bosses.
   function migrateOld(d) {
     const prog = loadProg();
-    for (let i = 0; i < Math.min(prog, 6); i++) d.beatChar[STORY[i].boss] = Math.max(1, d.beatChar[STORY[i].boss]);
+    const ord = storyOrder();
+    for (let i = 0; i < Math.min(prog, 6); i++) d.beatChar[ord[i]] = Math.max(1, d.beatChar[ord[i]]);
     if (prog >= 6) d.storyClears = Math.max(1, d.storyClears);
   }
   function loadRecords() {
@@ -12415,7 +12474,7 @@ function flashCpuAct(label) {
           ? (S.frostEarned ? 'Campaign clear! ❄ Something cold is coming...'
             : (S.playerChar | 0) === FROST_ID ? 'Campaign clear! ❄ Frost\'s story is done.'
             : 'Campaign clear! ❄ Clear it on Hard or MAYHEM to meet someone new.')
-          : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[STORY[Math.min(S.storyStage + 1, 5)].boss].name);
+          : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[storyBoss(Math.min(S.storyStage + 1, 5))].name);
         if (cont) cont.style.display = (S.storyStage < 5 || S.frostEarned) ? 'block' : 'none';
         if (cont && S.storyStage >= 5 && S.frostEarned) cont.textContent = 'CONTINUE ❄';
         if (retry) retry.textContent = 'RETRY STAGE';
@@ -14015,14 +14074,14 @@ function flashCpuAct(label) {
   function garbageOwner() {
     const id = (S.cpuChar != null) ? S.cpuChar : S.p2;
     if (Number.isInteger(id) && id >= 0 && id < CHARS.length) return id;
-    if (S.mode === 'story') return STORY[Math.min(S.storyStage | 0, 5)].boss;
+    if (S.mode === 'story') return storyBoss(Math.min(S.storyStage | 0, 5));
     return 1;
   }
   function lockStoryOpponent() {
     if (S.frost) { S.storyStage = 6; S.cpuChar = FROST_ID; S.p2 = FROST_ID; return FROST_ID; }
     /* RETRY STAGE after a win replays that stage (the saved progress has already moved on) */
     S.storyStage = S.storyReplay != null ? S.storyReplay : Math.min(loadProg(), 5);
-    S.cpuChar = STORY[S.storyStage].boss;
+    S.cpuChar = storyBoss(S.storyStage);
     S.p2 = S.cpuChar;
     return S.cpuChar;
   }
@@ -14235,13 +14294,15 @@ function flashCpuAct(label) {
     if (!e) return null;
     return Array.isArray(e) ? { src: e[0], x: e[1] || '', from: e[2] || 0 } : { src: e, x: '', from: 0 };
   }
-  function partInfo(p, part) {
+  function partInfo(p, part, stage) {
     if (part === 'pro') { const a = storyArt(p, part); return { title: 'PROLOGUE', other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
     if (part === 'end') { const a = storyArt(p, part); return { title: 'ENDING', other: 5, bg: CHARS[5].bg, art: a ? a.src : '', artX: a ? a.x : '', artFrom: a ? a.from : 0 }; }
     if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
     if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)], a = storyArt(p, part); return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
-    const st = +part.slice(1), b = STORY[st].boss;
-    return { title: STORY[st].title.toUpperCase(), other: b, bg: CHARS[b].bg };
+    /* 's' + rival id (the script's stages[girl][rival]); stage = which stage of this run, when known */
+    const b = +part.slice(1);
+    const title = stage != null ? storyTitle(stage) : (b === p ? 'Shadow ' : 'VS ') + CHARS[b].name;
+    return { title: title.toUpperCase(), other: b, bg: CHARS[b].bg };
   }
   function sceneSrc(id, mood) {
     const pa = POSE_ART[id] || {};
@@ -14267,12 +14328,12 @@ function flashCpuAct(label) {
     scEl.r.classList.toggle('shadow', !!shadow);
     scEl.r.classList.toggle('gone', id < 0);
   }
-  function playScene(p, parts, done) {
+  function playScene(p, parts, done, stage) {
     const list = [];
     parts.forEach(function (part) {
       const lines = storyLines(p, part);
       if (!lines) return;
-      const info = partInfo(p, part);
+      const info = partInfo(p, part, stage);
       lines.forEach(function (ln, j) { list.push({ ln: ln, part: part, info: info, first: j === 0, j: j, n: lines.length }); });
     });
     if (!list.length) { if (done) done(); return; }
@@ -14395,8 +14456,8 @@ function flashCpuAct(label) {
   document.getElementById('btn-sc-skip').onclick = function (e) { e.stopPropagation(); sceneSkip(); };
   // Story hooks
   function storyBeforeFight(go) {
-    const p = clampChar(S.p1, 0), st = Math.min(loadProg(), 5);
-    playScene(p, st === 0 ? ['pro', 's0'] : ['s' + st], go);
+    const p = clampChar(S.p1, 0), st = Math.min(loadProg(), 5), b = storyBoss(st);
+    playScene(p, st === 0 ? ['pro', 's' + b] : ['s' + b], go, st);
   }
   function storyFrostIntro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fi'], go); }
   function storyFrostOutro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fo'], go); }
@@ -14438,14 +14499,14 @@ function flashCpuAct(label) {
       h += '<div class="story-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="sg-txt">' +
         '<b>' + ch.name.toUpperCase() + '<small>' + got + '/' + parts.length + ' scenes</small></b><div class="sg-parts">' +
         parts.map(function (pt) {
-          const seen = sceneSeen(i, pt), label = names[pt] || String(+pt.slice(1) + 1);
+          const seen = sceneSeen(i, pt), label = names[pt] || (+pt.slice(1) === i ? 'Shadow' : CHARS[+pt.slice(1)].name);
           return '<button type="button" data-g="' + i + '" data-pt="' + pt + '"' + (seen ? '' : ' disabled') +
-            ' aria-label="' + ch.name + ' ' + (names[pt] || 'stage ' + label) + (seen ? '' : ', not seen yet') + '">' + (seen ? label : '🔒') + '</button>';
+            ' aria-label="' + ch.name + ' ' + (names[pt] || 'vs ' + label) + (seen ? '' : ', not seen yet') + '">' + (seen ? label : '🔒') + '</button>';
         }).join('') + '</div></div></div>';
     });
     box.innerHTML = h + '</div>';
     document.getElementById('story-note').textContent = any
-      ? 'Tap a scene to watch it again. Numbers are the stages.'
+      ? 'Tap a scene to watch it again. Each fight scene is named for the rival.'
       : 'Play Story mode to see the scenes. You can watch them again here.';
     box.querySelectorAll('button[data-pt]').forEach(function (b) {
       b.onclick = function () {
@@ -14454,7 +14515,7 @@ function flashCpuAct(label) {
       };
     });
   }
-  window.__mgmStory = { play: playScene, seen: function () { return SEEN; }, next: sceneNext, skip: sceneSkip,
+  window.__mgmStory = { order: storyOrder, boss: storyBoss, play: playScene, seen: function () { return SEEN; }, next: sceneNext, skip: sceneSkip,
     ice: function () { return { col: S.iceCol, next: S.iceNext, frost: S.frost, p2: S.p2, paused: S.paused }; }, blizzard: iceBlizzard };
 
   /* ---- Versus splash: both girls slide in from their sides, VS slams down, then the countdown.
@@ -14510,9 +14571,8 @@ function flashCpuAct(label) {
     scr.style.setProperty('--a2', b.accent);
     document.getElementById('vs-big').textContent = solo ? 'READY?' : 'VS';
     if (S.mode === 'story') {
-      const st = STORY[S.storyStage];
-      document.getElementById('vs-label').textContent = st.title;
-      document.getElementById('vs-line').textContent = st.line;
+      document.getElementById('vs-label').textContent = storyTitle(S.storyStage);
+      document.getElementById('vs-line').textContent = STORY[storyBoss(S.storyStage)].line;
     } else if (ladOn()) {
       const L = LADDER[S.lad.i];
       document.getElementById('vs-label').textContent = 'LADDER · RUNG ' + (S.lad.i + 1);
@@ -14693,6 +14753,8 @@ function flashCpuAct(label) {
     if (S.mode === 'story') {
       S.p1 = i;
       lockStoryOpponent();
+      /* before Stage 1 the rival can change with the pick (never her own shadow first) */
+      document.getElementById('char-mode').textContent = 'STORY ' + (S.storyStage + 1) + ' · VS ' + CHARS[S.cpuChar].name.toUpperCase();
     } else if (S.pickPhase === 'cpu') S.p2 = i;
     else if (S.pickPhase === 'tag2') {
       if (i === S.tagA) { if (tapped) sfx('blocked'); i = (S.tagB != null && S.tagB !== S.tagA) ? S.tagB : notEmberDefault(S.tagA); }
@@ -15228,7 +15290,7 @@ function flashCpuAct(label) {
     if (S.mode === 'story' && loadProg() >= 6) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} setStoryGirl(null); }
     // a saved run part-way through: ask whether to pick it up or start over
     if (S.mode === 'story' && loadProg() > 0) { storyAsk(); return; }
-    if (S.mode === 'story') lockStoryOpponent();
+    if (S.mode === 'story') { storyShuffle(); lockStoryOpponent(); }
     if (S.mode === 'training') { buildChars(); show('char'); }
     else show('diff');
   }
@@ -15261,7 +15323,7 @@ function flashCpuAct(label) {
   }
   function storyAsk() {
     storyOvLabels(false);
-    const st = Math.min(loadProg(), 5), boss = CHARS[STORY[st].boss];
+    const st = Math.min(loadProg(), 5), boss = CHARS[storyBoss(st)];
     const sg = storyGirl();
     document.getElementById('story-ov-p').textContent = 'You stopped at Stage ' + (st + 1) + ' of 6, against ' + boss.name +
       (sg ? ', playing as ' + CHARS[sg.g].name : '') + '. Pick up there, or start again from Stage 1?';
@@ -15273,7 +15335,7 @@ function flashCpuAct(label) {
   }
   function storyGo(fresh) {
     storyOv.classList.remove('on');
-    if (fresh) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} setStoryGirl(null); }
+    if (fresh) { try { localStorage.setItem(STORY_KEY, '0'); } catch (e) {} setStoryGirl(null); storyShuffle(); }
     sfx('select');
     lockStoryOpponent();
     show('diff');
@@ -15343,7 +15405,7 @@ function flashCpuAct(label) {
       return;
     }
     pkWin(() => {
-      if (S.mode === 'story') { setStoryGirl(clampChar(S.p1, 0), false); storyBeforeFight(goVs); }
+      if (S.mode === 'story') { setStoryGirl(clampChar(S.p1, 0), false); storyOrderLock(clampChar(S.p1, 0)); storyBeforeFight(goVs); }
       else goVs();
     });
   };

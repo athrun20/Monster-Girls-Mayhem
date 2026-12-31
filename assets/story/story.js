@@ -7,9 +7,12 @@
      mood: optional. 'atk' (attack pose), 'hurt' (hurt pose), 'happy'. Leave it out for
            the normal portrait.
    The girl you play stands on the left; whoever else speaks stands on the right.
-   Stages run Ember, Volt, Luna, Ivy, Aqua, Shade. When the stage is your own girl,
-   you fight a shadow copy of yourself. Frost (playable once unlocked) has her own route:
-   none of the six stages is hers, so she meets six real opponents and has no secret fight. */
+   stages[girl you play][rival] holds the scene before that fight, listed Ember, Volt, Luna,
+   Ivy, Aqua, Shade. Each new run meets the first five in a shuffled order (index.html,
+   storyBoss), so write those scenes to work at any stage. Shade is always Stage 6, the host.
+   When the rival is your own girl, you fight a shadow copy of yourself (never at Stage 1).
+   Frost (playable once unlocked) has her own route: none of the six is hers, so she meets
+   six real opponents and has no secret fight. */
 (function () {
   'use strict';
   const N = 'n';
@@ -78,7 +81,7 @@
       ]
     },
 
-    // stages[girl you play][stage 0..5]
+    // stages[girl you play][rival 0..5]: Ember, Volt, Luna, Ivy, Aqua, Shade
     stages: {
       ember: [
         mirror('ember', 'There\'s only room for ONE fox on fire!'),
