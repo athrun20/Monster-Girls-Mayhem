@@ -5859,12 +5859,12 @@
      garbage (in full, and each attack blocks a little incoming), garbage lands until only 2 rows are clear above it,
      Time Stop still holds the rise and the CPU still plays
      to its difficulty, but every girl plays the same: no quirk gems, rules, attack styles, element
-     matchups or Frost's ice. A side whose stack stays in the top row for 3 seconds of running
+     matchups or Frost's ice. A side whose stack stays in the top row for 1 second of running
      time loses (Time Stop, clears that are still falling and freezes pause the count), for the
-     CPU and P2 just as for P1. The CPU's blocks are the same size as yours and on Normal both
+     CPU and P2 just as for P1; this top-out rule holds in every versus match (see topOutTick). The CPU's blocks are the same size as yours and on Normal both
      stacks climb at the same pace, so the CPU's difficulty is how fast and well it plays. After 2:30 the rise keeps getting faster so a match always ends.
      Story, Tag Team, Ladder and the other modes keep their own rules. Saved under mgm_classic. */
-  var CLASSIC_KEY = 'mgm_classic', CLASSIC_LOW = 3, CLASSIC_TOP_MS = 3000;
+  var CLASSIC_KEY = 'mgm_classic', CLASSIC_LOW = 3, TOP_OUT_MS = 1000, DANGER_HP = 25;
   var classicPick = false;
   try { classicPick = localStorage.getItem(CLASSIC_KEY) === '1'; } catch (e) {}
   /* Speed level: AUTO keeps the difficulty's own rise; 1 to 10 sets how fast the stack rises
@@ -5941,14 +5941,14 @@
     sides.forEach(function (s) {
       const n = classicRoom(s[1]);
       const topMs = s[0] === 'p1' ? S.clTopP : S.clTopC;
-      const left = n === 0 && topMs > 0 ? Math.max(1, Math.ceil((CLASSIC_TOP_MS - topMs) / 1000)) : 0;
+      const left = n === 0 && topMs > 0 ? 1 : 0;
       const key = n + ':' + left;
       if (!force && S.clRoom[s[0]] === key) return;
       S.clRoom[s[0]] = key;
       const bar = document.getElementById(s[2] + 'hp'), num = document.getElementById(s[2] + 'hpn');
       const chip = document.getElementById(s[2] + 'chip');
       if (bar) bar.style.width = Math.round(n * 100 / ROWS) + '%';
-      if (num) num.textContent = left ? 'TOP OUT ' + left : n + ' / ' + ROWS;
+      if (num) num.textContent = left ? 'TOP OUT!' : n + ' / ' + ROWS;
       if (chip) chip.classList.toggle('cl-low', n <= CLASSIC_LOW);
     });
   }
@@ -5961,15 +5961,29 @@
     S.clRoom = null; S.clTopP = 0; S.clTopC = 0;
     if (on) { S.sp = 0; S.cpuSp = 0; classicHud(true); }
   }
-  function classicTopTick(dt) {
-    /* the time each stack has spent in the top row while its board was running */
-    if (!classicOn() || S.over || !S.board || !S.cpu) return;
+  function topOutOn() {
+    /* versus matches (Story, VS CPU, Tag Team, Ladder, 2 Players) end by this top-out rule */
+    return !!(S.cpu && S.board && (S.mode === 'story' || S.mode === 'vscpu' || S.mode === 'vs2p' || S.mode === 'ladder'));
+  }
+  function topOutTick(dt) {
+    /* the time each stack has spent in the top row while its board was running: TOP_OUT_MS of it
+       ends the match. It used to take 50 blocked rises (minutes) for P1 while the CPU lost on its
+       first blocked rise; now both sides get the same short grace. */
+    if (!topOutOn() || S.over) return;
     const pHeld = S.freeze > 0 || (S.timeStopT || 0) > 0 || stillOn(true) || S.fallT > 0 || holdOn() || !!S.swapAnim || !!(S.garbXform && S.garbXform.length);
     const cHeld = S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false);
     S.clTopP = topOccupied(S.board) ? (S.clTopP || 0) + (pHeld ? 0 : dt) : 0;
     S.clTopC = topOccupied(S.cpu) ? (S.clTopC || 0) + (cHeld ? 0 : dt) : 0;
-    if (S.clTopP >= CLASSIC_TOP_MS) endGame(false, 'top');
-    else if (S.clTopC >= CLASSIC_TOP_MS) endGame(true, 'top');
+    if (S.clTopP >= TOP_OUT_MS) endGame(false, 'top');
+    else if (S.clTopC >= TOP_OUT_MS) endGame(true, 'top');
+  }
+  function lowDanger() {
+    /* the danger track also plays while HP is low (Classic: while the board is nearly full);
+       in 2 Players for either player, against the CPU for you */
+    if (!S.cpu || !S.board || S.over || !topOutOn()) return false;
+    const duo = S.mode === 'vs2p';
+    if (classicOn()) return classicRoom(S.board) <= CLASSIC_LOW || (duo && classicRoom(S.cpu) <= CLASSIC_LOW);
+    return (S.pHp != null && S.pHp <= DANGER_HP) || (duo && S.cpuHp != null && S.cpuHp <= DANGER_HP);
   }
   function classicRise() {
     /* past 2:30 the rise gets 12% faster every 30 seconds, up to three times as fast */
@@ -13803,7 +13817,7 @@ function flashCpuAct(label) {
         tickCpuTimeStop(dt);
         if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0) && !stillOn(false)) {
           if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
-          else if ((duoOn() || classicOn()) && topOccupied(S.cpu)) {
+          else if ((duoOn() || topOutOn()) && topOccupied(S.cpu)) {
             /* 2 players: P2 tops out by the same rule as P1 (it used to be the first blocked rise) */
             S.cpuRising = Math.max(0, (S.cpuRising || 0) - dt / 180);
             S.cpuTopWait = (S.cpuTopWait || 0) + currentRise(true) * (dt / 16);
@@ -13841,8 +13855,9 @@ function flashCpuAct(label) {
         if (topBusy && !S.pDanger) { sfx('danger'); }
         if (topBusy !== !!S.pDanger) { const sp = document.getElementById('score-pill'); if (sp) sp.classList.toggle('dim', topBusy); }
         S.pDanger = topBusy;
-        musicDanger(topBusy);
-        if (classicOn()) { classicTopTick(dt); classicHud(false); }
+        musicDanger(topBusy || lowDanger());
+        topOutTick(dt);
+        if (classicOn()) classicHud(false);
         if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v != null);
         if (S.cpu && (S.cpuPoseHold || 0) <= 0) applyPose('cpu', persistPose('cpu'));
         if (topBusy && (S.pPoseHold || 0) <= 0) setPose('p1', persistPose('p1'), 0);
