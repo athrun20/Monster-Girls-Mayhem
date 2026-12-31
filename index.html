@@ -4783,7 +4783,7 @@
   const ATTACKS = [
     { key: 'fire', name: 'Wildfire', text: 'Combos send one cell less, but chains of ×3 and up send a row more.' },
     { key: 'burst', name: 'Static Bursts', text: 'Tall blocks split into single rows that drop in quick bursts.' },
-    { key: 'counter', name: 'Moon Counter', text: 'Her attacks also clear garbage coming at her, half as much as they send.' },
+    { key: 'counter', name: 'Moon Counter', text: 'Her attacks block twice as much of the garbage coming at her.' },
     { key: 'vine', name: 'Creeping Vines', text: 'Blocks start a cell narrower and wait longer, but grow 2 cells wider.' },
     { key: 'tide', name: 'Tide Pool', text: 'Small combos pool into full-width waves; a chain sends the rest.' },
     { key: 'tall', name: 'Tall Shadows', text: 'Big blocks come in narrow and tall instead of wide and flat.' },
@@ -5856,7 +5856,7 @@
   /* ---- Classic rules ----
      A switch on the difficulty screen for VS CPU and 2 Players. With it on there is no HP and no
      super: the only way to lose is to let your stack reach the top. Combos and chains still send
-     garbage (in full: attacks never cancel), garbage lands until only 2 rows are clear above it,
+     garbage (in full, and each attack blocks a little incoming), garbage lands until only 2 rows are clear above it,
      Time Stop still holds the rise and the CPU still plays
      to its difficulty, but every girl plays the same: no quirk gems, rules, attack styles, element
      matchups or Frost's ice. A side whose stack stays in the top row for 3 seconds of running
@@ -7799,14 +7799,14 @@
      first (chain 2 is a row, chain 3 two rows, up to five rows). A combo inside a chain sends its
      own block as well, so the two stack up.
      Garbage waits above the board before it drops (the tray and the shadow at the top show it).
-     Attacks don't cancel each other: everything a combo or chain earns flies to the other side in
-     full, both ways, so what you make is what they get (it used to be that an attack first ate the
-     garbage heading your way, which took a third or more of what both sides made). Luna is the one
-     exception: her Moon Counter also clears garbage heading for her, and her attack still flies in
-     full. Waiting garbage holds still while that side is in the middle of a chain.
+     Everything a combo or chain earns flies to the other side in full, both ways, so what you make
+     is what they get (it used to be that an attack first ate the garbage heading your way, which
+     took a third or more of what both sides made). On top of that, an attack blocks a little of the
+     garbage heading your way: a quarter as many cells as it sends (GARB_BLOCK), and Luna's Moon
+     Counter blocks half. Waiting garbage holds still while that side is in the middle of a chain.
      The CPU on Normal and up sends bigger blocks than this (see sendGarbage); on Easy her blocks
      stay at most 4 wide. */
-  const GARB_MAX_H = 5;
+  const GARB_MAX_H = 5, GARB_BLOCK = 0.25;
   function comboPieces(count) {
     count = count | 0;
     if (count < 4) return [];
@@ -7889,16 +7889,16 @@
     const atMe = fromCpu ? S.pendingOut : S.pendingIn;
     const toThem = fromCpu ? S.pendingIn : S.pendingOut;
     const power = cellsOf(send);
-    /* attacks don't cancel: the whole attack flies on. Luna's Moon Counter also clears garbage
-       heading for her (half as many cells as she sends, at least one row of a tall block, since a
-       tall block only loses whole rows) without taking any from her attack */
+    /* the whole attack always flies on. It also blocks a little of the garbage heading our way
+       (a quarter as many cells as it sends) without taking any from the attack. Luna's Moon
+       Counter blocks half as many, at least one row of a tall block, since a tall block only
+       loses whole rows */
     let cancelled = 0;
-    if (style === 'counter') {
-      let want = Math.round(power * COUNTER_MUL);
-      if (want > 0 && atMe[0] && atMe[0].h > 1 && want < atMe[0].w) want = atMe[0].w;
-      cancelled = shaveQueue(atMe, want);
-      if (cancelled > 0) { counterFx(fromCpu, cancelled); rulePop(!fromCpu, 'MOON COUNTER'); }
-    }
+    const luna = style === 'counter';
+    let want = Math.round(power * (luna ? COUNTER_MUL : GARB_BLOCK));
+    if (luna && want > 0 && atMe[0] && atMe[0].h > 1 && want < atMe[0].w) want = atMe[0].w;
+    if (want > 0 && atMe.length) cancelled = shaveQueue(atMe, want);
+    if (cancelled > 0) { counterFx(fromCpu, cancelled); if (luna) rulePop(!fromCpu, 'MOON COUNTER'); }
     send = atkShape(send.filter(function (p) { return p.w >= 2 && p.h >= 1; }), style, capH, fromCpu);
     const cap = garbCapCells(!fromCpu);
     let room = cap - cellsOf(toThem);
@@ -12058,7 +12058,7 @@ function flashCpuAct(label) {
       if (board === S.cpu) {
         /* the CPU knows the attack rules: on hard and up it likes bigger combos and looks one more
            step down a chain, and as Luna on normal and up, when garbage is heading her way, she
-           hurries to counter it with a combo or chain (attacks only clear garbage for her) */
+           hurries to counter it with a combo or chain (her attacks block the most of it) */
         const wise = S.diff === 'easy' ? 0 : S.diff === 'normal' ? (rampOn() ? (normalRamp() < 0.25 ? 0 : normalRamp() < 0.75 ? 1 : 2) : 1) : 2;
         if (wise >= 2 && n >= 5) score += 10 * (n - 4);
         if (wise >= 2 && next) {
