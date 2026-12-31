@@ -9645,10 +9645,17 @@
      picture in assets/bonds/ (a list gives her several); nothing else needs to change, and players
      who already have that scene get it marked NEW.
      A tall picture can set pos (a background position) to choose which part shows on its BONDS tile.
+     A wide picture for an earlier scene can also fill the screen while that scene plays: list it in
+     STORY_ART under 'b0', 'b1' or 'b2' (Ember's scene pictures do both).
      Her first pin-up is saved under pin[g] and fresh 'g:p', later ones under pin['g_j'] and 'g:pj'. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
   const BOND_PINUP = {
-    ember: { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' },
+    ember: [
+      { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' },
+      { src: 'assets/bonds/ember_scene1.webp', title: 'Takoyaki Stand', at: 0 },
+      { src: 'assets/bonds/ember_scene2.webp', title: 'Practice Cabinet', at: 1 },
+      { src: 'assets/bonds/ember_scene3.webp', title: 'Festival Hill', at: 2 }
+    ],
     luna: [
       { src: 'assets/bonds/luna_pinup.webp', title: 'Moonlit Lake' },
       { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2 }
@@ -13753,7 +13760,11 @@ function flashCpuAct(label) {
       aqua: 'assets/story/intro_aqua.webp',
       shade: ['assets/story/intro_shade.webp', '22%'],   // keeps the stack of invitations in view
       frost: 'assets/story/intro_frost.webp'
-    }
+    },
+    // bond scenes ('b0' = scene 1): the same pictures her BOND_PINUP list opens with those scenes
+    b0: { ember: 'assets/bonds/ember_scene1.webp' },
+    b1: { ember: 'assets/bonds/ember_scene2.webp' },
+    b2: { ember: 'assets/bonds/ember_scene3.webp' }
   };
   function storyArt(p, part) {
     const a = STORY_ART[part], e = a && a[VOICE_GIRLS[p]];
@@ -13764,7 +13775,7 @@ function flashCpuAct(label) {
     if (part === 'pro') { const a = storyArt(p, part); return { title: 'PROLOGUE', other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
     if (part === 'end') return { title: 'ENDING', other: 5, bg: CHARS[5].bg };
     if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
-    if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)]; return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: CHARS[p].bg }; }
+    if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)], a = storyArt(p, part); return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
     const st = +part.slice(1), b = STORY[st].boss;
     return { title: STORY[st].title.toUpperCase(), other: b, bg: CHARS[b].bg };
   }
