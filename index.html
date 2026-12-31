@@ -516,45 +516,45 @@
   .jewel.l, .jewel.r { width: 22px; height: 22px; top: calc(50% - 11px); background-image: url("assets/ui/frame_sidegem.svg"); }
   .jewel.l { left: -19px; } .jewel.r { right: -19px; }
 
-  #chain {
+  :is(#chain, #chain2) {
     position: absolute; left: 50%; top: 34%; z-index: 4; pointer-events: none;
     transform: translate(-50%,-50%) scale(calc(var(--cs, 1) * 0.5)); text-align: center; line-height: 0.9;
     opacity: 0; transition: opacity 0.12s, transform 0.22s cubic-bezier(.2,1.6,.3,1);
     white-space: nowrap;
   }
-  #chain.mega small { font-size: calc(var(--pn, 40px) * 0.4); }
-  #chain b i { font-style: normal; font-size: 0.5em; vertical-align: 0.42em; margin-right: 0.04em; }
-  #chain.pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1); }
-  #chain.pop small { animation: chainTag 0.34s ease-out; }
+  :is(#chain, #chain2).mega small { font-size: calc(var(--pn, 40px) * 0.4); }
+  :is(#chain, #chain2) b i { font-style: normal; font-size: 0.5em; vertical-align: 0.42em; margin-right: 0.04em; }
+  :is(#chain, #chain2).pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1); }
+  :is(#chain, #chain2).pop small { animation: chainTag 0.34s ease-out; }
   @keyframes chainPunch {
     0% { transform: scale(1.9) rotate(-8deg); }
     45% { transform: scale(0.9) rotate(2deg); }
     100% { transform: scale(1) rotate(0); }
   }
   @keyframes chainTag { 0% { letter-spacing: 0.5em; opacity: 0.3; } 100% { letter-spacing: 0.06em; opacity: 1; } }
-  #chain.mega b {
+  :is(#chain, #chain2).mega b {
     background-image: linear-gradient(100deg, #fff6b0, #ffb347 20%, #ff2bd6 40%, #00e5ff 60%, #b6ff5c 80%, #fff6b0);
     background-size: 220% 100%;
     filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 18px #ff9a1f) drop-shadow(0 3px 0 #4a0b3a);
   }
-  #chain.mega.pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1), chainShine 0.9s linear infinite; }
+  :is(#chain, #chain2).mega.pop b { animation: chainPunch 0.34s cubic-bezier(.2,1.5,.35,1), chainShine 0.9s linear infinite; }
   @keyframes chainShine { from { background-position: 0% 0; } to { background-position: 220% 0; } }
   #scr-flash {
     position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; display: none;
     background: radial-gradient(circle at 50% 46%, #fff 0%, var(--flc, #ff2bd6) 26%, transparent 70%);
   }
-  #chain small {
+  :is(#chain, #chain2) small {
     display: block; font-size: calc(var(--pn, 40px) * 0.55); font-weight: 900; letter-spacing: 0.06em;
     color: #efe0ff; -webkit-text-stroke: 1px #3a0d66; text-shadow: 0 0 10px #b026ff, 0 2px 0 #2a0b4a;
   }
-  #chain b {
+  :is(#chain, #chain2) b {
     display: block; font-size: calc(var(--pn, 40px) * 1.9); font-weight: 900; font-family: "Cinzel", Georgia, var(--fx), serif;
     background: linear-gradient(180deg, #ffffff, #dcc4ff 40%, #8b3cf0);
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 12px #b026ff) drop-shadow(0 3px 0 #2a0b4a);
   }
-  #chain.show { opacity: 0.94; transform: translate(-50%,-50%) scale(var(--cs, 1)); }
-  #chain.big b { background-image: linear-gradient(180deg, #fff, #ffd1ec 40%, #ff2bd6); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #ff2bd6) drop-shadow(0 3px 0 #4a0b3a); }
+  :is(#chain, #chain2).show { opacity: 0.94; transform: translate(-50%,-50%) scale(var(--cs, 1)); }
+  :is(#chain, #chain2).big b { background-image: linear-gradient(180deg, #fff, #ffd1ec 40%, #ff2bd6); filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px #ff2bd6) drop-shadow(0 3px 0 #4a0b3a); }
   #mayhem-tag {
     position: absolute; top: 44%; left: 50%; z-index: 9; transform: translate(-50%,-50%) scale(0.6);
     font-size: clamp(2rem, 9vw, 4rem); font-weight: 900; letter-spacing: 0.1em; font-family: "Cinzel", Georgia, var(--fx), serif;
@@ -634,12 +634,12 @@
   .pop-word.sent.big b { color: #fff; text-shadow: 0 0 14px #39ff14, 0 2px 0 #063; font-size: 1.25em; }
   .pop-word.counter b { color: #7df9ff; text-shadow: 0 0 12px #00e5ff, 0 2px 0 #022; }
   #incoming img { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin: 0 4px; }
-  #danger-tag {
+  #danger-tag, #danger-tag2 {
     position: absolute; left: 50%; bottom: 16px; z-index: 5; transform: translateX(-50%);
     font-size: 0.8rem; font-weight: 900; letter-spacing: 3px; color: #ff4466;
     text-shadow: 0 0 10px #f06, 0 2px 0 #000; opacity: 0; pointer-events: none;
   }
-  #danger-tag.on { opacity: 1; animation: spPulse 0.6s ease-in-out infinite; }
+  #danger-tag.on, #danger-tag2.on { opacity: 1; animation: spPulse 0.6s ease-in-out infinite; }
   #time-tag {
     position: absolute; top: 30%; left: 50%; transform: translateX(-50%); z-index: 5;
     font-size: 0.9rem; font-weight: 900; letter-spacing: 2px; white-space: nowrap;
@@ -1253,9 +1253,9 @@
     .hp > em { font-size: 0.56rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #chain.pop b, #chain.pop small, #chain.mega.pop b { animation: none !important; }
+    :is(#chain, #chain2).pop b, :is(#chain, #chain2).pop small, :is(#chain, #chain2).mega.pop b { animation: none !important; }
     .rx, .rx-sp::before, .rx-sp::after, .rx-face::after { animation: none !important; }
-    .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on { animation: none !important; }
+    .fighter .ft-in, .fighter img, .sp-ring.ready, .dbtn.special.on, #danger-tag.on, #danger-tag2.on { animation: none !important; }
   }
   /* ===== TUTORIAL — Ember's hint bubble, a ring on the target, and the first-launch offer ===== */
   #tut { position: absolute; z-index: 15; left: 0; top: 0; width: 300px; display: none; pointer-events: auto; }
@@ -4368,6 +4368,8 @@
         <span class="orn tl"></span><span class="orn tr"></span><span class="orn bl"></span><span class="orn br"></span>
         <div class="bfx" aria-hidden="true"><i class="g"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="b"></i><i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i></div>
         <canvas id="board2" width="300" height="600"></canvas>
+        <div id="danger-tag2">DANGER</div>
+        <div id="chain2"><small>CHAIN</small><b>2</b></div>
         <span class="duo-tag" aria-hidden="true">P2</span>
       </div>
     </div>
@@ -4982,7 +4984,7 @@
     if (side == null || b.qk || !qkOf(side) || S.mode === 'tutorial') return;
     const st = qkState(side);
     if (st.t < QK_GAP) return;
-    if (side ? (S.fallT > 0 || !!S.swapAnim || holdOn()) : (S.cpuStop || 0) > 0) return;   // wait until the board is still
+    if (side ? (S.fallT > 0 || !!S.swapAnim || holdOn()) : duoOn() ? (p2Busy() || p2HoldOn()) : (S.cpuStop || 0) > 0) return;   // wait until the board is still
     const cells = [];
     for (let c = 0; c < COLS; c++) {
       /* one of the top few gems of a column, where it can be reached and matched, not in the top rows */
@@ -5038,7 +5040,7 @@
       if (!qkOf(isPlayer)) { b.qk = null; return; }
       const q = b.qk;
       if (q && (b[q.r] == null || b[q.r][q.c] == null || isGarb(b[q.r][q.c]))) { b.qk = null; qkState(isPlayer).t = QK_GAP * 0.4; }
-      else if (q && !(isPlayer ? holdOn() : false) && (q.life -= dt) <= 0) { b.qk = null; qkState(isPlayer).t = QK_GAP * 0.4; }   // it fades if nobody clears it in time
+      else if (q && !(isPlayer ? holdOn() : (duoOn() && p2HoldOn())) && (q.life -= dt) <= 0) { b.qk = null; qkState(isPlayer).t = QK_GAP * 0.4; }   // it fades if nobody clears it in time
       if (!b.qk) { const st = qkState(isPlayer); st.t = Math.min(QK_GAP, st.t + dt); qkSpawn(b); }
     });
   }
@@ -5271,7 +5273,7 @@
     if (!L || L.link == null) return;
     const live = L.link > 0;
     L.link = null;
-    if (live) { rulePop(isPlayer, 'LINK!'); if (isPlayer) sfx('bolt'); }
+    if (live) { rulePop(isPlayer, 'LINK!'); if (isPlayer || duoOn()) sfx('bolt'); }
   }
   function linkEnd(isPlayer) { const L = S.rules && (isPlayer ? S.rules.p : S.rules.c); if (L) L.link = null; }
   function stillMoon(isPlayer, frames) {
@@ -5297,12 +5299,13 @@
   }
   function ruleBusy(isPlayer) {
     if (isPlayer) return S.fallT > 0 || !!S.swapAnim || garbBusy(true) || (S.garbBreak && S.garbBreak.length > 0);
+    if (duoOn()) return p2Busy() || garbBusy(false);
     return garbBusy(false) || (S.cpuStop || 0) > 0;
   }
   function burnTarget(b) {
     /* Ember's Slow Burn picks the bottom row of the highest garbage block on her board */
     if (!b) return null;
-    const blocks = garbBlocksOn(b).filter(function (m) { return !massIsBusy(m); });
+    const blocks = garbBlocksOn(b).filter(function (m) { return !massIsBusy(m, b); });
     if (!blocks.length) return null;
     let best = null, top = 99;
     blocks.forEach(function (m) {
@@ -5328,8 +5331,9 @@
       if (isPlayer) { if (!S.burnFx) S.burnFx = []; S.burnFx.push(fx); S.burnSeen = true; }
       else { if (!S.p2BurnFx) S.p2BurnFx = []; S.p2BurnFx.push(fx); S.p2BurnSeen = true; }
     }
-    if (isPlayer) {
-      for (let i = 0; i < layer.length; i++) burstParts((layer[i].c + 0.5) * panel, (layer[i].r + 0.5) * panel - S.rising * panel, 0, 7, 1.3);
+    if (isPlayer || duoOn()) {
+      const burst = function () { for (let i = 0; i < layer.length; i++) burstParts((layer[i].c + 0.5) * panel, (layer[i].r + 0.5) * panel - S.rising * panel, 0, 7, 1.3); };
+      if (isPlayer) burst(); else onP2(burst);
       sfx('special');
     }
     rulePop(isPlayer, 'SLOW BURN');
@@ -5350,7 +5354,7 @@
        front, growing as the burn gets close */
     if (ruleOf(true) !== 'burn' || !S.rules || !S.rules.p || !S.board) return;
     const left = BURN_MS - (S.rules.p.t || 0);
-    if (left > BURN_WARN_MS || (S.garbXform && S.garbXform.length)) return;
+    if (left > BURN_WARN_MS || xformOn(S.board)) return;
     const tg = burnTarget(S.board);
     if (!tg) return;
     const u = 1 - Math.max(0, left) / BURN_WARN_MS;
@@ -6042,8 +6046,10 @@
        ends the match. It used to take 50 blocked rises (minutes) for P1 while the CPU lost on its
        first blocked rise; now both sides get the same short grace. */
     if (!topOutOn() || S.over) return;
-    const pHeld = S.freeze > 0 || (S.timeStopT || 0) > 0 || stillOn(true) || S.fallT > 0 || holdOn() || !!S.swapAnim || !!(S.garbXform && S.garbXform.length);
-    const cHeld = S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false) || (S.cpuChain | 0) > 0 || garbBusy(false);   // like P1: no clock while its chain or a garbage break is still going
+    const pHeld = S.freeze > 0 || (S.timeStopT || 0) > 0 || stillOn(true) || S.fallT > 0 || holdOn() || !!S.swapAnim || xformOn(S.board);
+    const cHeld = duoOn()
+      ? S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false) || p2Busy() || p2HoldOn() || xformOn(S.cpu)   // 2 Players: exactly P1's rule
+      : S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false) || (S.cpuChain | 0) > 0 || garbBusy(false);   // like P1: no clock while its chain or a garbage break is still going
     S.clTopP = topOccupied(S.board) ? (S.clTopP || 0) + (pHeld ? 0 : dt) : 0;
     S.clTopC = topOccupied(S.cpu) ? (S.clTopC || 0) + (cHeld ? 0 : dt) : 0;
     if (S.clTopP >= TOP_OUT_MS) endGame(false, 'top');
@@ -6725,7 +6731,7 @@
   /* ---- Two players on one screen ----
      2 PLAYERS: P1 and P2 each pick a girl and play side by side on one computer, or on a phone or
      tablet held sideways. P1 has the left board, P2 the right one (the board the CPU uses in
-     other modes, now drawn and played by a person). Default keys (Options > KEYBOARD changes them): P1 W A S D, Space swap, Q rise,
+     other modes, now drawn and played by a person with the same board rules as P1: see onP2). Default keys (Options > KEYBOARD changes them): P1 W A S D, Space swap, Q rise,
      E special; P2 arrows, Enter or L swap, K rise, J special. On a touch screen each player taps
      their own board (tap inside the cursor to swap, drag a gem sideways) and has RISE and SPECIAL
      beside it. An upright phone is asked to turn sideways. */
@@ -6739,17 +6745,37 @@
   const P2_VIEW = [['board', 'cpu'], ['rising', 'cpuRising'], ['cur', 'cpuCur'], ['curDraw', 'p2CurDraw'], ['curFlash', 'p2CurFlash'],
     ['fallY', 'p2FallY'], ['fallD', 'p2FallD'], ['fallT', 'p2FallT'], ['swapAnim', 'p2SwapAnim'], ['land', 'p2Land'], ['fx', 'p2Fx'],
     ['parts', 'p2Parts'], ['trails', 'p2Trails'], ['rings', 'p2Rings'], ['flash', 'p2Flash'], ['rays', 'p2Rays'], ['floats', 'p2Floats'],
-    ['garbFx', 'p2GarbFx'], ['garbHits', 'cpuGarbHits'], ['garbMax', 'cpuGarbMax'], ['garbSquash', 'p2GarbSquash'], ['garbXform', 'p2GarbXform'],
+    ['garbFx', 'p2GarbFx'], ['garbHits', 'cpuGarbHits'], ['garbMax', 'cpuGarbMax'], ['garbSquash', 'p2GarbSquash'],
     ['hold', 'p2Hold'], ['playerChar', 'cpuChar'], ['p1', 'p2'], ['chain', 'cpuChain'], ['pendingIn', 'pendingOut'], ['shake', 'p2Shake'],
-    ['landPop', 'p2LandPop'], ['burnFx', 'p2BurnFx'], ['iceCol', 'p2Ice'], ['iceMax', 'p2IceMax'], ['iceShake', 'p2IceShake'], ['tideP', 'tideC']];
+    ['landPop', 'p2LandPop'], ['burnFx', 'p2BurnFx'], ['iceCol', 'p2Ice'], ['iceMax', 'p2IceMax'], ['iceShake', 'p2IceShake'], ['tideP', 'tideC'],
+    ['fallMs', 'p2FallMs'], ['fallHang', 'p2FallHang'], ['fallEnd', 'p2FallEnd'], ['fallHold', 'p2FallHold'], ['fallHoldMax', 'p2FallHoldMax'],
+    ['holdCells', 'p2HoldCells'], ['cascade', 'p2Cascade'], ['swapLink', 'p2SwapLink'], ['garbLanded', 'p2GarbLanded'], ['garbNew', 'p2GarbNew'],
+    ['lastClear', 'p2LastClear']];
   function p2View() {
     for (let i = 0; i < P2_VIEW.length; i++) { const a = P2_VIEW[i][0], b = P2_VIEW[i][1], t = S[a]; S[a] = S[b]; S[b] = t; }
     if (S.rules) { const t = S.rules.p; S.rules.p = S.rules.c; S.rules.c = t; }
   }
+  /* P2's board runs on the same board code as P1's: falls with weight, the clear hold (skill
+     chains), the swap slide, the animated rise, garbage that cracks and pops. onP2 swaps P2's
+     board state into P1's places, runs pure board mechanics (falls, landings, pops), then swaps
+     back. Matches are always scored outside it (process with isPlayer false), so a clear on the
+     right board still counts for P2 and sends to P1. The CPU in the other modes is unchanged. */
+  function onP2(fn) {
+    if (S.inP2) return fn();
+    p2View(); S.inP2 = true;
+    try { return fn(); } finally { S.inP2 = false; p2View(); }
+  }
+  function p2Busy() { return (S.p2FallT || 0) > 0 || !!S.p2SwapAnim; }
+  function p2HoldOn() { return (S.p2FallHold || 0) > 0; }
+  function p2Resolving() { return (S.p2FallT || 0) > 0 && !p2HoldOn(); }
   function duoReset() {
     S.p2CurDraw = null; S.p2CurFlash = 0; S.p2FallY = null; S.p2FallD = null; S.p2FallT = 0; S.p2SwapAnim = null; S.p2Land = null;
     S.p2Fx = []; S.p2Parts = []; S.p2Trails = []; S.p2Rings = []; S.p2Flash = null; S.p2Rays = null; S.p2Floats = []; S.p2GarbFx = [];
-    S.p2GarbSquash = {}; S.p2GarbXform = []; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2RiseCool = 0;
+    S.p2GarbSquash = {}; S.p2Hold = null; S.p2Shake = 0; S.p2LandPop = 0; S.p2RiseCool = 0;
+    S.p2FallMs = 0; S.p2FallHang = 0; S.p2FallEnd = 0; S.p2FallHold = 0; S.p2FallHoldMax = 0; S.p2HoldCells = null; S.p2Cascade = false;
+    S.p2SwapLink = false; S.p2GarbLanded = null; S.p2GarbNew = {}; S.p2LastClear = null; S.p2RiseAnim = false; S.p2RiseManual = false;
+    S.p2RiseQueued = false; S.p2GarbRecover = 0; S.p2PendSwap = null; S.p2DangerOn = false; S.cpuTopWait = 0; S.cpuTopGrace = 0; S.cpuRiseCool = 0;
+    ['danger-tag2', 'chain2'].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.remove('on', 'show'); });
     S.p2Ice = Array(COLS).fill(0); S.p2IceMax = Array(COLS).fill(1); S.p2IceNext = 7000; S.p2IceShake = null;   // ice on the right board (Frost on P1's side)
     document.getElementById('s-battle').classList.toggle('duo', duoOn());
     duoRotate();
@@ -6891,22 +6917,147 @@
     S.p2CurFlash = 1;
     sfx('move');
   }
-  function p2Swap() {
-    if (!duoOn() || S.over || S.paused || SUP.busy) return false;
-    if (!swap(S.cpu, S.cpuCur)) { sfx('blocked'); return false; }
-    gravity(S.cpu);
-    S.cpuStop = Math.max(S.cpuStop || 0, 5);
+  function p2TrySwap() {
+    /* P2's swap works like P1's: the two gems slide, then the match check runs; no swaps while
+       gems fall, but swaps during the clear hold can carry a chain on (skill chain) */
+    if (!duoOn() || S.over || S.paused || SUP.busy) return 'no';
+    if (p2Resolving()) return 'busy';
+    p2FlushSwap();
+    if (p2Resolving()) return 'busy';
+    if (!swap(S.cpu, S.cpuCur)) return 'no';
     sfx('swap');
+    S.p2SwapAnim = { c: S.cpuCur.c, r: S.cpuCur.r, t: 0 };
+    return 'ok';
+  }
+  function p2Swap(bufMs) {
+    /* bufMs: a key or tap pressed while gems fall waits that long for them to land, as for P1 */
+    const res = p2TrySwap();
+    if (res === 'busy' && bufMs) S.p2PendSwap = { t: bufMs };
+    return res === 'ok';
+  }
+  function p2FlushSwap() {
+    if (!S.p2SwapAnim) return;
+    S.p2SwapAnim = null;
+    const hold = p2HoldOn();
+    S.p2SwapLink = hold;
+    const hit = process(S.cpu, false);
+    S.p2SwapLink = false;
+    if (!hit && !hold) onP2(function () { beginFall(S.board); });
+  }
+  function p2EndClearHold() {
+    S.p2FallHold = 0; S.p2HoldCells = null; S.p2FallT = 0;
+    if (!onP2(function () { return beginFall(S.board, 0); })) process(S.cpu, false);
+  }
+  function p2StartManualRise() {
+    if (!duoOn() || S.over || S.paused || SUP.busy || S.p2RiseAnim) return false;
+    if ((S.p2RiseCool || 0) > 0) return false;
+    if (topOccupied(S.cpu)) { sfx('blocked'); return false; }
+    S.p2RiseCool = 700;
+    S.cpuRiseCool = Math.max(S.cpuRiseCool || 0, 700);
+    S.p2RiseAnim = true;
+    S.p2RiseManual = true;
+    S.cpuRising = 0.02;
+    sfx('rise');
     return true;
+  }
+  function p2CommitRise(reason) {
+    p2FlushSwap();
+    if (S.p2FallT > 0) return false;
+    if (topOccupied(S.cpu)) {
+      if (reason === 'auto') {
+        S.cpuTopGrace = (S.cpuTopGrace || 0) + 1;
+        if (S.cpuTopGrace >= TOP_GRACE) endGame(true, 'top');
+      } else sfx('blocked');
+      return false;
+    }
+    S.cpuTopGrace = 0;
+    const ok = raise(S.cpu);
+    if (ok) process(S.cpu, false);
+    return ok;
   }
   function p2Raise() {
     if (!duoOn() || S.over || S.paused || SUP.busy) return;
-    if ((S.p2RiseCool || 0) > 0 || topOccupied(S.cpu)) { sfx('blocked'); return; }
-    raise(S.cpu);
-    S.cpuRising = 0;
-    S.cpuRiseCool = Math.max(S.cpuRiseCool || 0, 700);
-    S.p2RiseCool = 700;
-    sfx('rise');
+    if (S.p2FallT > 0) { S.p2RiseQueued = true; return; }   // rises once the gems land, like P1
+    p2StartManualRise();
+  }
+  function tickP2Board(dt) {
+    /* the right board's frame in 2 Players: the same steps and timings as P1's board in tickFrame */
+    if (S.cpuFreeze > 0) S.cpuFreeze -= dt / 16;
+    if (S.cpuStop > 0) S.cpuStop -= dt / 16;
+    if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
+    if ((S.p2GarbRecover || 0) > 0) S.p2GarbRecover -= dt / 16;
+    tickCpuTimeStop(dt);
+    const holdRise = p2Busy();
+    if (S.p2RiseAnim) {
+      S.cpuRising = (S.cpuRising || 0) + dt / 180;
+      if (S.cpuRising >= 1 && holdRise) S.cpuRising = 1;
+      else if (S.cpuRising >= 1) {
+        const manual = !!S.p2RiseManual;
+        S.cpuRising = 0;
+        S.p2RiseAnim = false;
+        S.p2RiseManual = false;
+        p2CommitRise(manual ? 'manual' : 'auto');
+      }
+    } else if (S.p2RiseQueued && !(S.p2FallT > 0)) {
+      S.p2RiseQueued = false;
+      p2StartManualRise();
+    } else if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0) && !stillOn(false) && (S.cpuRiseCool || 0) <= 0 && !xformOn(S.cpu)) {
+      if (topOccupied(S.cpu)) {
+        S.cpuRising = Math.max(0, (S.cpuRising || 0) - dt / 180);
+        if (!holdRise) S.cpuTopWait = (S.cpuTopWait || 0) + currentRise(true) * (dt / 16);
+        if (S.cpuTopWait >= 1) {
+          S.cpuTopWait = 0;
+          S.cpuRiseCool = 480;
+          p2CommitRise('auto');
+        }
+      } else {
+        S.cpuTopWait = 0;
+        S.cpuRising = (S.cpuRising || 0) + currentRise(true) * (dt / 16);
+        if (S.cpuRising >= 1 && holdRise) S.cpuRising = 1;
+        else if (S.cpuRising >= 1) {
+          S.cpuRising = 0;
+          S.cpuRiseCool = 480;
+          p2CommitRise('auto');
+        }
+      }
+    }
+    if (!topOccupied(S.cpu)) S.cpuTopGrace = 0;
+    if (S.p2LandPop > 0) S.p2LandPop = Math.max(0, S.p2LandPop - dt / 120);
+    if (S.p2GarbSquash) for (const k in S.p2GarbSquash) { S.p2GarbSquash[k].t -= dt / 520; if (S.p2GarbSquash[k].t <= 0) delete S.p2GarbSquash[k]; }
+    if (S.p2Land) {
+      let any = false;
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (S.p2Land[r][c] > 0) { S.p2Land[r][c] = Math.max(0, S.p2Land[r][c] - dt / 170); any = true; }
+      }
+      if (!any) S.p2Land = null;
+    }
+    if (S.p2PendSwap) {
+      S.p2PendSwap.t -= dt;
+      if (S.p2PendSwap.t <= 0 || p2TrySwap() !== 'busy') S.p2PendSwap = null;
+    }
+    if (S.p2SwapAnim) {
+      S.p2SwapAnim.t += dt;
+      if (S.p2SwapAnim.t >= SWAP_MS) p2FlushSwap();
+    }
+    if (p2HoldOn()) {
+      S.p2FallHold -= dt;
+      if (S.p2FallHold <= 0) {
+        if (S.p2SwapAnim) S.p2FallHold = 1;   // a swap still sliding gets to land inside the window
+        else p2EndClearHold();
+      }
+    } else if (S.p2FallT > 0 && S.p2FallY && S.p2FallD) {
+      const doneFall = onP2(function () { const d = tickFall(dt); flushGarbLanded(); return d; });
+      if (doneFall) {
+        S.p2FallY = null; S.p2FallD = null; S.p2FallT = 0;
+        S.p2LandPop = 1;
+        S.cpuStop = 0;
+        process(S.cpu, false);
+      }
+    } else if (S.p2FallT > 0) {
+      S.p2FallY = null; S.p2FallT = 0;
+    } else if (!S.p2SwapAnim) {
+      process(S.cpu, false);
+    }
   }
   function tickDuo(dt) {
     if (!duoOn()) return;
@@ -6915,14 +7066,6 @@
     if (L) L.disabled = (S.cpuSp | 0) < 100;
     const L1 = document.getElementById('duo-sp1');
     if (L1) L1.disabled = (S.sp | 0) < 100;
-  }
-  function duoPops(m, b) {
-    /* the right board gets the same pop as the left one when gems clear */
-    if (!m || !S.p2Fx) return;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      if (!m[r][c] || b[r][c] == null || isGarb(b[r][c])) continue;
-      S.p2Fx.push({ c: c, r: r, v: b[r][c], garb: false, id: b[r][c], t: 1, chain: (S.cpuChain | 0) + 1 });
-    }
   }
   function duoRotate() {
     const ov = document.getElementById('duo-rotate');
@@ -6963,8 +7106,9 @@
       if (d2.inside && p.c !== d2.c && Math.abs(p.c - d2.c) === 1) {
         /* drag a gem sideways: it follows the finger one column at a time */
         S.cpuCur.c = Math.min(p.c, d2.c); S.cpuCur.r = d2.r;
-        if (p2Swap()) { d2.c = p.c; d2.moved = true; S.p2Hold = { c: p.c }; }
-        else d2.inside = false;
+        const res = p2TrySwap();
+        if (res === 'ok') { d2.c = p.c; d2.moved = true; S.p2Hold = { c: p.c }; }
+        else if (res === 'no') d2.inside = false;   // busy: the next move tries again once the gems land
       } else if (!d2.inside && (p.r !== S.cpuCur.r || p.pc !== S.cpuCur.c)) {
         S.cpuCur.c = p.pc; S.cpuCur.r = p.r; d2.moved = true;
       }
@@ -6972,7 +7116,7 @@
     const up = function (e) {
       if (!d2 || e.pointerId !== d2.id) return;
       const d = d2; d2 = null; S.p2Hold = null;
-      if (e.type === 'pointerup' && d.inside && !d.moved) p2Swap();
+      if (e.type === 'pointerup' && d.inside && !d.moved) p2Swap(TOUCH_BUFFER_MS);
     };
     frame2.addEventListener('pointerup', up);
     frame2.addEventListener('pointercancel', up);
@@ -7117,11 +7261,12 @@
     return false;
   }
   function xformKey(r, c) { return r + ',' + c; }
-  function isXformingAt(r, c) {
+  function isXformingAt(r, c, b) {
+    /* b: only that board's breaking rows count (each job remembers its board) */
     const jobs = S.garbXform;
     if (!jobs || !jobs.length) return false;
-    const k = xformKey(r, c);
     for (let i = 0; i < jobs.length; i++) {
+      if (b && jobs[i].b !== b) continue;
       const cells = jobs[i].cells;
       for (let j = 0; j < cells.length; j++) {
         if (cells[j].r === r && cells[j].c === c) return jobs[i];
@@ -7136,7 +7281,7 @@
       const r = cells[i].r, c = cells[i].c;
       if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
       if (!isGarb(b[r][c])) continue;
-      if (isXformingAt(r, c)) continue;
+      if (isXformingAt(r, c, b)) continue;
       if (r > maxR) maxR = r;
     }
     if (maxR < 0) return out;
@@ -7144,7 +7289,7 @@
       const r = cells[i].r, c = cells[i].c;
       if (r !== maxR) continue;
       if (!isGarb(b[r][c])) continue;
-      if (isXformingAt(r, c)) continue;
+      if (isXformingAt(r, c, b)) continue;
       out.push({ r: r, c: c });
     }
     return out;
@@ -7272,11 +7417,12 @@
   function queueGarbLayer(b, layer, massSize, matchN, left, origin) {
     if (!layer || !layer.length) return false;
     const player = (b === S.board);
+    const anim = player || (duoOn() && b === S.cpu);   // 2 Players: P2's rows crack and pop too
     const cells = [];
     for (let i = 0; i < layer.length; i++) {
       const r = layer[i].r, c = layer[i].c;
       if (!isGarb(b[r][c])) continue;
-      if (isXformingAt(r, c)) continue;
+      if (isXformingAt(r, c, b)) continue;
       cells.push({ r: r, c: c, gem: pickRevealGem(b, r, c), gv: b[r][c] });
     }
     if (!cells.length) return false;
@@ -7287,15 +7433,18 @@
       cells[i].d = d;
       far = Math.max(far, d);
     }
-    const job = { player: player, cells: cells, t: 0, dur: player ? CRACK_MS + far * POP_STEP + POP_MS : 0, left: Math.max(1, left | 0), pops: 0 };
-    if (!player) { commitGarbLayer(job); return true; }
+    const job = { player: player, b: b, anim: anim, cells: cells, t: 0, dur: anim ? CRACK_MS + far * POP_STEP + POP_MS : 0, left: Math.max(1, left | 0), pops: 0 };
+    if (!anim) { commitGarbLayer(job); return true; }
     if (!S.garbXform) S.garbXform = [];
     S.garbXform.push(job);
-    if (!S.garbFx) S.garbFx = [];
-    S.garbFx.push({ c: Math.min.apply(null, cells.map(function (x) { return x.c; })), r: cells[0].r, w: cells.length, h: 1, t: 0.7, crack: true });
+    const crackFx = { c: Math.min.apply(null, cells.map(function (x) { return x.c; })), r: cells[0].r, w: cells.length, h: 1, t: 0.7, crack: true };
     sfx('garb_break');
-    pulseShake(0.8 + cells.length * 0.12);
-    tutEvent({ type: 'garb' });
+    if (player) {
+      if (!S.garbFx) S.garbFx = [];
+      S.garbFx.push(crackFx);
+      pulseShake(0.8 + cells.length * 0.12);
+      tutEvent({ type: 'garb' });
+    } else onP2(function () { if (!S.garbFx) S.garbFx = []; S.garbFx.push(crackFx); pulseShake(0.8 + cells.length * 0.12); });
     return true;
   }
   function scheduleNextLayer(b, seeds, left, origin) {
@@ -7303,6 +7452,7 @@
     if (!S.garbNext) S.garbNext = [];
     S.garbNext.push({
       player: b === S.board,
+      b: b,
       wait: (b === S.board) ? 260 : 320,
       seeds: seeds.slice(),
       left: left,
@@ -7337,7 +7487,7 @@
     return Object.keys(rows).length;
   }
   function commitGarbLayer(job) {
-    const b = job.player ? S.board : S.cpu;
+    const b = job.b || (job.player ? S.board : S.cpu);
     if (!b) return;
     const hits = hitsMap(b);
     const maxM = maxMap(b);
@@ -7373,6 +7523,12 @@
       updateSpecial();
       S.landPop = 1;
       beginFall(b);
+    } else if (job.anim && duoOn() && b === S.cpu) {
+      /* P2: freed gems fill the special gauge and fall in, as on P1's board */
+      S.cpuSp = Math.min(100, S.cpuSp + Math.min(8, 2 + n));
+      setSpUi('cpu', S.cpuSp);
+      S.p2LandPop = 1;
+      onP2(function () { beginFall(S.board); });
     } else if (!garbHoldFall) {
       gravity(b);
     }
@@ -7384,18 +7540,20 @@
       for (let i = 0; i < S.garbXform.length; i++) {
         const job = S.garbXform[i];
         job.t += dt;
-        if (job.player) {
+        if (job.anim) {
           for (let j = 0; j < job.cells.length; j++) {
             const cell = job.cells[j];
             if (!cell.popped && job.t >= CRACK_MS + cell.d * POP_STEP) {
               cell.popped = true;
               job.pops++;
-              popGarbCell(cell, job.pops);
+              const k = job.pops;
+              if (job.player) popGarbCell(cell, k);
+              else onP2(function () { popGarbCell(cell, k); });
             }
           }
         }
         /* the freed gems wait for anything still falling, so two falls never overlap */
-        if (job.t >= job.dur && !(job.player && S.fallT > 0)) commitGarbLayer(job);
+        if (job.t >= job.dur && !(job.player ? S.fallT > 0 : (job.anim && S.p2FallT > 0))) commitGarbLayer(job);
         else keep.push(job);
       }
       S.garbXform = keep;
@@ -7406,9 +7564,9 @@
         const nx = S.garbNext[i];
         nx.wait -= dt;
         if (nx.wait > 0) { keepN.push(nx); continue; }
-        const b = nx.player ? S.board : S.cpu;
+        const b = nx.b || (nx.player ? S.board : S.cpu);
         if (!b) continue;
-        if (nx.player && (S.fallT > 0)) { nx.wait = 60; keepN.push(nx); continue; }
+        if (nx.player ? S.fallT > 0 : (duoOn() && b === S.cpu && S.p2FallT > 0)) { nx.wait = 60; keepN.push(nx); continue; }
         const mass = massFromSeeds(b, nx.seeds);
         if (!mass) continue;
         const layer = bottomLayerCells(b, mass);
@@ -7432,13 +7590,14 @@
     if (S.parts.length > PART_CAP) S.parts.splice(0, S.parts.length - PART_CAP);
     if (!S.rings) S.rings = [];
   }
-  function massIsBusy(cells) {
+  function massIsBusy(cells, b) {
     if (!cells) return false;
     for (let i = 0; i < cells.length; i++) {
-      if (isXformingAt(cells[i].r, cells[i].c)) return true;
+      if (isXformingAt(cells[i].r, cells[i].c, b)) return true;
     }
     if (S.garbNext && S.garbNext.length) {
       for (let n = 0; n < S.garbNext.length; n++) {
+        if (b && S.garbNext[n].b !== b) continue;
         const seeds = S.garbNext[n].seeds;
         if (!seeds) continue;
         for (let s = 0; s < seeds.length; s++) {
@@ -7468,7 +7627,7 @@
     try {
     for (let i = 0; i < blocks.length; i++) {
       const cells = blocks[i];
-      if (massIsBusy(cells)) continue;
+      if (massIsBusy(cells, b)) continue;
       if (!massTouchedByMatch(cells, b, m)) continue;
       const layer = bottomLayerCells(b, cells);
       /* the pop starts from the cell closest to the clear */
@@ -7567,7 +7726,7 @@
       const cells = masses[m];
       let locked = false;
       for (let i = 0; i < cells.length; i++) {
-        if (isXformingAt(cells[i].r, cells[i].c)) { locked = true; break; }
+        if (isXformingAt(cells[i].r, cells[i].c, b)) { locked = true; break; }
       }
       if (locked) continue;
       const inMass = {};
@@ -7642,7 +7801,7 @@
      make then counts as the next link of the chain, so a chain can keep growing past what you set up.
      The cleared cells glow and a pink bar drains while the window is open. Longer on Easy, shorter
      on the harder levels (Normal slides from Easy to Hard as it climbs). Only your own board: the
-     CPU keeps its old timing, and in 2 Players the right board already lets swaps carry a chain. */
+     CPU keeps its old timing; in 2 Players P2's board runs this same code (see onP2). */
   function clearHoldMs() { const L = TUT.on ? tutL() : null; return (L && L.hold) || dv(560, 460, 400, 360); }
   function startClearHold(m) {
     const cells = [];
@@ -7731,7 +7890,7 @@
   function landCell(r, c, d) {
     if (!S.land) S.land = grid0();
     S.land[r][c] = Math.min(1, 0.55 + d * 0.15);
-    const v = S.board && S.board[r] ? S.board[r][c] : null;
+    const v = S.board && S.board[r] ? S.board[r][c] : null;   // (inside onP2, S.board is P2's board)
     if (isGarb(v)) {
       if (!S.garbLanded) S.garbLanded = {};
       const pid = unpackG(v).pid;
@@ -8191,6 +8350,13 @@
       if (!beginFall(b)) garbThud(pid, 1);
       S.riseCool = Math.max(S.riseCool || 0, 400);
       S.garbRecover = Math.max(S.garbRecover || 0, 36);
+    } else if (duoOn() && b === S.cpu && cells) {
+      /* garbage on P2's board drops in and lands with a thud, as on P1's */
+      if (!S.p2GarbNew) S.p2GarbNew = {};
+      S.p2GarbNew[pid] = { cells: cells, rows: rows };
+      onP2(function () { if (!beginFall(S.board)) garbThud(pid, 1); });
+      S.cpuRiseCool = Math.max(S.cpuRiseCool || 0, 400);
+      S.p2GarbRecover = Math.max(S.p2GarbRecover || 0, 36);
     } else {
       gravity(b);
     }
@@ -8259,9 +8425,10 @@
     if (b.qk) b.qk.r--;
     /* garbage rows cracking or waiting to crack move up with the board, so they stay on their block */
     const pl = b === S.board;
-    (S.garbXform || []).forEach(function (job) { if (job.player === pl) job.cells.forEach(function (cl) { cl.r--; }); });
-    (S.garbNext || []).forEach(function (nx) { if (nx.player === pl) nx.seeds.forEach(function (sd) { sd.r--; }); });
+    (S.garbXform || []).forEach(function (job) { if (job.b === b) job.cells.forEach(function (cl) { cl.r--; }); });
+    (S.garbNext || []).forEach(function (nx) { if (nx.b === b) nx.seeds.forEach(function (sd) { sd.r--; }); });
     if (pl) (S.burnFx || []).forEach(function (f) { f.r--; });
+    else if (duoOn() && b === S.cpu) (S.p2BurnFx || []).forEach(function (f) { f.r--; });
     /* Grid shifts toward row 0; keep cursor on the same gems. */
     if (b === S.board) S.cur.r = Math.max(0, Math.min(ROWS - 1, (S.cur.r | 0) - 1));
     if (b === S.cpu && S.cpuCur) S.cpuCur.r = Math.max(0, Math.min(ROWS - 1, (S.cpuCur.r | 0) - 1));
@@ -8313,7 +8480,7 @@
     const m = findMatches(b);
     if (!m) {
       /* skill chains: while cleared gems still hang, the chain stays open for your next swap */
-      if (isPlayer && holdOn()) return false;
+      if (isPlayer ? holdOn() : (duoOn() && p2HoldOn())) return false;
       /* garbage still popping into gems keeps the chain alive: gems it frees can carry it on */
       if (garbBusy(isPlayer)) return false;
       /* Volt: Quick Link keeps a finished chain open for a moment */
@@ -8335,15 +8502,16 @@
       spawnTrail(m);
     }
     linkHit(isPlayer);
-    if (!isPlayer && duoOn()) duoPops(m, b);
+    if (!isPlayer && duoOn()) onP2(function () { spawnPops(b, m); spawnTrail(m); });   // P2's clears pop like P1's
     const cleared = clearMatched(b, m);
     if (qk) qkAfter(b, qk, isPlayer, qkAt, qkCol);
     if (isPlayer) iceThaw(m); else iceThaw(m, true);
     const count = cleared.n;
     ruleCombo(isPlayer, count);
     const garbN = cleared.g || 0;
-    const skill = isPlayer && !!S.swapLink && (S.chain | 0) >= 1;
+    const skill = isPlayer ? (!!S.swapLink && (S.chain | 0) >= 1) : (duoOn() && !!S.p2SwapLink && (S.cpuChain | 0) >= 1);
     if (isPlayer) startClearHold(m);
+    else if (duoOn()) onP2(function () { startClearHold(m); });   // P2: the gems above hang, then fall
     else gravity(b);
     if (isPlayer) {
       S.cleared += count;
@@ -8381,8 +8549,17 @@
       if (duoOn()) S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 3 + garbN * 3);   // P2 fills like P1
       else S.cpuSp = Math.min(100, S.cpuSp + 2 + Math.min(3, count) + S.cpuChain * 2 + garbN * 2);
       setSpUi('cpu', S.cpuSp);
-      S.cpuStop = Math.max(S.cpuStop, 8);
-      cpuComboTimeStop(count, S.cpuChain);
+      if (duoOn()) {
+        /* P2: the same pause, time stop, chain counter and sounds as P1 */
+        S.cpuStop = Math.max(S.cpuStop, 3);
+        cpuTimeStop(comboStopSec(count, S.cpuChain) * comboStopMul());
+        if (S.cpuChain >= 2) showChain(S.cpuChain, skill, true);
+        if (S.cpuChain >= 2) sfx('chain', S.cpuChain);
+        else sfx(count >= 4 ? 'match_big' : 'match');
+      } else {
+        S.cpuStop = Math.max(S.cpuStop, 8);
+        cpuComboTimeStop(count, S.cpuChain);
+      }
       const pieces = comboPieces(count);
       if (pieces.length) sendGarbage(true, pieces);
       if (S.cpuChain >= 2 || count >= 4) {
@@ -9743,8 +9920,9 @@
     clearTimeout(showMayhem._t);
     showMayhem._t = setTimeout(() => el.classList.remove('on'), 420);
   }
-  function showChain(n, skill) {
-    const el = document.getElementById('chain');
+  function showChain(n, skill, p2) {
+    const el = document.getElementById(p2 ? 'chain2' : 'chain');
+    if (!el) return;
     el.innerHTML = '<small>' + (skill ? 'SKILL CHAIN' : n >= 5 ? 'MAYHEM CHAIN' : 'CHAIN') + '</small><b><i>×</i>' + (n | 0) + '</b>';
     el.classList.toggle('big', n >= 3);
     el.classList.toggle('mega', n >= 5);
@@ -9754,10 +9932,11 @@
     void el.offsetWidth;
     el.classList.add('pop');
     el.classList.add('show');
-    reactHud('p1');
+    reactHud(p2 ? 'cpu' : 'p1');
     if (n >= 5) showMayhem();
-    clearTimeout(showChain._t);
-    showChain._t = setTimeout(() => el.classList.remove('show'), n >= 4 ? 900 : 700);
+    const tk = p2 ? '_t2' : '_t';
+    clearTimeout(showChain[tk]);
+    showChain[tk] = setTimeout(() => el.classList.remove('show'), n >= 4 ? 900 : 700);
   }
 
   function setMood(who, mood) {
@@ -11347,6 +11526,13 @@ function flashCpuAct(label) {
     }
     if (S.parts.length > PART_CAP) S.parts.splice(0, S.parts.length - PART_CAP);
   }
+  function xformOn(b) {
+    /* a garbage row on this board is cracking or popping */
+    const jobs = S.garbXform;
+    if (!jobs) return false;
+    for (let i = 0; i < jobs.length; i++) if (jobs[i].b === b) return true;
+    return false;
+  }
   function garbBusy(player) {
     const jobs = S.garbXform || [], nxt = S.garbNext || [];
     for (let i = 0; i < jobs.length; i++) if (!!jobs[i].player === !!player) return true;
@@ -11359,7 +11545,8 @@ function flashCpuAct(label) {
     if (!S.pendingOut) S.pendingOut = [];
     /* waiting garbage counts down; it holds still while that side is mid-chain or time is stopped */
     const pHold = (S.chain > 0 && !linking(true)) || S.fallT > 0 || S.freeze > 0 || garbBusy(true) || (S.timeStopT || 0) > 0;
-    const cHold = (S.cpuChain > 0 && !linking(false)) || S.cpuFreeze > 0 || garbBusy(false);
+    const cHold = (S.cpuChain > 0 && !linking(false)) || S.cpuFreeze > 0 || garbBusy(false) ||
+      (duoOn() && ((S.p2FallT || 0) > 0 || (S.cpuTsT || 0) > 0));   // 2 Players: P2 holds it like P1 does
     for (let i = 0; i < S.pendingIn.length; i++) {
       const p = S.pendingIn[i];
       if (!pHold) p.t -= dt;
@@ -11394,12 +11581,13 @@ function flashCpuAct(label) {
       }
     }
     const out = S.pendingOut[0];
-    if (out && out.t <= 0 && S.cpu && S.cpuStop <= 0 && !garbBusy(false)) {
+    if (out && out.t <= 0 && S.cpu && S.cpuStop <= 0 && !garbBusy(false) && !(duoOn() && (p2Busy() || (S.p2GarbRecover || 0) > 0))) {
       const res = dropPiece(S.cpu, out);
       if (res === 'ok') S.pendingOut.shift();
       if (res !== 'no') {
         if (S.garbStats) S.garbStats.landC += 1;
-        S.cpuStop = Math.max(S.cpuStop, 16);
+        if (duoOn()) S.p2GarbRecover = 22;
+        else S.cpuStop = Math.max(S.cpuStop, 16);
         garbTrayDirty = true;
       } else {
         out.t = 200;
@@ -11419,7 +11607,7 @@ function flashCpuAct(label) {
     if (b === S.cpu && iceBlocksCpu(c)) { if (duoOn()) { sfx('blocked'); S.p2IceShake = { c: c, t: 220 }; } return false; }
     const a = b[r][c], d = b[r][c + 1];
     if (isGarb(a) || isGarb(d)) {
-      if (b === S.board) sfx('blocked');
+      if (b === S.board || duoOn()) sfx('blocked');
       return false;
     }
     if (b === S.board && S.mode === 'puzzle' && !pzSwapOk(a, d)) return false;
@@ -11800,6 +11988,7 @@ function flashCpuAct(label) {
     }
     sfx('special');
     if (isPlayer) flushSwap();
+    else if (duoOn()) p2FlushSwap();
     // the super flash first (the match holds still), then the Special goes off and the super shot flies
     superCut(id, isPlayer ? 'p1' : 'cpu', function () {
       EV.special(isPlayer, id);   // special video: starts as the band clears
@@ -11812,8 +12001,9 @@ function flashCpuAct(label) {
     if (isPlayer) { pulseShake(5.4); burstParts(W / 2, H * 0.45, garbageOwner(), 20, 1.6); }
     else { pulseShake(3.6); burstParts(W / 2, H * 0.35, garbageOwner(), 14, 1.3); }
     launchAttack(!isPlayer, 8, 4, true);
-    const before = isPlayer ? b.map(row => row.slice()) : null;
-    const nf = !!isPlayer;
+    const full = isPlayer || duoOn();   // 2 Players: P2's board gets P1's pop-and-fall too
+    const before = full ? b.map(row => row.slice()) : null;
+    const nf = !!full;
     switch (id) {
       case 0: clearGarb(b, nf); clearRandom(b, 5, nf); break;
       case 1:
@@ -11842,6 +12032,7 @@ function flashCpuAct(label) {
         break;
     }
     if (isPlayer) specialFlourish(id, before);
+    else if (duoOn()) onP2(function () { specialFlourish(id, before); });
     draw();
   }
 
@@ -12812,7 +13003,7 @@ function flashCpuAct(label) {
   function pieceShocked(pid) {
     const jobs = S.garbXform || [];
     for (let i = 0; i < jobs.length; i++) {
-      if (!jobs[i].player) continue;
+      if (jobs[i].b !== S.board) continue;
       const cs = jobs[i].cells;
       for (let j = 0; j < cs.length; j++) if (cs[j].gv != null && unpackG(cs[j].gv).pid === pid) return true;
     }
@@ -12825,7 +13016,7 @@ function flashCpuAct(label) {
       const v = S.board[r][c];
       if (!isGarb(v)) continue;
       const u = unpackG(v);
-      if (u.pid !== pid || isXformingAt(r, c)) continue;
+      if (u.pid !== pid || isXformingAt(r, c, S.board)) continue;
       cells.push({ r: r, c: c });
       id = u.charId != null ? u.charId : id;
       minC = Math.min(minC, c); maxC = Math.max(maxC, c); minR = Math.min(minR, r); maxR = Math.max(maxR, r);
@@ -12862,7 +13053,7 @@ function flashCpuAct(label) {
     if (!S.garbXform || !S.garbXform.length) return;
     for (let i = 0; i < S.garbXform.length; i++) {
       const job = S.garbXform[i];
-      if (!job.player) continue;
+      if (job.b !== S.board) continue;   // (P2's board is drawn with its state swapped in)
       const crackU = Math.min(1, job.t / CRACK_MS);
       // the part of the row that hasn't popped yet: one shaking, glowing blob per run
       const live = job.cells.filter(function (cl) { return !cl.popped; }).sort(function (a, b) { return a.c - b.c; });
@@ -13075,7 +13266,7 @@ function flashCpuAct(label) {
   }
   function frameShake(px, ms) {
     if (lowFx()) return;
-    const el = document.querySelector('#s-battle .board-frame');
+    const el = document.querySelector((S.inP2 || S.thP2) ? '#s-battle .board-frame.p2' : '#s-battle .board-frame');
     if (!el || !el.animate) return;
     const frames = [];
     const n = 7;
@@ -13720,7 +13911,7 @@ function flashCpuAct(label) {
         if (S.board.qk && S.board.qk.r === r && S.board.qk.c === c) qkDraw(c * panel + sx, r * panel - off + fy, true, S.board.qk);
         continue;
       }
-      if (isXformingAt(r, c)) continue;
+      if (isXformingAt(r, c, S.board)) continue;
       const gp = unpackG(v).pid;
       if (seenP[gp]) continue;
       seenP[gp] = 1;
@@ -13843,7 +14034,7 @@ function flashCpuAct(label) {
       } else if (S.riseQueued && S.fallT <= 0) {
         S.riseQueued = false;
         startManualRise();
-      } else if ((S.mode !== 'training' || trainRiseOn()) && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !(S.garbXform && S.garbXform.length)) {
+      } else if ((S.mode !== 'training' || trainRiseOn()) && S.mode !== 'tutorial' && S.mode !== 'puzzle' && S.freeze <= 0 && S.stop <= 0 && !stillOn(true) && (S.riseCool || 0) <= 0 && !xformOn(S.board)) {
         if (topOccupied(S.board)) {
           /* The top row is taken: the stack holds still so that row stays in full view (it used to
              slide up out of sight before each blocked rise). The blocked rise still comes round at
@@ -13908,6 +14099,8 @@ function flashCpuAct(label) {
         process(S.board, true);
       }
       if (S.cpu && S.mode !== 'tutorial') {
+        if (duoOn()) tickP2Board(dt);
+        else {
         if (S.cpuFreeze > 0) S.cpuFreeze -= dt / 16;
         if (S.cpuStop > 0) S.cpuStop -= dt / 16;
         tickCpuTimeStop(dt);
@@ -13937,6 +14130,7 @@ function flashCpuAct(label) {
           const hit = process(S.cpu, false);
           if (hit) { S.cpuStop = Math.max(S.cpuStop, 24); if ((S.cpuChain | 0) <= 1) S.cpuSkillUsed = 0; S.cpuSkill = cpuSkillOn() ? { t: 0, tgt: null } : null; }
         }
+        }
         if (!duoOn()) runAI(dt);
         if (!topOccupied(S.cpu)) S.cpuTopGrace = 0;
         miniT += dt;
@@ -13951,7 +14145,16 @@ function flashCpuAct(label) {
         if (topBusy && !S.pDanger) { sfx('danger'); }
         if (topBusy !== !!S.pDanger) { const sp = document.getElementById('score-pill'); if (sp) sp.classList.toggle('dim', topBusy); }
         S.pDanger = topBusy;
-        musicDanger(topBusy || lowDanger());
+        let topBusy2 = false;
+        if (duoOn()) {
+          /* P2 gets the same warning: the sound, the DANGER tag, and the danger music */
+          topBusy2 = topOccupied(S.cpu);
+          if (topBusy2 && !S.p2DangerOn) sfx('danger');
+          S.p2DangerOn = topBusy2;
+          const dtag2 = document.getElementById('danger-tag2');
+          if (dtag2) dtag2.classList.toggle('on', topBusy2);
+        }
+        musicDanger(topBusy || topBusy2 || lowDanger());
         topOutTick(dt);
         if (classicOn()) classicHud(false);
         if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v != null);
@@ -15664,9 +15867,9 @@ function flashCpuAct(label) {
       const p1 = hit.side === 'p1', a = hit.act;
       e.preventDefault();
       if (DIRS[a]) { if (p1) move(DIRS[a][0], DIRS[a][1]); else p2Move(DIRS[a][0], DIRS[a][1]); return; }
+      if (a === 'rise') { if (p1) doRaise(); else p2Raise(); return; }   // held: keeps rising, as in 1 player
       if (e.repeat) return;
-      if (a === 'swap') { if (p1) keySwap(); else p2Swap(); }
-      else if (a === 'rise') { if (p1) doRaise(); else p2Raise(); }
+      if (a === 'swap') { if (p1) keySwap(); else p2Swap(KEY_BUFFER_MS); }
       else if (a === 'special') { if (p1) fireSpecial(true); else if ((S.cpuSp | 0) >= 100) fireSpecial(false); }
       else if (a === 'mute') setMuted(!Snd.muted);
       return;
