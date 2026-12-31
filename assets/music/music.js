@@ -23,7 +23,8 @@ window.MGM_MUSIC_FILES = {
   stage_ember: 'stage_ember.mp3',  // Ember's Kyoto night stage: festival taiko, shamisen and rock, 150 BPM (ElevenLabs, Dec 30)
   stage_volt: 'stage_volt.mp3',    // Volt: catchy city pop with a hooky synth lead, slap bass, brass stabs and arcade blips, 140 BPM (ElevenLabs, Dec 31)
   stage_luna: 'stage_luna.mp3',    // Luna: dreamy night city pop with soft bells, 120 BPM (ElevenLabs, Dec 30)
-  stage_ivy: 'stage_ivy.mp3',      // Ivy: tropical house with plucked marimba synths, pan flute and kalimba, 118 BPM (ElevenLabs, Dec 31)
+  stage_ivy: 'stage_ivy.mp3',      // Ivy: bright garden pop with flute, marimba and a sweet synth hook, 128 BPM (ElevenLabs, Dec 31)
+                                   // For her tropical house track (118 BPM) instead, write 'stage_ivy_tropical.mp3' here.
   stage_aqua: 'stage_aqua.mp3',    // Aqua: breezy summer city pop with steel drums, 125 BPM (ElevenLabs, Dec 30)
   stage_shade: 'stage_shade.mp3',  // Shade: moody late-night city pop with sax, 118 BPM (ElevenLabs, Dec 30)
   stage_frost: 'stage_frost.mp3',  // Frost: winter city pop with crystal chimes, 130 BPM (ElevenLabs, Dec 30)
