@@ -1,0 +1,20 @@
+{
+  "appId": "com.athrun20.monstergirlsmayhem",
+  "appName": "Monster Girls Mayhem",
+  "webDir": "build/www",
+  "android": {
+    "path": "android",
+    "backgroundColor": "#140a22",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "hidden": true,
+      "style": "DARK",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

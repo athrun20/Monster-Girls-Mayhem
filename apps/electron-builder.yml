@@ -1,0 +1,58 @@
+# Desktop builds for Steam. Steam installs a plain folder, so every platform builds a folder
+# ("dir") rather than an installer. Output lands in apps/dist/.
+appId: com.athrun20.monstergirlsmayhem
+productName: Monster Girls Mayhem
+copyright: Copyright © 2026 Monster Girls Mayhem
+
+directories:
+  output: dist
+  buildResources: build-resources
+
+files:
+  - desktop/**
+  - build-resources/icon.png
+  - package.json
+  - node_modules/steamworks.js/**
+  - "!node_modules/steamworks.js/{src,examples,test,.github}/**"
+
+# The game files go next to the app, not inside its archive, so audio and video can stream.
+extraResources:
+  - from: build/www
+    to: www
+
+asar: true
+# Steam's native libraries have to be real files on disk.
+asarUnpack:
+  - node_modules/steamworks.js/dist/**
+  - node_modules/steamworks.js/*.node
+
+electronLanguages: [en-US]
+
+# Steam handles updates, so the app never looks for them itself.
+publish: null
+
+win:
+  target:
+    - target: dir
+      arch: [x64]
+  icon: build-resources/icon.png
+
+mac:
+  target:
+    - target: dir
+      arch: [universal]
+  icon: build-resources/icon.png
+  category: public.app-category.puzzle-games
+  # Steam's Mac library (one file per chip) is the same in both halves of the universal app.
+  x64ArchFiles: "**/node_modules/steamworks.js/dist/osx/*"
+  hardenedRuntime: true
+  entitlements: build-resources/entitlements.mac.plist
+  entitlementsInherit: build-resources/entitlements.mac.plist
+
+linux:
+  target:
+    - target: dir
+      arch: [x64]
+  icon: build-resources/icon.png
+  category: Game
+  executableName: monster-girls-mayhem

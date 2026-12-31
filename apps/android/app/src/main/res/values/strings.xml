@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Monster Girls Mayhem</string>
+    <string name="title_activity_main">Monster Girls Mayhem</string>
+    <string name="package_name">com.athrun20.monstergirlsmayhem</string>
+    <string name="custom_url_scheme">com.athrun20.monstergirlsmayhem</string>
+</resources>
