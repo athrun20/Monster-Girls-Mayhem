@@ -6043,7 +6043,7 @@
        first blocked rise; now both sides get the same short grace. */
     if (!topOutOn() || S.over) return;
     const pHeld = S.freeze > 0 || (S.timeStopT || 0) > 0 || stillOn(true) || S.fallT > 0 || holdOn() || !!S.swapAnim || !!(S.garbXform && S.garbXform.length);
-    const cHeld = S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false);
+    const cHeld = S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false) || (S.cpuChain | 0) > 0 || garbBusy(false);   // like P1: no clock while its chain or a garbage break is still going
     S.clTopP = topOccupied(S.board) ? (S.clTopP || 0) + (pHeld ? 0 : dt) : 0;
     S.clTopC = topOccupied(S.cpu) ? (S.clTopC || 0) + (cHeld ? 0 : dt) : 0;
     if (S.clTopP >= TOP_OUT_MS) endGame(false, 'top');
@@ -7185,7 +7185,9 @@
     return sec ? startTimeStop(sec * comboStopMul(), true) : false;
   }
   function cpuComboTimeStop(count, step) {
-    const sec = comboStopSec(count, step);
+    return cpuTimeStop(comboStopSec(count, step));
+  }
+  function cpuTimeStop(sec) {
     if (!sec) return false;
     const running = (S.cpuTsT || 0) > 0;
     if (!running && (S.cpuTsCool || 0) > 0) return false;
@@ -7476,10 +7478,14 @@
       if (queueGarbLayer(b, layer, cells.length, matchN, rows, origin) && layer.length) rowCells[layer[0].r] = (rowCells[layer[0].r] || 0) + layer.length;
     }
     } finally { garbHoldFall = false; }
-    if (b === S.board) for (const r in rowCells) {
+    if (b === S.board || duoOn()) for (const r in rowCells) {
       if (rowCells[r] >= COLS) {
-        /* breaking a full row of garbage stops time for a moment (longer for a double break) */
-        startTimeStop(rows >= 2 ? 3.5 : 2.5);
+        /* breaking a full row of garbage stops time for a moment (longer for a double break).
+           Against the CPU it stops both boards. In 2 Players it stops only the breaker's own stack,
+           and P2 gets it too: P1's break used to freeze P2's clears for seconds, and P2's did nothing. */
+        const sec = rows >= 2 ? 3.5 : 2.5;
+        if (b !== S.board) cpuTimeStop(sec);
+        else startTimeStop(sec, duoOn());
         break;
       }
     }
@@ -8240,10 +8246,14 @@
     for (let c = 0; c < COLS; c++) if (b[0][c] !== null) return false;
     for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS; c++) b[r][c] = b[r + 1][c];
     const n = nColors();
+    /* the new row never makes a match as it arrives: no three in a row with its left neighbours,
+       and no three in a column with the two gems above it (that used to clear about one new row
+       in four by itself, a free match nobody made) */
     for (let c = 0; c < COLS; c++) {
       let v, tries = 0;
       do { v = Math.floor(Math.random() * n); tries++; }
-      while (tries < 10 && c >= 2 && b[ROWS - 1][c - 1] === v && b[ROWS - 1][c - 2] === v);
+      while (tries < 12 && ((c >= 2 && b[ROWS - 1][c - 1] === v && b[ROWS - 1][c - 2] === v) ||
+        (b[ROWS - 2][c] === v && b[ROWS - 3][c] === v)));
       b[ROWS - 1][c] = v;
     }
     if (b.qk) b.qk.r--;
@@ -11122,8 +11132,16 @@
     host.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1650);
   }
+  /* an attack in the air holds still while the match is paused, so a hit can't land (or K.O. you)
+     behind the pause screen; one left over from a match that was quit or restarted is dropped */
+  function atkWhenLive(match, fn) {
+    if (match !== S.matchNo || S.screen !== 'battle') return;
+    if (S.paused && !S.over) { setTimeout(function () { atkWhenLive(match, fn); }, 100); return; }
+    fn();
+  }
   function beginAttack(job) {
     if (!job || S.over) return;
+    const match = S.matchNo;
     const fromCpu = job.fromCpu, count = job.count, chain = job.chain, special = job.special;
     const elR = elOn() ? elRel(sideChar(!fromCpu), sideChar(fromCpu)) : '';
     let dmg = combatDmg(count, chain, special);
@@ -11151,14 +11169,14 @@
     const hit = { vic: vic, dmg: dmg, special: !!special };
     const finish = function () {
       const wait = special ? 1100 : 950;
-      setTimeout(function () {
+      setTimeout(function () { atkWhenLive(match, function () {
         if (fromCpu) S.cpuAtkBusy = false;
         else S.pAtkBusy = false;
         if (!S.over) pumpAttacks(fromCpu);
-      }, wait);
+      }); }, wait);
     };
-    setTimeout(function () {
-      fireBolt(fromCpu, pwr >= 3, pwr, function (fx) {
+    setTimeout(function () { atkWhenLive(match, function () {
+      fireBolt(fromCpu, pwr >= 3, pwr, function (fx) { atkWhenLive(match, function () {
         if (S.over) { finish(); return; }
         hitBurst(hit.vic, fx, pwr);
         if (hit.special) superHitFx(hit.vic, fx, (CHARS[sideChar(!fromCpu)] || CHARS[0]).accent || '#fff');
@@ -11172,8 +11190,8 @@
         applyDamage(hit.vic, hit.dmg);
         if (hit.special) pulseShake(2.4);
         finish();
-      }, special);
-    }, special ? 60 : 120);
+      }); }, special);
+    }); }, special ? 60 : 120);
     if ((chain || 0) >= 3 || special) pulseShake(special ? 3.6 : (chain >= 4 ? 2.4 : 1.2));
   }
 function flashCpuAct(label) {
@@ -13965,6 +13983,7 @@ function flashCpuAct(label) {
   }
 
   function startBattle() {
+    S.matchNo = (S.matchNo | 0) + 1;   // attacks still in the air from an earlier match don't land in this one
     S.board = empty();
     seed(S.board, 6);
     S.cur = { c: 2, r: 8 }; S.curFlash = 0; S.hold = null;
