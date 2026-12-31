@@ -1,6 +1,6 @@
 # Steam basics
 
-The game keeps three Steam-style features in `index.html` (the block marked `STEAM BASICS`). Each one works in a browser today and has a hook for a desktop wrapper (Electron, Tauri, NW.js and so on) when the game is packaged for Steam.
+The game keeps three Steam-style features in `index.html` (the block marked `STEAM BASICS`). Each one works in a browser today and has a hook for a desktop wrapper. The Steam desktop app in `apps/` fills in both hooks; see [PACKAGING.md](PACKAGING.md).
 
 ## Achievements
 

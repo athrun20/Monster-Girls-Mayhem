@@ -1,0 +1,18 @@
+// SteamPipe build script for uploading the desktop builds with steamcmd (see docs/PACKAGING.md).
+// Replace 1000000 with the game's App ID and 1000001-1000003 with its depot IDs from the
+// Steamworks site. Run from the folder that holds steamcmd:
+//   steamcmd +login <your Steam partner account> +run_app_build <full path to this file> +quit
+"AppBuild"
+{
+	"AppID" "1000000"
+	"Desc" "Monster Girls Mayhem build"
+	"ContentRoot" "../dist/"
+	"BuildOutput" "../dist/steam-output/"
+	"SetLive" ""
+	"Depots"
+	{
+		"1000001" "depot_windows.vdf"
+		"1000002" "depot_mac.vdf"
+		"1000003" "depot_linux.vdf"
+	}
+}
