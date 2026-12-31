@@ -8866,7 +8866,8 @@
   window.__mgmSfx = { names: SFX_NAMES, play: sfx, setMuted: setMuted, state: Snd };
   /* ---- Music ----
      Tracks are listed by slot in assets/music/music.js (window.MGM_MUSIC_FILES):
-     menu, battle, danger, victory, defeat. Each screen picks a slot (MUSIC_FOR_SCREEN);
+     menu, battle, danger, victory, defeat, ending. Each screen picks a slot (MUSIC_FOR_SCREEN);
+     the Story ending scene, Frost's last scene and Credits play ending (or menu if it has no file);
      a slot with no file is silence. A stage with its own track (slot stage_<girl>, such as
      stage_ember) plays it in place of battle; danger still takes over near the top. Changing slots crossfades. Music waits for the first
      tap or key press, as browsers require, and is turned off on its own with the MUSIC
@@ -8874,7 +8875,8 @@
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
     battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu',
-    collect: 'menu', puzzle: 'menu', credits: 'menu', achieve: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
+    collect: 'menu', puzzle: 'menu', credits: 'ending', achieve: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
+  var musicScene = null;   // the slot a story scene asks for: 'ending' while the Story ending or Frost's last scene shows (set by playScene)
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -8898,6 +8900,8 @@
     if (Mus.test && S.screen === 'options') return Mus.test !== '@none' && musicEntry(Mus.test) ? Mus.test : null;
     let slot = MUSIC_FOR_SCREEN[S.screen];
     if (slot === '@result') slot = (S.won || S.mode === 'vs2p') ? 'victory' : 'defeat';   // 2 players: someone always wins
+    if (S.screen === 'scene' && musicScene) slot = musicScene;
+    if (slot === 'ending' && !musicEntry('ending')) slot = 'menu';   // no ending song listed: the main theme
     if (slot === 'battle' && Mus.danger && musicEntry('danger')) slot = 'danger';
     else if (slot === 'battle' && musicEntry(stageSlot())) slot = stageSlot();
     return slot && musicEntry(slot) ? slot : null;
@@ -9733,7 +9737,7 @@
     ['From the dark.', 'Tch!', 'Deeper...', 'Umbra Veil.', 'Stay in the dark.'],
     ['Snowball!', 'Eep! My fur!', 'Let it snow!', 'Blizzard!', 'Bundle up next time!']
   ];
-  const MUSIC_NAMES = { menu: 'Main theme', battle: 'Battle', danger: 'Danger', victory: 'Victory', defeat: 'Defeat' };
+  const MUSIC_NAMES = { menu: 'Main theme', battle: 'Battle', danger: 'Danger', victory: 'Victory', defeat: 'Defeat', ending: 'Ending song' };
   const stEl = document.getElementById('snd-test');
   let stGirl = 0;
   function voiceTest(ci, ev) {
@@ -14579,6 +14583,8 @@ function flashCpuAct(label) {
     });
     if (!list.length) { if (done) done(); return; }
     SC.list = list; SC.i = 0; SC.done = done || null; SC.player = p;
+    // the Story ending and Frost's last scene play the ending song (also when watched again from Records)
+    musicScene = parts.some(function (pt) { return pt === 'end' || pt === 'fo'; }) ? 'ending' : null;
     scEl.l.className = 'sc-girl l';
     scEl.r.className = 'sc-girl r';
     scEl.l.src = CHARS[p].art;

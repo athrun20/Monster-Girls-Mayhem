@@ -8,6 +8,7 @@
      danger   during a match while your stack is near the top (loops, falls back to battle)
      victory  when you win a match (plays once, in place of the coded win sound)
      defeat   when you lose a match (plays once, in place of the coded lose sound)
+     ending   the Story ending scene, Frost's last scene and the Credits screen (loops; falls back to menu)
      stage_<girl>  a stage's own match track, in place of battle (loops). The stage is the one
               picked in Options, or else the rival's world. Girls: ember, volt, luna, ivy, aqua,
               shade, frost. A stage with no track plays battle; danger still takes over near the top.
@@ -20,6 +21,7 @@ window.MGM_MUSIC_FILES = {
   danger: 'danger.mp3',   // Future funk danger theme (ElevenLabs, Dec 26)
   victory: 'victory.mp3', // Victory Chime
   defeat: 'defeat.mp3',   // Defeat jingle, short descending sting (ElevenLabs, Dec 27)
+  ending: 'ending.mp3',   // Ending song: sung city pop ballad reprise of the main theme, "Tokimeki, step by step" hook (ElevenLabs, Dec 31)
   stage_ember: 'stage_ember.mp3',  // Ember's Kyoto night stage: festival taiko, shamisen and rock, 150 BPM (ElevenLabs, Dec 30)
   stage_volt: 'stage_volt.mp3',    // Volt: catchy city pop with a hooky synth lead, slap bass, brass stabs and arcade blips, 140 BPM (ElevenLabs, Dec 31)
   stage_luna: 'stage_luna.mp3',    // Luna: dreamy night city pop with soft bells, 120 BPM (ElevenLabs, Dec 30)
