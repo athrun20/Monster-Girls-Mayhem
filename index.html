@@ -13778,7 +13778,9 @@ function flashCpuAct(label) {
   }
   /* Story pictures: a part listed here shows its picture full screen in place of the stage and the portraits.
      A line is girl key -> image, or [image, 'x%'] to say where across the picture to keep when a
-     screen crops its sides (an upright phone shows a square from it; 50% is the middle). */
+     screen crops its sides (an upright phone shows a square from it; 50% is the middle), or
+     [image, 'x%', from] to start the picture partway through the scene: from = the line it starts on
+     (0 = first), or a minus number to count from the end (-3 = the last three lines). */
   const STORY_ART = {
     pro: {
       ember: 'assets/story/intro_ember.webp',
@@ -13788,6 +13790,10 @@ function flashCpuAct(label) {
       aqua: 'assets/story/intro_aqua.webp',
       shade: ['assets/story/intro_shade.webp', '22%'],   // keeps the stack of invitations in view
       frost: 'assets/story/intro_frost.webp'
+    },
+    // the ending: the picture waits for the last three lines (the marble glows), so the reveal plays first
+    end: {
+      ember: ['assets/story/end_ember.webp', '40%', -3]
     },
     // bond scenes ('b0' = scene 1): the same pictures her BOND_PINUP list opens with those scenes
     b0: {
@@ -13810,11 +13816,11 @@ function flashCpuAct(label) {
   function storyArt(p, part) {
     const a = STORY_ART[part], e = a && a[VOICE_GIRLS[p]];
     if (!e) return null;
-    return Array.isArray(e) ? { src: e[0], x: e[1] || '' } : { src: e, x: '' };
+    return Array.isArray(e) ? { src: e[0], x: e[1] || '', from: e[2] || 0 } : { src: e, x: '', from: 0 };
   }
   function partInfo(p, part) {
     if (part === 'pro') { const a = storyArt(p, part); return { title: 'PROLOGUE', other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
-    if (part === 'end') return { title: 'ENDING', other: 5, bg: CHARS[5].bg };
+    if (part === 'end') { const a = storyArt(p, part); return { title: 'ENDING', other: 5, bg: CHARS[5].bg, art: a ? a.src : '', artX: a ? a.x : '', artFrom: a ? a.from : 0 }; }
     if (part === 'fi' || part === 'fo') return { title: 'SECRET · FROST', other: FROST_ID, bg: CHARS[FROST_ID].bg };
     if (part[0] === 'b') { const sc = bondScenes(p)[+part.slice(1)], a = storyArt(p, part); return { title: 'BOND · ' + (sc ? sc.title.toUpperCase() : ''), other: -1, bg: a ? a.src : CHARS[p].bg, art: a ? a.src : '', artX: a ? a.x : '' }; }
     const st = +part.slice(1), b = STORY[st].boss;
@@ -13850,7 +13856,7 @@ function flashCpuAct(label) {
       const lines = storyLines(p, part);
       if (!lines) return;
       const info = partInfo(p, part);
-      lines.forEach(function (ln, j) { list.push({ ln: ln, part: part, info: info, first: j === 0 }); });
+      lines.forEach(function (ln, j) { list.push({ ln: ln, part: part, info: info, first: j === 0, j: j, n: lines.length }); });
     });
     if (!list.length) { if (done) done(); return; }
     SC.list = list; SC.i = 0; SC.done = done || null; SC.player = p;
@@ -13859,7 +13865,7 @@ function flashCpuAct(label) {
     scEl.l.src = CHARS[p].art;
     paintOf(scEl.l, p);   // outfit colour
     scEl.r.removeAttribute('src');
-    scArt('');
+    scArt(''); SC.art = '';
     show('scene');
     sceneLine();
   }
@@ -13876,12 +13882,18 @@ function flashCpuAct(label) {
     if (it.first) {
       markSeen(p, it.part);
       scEl.title.textContent = it.info.title;
-      scEl.bg.style.backgroundImage = 'url("' + it.info.bg + '")';
-      scArt(it.info.art || '', it.info.artX);
       const o = it.info.other;
       if (o < 0) scRight(-1, false);
       else if (o === p) { scRight(p, true); scSet(scEl.r, CHARS[p].art); }
       else { scRight(o, false); scSet(scEl.r, CHARS[o].art); }
+    }
+    // the part's picture (STORY_ART), from its first line or from the line it starts on
+    const from = it.info.artFrom || 0, artStart = from < 0 ? it.n + from : from;
+    const art = it.info.art && it.j >= artStart ? it.info.art : '';
+    if (it.first || art !== SC.art) {
+      SC.art = art;
+      scEl.bg.style.backgroundImage = 'url("' + (art || it.info.bg) + '")';
+      scArt(art, it.info.artX);
     }
     const narr = !who || who === 'n';
     const shadow = who === 'shadow';
