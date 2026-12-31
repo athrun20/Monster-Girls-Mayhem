@@ -3214,6 +3214,26 @@
   #app #s-diff .diff-hint { max-width: min(640px, 92%); padding: 8px 18px; background: #12001f; border: 3px solid #ff2bd6; box-shadow: 5px 5px 0 #ff2bd6; transform: skewX(-12deg); color: #fff; font-weight: 700; text-shadow: none; }
   #app #s-diff .diff-hint.frost { border-color: #7fd3ff; box-shadow: 5px 5px 0 #7fd3ff; color: #dff3ff; }
   #app #s-diff #btn-diff-next { font-size: 1.5rem; rotate: -3deg; }
+  /* Classic rules switch on the difficulty screen (VS CPU and 2 Players only) */
+  #btn-classic { display: inline-flex; align-items: center; gap: 10px; margin: 0 auto 2px; padding: 7px 16px 7px 12px; min-height: 40px; cursor: pointer;
+    background: #12001f; color: #fff; border: 3px solid #5a3a7a; box-shadow: 4px 4px 0 #3a1560; transform: skewX(-12deg); font: 800 0.8rem/1.1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 1px; text-align: left; }
+  #btn-classic[hidden] { display: none; }
+  #btn-classic > * { transform: skewX(12deg); }
+  #btn-classic .cl-sw { position: relative; flex: none; width: 34px; height: 18px; border: 2px solid #fff; background: #3a1560; }
+  #btn-classic .cl-sw::after { content: ''; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; background: #fff; transition: left 0.15s ease-out; }
+  #btn-classic .cl-t { display: flex; flex-direction: column; gap: 2px; }
+  #btn-classic .cl-t small { font-weight: 700; font-size: 0.66rem; letter-spacing: 0.3px; opacity: 0.85; text-transform: none; }
+  #btn-classic[aria-pressed="true"] { border-color: #12001f; background: #2b0a4d; box-shadow: 4px 4px 0 #ff2bd6; }
+  #btn-classic[aria-pressed="true"] .cl-sw { background: #ff2bd6; }
+  #btn-classic[aria-pressed="true"] .cl-sw::after { left: 17px; }
+  #btn-classic:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
+  @media (hover: hover) { #btn-classic:hover { border-color: #ff2bd6; } }
+  @media (orientation: landscape) and (max-height: 520px) { #btn-classic { margin: 10px 0 0; min-height: 40px; padding: 4px 12px 4px 10px; } #btn-classic .cl-t small { display: none; } }
+  /* a Classic match: no special meters or buttons; the HP bar shows how much room the stack has left */
+  #s-battle.classic .sp-ring, #s-battle.classic #b-special, #s-battle.classic #sp-ready, #s-battle.classic .rx-sp,
+  #s-battle.classic #duo-sp1, #s-battle.classic #duo-sp2 { visibility: hidden !important; }
+  #s-battle.classic .plate .hp > i { transition: width 0.25s ease-out; }
+  #s-battle.classic .plate.cl-low .hp > i { background: linear-gradient(90deg, #ff2d95, #ff7a4a) !important; }
 
   /* ---- fighter select ---- */
   #app #s-char { background: #14022a; }
@@ -4171,6 +4191,7 @@
     </div>
     <div class="diff-hint" id="diff-hint" aria-live="polite"></div>
     <div class="dd-foot">
+      <button type="button" id="btn-classic" aria-pressed="false" hidden><i class="cl-sw" aria-hidden="true"></i><span class="cl-t"><b id="cl-lbl">CLASSIC RULES: OFF</b><small>No HP and no supers. Fill up to the top and you lose.</small></span></button>
       <button class="btn studs peek-aqua" type="button" id="btn-diff-next">NEXT</button>
       <button class="btn secondary small back" type="button" id="btn-diff-back">BACK</button>
     </div>
@@ -4684,7 +4705,7 @@
     if (isPlayer) return (S.playerChar != null ? S.playerChar : S.p1) | 0;
     return (S.cpuChar != null ? S.cpuChar : S.p2) | 0;
   }
-  function elOn() { return !!(S.cpu && S.mode !== 'tutorial' && S.mode !== 'training'); }
+  function elOn() { return !!(S.cpu && S.mode !== 'tutorial' && S.mode !== 'training' && !classicOn()); }
   function elScale(send, fromCpu) {
     /* grows or shrinks a list of garbage pieces for the matchup; returns 'super', 'resist' or '' */
     if (!elOn()) return '';
@@ -4753,7 +4774,7 @@
   ];
   const BURST_GAP = 320, BURST_MUL = 0.85, VINE_MUL = 1.15, SNOW_MUL = 1.2, COUNTER_MUL = 1.5;
   function atkOf(isPlayer) {
-    if (S.mode === 'tutorial' || S.mode === 'puzzle') return '';
+    if (S.mode === 'tutorial' || S.mode === 'puzzle' || classicOn()) return '';
     if (!isPlayer && !S.cpu) return '';
     const a = ATTACKS[sideChar(isPlayer)];
     return a ? a.key : '';
@@ -4849,6 +4870,7 @@
   ];
   const QK_FIRST = 4000, QK_GAP = 3500, QK_DEPTH = 3, QK_LIFE = 9000, QK_CPU_AIM = [0.35, 0.55, 0.65], QK_MIRROR_W = 6, QK_MIRROR_H = 1, QK_MIRROR_HIT = 4, QK_SPARK_SP = 30, QK_SEED_N = 2, QK_FIRE_N = 2, QK_STEAL = 15, QK_SNOW_MS = 3000, QK_SNOW_HIT = 4, QK_HEAL = 8;
   function qkOn() {
+    if (classicOn()) return false;
     /* Training has no rival, but its QUIRK lesson turns on a practice version for your girl */
     if (S.mode === 'training') return !!S.qkPractice;
     /* the Tutorial's quirk lesson shows Ember's own gem on a set board; no others spawn there */
@@ -5108,7 +5130,7 @@
     ctx.restore();
   }
   function ruleOf(isPlayer) {
-    if (S.mode === 'tutorial' || S.mode === 'puzzle') return '';
+    if (S.mode === 'tutorial' || S.mode === 'puzzle' || classicOn()) return '';
     if (!isPlayer && !S.cpu) return '';
     const r = RULES[sideChar(isPlayer)];
     return r ? r.key : '';
@@ -5814,6 +5836,86 @@
   } catch (e) {}
   function soloSave() { try { localStorage.setItem(SOLO_KEY, JSON.stringify(SOLOREC)); } catch (e) {} }
   function soloOn() { return S.mode === 'endless' || S.mode === 'timeattack'; }
+  /* ---- Classic rules ----
+     A switch on the difficulty screen for VS CPU and 2 Players. With it on there is no HP and no
+     super: the only way to lose is to let your stack reach the top. Combos and chains still send
+     garbage, garbage can still be cancelled, Time Stop still holds the rise and the CPU still plays
+     to its difficulty, but every girl plays the same: no quirk gems, rules, attack styles, element
+     matchups or Frost's ice. A side whose stack stays in the top row for 3 seconds of running
+     time loses (Time Stop, clears that are still falling and freezes pause the count), for the
+     CPU and P2 just as for P1. The CPU's blocks are the same size as yours and on Normal both
+     stacks climb at the same pace, so the CPU's difficulty is how fast and well it plays. After 2:30 the rise keeps getting faster so a match always ends.
+     Story, Tag Team, Ladder and the other modes keep their own rules. Saved under mgm_classic. */
+  var CLASSIC_KEY = 'mgm_classic', CLASSIC_LOW = 3, CLASSIC_TOP_MS = 3000;
+  var classicPick = false;
+  try { classicPick = localStorage.getItem(CLASSIC_KEY) === '1'; } catch (e) {}
+  function classicMode() { return (S.mode === 'vscpu' && !S.tagOn) || S.mode === 'vs2p'; }
+  function classicOn() { return classicPick && classicMode(); }
+  function setClassic(on) {
+    classicPick = !!on;
+    try { localStorage.setItem(CLASSIC_KEY, classicPick ? '1' : '0'); } catch (e) {}
+    classicUi();
+  }
+  function classicUi() {
+    const b = document.getElementById('btn-classic');
+    if (!b) return;
+    b.hidden = !classicMode();
+    b.setAttribute('aria-pressed', classicPick ? 'true' : 'false');
+    const l = document.getElementById('cl-lbl');
+    if (l) l.textContent = 'CLASSIC RULES: ' + (classicPick ? 'ON' : 'OFF');
+    const dm = document.getElementById('dd-mode');
+    if (dm && classicMode()) dm.textContent = (S.mode === 'vs2p' ? '2 PLAYERS' : 'VS CPU') + (classicPick ? ' \u00B7 CLASSIC' : '');
+  }
+  function classicRoom(b) {
+    /* how many rows are still free above the tallest column */
+    if (!b) return ROWS;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (b[r][c] != null) return r;
+    return ROWS;
+  }
+  function classicHud(force) {
+    /* the HP plates show ROOM: free rows above the tallest column out of 12, and a countdown
+       while the stack sits in the top row */
+    const sides = [['p1', S.board, 'h1'], ['cpu', S.cpu, 'h2']];
+    if (!S.clRoom) S.clRoom = {};
+    sides.forEach(function (s) {
+      const n = classicRoom(s[1]);
+      const topMs = s[0] === 'p1' ? S.clTopP : S.clTopC;
+      const left = n === 0 && topMs > 0 ? Math.max(1, Math.ceil((CLASSIC_TOP_MS - topMs) / 1000)) : 0;
+      const key = n + ':' + left;
+      if (!force && S.clRoom[s[0]] === key) return;
+      S.clRoom[s[0]] = key;
+      const bar = document.getElementById(s[2] + 'hp'), num = document.getElementById(s[2] + 'hpn');
+      const chip = document.getElementById(s[2] + 'chip');
+      if (bar) bar.style.width = Math.round(n * 100 / ROWS) + '%';
+      if (num) num.textContent = left ? 'TOP OUT ' + left : n + ' / ' + ROWS;
+      if (chip) chip.classList.toggle('cl-low', n <= CLASSIC_LOW);
+    });
+  }
+  function classicDress() {
+    const on = classicOn();
+    const sb = document.getElementById('s-battle');
+    if (sb) sb.classList.toggle('classic', on);
+    document.querySelectorAll('#hud .hpbar > span').forEach(function (el) { el.textContent = on ? 'ROOM' : 'HP'; });
+    ['h1chip', 'h2chip'].forEach(function (id) { const c = document.getElementById(id); if (c && !on) c.classList.remove('cl-low'); });
+    S.clRoom = null; S.clTopP = 0; S.clTopC = 0;
+    if (on) { S.sp = 0; S.cpuSp = 0; classicHud(true); }
+  }
+  function classicTopTick(dt) {
+    /* the time each stack has spent in the top row while its board was running */
+    if (!classicOn() || S.over || !S.board || !S.cpu) return;
+    const pHeld = S.freeze > 0 || (S.timeStopT || 0) > 0 || stillOn(true) || S.fallT > 0 || holdOn() || !!S.swapAnim || !!(S.garbXform && S.garbXform.length);
+    const cHeld = S.cpuFreeze > 0 || (S.cpuTsT || 0) > 0 || stillOn(false);
+    S.clTopP = topOccupied(S.board) ? (S.clTopP || 0) + (pHeld ? 0 : dt) : 0;
+    S.clTopC = topOccupied(S.cpu) ? (S.clTopC || 0) + (cHeld ? 0 : dt) : 0;
+    if (S.clTopP >= CLASSIC_TOP_MS) endGame(false, 'top');
+    else if (S.clTopC >= CLASSIC_TOP_MS) endGame(true, 'top');
+  }
+  function classicRise() {
+    /* past 2:30 the rise gets 12% faster every 30 seconds, up to three times as fast */
+    if (!classicOn()) return 1;
+    const t = battleSec() - 150;
+    return t > 0 ? Math.min(3, 1 + 0.12 * Math.floor(t / 30 + 1)) : 1;
+  }
   function soloLevel() { return 1 + Math.floor((S.battleMs || 0) / SOLO_LV_MS); }
   function soloRise() {
     if (S.mode === 'endless') return Math.min(0.0078, 0.0017 * Math.pow(1.16, soloLevel() - 1));
@@ -5996,7 +6098,7 @@
   }
   function muVsLine(me, foe, opts) {
     /* how your girl fares against a known opponent, as a small chip */
-    if (me == null || foe == null || !CHARS[me] || !CHARS[foe]) return '';
+    if (me == null || foe == null || !CHARS[me] || !CHARS[foe] || classicOn()) return '';
     const r = elRel(me, foe);
     const who = opts && opts.from ? CHARS[me].name.toUpperCase() : 'VS ' + CHARS[foe].name.toUpperCase();
     return '<span class="mu-vs ' + (r || 'even') + '">' + who + ' \u00B7 ' +
@@ -7622,9 +7724,9 @@
       : S.diff === 'hard'
         ? [0.0021, 0.0027, 0.0034, 0.0042]
         : [0.0018, 0.0023, 0.0029, 0.0036];
-    const NR = cpuSide ? NORMAL_RISE_CPU : NORMAL_RISE;
+    const NR = cpuSide && !classicOn() ? NORMAL_RISE_CPU : NORMAL_RISE;   // Classic: both stacks climb alike
     const climb = rampOn() ? NR[0] + (NR[1] - NR[0]) * normalRamp() : 1;
-    return table[p] * climb * ladRiseMul();
+    return table[p] * climb * ladRiseMul() * classicRise();
   }
   /* ---- Attacks ----
      Combos (4 or more gems in one clear) send a block straight away: one cell narrower than the
@@ -7708,7 +7810,7 @@
       if (fromCpu && S.diff === 'easy' && S.mode !== 'vs2p') w = Math.min(w, 4);   // Easy: at most 4 wide
       /* Normal and up: the CPU hits harder, so her garbage shows up on your board more:
          her combos send a block one cell wider and her chain blocks come a row taller */
-      const big = fromCpu && S.diff !== 'easy' && S.mode !== 'vs2p';
+      const big = fromCpu && S.diff !== 'easy' && S.mode !== 'vs2p' && !classicOn();   // Classic: same size blocks both ways
       let ph = p.h;
       if (big && p.kind === 'chain') ph += 1;
       else if (big) w = Math.min(6, w + 1);
@@ -9394,6 +9496,7 @@
       dm.textContent = S.mode === 'story' ? 'STORY · STAGE ' + st + ' OF 6' : S.mode === 'vs2p' ? '2 PLAYERS' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
     }
     frostHint();
+    classicUi();
   }
   // Hard and MAYHEM drop a hint about the secret fighter, Frost
   function frostHint() {
@@ -10593,7 +10696,7 @@
     return 0;
   }
   function applyDamage(who, amt) {
-    if (S.mode === 'training' || soloOn() || S.over || amt <= 0) return;
+    if (S.mode === 'training' || soloOn() || classicOn() || S.over || amt <= 0) return;
     /* Frost, the secret boss: her thick fur takes 20% less damage (balance check: she was no harder than the others) */
     if (who === 'cpu' && !duoOn() && (S.cpuChar != null ? S.cpuChar : S.p2) === FROST_ID) amt = Math.max(1, Math.round(amt * FROST_FUR));
     amt *= DMG_SCALE;
@@ -10792,6 +10895,7 @@
     requestAnimationFrame(step);
   }
   function queueAttack(fromCpu, count, chain, special) {
+    if (classicOn()) return;   // Classic: garbage only, no HP hits
     if (!special && (count || 0) < 4 && (chain || 0) < 2) return;
     const job = { fromCpu: !!fromCpu, count: count || 0, chain: chain || 0, special: !!special };
     const key = fromCpu ? 'cpuAtkQ' : 'pAtkQ';
@@ -11493,7 +11597,7 @@ function flashCpuAct(label) {
   })();
 
   function fireSpecial(isPlayer) {
-    if (S.over) return;
+    if (S.over || classicOn()) return;
     if (isPlayer && !tutAllow('special')) return;
     if (isPlayer && S.mode === 'puzzle') return;
     if (!(isPlayer ? S.board : S.cpu)) return;
@@ -11734,6 +11838,7 @@ function flashCpuAct(label) {
   }
   const BLOOM_HEAL = 2;   // balance check: was 8
   function setSpUi(who, pct) {
+    if (classicOn()) { if (who === 'cpu') S.cpuSp = 0; else S.sp = 0; pct = 0; }
     const n = Math.max(0, Math.min(100, pct | 0));
     const bar = document.getElementById(who === 'cpu' ? 'h2sp' : 'h1sp');
     const lab = document.getElementById(who === 'cpu' ? 'sp2n' : 'sp1n');
@@ -12175,7 +12280,7 @@ function flashCpuAct(label) {
     S.over = true;
     S.won = won;
     if (soloOn()) { soloEnd(!!won); return; }
-    if (won && S.cpu) addScore(1000 + Math.max(0, S.pHp | 0) * 10);
+    if (won && S.cpu) addScore(1000 + (classicOn() ? 0 : Math.max(0, S.pHp | 0) * 10));
     const news = commitMatch(won ? 'win' : 'loss');
     if (ladOn()) ladFinish(won);
     awardMatch(won ? 'win' : 'loss');   // player level XP
@@ -12198,7 +12303,7 @@ function flashCpuAct(label) {
       lose: !won && !duo,
       loser: vs ? (won ? 'cpu' : 'p1') : null,
       col: (!won && !duo) ? varPink() : (wch.accent || '#ffc21a'),
-      perfect: vs && S.mode !== 'tutorial' && ((won ? S.pHp : S.cpuHp) == null || (won ? S.pHp : S.cpuHp) >= 100)
+      perfect: vs && S.mode !== 'tutorial' && !classicOn() && ((won ? S.pHp : S.cpuHp) == null || (won ? S.pHp : S.cpuHp) >= 100)
     });
     koThen(() => {
       document.getElementById('res-title').textContent = won ? 'VICTORY' : 'DEFEAT';
@@ -13624,7 +13729,7 @@ function flashCpuAct(label) {
         tickCpuTimeStop(dt);
         if (S.cpuFreeze <= 0 && S.cpuStop <= 0 && !((S.cpuTsT || 0) > 0) && !stillOn(false)) {
           if ((S.cpuRiseCool || 0) > 0) S.cpuRiseCool -= dt;
-          else if (duoOn() && topOccupied(S.cpu)) {
+          else if ((duoOn() || classicOn()) && topOccupied(S.cpu)) {
             /* 2 players: P2 tops out by the same rule as P1 (it used to be the first blocked rise) */
             S.cpuRising = Math.max(0, (S.cpuRising || 0) - dt / 180);
             S.cpuTopWait = (S.cpuTopWait || 0) + currentRise(true) * (dt / 16);
@@ -13663,6 +13768,7 @@ function flashCpuAct(label) {
         if (topBusy !== !!S.pDanger) { const sp = document.getElementById('score-pill'); if (sp) sp.classList.toggle('dim', topBusy); }
         S.pDanger = topBusy;
         musicDanger(topBusy);
+        if (classicOn()) { classicTopTick(dt); classicHud(false); }
         if (S.cpu && S.cpu[0]) S.cpuDanger = S.cpu[0].some(v => v != null);
         if (S.cpu && (S.cpuPoseHold || 0) <= 0) applyPose('cpu', persistPose('cpu'));
         if (topBusy && (S.pPoseHold || 0) <= 0) setPose('p1', persistPose('p1'), 0);
@@ -13814,6 +13920,7 @@ function flashCpuAct(label) {
     }
     if (!vs) txt('h1hpn', S.mode === 'puzzle' ? 'PUZZLE' : 'TRAINING');
     else { setHpUi('p1', S.pHp); setHpUi('cpu', S.cpuHp); }
+    classicDress();
   }
 
   function garbageOwner() {
@@ -13853,9 +13960,9 @@ function flashCpuAct(label) {
      melts by itself after a few seconds, or at once when a match touches that column or the
      one next to it. */
   const ICE_MS = 5200, BLIZZARD_MS = 6500, FROST_FUR = 0.8;
-  function frostFight() { return !!(S.cpu && S.p2 === FROST_ID && S.iceCol); }
+  function frostFight() { return !!(S.cpu && S.p2 === FROST_ID && S.iceCol && !classicOn()); }
   /* Frost on the player's side: the same ice lands on the CPU's (or P2's) board, kept in S.p2Ice */
-  function frostP1() { return !!(S.cpu && sideChar(true) === FROST_ID && S.p2Ice); }
+  function frostP1() { return !!(S.cpu && sideChar(true) === FROST_ID && S.p2Ice && !classicOn()); }
   function iceBlocks(c) { return frostFight() && (S.iceCol[c] > 0 || S.iceCol[c + 1] > 0); }
   function iceBlocksCpu(c) { return frostP1() && (S.p2Ice[c] > 0 || S.p2Ice[c + 1] > 0); }
   function iceFreeze(n, ms, cpuSide) {
@@ -14330,15 +14437,16 @@ function flashCpuAct(label) {
       document.getElementById('vs-label').textContent = 'TRAINING';
       document.getElementById('vs-line').textContent = a.quote || '';
     } else {
-      document.getElementById('vs-label').textContent = S.mode === 'vs2p' ? 'P1 VS P2' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
+      document.getElementById('vs-label').textContent = (S.mode === 'vs2p' ? 'P1 VS P2' : S.tagOn ? 'TAG TEAM' : 'VS CPU') + (classicOn() ? ' \u00B7 CLASSIC' : '');
       document.getElementById('vs-line').textContent = S.mode === 'vs2p'
         ? (padList().length ? padVsLine() : matchMedia('(hover: hover)').matches ? kbDuoHint() : 'Each player taps their own board')
         : b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
     const vm = document.getElementById('vs-mu');
     if (vm) {
-      const r = solo ? 'none' : elRel(S.playerChar, S.cpuChar);
+      const r = solo ? 'none' : classicOn() ? 'classic' : elRel(S.playerChar, S.cpuChar);
       if (r === 'none') vm.innerHTML = '';
+      else if (r === 'classic') vm.innerHTML = '<b>CLASSIC RULES</b><em>NO HP \u00B7 NO SUPERS \u00B7 FILL UP AND YOU LOSE</em>';
       else if (r === 'super') vm.innerHTML = elTag(a.el) + '<b>BEATS</b>' + elTag(b.el) + '<em>' + a.name.toUpperCase() + ' HAS THE EDGE</em>';
       else if (r === 'resist') vm.innerHTML = elTag(b.el) + '<b>BEATS</b>' + elTag(a.el) + '<em>' + b.name.toUpperCase() + ' HAS THE EDGE</em>';
       else vm.innerHTML = elTag(a.el) + '<b>VS</b>' + elTag(b.el) + '<em>EVEN MATCH</em>';
@@ -14346,7 +14454,7 @@ function flashCpuAct(label) {
         const r2 = elRel(S.tagB, S.cpuChar);
         vm.innerHTML += '<em class="tg2 ' + (r2 || 'even') + '">+ ' + CHARS[S.tagB].name.toUpperCase() + ': ' + (r2 === 'super' ? '▲ ADVANTAGE' : r2 === 'resist' ? '▼ TOUGH MATCH' : 'EVEN MATCH') + '</em>';
       }
-      vm.className = r === 'none' ? '' : 'on ' + (r || 'even');
+      vm.className = r === 'none' ? '' : 'on ' + (r === 'classic' ? 'even classic' : (r || 'even'));
     }
     const stageBg = solo ? a.bg : b.bg;
     document.getElementById('vs-bg').style.backgroundImage = 'url("' + stageBg + '")';
@@ -14519,7 +14627,7 @@ function flashCpuAct(label) {
       if (tag) tag.textContent = idx === i ? (cpuPhase ? (S.mode === 'vs2p' ? 'P2' : 'CPU') : tag2 ? 'TAG' : 'P1') : ((cpuPhase || tag2) && idx === S.p1 ? 'P1' : '');
       /* matchup hint: ▲ this pick has the edge, ▼ it is a tough match (from P1's side) */
       const mu = el.querySelector('u');
-      const r = (S.mode === 'story' || ladOn()) ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
+      const r = classicOn() ? '' : (S.mode === 'story' || ladOn()) ? elRel(idx, S.cpuChar) : cpuPhase ? elRel(S.p1, idx) : '';
       if (mu) { mu.className = r ? 'mu-b ' + r : 'mu-b'; mu.textContent = r === 'super' ? '▲' : r === 'resist' ? '▼' : ''; }
     });
     document.getElementById('char-world').style.backgroundImage = 'url("' + ch.bg + '")';
@@ -15109,6 +15217,7 @@ function flashCpuAct(label) {
       frostHint();
     };
   });
+  document.getElementById('btn-classic').onclick = function () { sfx('select'); setClassic(!classicPick); };
   document.getElementById('btn-diff-next').onclick = () => {
     S.pickPhase = 'player';
     if (S.mode === 'story') lockStoryOpponent();
@@ -16025,7 +16134,7 @@ function flashCpuAct(label) {
     else if (won && S.cpu) {
       const vs = S.mode === 'story' || S.mode === 'vscpu';
       if (S.mode === 'vscpu' && S.tag) ACH.n.tag++;
-      if (vs && (S.pHp == null || S.pHp >= 100)) ACH.n.perfect++;
+      if (vs && !classicOn() && (S.pHp == null || S.pHp >= 100)) ACH.n.perfect++;
       if (S.mode === 'story' && (S.storyStage | 0) === 5) {
         const g = S.playerChar | 0;
         if (g >= 0 && g < ROSTER) ACH.route[g] = 1;
