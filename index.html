@@ -3906,6 +3906,28 @@
   .pad-row b, .opt-row b.pad-on { font: 900 0.78rem/1.2 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 1px; color: var(--yellow, #ffd24a); white-space: nowrap; text-align: right; }
   .pad-row span { font-size: 0.86rem; }
   html.pad-nav #dock .dbtn:focus, html.pad-nav #tut .tut-acts button:focus { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 6px rgba(255,224,138,0.7); border-radius: 12px; }
+
+  /* ---- Credits (Options > About > Credits) ---- */
+  #s-credits { --pk-bc: #ff8bd0; }
+  #app #s-credits .cred-wrap { text-align: center; padding-bottom: 28px; }
+  #app #s-credits .cred-logo { margin: 18px auto 8px; display: inline-flex; flex-direction: column; align-items: center; transform: skewX(-10deg) rotate(-3deg); }
+  #app #s-credits .cred-logo small { font: 400 clamp(0.8rem, 3.2vw, 1.1rem)/1 var(--pk-f); letter-spacing: 3px; color: #ffd23f; text-shadow: 2px 2px 0 #12001f; }
+  #app #s-credits .cred-logo b { font: 400 clamp(2rem, 9vw, 3.4rem)/1 var(--pk-f); color: #fff; letter-spacing: 1px; text-shadow: 4px 4px 0 #12001f, 7px 7px 0 #ff2bd6; }
+  #app #s-credits .cred-block { margin: 22px auto 0; max-width: 560px; }
+  #app #s-credits .cred-block .sec-h { margin: 0 auto 10px; }
+  #app #s-credits .cred-name { margin: 4px 0; font: 400 clamp(1.05rem, 4.2vw, 1.4rem)/1.2 var(--pk-f); color: #fff; letter-spacing: 0.5px; text-shadow: 3px 3px 0 #12001f; overflow-wrap: anywhere; }
+  #app #s-credits .cred-name.long { font: 700 clamp(0.86rem, 3.4vw, 1rem)/1.3 system-ui, "Segoe UI", Arial, sans-serif; color: #e9dcff; text-shadow: 2px 2px 0 #12001f; letter-spacing: 0; }
+  #app #s-credits .rec-list { text-align: left; }
+  #app #s-credits .cred-ai p { margin: 0; padding: 12px 14px; font: 700 0.86rem/1.45 system-ui, "Segoe UI", Arial, sans-serif; color: #fff; }
+  #app #s-credits .cred-tool > span { font-family: var(--pk-f); font-weight: 400; font-size: 0.86rem; letter-spacing: 0.3px; }
+  #app #s-credits .cred-tool > span small { margin-top: 3px; font: 600 0.76rem/1.35 system-ui, "Segoe UI", Arial, sans-serif; opacity: 0.85; letter-spacing: 0; }
+  #app #s-credits .opt-hint { padding-top: 2px; }
+  #app #s-credits .cred-end { margin: 34px 0 12px; }
+  #app #s-credits .cred-end b { display: inline-block; padding: 9px 18px 8px; background: #fff; color: #12001f; border: 4px solid #12001f; box-shadow: 6px 6px 0 #ff2bd6;
+    font: 400 clamp(1rem, 4vw, 1.4rem)/1 var(--pk-f); transform: skewX(-12deg) rotate(-2deg); }
+  /* the roll keeps a clear stretch below the last line so it can come to rest mid-screen */
+  #app #s-credits .sub-body { scroll-behavior: auto; }
+  #app #s-credits .cred-wrap::after { content: ''; display: block; height: 30vh; }
 </style>
 </head>
 <body>
@@ -4450,6 +4472,15 @@
         <div class="sub-body" id="st-body"></div>
       </div>
     </div>
+  </div>
+
+  <div id="s-credits" class="screen pk-sub">
+    <img class="pk-pose" id="cred-pose" src="assets/poses/ember/victory.webp" alt="" aria-hidden="true" loading="lazy" />
+    <div class="sub-head">
+      <button class="btn secondary small back" type="button" id="btn-cred-back">BACK</button>
+      <h1>CREDITS</h1>
+    </div>
+    <div class="sub-body" id="cred-body"></div>
   </div>
 
   <div id="story-ov" role="dialog" aria-labelledby="story-ov-h">
@@ -6190,7 +6221,7 @@
   let panel = 40, W = 240, H = 480;
 
   // Punchy menus: a stripe wipes across when moving between the menu screens (title, mode, difficulty, fighters and the sub-menus)
-  const PK_MENUS = ['title', 'mode', 'diff', 'char', 'puzzle', 'solo', 'ladder', 'records', 'collect', 'options'];
+  const PK_MENUS = ['title', 'mode', 'diff', 'char', 'puzzle', 'solo', 'ladder', 'records', 'collect', 'options', 'credits'];
   const pkCalm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pkWipe() {
     const w = document.getElementById('pk-wipe');
@@ -6242,6 +6273,7 @@
     if (name === 'ladder') buildLadder();
     if (name === 'mode') ladRestoreDiff();
     if (name === 'options') renderOptions();
+    if (name === 'credits') credOpen(); else credHalt();
     if (name === 'results') { winPoseIn(); animateXp(1100); }
     if (name === 'mode') { updateLvUi(); setTimeout(lvWelcome, 700); }
     musicUpdate();
@@ -8303,7 +8335,7 @@
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
     battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu',
-    collect: 'menu', puzzle: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
+    collect: 'menu', puzzle: 'menu', credits: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -9022,6 +9054,8 @@
           (ok ? titleCase(ch.world) : ch.secret ? '???' : 'Beat ' + ch.name) + '</span></button>';
       }).join('') + '</div></div>';
     h += padOptions();
+    h += '<div class="sec-h">ABOUT</div><div class="rec-list"><div class="opt-row"><span>Credits<small>Who made the game, and the AI tools used</small></span>' +
+      pill('credits', 'OPEN', false) + '</div></div>';
     h += '<div class="sec-h">RECORDS</div><div class="rec-list"><div class="opt-row"><span>Reset records<small>Unlocks you have earned stay</small></span>' +
       pill('reset', 'RESET', false, ' style="border-color:#ff5a7a"') + '</div></div>';
     h += '</div>';
@@ -9036,10 +9070,96 @@
     else if (v === 'voice') setVoiceOn(!Voc.on);
     else if (v === 'stest') { openSoundTest(); return; }
     else if (v === 'reset') { openConfirm(); return; }
+    else if (v === 'credits') { show('credits'); return; }
     else if (v.indexOf('gem:') === 0) setGemStyle(v.slice(4));
     else if (v.indexOf('stage:') === 0) setStagePick(v === 'stage:home' ? null : +v.slice(6));
     renderOptions();
   });
+
+  /* -- CREDITS (Options > About > Credits) --
+     Who made the game and which tools made its art, music, voices and sounds. Edit the lists below
+     to change what shows; CREDITS_BY is the name shown as the game's creator. The list rolls upward
+     slowly when the screen opens and stops for good as soon as the player scrolls, taps or presses a key. */
+  var CREDITS_BY = 'Jimmy Sanchez';
+  var CREDITS_ROWS = [
+    ['Created by', [CREDITS_BY]],
+    ['Game design and direction', [CREDITS_BY]],
+    ['Characters', [CREDITS_BY]],
+    ['Programming', [CREDITS_BY, 'Claude, an AI assistant by Anthropic']],
+    ['Story and dialogue', [CREDITS_BY, 'Claude, an AI assistant by Anthropic']],
+    ['Interface art', ['Board frame, buttons, gems, garbage blobs and icons drawn in code']]
+  ];
+  var CREDITS_AI = 'The character art, poses, story pictures, stage backgrounds and video clips, the music and its singing, ' +
+    'the voice lines and the sound effects in this game were made with generative AI tools. ' + CREDITS_BY + ' chose, edited and put every piece together.';
+  var CREDITS_TOOLS = [
+    ['Art and story pictures', 'ElevenLabs image tools, with OpenAI GPT Image and Google Gemini image models'],
+    ['Video clips', 'AI video tools, including Seedance on OpenArt'],
+    ['Music', 'ElevenLabs Music'],
+    ['Voices', 'ElevenLabs text to speech. Voices from the ElevenLabs voice library: Ayla, Valf, Auri Cute, Aerisita, Clover and Lou. Frost\u2019s voice was made with ElevenLabs Voice Design.'],
+    ['Sound effects', 'ElevenLabs Sound Effects, plus a few sounds made in code']
+  ];
+  var CREDITS_FONTS = [
+    ['Dela Gothic One', 'by artakana'],
+    ['Cinzel', 'by Natanael Gama']
+  ];
+  var CREDITS_FONT_NOTE = 'Both fonts are used under the SIL Open Font License 1.1 and served by Google Fonts.';
+  var credRun = null;   // var: show() can run before this line on boot
+  function credEsc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function renderCredits() {
+    let h = '<div class="wrapw cred-wrap">';
+    h += '<div class="cred-logo"><small>MONSTER GIRLS</small><b>MAYHEM</b></div>';
+    CREDITS_ROWS.forEach(function (r) {
+      h += '<div class="cred-block"><div class="sec-h">' + credEsc(r[0]).toUpperCase() + '</div>' +
+        r[1].map(function (n) { return '<p class="cred-name' + (n.length > 28 ? ' long' : '') + '">' + credEsc(n) + '</p>'; }).join('') + '</div>';
+    });
+    h += '<div class="cred-block"><div class="sec-h">MADE WITH AI</div><div class="rec-list cred-ai"><p>' + credEsc(CREDITS_AI) + '</p></div></div>';
+    h += '<div class="cred-block"><div class="sec-h">AI TOOLS USED</div><div class="rec-list">' + CREDITS_TOOLS.map(function (t) {
+      return '<div class="opt-row cred-tool"><span>' + credEsc(t[0]) + '<small>' + credEsc(t[1]) + '</small></span></div>';
+    }).join('') + '</div></div>';
+    h += '<div class="cred-block"><div class="sec-h">FONTS</div><div class="rec-list">' + CREDITS_FONTS.map(function (f) {
+      return '<div class="opt-row cred-tool"><span>' + credEsc(f[0]) + '<small>' + credEsc(f[1]) + '</small></span></div>';
+    }).join('') + '<div class="opt-hint">' + credEsc(CREDITS_FONT_NOTE) + '</div></div></div>';
+    h += '<div class="cred-end"><b>THANKS FOR PLAYING!</b></div>';
+    h += '</div>';
+    document.getElementById('cred-body').innerHTML = h;
+  }
+  function credHalt() { if (credRun) { credRun.stop = true; credRun = null; } }
+  function credOpen() {
+    renderCredits();
+    // a different girl cheers each time: one of the six, or Frost too once she has been met
+    const girls = ['ember', 'volt', 'luna', 'ivy', 'aqua', 'shade'];
+    try { if (typeof csMet === 'function' && csMet()) girls.push('frost'); } catch (e) {}
+    const pose = document.getElementById('cred-pose');
+    if (pose) pose.src = 'assets/poses/' + girls[Math.floor(Math.random() * girls.length)] + '/victory.webp';
+    const body = document.getElementById('cred-body');
+    credHalt();
+    body.scrollTop = 0;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) return;
+    const run = { stop: false, pos: 0, last: 0, start: performance.now() + 1600 };
+    credRun = run;
+    const quit = function () { run.stop = true; };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ev) { body.addEventListener(ev, quit, { once: true, passive: true }); });
+    function step(t) {
+      if (run.stop || S.screen !== 'credits') return;
+      if (t >= run.start) {
+        if (Math.abs(body.scrollTop - Math.round(run.pos)) > 3) { run.stop = true; return; }   // the player scrolled
+        run.pos += Math.min(50, t - (run.last || t)) * 0.034;   // about 34 px a second
+        body.scrollTop = Math.round(run.pos);
+        if (body.scrollTop + body.clientHeight >= body.scrollHeight - 1) { run.stop = true; return; }
+      }
+      run.last = t;
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  // arrow keys and the d-pad scroll the list (there is only BACK to focus)
+  function credNudge(d) {
+    credHalt();
+    const body = document.getElementById('cred-body');
+    if (body) body.scrollBy({ top: d * Math.max(80, body.clientHeight * 0.4), behavior: 'smooth' });
+  }
+  document.getElementById('btn-cred-back').onclick = function () { show('options'); };
 
   /* -- reset confirm -- */
   const confirmEl = document.getElementById('confirm-ov');
@@ -15096,6 +15216,7 @@ function flashCpuAct(label) {
       return true;
     }
     const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    if (dir && S.screen === 'credits' && root.id === 's-credits' && dir[1]) { credNudge(dir[1]); e.preventDefault(); return true; }
     if (!dir) return root.id === 'pause-ov' || root.id === 'pz-ov';   // while paused the board ignores keys; Enter/Space press the focused button
     const list = menuButtons(root);
     if (!list.length) return true;
