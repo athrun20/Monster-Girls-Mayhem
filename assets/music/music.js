@@ -25,8 +25,6 @@ window.MGM_MUSIC_FILES = {
   stage_luna: 'stage_luna.mp3',    // Luna: dreamy night city pop with soft bells, 120 BPM (ElevenLabs, Dec 30)
   stage_ivy: 'stage_ivy.mp3',      // Ivy: tropical house with plucked marimba synths, pan flute and kalimba, 118 BPM (ElevenLabs, Dec 31)
   stage_aqua: 'stage_aqua.mp3',    // Aqua: dreamy synthwave with lush pads, a soft arpeggio and a glassy lead, 115 BPM (ElevenLabs, Dec 31)
-                                   // Other versions of her track: 'stage_aqua_funk.mp3' (future funk, 122 BPM)
-                                   // and 'stage_aqua_jpop.mp3' (upbeat J-pop, 145 BPM). Write one here to use it instead.
   stage_shade: 'stage_shade.mp3',  // Shade: moody late-night city pop with sax, 118 BPM (ElevenLabs, Dec 30)
   stage_frost: 'stage_frost.mp3',  // Frost: winter city pop with crystal chimes, 130 BPM (ElevenLabs, Dec 30)
 };
