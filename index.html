@@ -3928,6 +3928,82 @@
   /* the roll keeps a clear stretch below the last line so it can come to rest mid-screen */
   #app #s-credits .sub-body { scroll-behavior: auto; }
   #app #s-credits .cred-wrap::after { content: ''; display: block; height: 30vh; }
+
+  /* ---- Achievements (main menu > ACHIEVEMENTS) ---- */
+  #s-achieve { --pk-bc: #ffd23f; }
+  .mode-foot #btn-achieve .ach-lbl-s { display: none; font-size: 1.15rem; line-height: 1; }
+  @media (max-width: 640px) { #s-mode .mode-foot #btn-achieve.btn.small { flex: 0 0 46px; min-width: 46px; padding-left: 0; padding-right: 0; } .mode-foot #btn-achieve .ach-lbl { display: none; } .mode-foot #btn-achieve .ach-lbl-s { display: inline; } }
+  #app #s-achieve .ach-sum { display: flex; align-items: center; gap: 14px; margin: 8px 2px 4px; padding: 12px 16px; background: linear-gradient(110deg, #5a1196, #2a0752);
+    box-shadow: 0 0 0 3px #ffd23f, 6px 6px 0 3px #12001f; transform: skewX(-3deg); }
+  #app #s-achieve .ach-sum > b { font: 400 2.2rem/1 var(--pk-f); color: #fff; text-shadow: 3px 3px 0 #12001f, 5px 5px 0 #ff2bd6; white-space: nowrap; }
+  #app #s-achieve .ach-sum > b small { font-size: 0.55em; opacity: 0.85; }
+  #app #s-achieve .ach-sum > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  #app #s-achieve .ach-sum > span small { font: 900 0.7rem/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 2px; color: #ffd23f; }
+  #app #s-achieve .ach-sum .lv-bar { display: block; height: 10px; background: rgba(0,0,0,0.45); border: 2px solid #12001f; overflow: hidden; }
+  #app #s-achieve .ach-sum .lv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffe066, #ff9d2e); }
+  #app #s-achieve .sec-h small { margin-left: 6px; opacity: 0.8; font-size: 0.85em; }
+  .ach-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 720px) { .ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ach { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-width: 0; background: #1a0533; border: 2px solid #12001f;
+    box-shadow: 4px 4px 0 #12001f; }
+  .ach.got { background: linear-gradient(110deg, #3d0c6e, #1a0533 70%); box-shadow: 0 0 0 2px #ffd23f, 4px 4px 0 2px #12001f; }
+  .ach .new { position: absolute; top: -8px; right: 8px; z-index: 1; }
+  .ach-ico { flex: 0 0 auto; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; background: #12001f; border: 2px solid rgba(255,255,255,0.18); overflow: hidden; }
+  .ach-ico i { font-style: normal; font-size: 1.7rem; line-height: 1; }
+  .ach-ico img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .ach.got .ach-ico { border-color: #ffd23f; }
+  .ach:not(.got) .ach-ico > * { filter: grayscale(1) brightness(0.6); opacity: 0.75; }
+  .ach-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ach-txt b { font: 400 0.86rem/1.2 var(--pk-f, "Arial Black"); letter-spacing: 0.3px; color: #fff; }
+  .ach:not(.got) .ach-txt b { color: #d9cdee; }
+  .ach-txt > span { font: 600 0.74rem/1.3 system-ui, "Segoe UI", Arial, sans-serif; opacity: 0.85; }
+  .ach-txt em { font: 800 0.66rem/1.2 system-ui, "Segoe UI", Arial, sans-serif; font-style: normal; letter-spacing: 0.5px; color: #ffd23f; margin-top: 2px; }
+  .ach:not(.got) .ach-txt em { color: #c9b8e8; }
+  .ach-bar { display: block; height: 6px; margin-top: 4px; background: rgba(255,255,255,0.12); border: 1px solid #12001f; overflow: hidden; }
+  .ach-bar i { display: block; height: 100%; background: #ff2bd6; }
+  .ach-foot { margin-top: 14px; text-align: center; }
+  #ach-toast { position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top, 0px)); z-index: 10000; display: flex; align-items: center; gap: 10px;
+    transform: translate(-50%, -24px); opacity: 0; pointer-events: none; max-width: min(92vw, 460px); padding: 8px 16px 8px 8px; background: #12001f; color: #fff;
+    border: 3px solid #ffd23f; box-shadow: 5px 5px 0 #ff2bd6; transition: opacity .25s, transform .3s cubic-bezier(.2,1.5,.4,1); }
+  #ach-toast.on { opacity: 1; transform: translate(-50%, 0); }
+  #ach-toast .at-ico { flex: 0 0 auto; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: #2a0752; overflow: hidden; font-size: 1.5rem; }
+  #ach-toast .at-ico i { font-style: normal; }
+  #ach-toast .at-ico img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  #ach-toast > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+  #ach-toast small { font: 900 0.62rem/1.1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 2px; color: #ffd23f; }
+  #ach-toast b { font: 400 0.95rem/1.2 "Dela Gothic One", "Arial Black", Impact, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---- Options > KEYBOARD and DISPLAY ---- */
+  .kb-sets { flex-wrap: wrap; justify-content: flex-start !important; gap: 6px !important; }
+  #app #s-options .kb-sets .pill-btn { min-width: 0; }
+  .kb-row { flex-wrap: wrap; row-gap: 6px; padding-top: 7px; padding-bottom: 7px; }
+  .kb-row > span:first-child { flex: 1 1 140px; min-width: 0; }
+  .kb-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
+  .kb-key { min-width: 56px; min-height: 34px; padding: 6px 9px; border: 2px solid #ffd23f; border-radius: 6px; background: #12001f; color: #fff; cursor: pointer;
+    font: 900 0.74rem/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 0.5px; white-space: nowrap; box-shadow: 2px 2px 0 #000; }
+  .kb-key.add { border-style: dashed; border-color: rgba(255,255,255,0.35); color: rgba(255,255,255,0.6); box-shadow: none; }
+  .kb-key.wait { background: #ff2bd6; border-color: #fff; color: #fff; animation: kbWait 0.9s ease-in-out infinite; }
+  @keyframes kbWait { 50% { filter: brightness(1.25); transform: scale(1.04); } }
+  .kb-key:hover { filter: brightness(1.2); }
+  .kb-key:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .kb-note { color: #ffd23f; opacity: 1 !important; font-weight: 800; padding-top: 8px; }
+  .disp-sizes { flex-wrap: wrap; row-gap: 8px; }
+  .disp-sizes > span:first-child { flex: 1 1 160px; min-width: 0; }
+  .disp-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; margin-left: auto; }
+  #app #s-options .disp-pills .pill-btn { min-width: 0; padding: 8px 9px; font-size: 0.68rem; }
+  #app #s-options .kb-list { transform: none; }   /* a tall list skewed like the others pokes out sideways */
+  @media (max-width: 480px) {
+    .kb-row > span:first-child { flex-basis: 96px; }
+    .kb-key { min-width: 44px; padding: 6px 7px; font-size: 0.68rem; }
+    .kb-keys { gap: 5px; }
+  }
+  /* five buttons share the menu's bottom row on a phone: a touch smaller so every word fits */
+  @media (max-width: 440px) {
+    #app #s-mode .mode-foot { gap: 4px; }
+    #app #s-mode .mode-foot .btn.small:not(#btn-achieve) { font-size: 0.5rem; letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
+    #app #s-mode .mode-foot .btn.small.back { flex: 0.75; }
+    #s-mode .mode-foot #btn-achieve.btn.small { flex: 0 0 40px; min-width: 40px; }
+  }
 </style>
 </head>
 <body>
@@ -4020,6 +4096,7 @@
     <div class="mode-foot">
       <button class="btn secondary small back" type="button" id="btn-mode-back">BACK</button>
       <button class="btn el-gold small" type="button" id="btn-records">RECORDS<i class="dot" id="rec-dot" hidden></i></button>
+      <button class="btn el-flame small" type="button" id="btn-achieve" aria-label="Achievements"><span class="ach-lbl">ACHIEVEMENTS</span><span class="ach-lbl-s" aria-hidden="true">🏆</span><i class="dot" id="ach-dot" hidden></i></button>
       <button class="btn el-electric small" type="button" id="btn-collect">COLLECTION<i class="dot" id="col-dot" hidden></i></button>
       <button class="btn secondary small" type="button" id="btn-options">OPTIONS</button>
     </div>
@@ -4481,6 +4558,15 @@
       <h1>CREDITS</h1>
     </div>
     <div class="sub-body" id="cred-body"></div>
+  </div>
+
+  <div id="s-achieve" class="screen pk-sub">
+    <img class="pk-pose" src="assets/poses/volt/victory.webp" alt="" aria-hidden="true" loading="lazy" />
+    <div class="sub-head">
+      <button class="btn secondary small back" type="button" id="btn-ach-back">BACK</button>
+      <h1>ACHIEVEMENTS</h1>
+    </div>
+    <div class="sub-body" id="ach-body"></div>
   </div>
 
   <div id="story-ov" role="dialog" aria-labelledby="story-ov-h">
@@ -5814,6 +5900,7 @@
     const mode = S.mode, lv = soloLevel();
     const news = commitMatch(timeUp ? 'win' : 'loss');
     awardMatch(timeUp ? 'win' : 'loss');   // player level XP
+    achMatch(false);
     const entry = { s: S.score | 0, g: (S.playerChar != null ? S.playerChar : S.p1) | 0, c: S.maxChain | 0, x: S.maxCombo | 0,
       t: Math.round(S.battleMs || 0), lv: lv, d: pzToday() };
     let rank = -1;
@@ -6221,7 +6308,7 @@
   let panel = 40, W = 240, H = 480;
 
   // Punchy menus: a stripe wipes across when moving between the menu screens (title, mode, difficulty, fighters and the sub-menus)
-  const PK_MENUS = ['title', 'mode', 'diff', 'char', 'puzzle', 'solo', 'ladder', 'records', 'collect', 'options', 'credits'];
+  const PK_MENUS = ['title', 'mode', 'diff', 'char', 'puzzle', 'solo', 'ladder', 'records', 'collect', 'options', 'credits', 'achieve'];
   const pkCalm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pkWipe() {
     const w = document.getElementById('pk-wipe');
@@ -6279,6 +6366,9 @@
     musicUpdate();
     setTimeout(flushUnlocks, name === 'results' ? 1300 : 450);
     if (lvPending) setTimeout(lvPopFlush, name === 'results' ? 2600 : 500);
+    achCheck(false);   // achievements earned outside a fight (puzzles, the Ladder, bonds, levels) show up here
+    if (name === 'mode') achDot();
+    setTimeout(achFlush, name === 'results' ? 900 : 300);
   }
 
   function loadProg() {
@@ -6386,7 +6476,7 @@
   /* ---- Two players on one screen ----
      2 PLAYERS: P1 and P2 each pick a girl and play side by side on one computer, or on a phone or
      tablet held sideways. P1 has the left board, P2 the right one (the board the CPU uses in
-     other modes, now drawn and played by a person). Keyboard: P1 W A S D, Space swap, Q rise,
+     other modes, now drawn and played by a person). Default keys (Options > KEYBOARD changes them): P1 W A S D, Space swap, Q rise,
      E special; P2 arrows, Enter or L swap, K rise, J special. On a touch screen each player taps
      their own board (tap inside the cursor to swap, drag a gem sideways) and has RISE and SPECIAL
      beside it. An upright phone is asked to turn sideways. */
@@ -8335,7 +8425,7 @@
   const MUSIC_KEY = 'mgm_music';
   const MUSIC_FOR_SCREEN = { title: 'menu', mode: 'menu', diff: 'menu', char: 'menu', vs: null, count: null,
     battle: 'battle', ko: '@result', results: '@result', records: 'menu', options: 'menu', scene: 'menu', solo: 'menu', ladder: 'menu',
-    collect: 'menu', puzzle: 'menu', credits: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
+    collect: 'menu', puzzle: 'menu', credits: 'menu', achieve: 'menu' };   // every menu screen needs a slot here: a screen left out counts as silence
   const MUSIC_ONCE = { victory: true, defeat: true };   // play once unless music.js says loop: true
   const MUSIC_FADE = { in: 0.5, out: 0.7, swap: 0.6 };  // seconds
   const DANGER_HOLD = 2000;  // ms the stack must stay clear before the danger track hands back to battle
@@ -9053,6 +9143,8 @@
           (ok ? '' : ' disabled aria-label="Locked: beat ' + (ch.secret ? 'the secret boss' : ch.name) + '"') + ' style="background-image:url(\'' + ch.bg + '\')"><span>' +
           (ok ? titleCase(ch.world) : ch.secret ? '???' : 'Beat ' + ch.name) + '</span></button>';
       }).join('') + '</div></div>';
+    h += dispOptions();
+    h += kbOptions();
     h += padOptions();
     h += '<div class="sec-h">ABOUT</div><div class="rec-list"><div class="opt-row"><span>Credits<small>Who made the game, and the AI tools used</small></span>' +
       pill('credits', 'OPEN', false) + '</div></div>';
@@ -9065,6 +9157,7 @@
     const b = e.target.closest('[data-opt]');
     if (!b || b.disabled) return;
     const v = b.getAttribute('data-opt');
+    if (kbOptClick(v) || dispOptClick(v)) { renderOptions(); kbFocusCap(); return; }
     if (v === 'sound') setMuted(!Snd.muted);
     else if (v === 'music') setMusicOn(!Mus.on);
     else if (v === 'voice') setVoiceOn(!Voc.on);
@@ -12086,6 +12179,7 @@ function flashCpuAct(label) {
     const news = commitMatch(won ? 'win' : 'loss');
     if (ladOn()) ladFinish(won);
     awardMatch(won ? 'win' : 'loss');   // player level XP
+    achMatch(won);
     if (!musicCovers(won ? 'victory' : 'defeat')) sfx(won ? 'win' : 'lose');
     setPose('p1', won ? 'VICTORY' : 'DEFEAT', 99999);
     setPose('cpu', won ? 'DEFEAT' : 'VICTORY', 99999);
@@ -14238,7 +14332,7 @@ function flashCpuAct(label) {
     } else {
       document.getElementById('vs-label').textContent = S.mode === 'vs2p' ? 'P1 VS P2' : S.tagOn ? 'TAG TEAM' : 'VS CPU';
       document.getElementById('vs-line').textContent = S.mode === 'vs2p'
-        ? (padList().length ? padVsLine() : matchMedia('(hover: hover)').matches ? 'P1: W A S D · Space swap · Q rise · E special   |   P2: arrows · Enter swap · K rise · J special' : 'Each player taps their own board')
+        ? (padList().length ? padVsLine() : matchMedia('(hover: hover)').matches ? kbDuoHint() : 'Each player taps their own board')
         : b.quote ? b.name + ': \u201c' + b.quote + '\u201d' : '';
     }
     const vm = document.getElementById('vs-mu');
@@ -15253,33 +15347,35 @@ function flashCpuAct(label) {
       const rb = document.getElementById('btn-resume'); if (rb) rb.focus();
       return;
     }
-    const k = e.key;
+    /* the keys come from Options > KEYBOARD (kbAction); a controller's presses read the default keys */
+    const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
     if (duoOn()) {
-      /* two players: P1 on the left of the keyboard, P2 on the arrows */
+      /* two players: by default P1 on the left of the keyboard, P2 on the arrows */
       if (duoBlocked()) return;
-      const kl = k.length === 1 ? k.toLowerCase() : k;
-      const P1K = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }, P2K = { ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowRight: [1, 0] };
-      if (P1K[kl]) { move(P1K[kl][0], P1K[kl][1]); e.preventDefault(); return; }
-      if (P2K[k]) { p2Move(P2K[k][0], P2K[k][1]); e.preventDefault(); return; }
-      if (kl === ' ' || kl === 'f') { if (!e.repeat) keySwap(); e.preventDefault(); return; }
-      if (kl === 'q' || kl === 'g') { if (!e.repeat) doRaise(); e.preventDefault(); return; }
-      if (kl === 'e' || kl === 'h') { if (!e.repeat) fireSpecial(true); e.preventDefault(); return; }
-      if (k === 'Enter' || kl === 'l' || kl === '0') { if (!e.repeat) p2Swap(); e.preventDefault(); return; }
-      if (kl === 'k' || e.code === 'ShiftRight') { if (!e.repeat) p2Raise(); e.preventDefault(); return; }
-      if (kl === 'j' || kl === '/') { if (!e.repeat && (S.cpuSp | 0) >= 100) fireSpecial(false); e.preventDefault(); return; }
-      if (kl === 'm') { setMuted(!Snd.muted); e.preventDefault(); }
+      const hit = kbAction(e, true);
+      if (!hit) return;
+      const p1 = hit.side === 'p1', a = hit.act;
+      e.preventDefault();
+      if (DIRS[a]) { if (p1) move(DIRS[a][0], DIRS[a][1]); else p2Move(DIRS[a][0], DIRS[a][1]); return; }
+      if (e.repeat) return;
+      if (a === 'swap') { if (p1) keySwap(); else p2Swap(); }
+      else if (a === 'rise') { if (p1) doRaise(); else p2Raise(); }
+      else if (a === 'special') { if (p1) fireSpecial(true); else if ((S.cpuSp | 0) >= 100) fireSpecial(false); }
+      else if (a === 'mute') setMuted(!Snd.muted);
       return;
     }
-    if (k === 'ArrowLeft' || k === 'a') { move(-1, 0); e.preventDefault(); }
-    if (k === 'ArrowRight' || k === 'd') { move(1, 0); e.preventDefault(); }
-    if (k === 'ArrowUp' || k === 'w') { move(0, -1); e.preventDefault(); }
-    if (k === 'ArrowDown' || k === 's') { move(0, 1); e.preventDefault(); }
-    if (k === 'z' || k === ' ' || k === 'x') { if (!e.repeat) keySwap(); e.preventDefault(); }
-    if (k === 'c' || k === 'r' || k === 'R' || k === 'Shift') { doRaise(); e.preventDefault(); }
-    if (k === 'v' || k === 'Enter') { if (!e.repeat) fireSpecial(true); e.preventDefault(); }
-    if (k === 'g' || k === 'G') { spawnTrainSlab(); e.preventDefault(); }
-    if (k === 'm' || k === 'M') { setMuted(!Snd.muted); e.preventDefault(); }
-    if ((k === 'q' || k === 'Q' || k === 't' || k === 'T') && !e.repeat) { tagSwap(); e.preventDefault(); }
+    const hit = kbAction(e, false);
+    if (!hit) return;
+    const a = hit.act;
+    e.preventDefault();
+    if (DIRS[a]) { move(DIRS[a][0], DIRS[a][1]); return; }
+    if (a === 'rise') { doRaise(); return; }   // held: keeps rising, as before
+    if (a === 'slab') { spawnTrainSlab(); return; }
+    if (e.repeat) return;
+    if (a === 'swap') keySwap();
+    else if (a === 'special') fireSpecial(true);
+    else if (a === 'mute') setMuted(!Snd.muted);
+    else if (a === 'tag') tagSwap();
   });
 
   /* ---- Game controllers (the browser's standard gamepad layout) ----
@@ -15328,7 +15424,7 @@ function flashCpuAct(label) {
   function padVsLine() {
     const list = padList();
     if (list.length > 1) return '🎮 P1: controller 1 · P2: controller 2 · ' + padHint(list[0], 'duo');
-    return '🎮 P1: controller · ' + padHint(list[0], 'duo') + '   |   P2: arrows · Enter swap · K rise · J special';
+    return '🎮 P1: controller · ' + padHint(list[0], 'duo') + '   |   ' + 'P2: ' + kbSideHint('p2');
   }
   /* the coach's words name the controller's buttons while one is connected */
   function padTutText(text) {
@@ -15471,7 +15567,7 @@ function flashCpuAct(label) {
       row(N.y, 'Tag swap · drop a slab in Training') +
       row(N.start, 'Pause and resume') +
       row(N.back, 'Coach and Training buttons in a fight') +
-      '<div class="opt-hint">2 Players: the first controller is P1, the second is P2. With one controller, P2 can play on the keyboard arrows.</div></div>';
+      '<div class="opt-hint">2 Players: the first controller is P1, the second is P2. With one controller, P2 can play on the keyboard (P2 keys under KEYBOARD).</div></div>';
     return h;
   }
   function padTick(now) {
@@ -15791,6 +15887,523 @@ function flashCpuAct(label) {
         topFree: topFree
       };
     }
+  };
+
+  /* ======================= STEAM BASICS =======================
+     Achievements, keyboard keys you can change, and fullscreen / window size. All three keep their
+     state in localStorage, so they work in a browser now and carry over to a desktop build.
+     A desktop wrapper (Electron, Tauri, NW.js...) can plug in by defining, before this page loads:
+       window.mgmSteam   = { unlock(apiName) }                 called for each achievement earned
+                                                               (and once for every earned one at start)
+       window.mgmDesktop = { setFullscreen(on), isFullscreen(), setWindowSize(w, h) }
+     The game also fires a 'mgm-achievement' event on window ({ detail: { id, api, name } }).
+     See docs/STEAM.md for the list of achievement API names. */
+
+  /* ---- ACHIEVEMENTS ----
+     Each one is checked against what the game already saves (records, story scenes, bonds, the
+     Ladder, puzzles, Score Attack, the player level), so a save from before achievements existed
+     gets credit for what it has done. A few things no other save keeps (Tag Team wins, 2 Players
+     matches, perfect wins, a MAYHEM clear, which girls cleared Story) are counted in mgm_achievements.
+     Earned achievements stay earned: RESET RECORDS doesn't take them away. */
+  var ACH_KEY = 'mgm_achievements';
+  var ACH = (function () {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(ACH_KEY) || 'null'); } catch (e) { o = null; }
+    const d = { got: {}, fresh: {}, n: { tag: 0, duo: 0, perfect: 0, mayhem: 0 }, route: [0, 0, 0, 0, 0, 0], v: 1, first: !o };
+    if (o && typeof o === 'object') {
+      if (o.got && typeof o.got === 'object') Object.keys(o.got).forEach(function (k) { if (o.got[k]) d.got[k] = Number(o.got[k]) || 1; });
+      if (o.fresh && typeof o.fresh === 'object') Object.keys(o.fresh).forEach(function (k) { if (o.fresh[k]) d.fresh[k] = 1; });
+      if (o.n && typeof o.n === 'object') Object.keys(d.n).forEach(function (k) { d.n[k] = numOr(o.n[k], 0) | 0; });
+      if (Array.isArray(o.route)) d.route = d.route.map(function (_, i) { return o.route[i] ? 1 : 0; });
+    }
+    return d;
+  })();
+  function achSave() {
+    try { localStorage.setItem(ACH_KEY, JSON.stringify({ v: 1, got: ACH.got, fresh: ACH.fresh, n: ACH.n, route: ACH.route })); } catch (e) {}
+  }
+  function achCount(x, need) { return [Math.min(need, Math.max(0, Math.floor(Number(x) || 0))), need]; }
+  function achFlag(b) { return [b ? 1 : 0, 1]; }
+  // girl i has cleared Story: counted from now on, or her ending scene is in an older save
+  function achRouteDone(i) {
+    if (ACH.route[i]) return true;
+    try { return sceneSeen(i, 'end'); } catch (e) { return false; }
+  }
+  function achLadder() {
+    let won = 0, stars = 0;
+    LADDER.forEach(function (_, i) { const s = Math.min(3, LADREC.best[i] | 0); if (s > 0) won++; stars += s; });
+    return { won: won, stars: stars };
+  }
+  function achPuzzles() {
+    let solved = 0, stars = 0;
+    PUZZLES.forEach(function (_, i) { const s = Math.min(3, PZREC.best[i] | 0); if (s > 0) solved++; stars += s; });
+    const daily = Object.keys(PZREC.daily || {}).filter(function (k) { return (PZREC.daily[k] | 0) > 0; }).length;
+    return { solved: solved, stars: stars, daily: daily };
+  }
+  function achBond(i) {
+    // how many of girl i's bond scenes are open
+    let n = 0;
+    BOND_AT.forEach(function (at) { if ((BOND.h[i] | 0) >= at) n++; });
+    return n;
+  }
+  function achEndlessLv() {
+    return (SOLOREC.endless || []).reduce(function (m, e) { return Math.max(m, e.lv | 0); }, 0);
+  }
+  /* [group, id, name, how to earn it, icon, progress () => [have, need], hidden until met]
+     The id is also the Steam API name with ACH_ in front (see achApi). */
+  var ACH_GROUPS = [['start', 'GETTING STARTED'], ['story', 'STORY'], ['battle', 'BATTLE'], ['modes', 'MODES'], ['bonds', 'BONDS AND COLLECTION']];
+  var ACH_LIST = [
+    ['start', 'FIRST_STEPS', 'First Steps', 'Finish the tutorial with Ember', '🎓', function () { return achFlag(tutSeenDone() || LV.tut); }],
+    ['start', 'FIRST_WIN', 'First Victory', 'Win a match in Story or VS CPU', '🥊', function () { return achCount(REC.wins, 1); }],
+    ['start', 'WINS_25', 'Rising Star', 'Win 25 matches in Story or VS CPU', '⚔️', function () { return achCount(REC.wins, 25); }],
+    ['start', 'WINS_100', 'Champion', 'Win 100 matches in Story or VS CPU', '👑', function () { return achCount(REC.wins, 100); }],
+    ['start', 'LEVEL_10', 'Regular', 'Reach player level 10', '🆙', function () { return achCount(playerLevel(), 10); }],
+    ['start', 'LEVEL_25', 'Veteran', 'Reach player level 25', '🌠', function () { return achCount(playerLevel(), 25); }],
+    ['story', 'STORY_CLEAR', 'The Wish Gem', 'Clear Story mode', '📖', function () { return achCount(REC.storyClears, 1); }]
+  ];
+  CHARS.slice(0, ROSTER).forEach(function (ch, i) {
+    ACH_LIST.push(['story', 'ROUTE_' + GIRL_KEY[i].toUpperCase(), ch.name + '\u2019s Wish', 'Clear Story as ' + ch.name, '@' + i,
+      function () { return achFlag(achRouteDone(i)); }]);
+  });
+  ACH_LIST.push(
+    ['story', 'STORY_ALL', 'Every Wish Granted', 'Clear Story with all six girls', '🌟', function () { let n = 0; for (let i = 0; i < ROSTER; i++) if (achRouteDone(i)) n++; return achCount(n, ROSTER); }],
+    ['story', 'STORY_MAYHEM', 'Pure Mayhem', 'Clear Story on MAYHEM', '🔥', function () { return achFlag(ACH.n.mayhem > 0 || (REC.frostReady | 0) === 2); }],
+    ['story', 'FROST_BEAT', 'Thin Ice', 'Beat the secret boss', '❄️', function () { return achCount(REC.frostWins, 1); }, true],
+    ['battle', 'CHAIN_4', 'Chain Reaction', 'Make a 4 chain', '⛓️', function () { return achCount(REC.maxChain, 4); }],
+    ['battle', 'CHAIN_6', 'Unstoppable', 'Make a 6 chain', '🌀', function () { return achCount(REC.maxChain, 6); }],
+    ['battle', 'COMBO_5', 'Big Combo', 'Clear 5 gems at once', '💥', function () { return achCount(REC.maxCombo, 5); }],
+    ['battle', 'PERFECT', 'Untouchable', 'Win a match in Story or VS CPU without losing any HP', '🛡️', function () { return achCount(ACH.n.perfect, 1); }],
+    ['battle', 'SPEED_WIN', 'Blitz', 'Win a match in Story or VS CPU in under a minute', '⚡', function () { return achFlag(REC.fastestWin > 0 && REC.fastestWin < 60000); }],
+    ['battle', 'HARD_WIN', 'Tough Cookie', 'Win a match on Hard or MAYHEM', '💪', function () { return achCount(REC.hardWins, 1); }],
+    ['battle', 'SPECIALS_50', 'Showstopper', 'Use 50 specials', '✨', function () { return achCount(REC.specials, 50); }],
+    ['battle', 'GEMS_10K', 'Gem Hoarder', 'Clear 10,000 gems', '💎', function () { return achCount(REC.gems, 10000); }],
+    ['modes', 'TAG_WIN', 'Tag, You\u2019re It', 'Win a Tag Team match', '🤝', function () { return achCount(ACH.n.tag, 1); }],
+    ['modes', 'DUO_PLAY', 'Couch Rivals', 'Finish a 2 Players match', '🎮', function () { return achCount(ACH.n.duo, 1); }],
+    ['modes', 'LADDER_CLEAR', 'Top of the Ladder', 'Win all six Ladder fights', '🪜', function () { return achCount(achLadder().won, LADDER.length); }],
+    ['modes', 'LADDER_STARS', 'Ladder Legend', 'Earn every Ladder star', '🏆', function () { return achCount(achLadder().stars, LADDER.length * 3); }],
+    ['modes', 'PUZZLE_ALL', 'Puzzle Solver', 'Solve all ' + PUZZLES.length + ' puzzles', '🧩', function () { return achCount(achPuzzles().solved, PUZZLES.length); }],
+    ['modes', 'PUZZLE_STARS', 'Puzzle Master', 'Earn 3 stars on every puzzle', '🏅', function () { return achCount(achPuzzles().stars, PUZZLES.length * 3); }],
+    ['modes', 'DAILY_PUZZLE', 'Daily Habit', 'Solve a daily puzzle', '📅', function () { return achCount(achPuzzles().daily, 1); }],
+    ['modes', 'TIME_ATTACK', 'Beat the Clock', 'Finish a Time Attack run', '⏱️', function () { return achCount((SOLOREC.timeattack || []).length, 1); }],
+    ['modes', 'ENDLESS_5', 'Still Standing', 'Reach level 5 in Endless', '♾️', function () { return achCount(achEndlessLv(), 5); }],
+    ['bonds', 'BOND_FIRST', 'Getting Closer', 'Open a bond scene with any girl', '💗', function () { let n = 0; CHARS.forEach(function (_, i) { if (achBond(i)) n = 1; }); return achFlag(n); }],
+    ['bonds', 'BOND_MAX', 'Heart to Heart', 'Open every bond scene with one girl', '💞', function () { let m = 0; CHARS.forEach(function (_, i) { m = Math.max(m, achBond(i)); }); return achCount(m, BOND_AT.length); }],
+    ['bonds', 'BOND_ALL', 'Friends with Everyone', 'Open a bond scene with all six girls', '💐', function () { let n = 0; for (let i = 0; i < ROSTER; i++) if (achBond(i)) n++; return achCount(n, ROSTER); }],
+    ['bonds', 'UNLOCK_ALL', 'Collector', 'Earn every unlock in Records', '🔓', function () { return achCount(UNLOCKS.filter(function (u) { return isUnlocked(u.id); }).length, UNLOCKS.length); }]
+  );
+  function achApi(id) { return 'ACH_' + id; }
+  function achDef(id) { return ACH_LIST.find(function (a) { return a[1] === id; }); }
+  function achProg(a) { try { const p = a[5](); return Array.isArray(p) ? p : [0, 1]; } catch (e) { return [0, 1]; } }
+  function achHidden(a) { return !!a[6] && !ACH.got[a[1]] && !frostKnown(); }
+  var achQueue = [];
+  function achSteam(id) {
+    try { if (window.mgmSteam && typeof window.mgmSteam.unlock === 'function') window.mgmSteam.unlock(achApi(id)); } catch (e) {}
+  }
+  /* look for newly earned achievements; quiet: no pop-up (the first check of an old save) */
+  function achCheck(quiet) {
+    if (typeof ACH_LIST === 'undefined' || !ACH_LIST.length) return;
+    const now = Date.now(), news = [];
+    ACH_LIST.forEach(function (a) {
+      if (ACH.got[a[1]]) return;
+      const p = achProg(a);
+      if (p[0] >= p[1]) { ACH.got[a[1]] = now; ACH.fresh[a[1]] = 1; news.push(a); }
+    });
+    if (!news.length) return;
+    achSave();
+    news.forEach(function (a) {
+      achSteam(a[1]);
+      try { window.dispatchEvent(new CustomEvent('mgm-achievement', { detail: { id: a[1], api: achApi(a[1]), name: a[2] } })); } catch (e) {}
+    });
+    if (quiet) achQueue.push({ many: news.length });   // an older save's first look: one banner for all of them
+    else news.forEach(function (a) { achQueue.push(a); });
+    achDot();
+    achFlush();
+  }
+  /* counts kept only here, from the end of a match (called by endGame after commitMatch) */
+  function achMatch(won) {
+    if (!S.board || S.mode === 'tutorial' || S.mode === 'puzzle') return;
+    if (S.mode === 'vs2p') ACH.n.duo++;
+    else if (won && S.cpu) {
+      const vs = S.mode === 'story' || S.mode === 'vscpu';
+      if (S.mode === 'vscpu' && S.tag) ACH.n.tag++;
+      if (vs && (S.pHp == null || S.pHp >= 100)) ACH.n.perfect++;
+      if (S.mode === 'story' && (S.storyStage | 0) === 5) {
+        const g = S.playerChar | 0;
+        if (g >= 0 && g < ROSTER) ACH.route[g] = 1;
+        if (S.diff === 'mayhem') ACH.n.mayhem++;
+      }
+    }
+    achSave();
+    achCheck(false);
+  }
+  /* -- the little "achievement unlocked" banner: waits for the fight and the K.O. to finish -- */
+  var achToastT = 0;
+  function achFlush() {
+    if (!achQueue || !achQueue.length || achToastT) return;
+    if (/^(battle|count|vs|ko|scene)$/.test(S.screen)) return;
+    const a = achQueue.shift();
+    let el = document.getElementById('ach-toast');
+    if (!el) { el = document.createElement('div'); el.id = 'ach-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.innerHTML = a.many
+      ? '<span class="at-ico">🏆</span><span><small>ACHIEVEMENTS</small><b>' + a.many + ' earned from your past play</b></span>'
+      : '<span class="at-ico">' + achIcon(a) + '</span><span><small>ACHIEVEMENT UNLOCKED</small><b>' + credEsc(a[2]) + '</b></span>';
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    try { sfx('sp_ready'); } catch (e) {}
+    achToastT = setTimeout(function () {
+      el.classList.remove('on');
+      achToastT = setTimeout(function () { achToastT = 0; achFlush(); }, 350);
+    }, 3200);
+  }
+  function achIcon(a) {
+    if (a[4].charAt(0) === '@') { const ch = CHARS[+a[4].slice(1)]; return '<img src="' + ch.face + '" alt="" style="--acc:' + ch.accent + '">'; }
+    return '<i>' + a[4] + '</i>';
+  }
+  function achDot() {
+    const d = document.getElementById('ach-dot');
+    if (d) d.hidden = !Object.keys(ACH.fresh).length;
+  }
+  function achDate(t) {
+    if (!t || t < 1e11) return '';
+    try { return new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return ''; }
+  }
+  function renderAchieve() {
+    const total = ACH_LIST.length, got = ACH_LIST.filter(function (a) { return ACH.got[a[1]]; }).length;
+    let h = '<div class="wrapw"><div class="ach-sum"><b>' + got + '<small>/' + total + '</small></b><span><small>ACHIEVEMENTS EARNED</small>' +
+      '<span class="lv-bar"><i style="width:' + Math.round(100 * got / total) + '%"></i></span></span></div>';
+    ACH_GROUPS.forEach(function (g) {
+      const list = ACH_LIST.filter(function (a) { return a[0] === g[0]; });
+      const n = list.filter(function (a) { return ACH.got[a[1]]; }).length;
+      h += '<div class="sec-h">' + g[1] + ' <small>' + n + '/' + list.length + '</small></div><div class="ach-grid">';
+      list.forEach(function (a) {
+        const on = !!ACH.got[a[1]], hide = achHidden(a), p = achProg(a);
+        h += '<div class="ach' + (on ? ' got' : '') + '">' + (ACH.fresh[a[1]] ? '<span class="new-tag new">NEW</span>' : '') +
+          '<span class="ach-ico">' + (hide ? '<i>❔</i>' : achIcon(a)) + '</span><span class="ach-txt"><b>' + (hide ? 'Secret achievement' : credEsc(a[2])) + '</b>' +
+          '<span>' + (hide ? 'Keep playing Story to find it.' : credEsc(a[3])) + '</span>' +
+          (on ? '<em>✓ ' + (achDate(ACH.got[a[1]]) || 'Earned') + '</em>'
+            : (!hide && p[1] > 1 ? '<span class="ach-bar"><i style="width:' + Math.round(100 * p[0] / p[1]) + '%"></i></span><em>' + fmtNum(p[0]) + ' / ' + fmtNum(p[1]) + '</em>' : '')) +
+          '</span></div>';
+      });
+      h += '</div>';
+    });
+    h += '<p class="opt-hint ach-foot">Achievements are saved on this device. Resetting records keeps them.</p></div>';
+    document.getElementById('ach-body').innerHTML = h;
+  }
+  function openAchieve() {
+    show('achieve');
+    renderAchieve();
+    document.getElementById('ach-body').scrollTop = 0;
+    if (Object.keys(ACH.fresh).length) { ACH.fresh = {}; achSave(); achDot(); }   // seen: the NEW tags go next time
+  }
+  document.getElementById('btn-achieve').onclick = function () { tutHideOffer(); openAchieve(); };
+  document.getElementById('btn-ach-back').onclick = function () { show('mode'); };
+  (function achBoot() {
+    const first = ACH.first;
+    achCheck(first);
+    // a desktop build hears about every achievement already earned, in case Steam missed one
+    Object.keys(ACH.got).forEach(achSteam);
+    if (first) achSave();
+    achDot();
+  })();
+
+  /* ---- KEYBOARD KEYS (Options > KEYBOARD) ----
+     Fighting keys can be changed for 1 player and for each side of 2 Players. Keys are saved by
+     their place on the keyboard (KeyboardEvent.code), so they stay put on any layout. Menus always
+     answer the arrows, Enter, Space and Esc, and Esc always pauses. A controller keeps its buttons:
+     the pad presses keys in code (untrusted events), and those always read the default keys. */
+  var KB_KEY = 'mgm_keys', KB_SLOTS = 3;
+  var KB_SETS = [['solo', '1 PLAYER'], ['p1', '2P · P1'], ['p2', '2P · P2']];
+  var KB_ACTS = {
+    solo: [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['swap', 'Swap'], ['rise', 'Rise'],
+      ['special', 'Special or super'], ['tag', 'Tag swap', 'Tag Team'], ['slab', 'Drop a slab', 'Training'], ['mute', 'Sound on or off']],
+    p1: [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['swap', 'Swap'], ['rise', 'Rise'], ['special', 'Special']],
+    p2: [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['swap', 'Swap'], ['rise', 'Rise'], ['special', 'Special']]
+  };
+  var KB_DEF = {
+    solo: { up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
+      swap: ['Space', 'KeyZ', 'KeyX'], rise: ['ShiftLeft', 'ShiftRight', 'KeyC'], special: ['Enter', 'KeyV'], tag: ['KeyT', 'KeyQ'], slab: ['KeyG'], mute: ['KeyM'] },
+    p1: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], swap: ['Space', 'KeyF'], rise: ['KeyQ', 'KeyG'], special: ['KeyE', 'KeyH'] },
+    p2: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], swap: ['Enter', 'KeyL', 'Numpad0'], rise: ['KeyK', 'ShiftRight'], special: ['KeyJ', 'Slash'] }
+  };
+  // never bound: Esc pauses, Tab moves focus, and these belong to the browser or the system
+  var KB_NO = /^(Escape|Tab|F5|F11|F12|Meta(Left|Right)|OS(Left|Right)|ContextMenu|CapsLock|NumLock|ScrollLock|Pause|PrintScreen|AltLeft|AltRight)$/;
+  function kbCopy(src) {
+    const o = {};
+    Object.keys(KB_DEF).forEach(function (s) { o[s] = {}; Object.keys(KB_DEF[s]).forEach(function (a) { o[s][a] = ((src && src[s] && src[s][a]) || KB_DEF[s][a]).slice(0, KB_SLOTS); }); });
+    return o;
+  }
+  var KB = (function () {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(KB_KEY) || 'null'); } catch (e) { o = null; }
+    const d = kbCopy(null);
+    if (o && typeof o === 'object') Object.keys(d).forEach(function (s) {
+      if (!o[s] || typeof o[s] !== 'object') return;
+      Object.keys(d[s]).forEach(function (a) {
+        const v = o[s][a];
+        if (Array.isArray(v)) d[s][a] = v.filter(function (c) { return typeof c === 'string' && c && !KB_NO.test(c); }).slice(0, KB_SLOTS);
+      });
+    });
+    return d;
+  })();
+  var KB_MAPS = null;   // [user, defaults]: { solo: {code: act}, duo: {code: [side, act]} }
+  function kbBuild(src) {
+    const solo = {}, duo = {};
+    Object.keys(src.solo).forEach(function (a) { src.solo[a].forEach(function (c) { if (c && !solo[c]) solo[c] = a; }); });
+    ['p1', 'p2'].forEach(function (s) { Object.keys(src[s]).forEach(function (a) { src[s][a].forEach(function (c) { if (c && !duo[c]) duo[c] = [s, a]; }); }); });
+    return { solo: solo, duo: duo };
+  }
+  function kbMaps() { if (!KB_MAPS) KB_MAPS = [kbBuild(KB), kbBuild(kbCopy(null))]; return KB_MAPS; }
+  function kbSave() { KB_MAPS = null; try { localStorage.setItem(KB_KEY, JSON.stringify(KB)); } catch (e) {} }
+  /* a key's place on the keyboard; a key pressed in code (the controller) may only have its name */
+  function kbId(e) {
+    if (e.code) return e.code;
+    const k = e.key || '';
+    if (/^[a-z]$/i.test(k)) return 'Key' + k.toUpperCase();
+    if (/^[0-9]$/.test(k)) return 'Digit' + k;
+    return { ' ': 'Space', Shift: 'ShiftLeft', Control: 'ControlLeft', '/': 'Slash', ',': 'Comma', '.': 'Period', ';': 'Semicolon', '-': 'Minus', '=': 'Equal' }[k] || k;
+  }
+  /* what to do with a key in a fight: { act, side } (side is 'p1' or 'p2' in 2 Players), or null */
+  function kbAction(e, duo) {
+    const m = kbMaps()[e.isTrusted ? 0 : 1], id = kbId(e);
+    if (duo) {
+      const hit = m.duo[id];
+      if (hit) return { side: hit[0], act: hit[1] };
+      return m.solo[id] === 'mute' ? { side: 'p1', act: 'mute' } : null;
+    }
+    return m.solo[id] ? { act: m.solo[id] } : null;
+  }
+  var KB_LAYOUT = null;   // the keyboard's own letters (Chrome and Edge), so AZERTY shows A where QWERTY has Q
+  try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then(function (m) { KB_LAYOUT = m; if (S.screen === 'options') renderOptions(); }).catch(function () {}); } catch (e) {}
+  function kbName(c) {
+    if (!c) return '';
+    const fixed = { Space: 'SPACE', Enter: 'ENTER', Backspace: 'BKSP', ShiftLeft: 'L SHIFT', ShiftRight: 'R SHIFT', ControlLeft: 'L CTRL', ControlRight: 'R CTRL',
+      ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', NumpadEnter: 'NUM ENTER', Insert: 'INS', Delete: 'DEL', Home: 'HOME', End: 'END',
+      PageUp: 'PG UP', PageDown: 'PG DN', NumpadAdd: 'NUM +', NumpadSubtract: 'NUM −', NumpadMultiply: 'NUM *', NumpadDivide: 'NUM /', NumpadDecimal: 'NUM .' };
+    if (fixed[c]) return fixed[c];
+    if (KB_LAYOUT && KB_LAYOUT.get(c)) return String(KB_LAYOUT.get(c)).toUpperCase();
+    let m = /^Key([A-Z])$/.exec(c); if (m) return m[1];
+    m = /^Digit(\d)$/.exec(c); if (m) return m[1];
+    m = /^Numpad(\d)$/.exec(c); if (m) return 'NUM ' + m[1];
+    const punct = { Slash: '/', Backslash: '\\', Comma: ',', Period: '.', Semicolon: ';', Quote: '\'', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' };
+    return punct[c] || c.replace(/([a-z])([A-Z])/g, '$1 $2').toUpperCase();
+  }
+  // "Space/Z/X" style list of an action's keys, for hints
+  function kbKeys(set, act) { return (KB[set][act] || []).filter(Boolean).map(kbName).join('/') || '—'; }
+  function kbSideHint(s) {
+    return ['up', 'left', 'down', 'right'].map(function (a) { return kbKeys(s, a); }).join(' ') + ' · ' + kbKeys(s, 'swap') + ' swap · ' +
+      kbKeys(s, 'rise') + ' rise · ' + kbKeys(s, 'special') + ' special';
+  }
+  function kbDuoHint() { return 'P1: ' + kbSideHint('p1') + '   |   P2: ' + kbSideHint('p2'); }
+  var KBUI = { set: 'solo', cap: null, note: '' };   // cap: [set, act, slot] while waiting for a key
+  function kbScope(set) { return set === 'solo' ? ['solo'] : ['p1', 'p2']; }   // the two 2 Players sides share one keyboard
+  function kbSet(set, act, slot, code) {
+    const list = KB[set][act].slice();
+    const old = list[slot] || '';
+    KBUI.note = '';
+    if (code) {
+      // the key leaves any other action on the same keyboard; that action gets this slot's old key in its place
+      kbScope(set).forEach(function (s) {
+        Object.keys(KB[s]).forEach(function (a) {
+          const l = KB[s][a], j = l.indexOf(code);
+          if (j < 0 || (s === set && a === act)) return;
+          const name = (KB_ACTS[s].find(function (x) { return x[0] === a; }) || [a, a])[1];
+          if (old && l.indexOf(old) < 0) l[j] = old; else l.splice(j, 1);
+          KBUI.note = kbName(code) + ' moved here from ' + (s !== set ? (s === 'p1' ? 'P1 ' : 'P2 ') : '') + name + (old && l.indexOf(old) >= 0 ? ', which now uses ' + kbName(old) : '') + '.';
+          if (!l.filter(Boolean).length) KBUI.note += ' ' + name + ' has no key now.';
+        });
+      });
+      const k = list.indexOf(code);
+      if (k >= 0 && k !== slot) list.splice(k, 1);
+      if (slot >= list.length) list.push(code); else list[slot] = code;
+    } else {
+      if (list.filter(Boolean).length <= 1 && old) { KBUI.note = 'Each action keeps at least one key.'; return; }
+      list.splice(slot, 1);
+    }
+    KB[set][act] = list.filter(Boolean).slice(0, KB_SLOTS);
+    kbSave();
+  }
+  function kbOptions() {
+    const set = KBUI.set, cap = KBUI.cap;
+    let h = '<div class="sec-h">KEYBOARD</div><div class="rec-list kb-list"><div class="opt-row kb-sets">' +
+      KB_SETS.map(function (s) { return pill('kbset:' + s[0], s[1], set === s[0]); }).join('') + '</div>';
+    KB_ACTS[set].forEach(function (a) {
+      const keys = KB[set][a[0]] || [];
+      h += '<div class="opt-row kb-row"><span>' + a[1] + (a[2] ? '<small>' + a[2] + '</small>' : '') + '</span><span class="kb-keys">';
+      for (let i = 0; i < KB_SLOTS; i++) {
+        const waiting = cap && cap[0] === set && cap[1] === a[0] && cap[2] === i;
+        const c = keys[i];
+        if (!c && i > keys.length) continue;   // one empty box, after the keys
+        h += '<button type="button" class="kb-key' + (waiting ? ' wait' : '') + (c ? '' : ' add') + '" data-opt="kb:' + set + ':' + a[0] + ':' + i + '" aria-label="' +
+          a[1] + ' key ' + (i + 1) + ': ' + (c ? kbName(c) : 'none') + '">' + (waiting ? 'PRESS A KEY' : c ? kbName(c) : '+') + '</button>';
+      }
+      h += '</span></div>';
+    });
+    h += (KBUI.note ? '<div class="opt-hint kb-note">' + credEsc(KBUI.note) + '</div>' : '') +
+      '<div class="opt-hint">Pick a box, then press the key you want. Backspace clears a box and Esc cancels. Menus always take the arrows, Enter and Esc, and a controller keeps its own buttons.</div>' +
+      '<div class="opt-row"><span>Default keys<small>Put every key back the way it was</small></span>' + pill('kbreset', 'RESET', false) + '</div></div>';
+    return h;
+  }
+  function kbOptClick(v) {
+    if (v.indexOf('kbset:') === 0) { KBUI.set = v.slice(6); KBUI.cap = null; KBUI.note = ''; return true; }
+    if (v === 'kbreset') { KB = kbCopy(null); kbSave(); KBUI.cap = null; KBUI.note = 'Keys are back to the defaults.'; return true; }
+    if (v.indexOf('kb:') === 0) {
+      const p = v.split(':'), cap = [p[1], p[2], +p[3]];
+      const same = KBUI.cap && KBUI.cap.join() === cap.join();
+      KBUI.cap = same ? null : cap;
+      KBUI.note = '';
+      return true;
+    }
+    return false;
+  }
+  function kbFocusCap() {
+    if (!KBUI.cap) return;
+    const b = document.querySelector('#opt-body [data-opt="kb:' + KBUI.cap.join(':') + '"]');
+    if (b) b.focus();
+  }
+  // while a box waits for a key, that key goes to it and nowhere else
+  window.addEventListener('keydown', function (e) {
+    if (!KBUI.cap) return;
+    if (S.screen !== 'options') { KBUI.cap = null; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    const cap = KBUI.cap, code = e.isTrusted ? kbId(e) : '';
+    if (e.key === 'Escape' || !e.isTrusted) { KBUI.cap = null; }   // Esc, or a controller button, cancels
+    else if (code === 'Backspace' || code === 'Delete') { kbSet(cap[0], cap[1], cap[2], ''); KBUI.cap = null; }
+    else if (KB_NO.test(code)) { KBUI.note = kbName(code) + ' is kept for the game or the browser. Pick another key.'; }
+    else { kbSet(cap[0], cap[1], cap[2], code); KBUI.cap = null; }
+    renderOptions();
+    const b = document.querySelector('#opt-body [data-opt="kb:' + cap.join(':') + '"]');
+    if (b) b.focus();
+  }, true);
+
+  /* ---- DISPLAY: fullscreen and window size (Options > DISPLAY) ----
+     In a browser, fullscreen uses the page's Fullscreen API (Alt+Enter too), and comes back on the
+     first click or key of the next visit. A browser won't let a page resize its own tab, so the size
+     is saved for the desktop build (window.mgmDesktop) and used for the game window that OPEN opens. */
+  var DISP_KEY = 'mgm_display';
+  var DISP_SIZES = ['1280x720', '1600x900', '1920x1080', '2560x1440'];
+  var DISP = (function () {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(DISP_KEY) || 'null'); } catch (e) { o = null; }
+    const d = { fs: false, size: '1280x720' };
+    if (o && typeof o === 'object') { d.fs = !!o.fs; if (DISP_SIZES.indexOf(o.size) >= 0) d.size = o.size; }
+    return d;
+  })();
+  var dispNote = '';
+  function dispSave() { try { localStorage.setItem(DISP_KEY, JSON.stringify(DISP)); } catch (e) {} }
+  function dispDesk() { const d = window.mgmDesktop; return d && typeof d === 'object' ? d : null; }
+  function dispWH(sz) { const p = String(sz).split('x'); return [+p[0] || 1280, +p[1] || 720]; }
+  function fsCan() {
+    const d = dispDesk();
+    if (d && typeof d.setFullscreen === 'function') return true;
+    const de = document.documentElement;
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(de.requestFullscreen || de.webkitRequestFullscreen);
+  }
+  function fsIs() {
+    const d = dispDesk();
+    if (d && typeof d.isFullscreen === 'function') { try { return !!d.isFullscreen(); } catch (e) {} }
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function setFullscreen(on) {
+    on = !!on;
+    DISP.fs = on; dispSave(); dispNote = '';
+    const d = dispDesk();
+    if (d && typeof d.setFullscreen === 'function') { try { d.setFullscreen(on); } catch (e) {} dispRefresh(); return; }
+    const de = document.documentElement;
+    try {
+      if (on && !fsIs()) {
+        const p = de.requestFullscreen ? de.requestFullscreen({ navigationUI: 'hide' }) : de.webkitRequestFullscreen();
+        if (p && p.catch) p.catch(function () { DISP.fs = false; dispSave(); dispNote = 'The browser said no to fullscreen. Try again with a click, or use its own fullscreen (F11).'; dispRefresh(); });
+      } else if (!on && fsIs()) {
+        const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+        if (p && p.catch) p.catch(function () {});
+      }
+    } catch (e) { DISP.fs = false; dispSave(); }
+    dispRefresh();
+  }
+  function setWinSize(sz) {
+    if (DISP_SIZES.indexOf(sz) < 0) return;
+    DISP.size = sz; dispSave(); dispNote = '';
+    const wh = dispWH(sz), d = dispDesk();
+    if (d && typeof d.setWindowSize === 'function') { try { d.setWindowSize(wh[0], wh[1]); } catch (e) {} return; }
+    if (fsIs()) { dispNote = 'Saved. The window takes this size when you leave fullscreen in the desktop version.'; return; }
+    dispResize(wh, true);
+  }
+  // only a window the game opened itself (or the desktop build) can be resized by the page
+  function dispResize(wh, say) {
+    const before = [window.innerWidth, window.innerHeight];
+    try {
+      const sw = (screen.availWidth || wh[0]), shh = (screen.availHeight || wh[1]);
+      const dw = Math.max(0, (window.outerWidth || 0) - window.innerWidth), dh = Math.max(0, (window.outerHeight || 0) - window.innerHeight);
+      window.resizeTo(Math.min(sw, wh[0] + dw), Math.min(shh, wh[1] + dh));
+    } catch (e) {}
+    if (!say) return;
+    setTimeout(function () {
+      const moved = Math.abs(window.innerWidth - before[0]) > 2 || Math.abs(window.innerHeight - before[1]) > 2;
+      const fits = Math.abs(window.innerWidth - wh[0]) <= 4 && Math.abs(window.innerHeight - wh[1]) <= 4;
+      if (!moved && !fits) dispNote = 'Saved. A browser tab can\u2019t be resized by the page, so this size is used by the desktop version and by the game window that OPEN makes.';
+      if (S.screen === 'options') renderOptions();
+    }, 350);
+  }
+  function dispPopup() {
+    const wh = dispWH(DISP.size);
+    let w = null;
+    try { w = window.open(location.href, 'mgm_game', 'popup=yes,width=' + wh[0] + ',height=' + wh[1]); } catch (e) { w = null; }
+    dispNote = w ? 'The game opened in its own window. You can close this one.' : 'This page isn\u2019t allowed to open a window. Open the game file in your browser to use this.';
+  }
+  function dispRefresh() { if (S.screen === 'options') renderOptions(); }
+  function dispOptions() {
+    const desk = dispDesk(), can = fsCan(), on = fsIs();
+    const wh = dispWH(DISP.size), big = function (s) { const x = dispWH(s); return x[0] > (screen.width || 99999) || x[1] > (screen.height || 99999); };
+    let h = '<div class="sec-h">DISPLAY</div><div class="rec-list">' +
+      '<div class="opt-row"><span>Fullscreen<small>' + (can ? 'Alt+Enter also switches it' : 'This page isn\u2019t allowed to go fullscreen. Open the game file in your browser, or use the browser\u2019s own (F11).') + '</small></span>' +
+      pill('fs', !can ? 'NOT HERE' : on ? 'ON' : 'OFF', on, can ? '' : ' disabled') + '</div>' +
+      '<div class="opt-row disp-sizes"><span>Window size<small>' + wh[0] + ' × ' + wh[1] + (desk ? '' : ' · used by the desktop version and the game window') + '</small></span><span class="disp-pills">' +
+      DISP_SIZES.map(function (s) { const x = dispWH(s); return pill('win:' + s, x[0] + '×' + x[1], DISP.size === s, big(s) ? ' title="Bigger than this screen"' : ''); }).join('') + '</span></div>';
+    if (!desk) h += '<div class="opt-row"><span>Game window<small>Open the game in its own window at this size</small></span>' + pill('winpop', 'OPEN', false) + '</div>';
+    if (dispNote) h += '<div class="opt-hint kb-note">' + credEsc(dispNote) + '</div>';
+    return h + '</div>';
+  }
+  function dispOptClick(v) {
+    if (v === 'fs') { setFullscreen(!fsIs()); return true; }
+    if (v.indexOf('win:') === 0) { setWinSize(v.slice(4)); return true; }
+    if (v === 'winpop') { dispPopup(); return true; }
+    return false;
+  }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) {
+    document.addEventListener(t, function () {
+      if (dispDesk() && typeof dispDesk().setFullscreen === 'function') return;
+      DISP.fs = fsIs(); dispSave(); dispRefresh();
+      requestAnimationFrame(function () { if (S.screen === 'battle') { layout(); draw(); } });
+    });
+  });
+  // Alt+Enter switches fullscreen anywhere; in the desktop build F11 does too
+  window.addEventListener('keydown', function (e) {
+    if (!e.isTrusted || e.repeat) return;
+    const alt = e.altKey && (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter');
+    if (!alt && !(e.key === 'F11' && dispDesk())) return;
+    if (!fsCan()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    setFullscreen(!fsIs());
+  }, true);
+  (function dispBoot() {
+    const d = dispDesk(), wh = dispWH(DISP.size);
+    if (d) {
+      try { if (typeof d.setWindowSize === 'function') d.setWindowSize(wh[0], wh[1]); } catch (e) {}
+      try { if (typeof d.setFullscreen === 'function') d.setFullscreen(DISP.fs); } catch (e) {}
+      return;
+    }
+    if (window.name === 'mgm_game' && window.opener !== undefined) dispResize(wh, false);
+    if (!DISP.fs || !fsCan()) return;
+    // a browser only goes fullscreen from a click or a key, so the first one after loading brings it back
+    const back = function (e) {
+      window.removeEventListener('click', back, true); window.removeEventListener('keydown', back, true);
+      if (!e.isTrusted || fsIs() || !DISP.fs) return;
+      if (e.type === 'keydown' && e.key === 'Escape') return;
+      setFullscreen(true);
+    };
+    window.addEventListener('click', back, true); window.addEventListener('keydown', back, true);
+  })();
+  window.__mgmSteam = {
+    ach: function () { return ACH_LIST.map(function (a) { return { id: a[1], api: achApi(a[1]), name: a[2], desc: a[3], group: a[0], hidden: !!a[6], got: ACH.got[a[1]] || 0, prog: achProg(a) }; }); },
+    check: achCheck, keys: function () { return KB; }, maps: kbMaps, action: kbAction, display: function () { return DISP; }
   };
 
   // Boot
