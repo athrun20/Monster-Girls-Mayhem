@@ -4783,13 +4783,13 @@
   const ATTACKS = [
     { key: 'fire', name: 'Wildfire', text: 'Combos send one cell less, but chains of ×3 and up send a row more.' },
     { key: 'burst', name: 'Static Bursts', text: 'Tall blocks split into single rows that drop in quick bursts.' },
-    { key: 'counter', name: 'Moon Counter', text: 'Her attacks cancel 50% more of the garbage coming at her.' },
+    { key: 'counter', name: 'Moon Counter', text: 'Her attacks also clear garbage coming at her, half as much as they send.' },
     { key: 'vine', name: 'Creeping Vines', text: 'Blocks start a cell narrower and wait longer, but grow 2 cells wider.' },
     { key: 'tide', name: 'Tide Pool', text: 'Small combos pool into full-width waves; a chain sends the rest.' },
     { key: 'tall', name: 'Tall Shadows', text: 'Big blocks come in narrow and tall instead of wide and flat.' },
     { key: 'snow', name: 'Heavy Snow', text: 'Chain blocks come a row taller, but fall more slowly.' }
   ];
-  const BURST_GAP = 320, BURST_MUL = 0.85, VINE_MUL = 1.15, SNOW_MUL = 1.2, COUNTER_MUL = 1.5;
+  const BURST_GAP = 320, BURST_MUL = 0.85, VINE_MUL = 1.15, SNOW_MUL = 1.2, COUNTER_MUL = 0.5;
   function atkOf(isPlayer) {
     if (S.mode === 'tutorial' || S.mode === 'puzzle' || classicOn()) return '';
     if (!isPlayer && !S.cpu) return '';
@@ -5856,7 +5856,8 @@
   /* ---- Classic rules ----
      A switch on the difficulty screen for VS CPU and 2 Players. With it on there is no HP and no
      super: the only way to lose is to let your stack reach the top. Combos and chains still send
-     garbage, garbage can still be cancelled, Time Stop still holds the rise and the CPU still plays
+     garbage (in full: attacks never cancel), garbage lands until only 2 rows are clear above it,
+     Time Stop still holds the rise and the CPU still plays
      to its difficulty, but every girl plays the same: no quirk gems, rules, attack styles, element
      matchups or Frost's ice. A side whose stack stays in the top row for 3 seconds of running
      time loses (Time Stop, clears that are still falling and freezes pause the count), for the
@@ -7798,9 +7799,11 @@
      first (chain 2 is a row, chain 3 two rows, up to five rows). A combo inside a chain sends its
      own block as well, so the two stack up.
      Garbage waits above the board before it drops (the tray and the shadow at the top show it).
-     While it waits, the side it is heading for can cancel it cell for cell with attacks of their
-     own; whatever is left of their attack flies on to the other side. Waiting garbage holds still
-     while that side is in the middle of a chain.
+     Attacks don't cancel each other: everything a combo or chain earns flies to the other side in
+     full, both ways, so what you make is what they get (it used to be that an attack first ate the
+     garbage heading your way, which took a third or more of what both sides made). Luna is the one
+     exception: her Moon Counter also clears garbage heading for her, and her attack still flies in
+     full. Waiting garbage holds still while that side is in the middle of a chain.
      The CPU on Normal and up sends bigger blocks than this (see sendGarbage); on Easy her blocks
      stay at most 4 wide. */
   const GARB_MAX_H = 5;
@@ -7886,13 +7889,15 @@
     const atMe = fromCpu ? S.pendingOut : S.pendingIn;
     const toThem = fromCpu ? S.pendingIn : S.pendingOut;
     const power = cellsOf(send);
-    /* cancel what is heading for us first (Luna's Moon Counter cancels half as much again) */
-    const boost = style === 'counter' ? COUNTER_MUL : 1;
-    const cancelled = shaveQueue(atMe, Math.round(power * boost));
-    if (cancelled > 0) {
-      shaveQueue(send, Math.min(power, Math.ceil(cancelled / boost)));
-      counterFx(fromCpu, cancelled);
-      if (boost > 1) rulePop(!fromCpu, 'MOON COUNTER');
+    /* attacks don't cancel: the whole attack flies on. Luna's Moon Counter also clears garbage
+       heading for her (half as many cells as she sends, at least one row of a tall block, since a
+       tall block only loses whole rows) without taking any from her attack */
+    let cancelled = 0;
+    if (style === 'counter') {
+      let want = Math.round(power * COUNTER_MUL);
+      if (want > 0 && atMe[0] && atMe[0].h > 1 && want < atMe[0].w) want = atMe[0].w;
+      cancelled = shaveQueue(atMe, want);
+      if (cancelled > 0) { counterFx(fromCpu, cancelled); rulePop(!fromCpu, 'MOON COUNTER'); }
     }
     send = atkShape(send.filter(function (p) { return p.w >= 2 && p.h >= 1; }), style, capH, fromCpu);
     const cap = garbCapCells(!fromCpu);
@@ -7954,7 +7959,14 @@
     for (let r = 0; r < ROWS; r++) if (b[r][c] !== null) return ROWS - r;
     return 0;
   }
+  /* how close to the top garbage may land: normally it keeps 4 rows clear above it and won't drop
+     while the top 4 rows are crowded, so a block alone never buries you. In Classic, where topping
+     out is how a match is lost, it lands as long as 2 rows stay clear above it, crowded or not, so
+     garbage really pushes a stack toward the top (it used to sit and wait right when it mattered;
+     landing all the way to the top row made Classic matches end in well under a minute). */
+  function garbRoof() { return classicOn() ? 2 : 4; }
   function playableOk(b) {
+    if (classicOn()) return true;
     let free = 0;
     for (let r = 0; r < 4; r++) for (let c = 0; c < COLS; c++) if (b[r][c] == null) free++;
     const need = COLS * (battlePhase() <= 1 ? 3 : 2);
@@ -7995,7 +8007,7 @@
         gTop += garbStack(b, c0 + occ[i]);
       }
       if (mx - mn > maxUneven) continue;
-      if (mx + sz.h > ROWS - 4) continue;
+      if (mx + sz.h > ROWS - garbRoof()) continue;
       let blocked = false;
       for (let i = 0; i < pat.length && !blocked; i++) {
         const p = pat[i];
@@ -8037,7 +8049,7 @@
     if (c0 < 0 || c0 > COLS - sz.w) return null;
     let mx = 0;
     for (let c = c0; c < c0 + sz.w; c++) mx = Math.max(mx, colHeight(b, c));
-    if (mx + sz.h > ROWS - 4) return null;
+    if (mx + sz.h > ROWS - garbRoof()) return null;
     for (let r = 0; r < Math.max(2, sz.h); r++) for (let c = c0; c < c0 + sz.w; c++) if (b[r][c] !== null) return null;
     return { c0: c0, mx: mx, score: 0 };
   }
@@ -12045,8 +12057,8 @@ function flashCpuAct(label) {
       }
       if (board === S.cpu) {
         /* the CPU knows the attack rules: on hard and up it likes bigger combos and looks one more
-           step down a chain, and on normal and up, when garbage is heading its way, it hurries to
-           counter it with a combo or chain */
+           step down a chain, and as Luna on normal and up, when garbage is heading her way, she
+           hurries to counter it with a combo or chain (attacks only clear garbage for her) */
         const wise = S.diff === 'easy' ? 0 : S.diff === 'normal' ? (rampOn() ? (normalRamp() < 0.25 ? 0 : normalRamp() < 0.75 ? 1 : 2) : 1) : 2;
         if (wise >= 2 && n >= 5) score += 10 * (n - 4);
         if (wise >= 2 && next) {
@@ -12056,7 +12068,7 @@ function flashCpuAct(label) {
           if (nn) score += 45;
         }
         const coming = S.pendingOut && S.pendingOut.length ? S.pendingOut[0] : null;
-        if (coming && wise >= 1) {
+        if (coming && wise >= 1 && atkOf(false) === 'counter') {
           const urgent = coming.t < 1500 ? 1.6 : 1;
           if (n >= 4) score += 22 * urgent;
           if (next) score += 26 * urgent;
