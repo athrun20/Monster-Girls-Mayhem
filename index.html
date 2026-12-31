@@ -3228,7 +3228,20 @@
   #btn-classic[aria-pressed="true"] .cl-sw::after { left: 17px; }
   #btn-classic:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
   @media (hover: hover) { #btn-classic:hover { border-color: #ff2bd6; } }
-  @media (orientation: landscape) and (max-height: 520px) { #btn-classic { margin: 10px 0 0; min-height: 40px; padding: 4px 12px 4px 10px; } #btn-classic .cl-t small { display: none; } }
+  @media (orientation: landscape) and (max-height: 520px) { #btn-classic { margin: 10px 0 0; min-height: 40px; padding: 4px 12px 4px 10px; white-space: nowrap; } #btn-classic .cl-t small { display: none; } }
+  /* Classic speed levels: AUTO or 1 to 10, one row (VS CPU) or one per player (2 Players) */
+  #cl-speed { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 0 auto 2px; }
+  #cl-speed[hidden] { display: none; }
+  #cl-speed .cs-row { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px 3px 12px; background: #12001f; border: 3px solid #12001f; box-shadow: 4px 4px 0 #ff2bd6; transform: skewX(-12deg);
+    color: #fff; font: 800 0.78rem/1 system-ui, "Segoe UI", Arial, sans-serif; letter-spacing: 1px; }
+  #cl-speed .cs-row[hidden] { display: none; }
+  #cl-speed .cs-row > * { transform: skewX(12deg); }
+  #cl-speed .cs-row em { font-style: normal; min-width: 3.2em; text-align: center; color: #ffd23f; font-size: 0.95rem; }
+  #cl-speed button { width: 34px; height: 34px; padding: 0; border: 2px solid #fff; background: #3a1560; color: #fff; font: 800 0.9rem/1 system-ui, sans-serif; cursor: pointer; }
+  #cl-speed button:disabled { opacity: 0.35; cursor: default; }
+  #cl-speed button:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+  @media (hover: hover) { #cl-speed button:hover:not(:disabled) { background: #ff2bd6; } }
+  @media (orientation: landscape) and (max-height: 520px) { #cl-speed { margin: 10px 0 0; } #cl-speed button { width: 30px; height: 30px; } }
   /* a Classic match: no special meters or buttons; the HP bar shows how much room the stack has left */
   #s-battle.classic .sp-ring, #s-battle.classic #b-special, #s-battle.classic #sp-ready, #s-battle.classic .rx-sp,
   #s-battle.classic #duo-sp1, #s-battle.classic #duo-sp2 { visibility: hidden !important; }
@@ -4192,6 +4205,10 @@
     <div class="diff-hint" id="diff-hint" aria-live="polite"></div>
     <div class="dd-foot">
       <button type="button" id="btn-classic" aria-pressed="false" hidden><i class="cl-sw" aria-hidden="true"></i><span class="cl-t"><b id="cl-lbl">CLASSIC RULES: OFF</b><small>No HP and no supers. Fill up to the top and you lose.</small></span></button>
+      <div id="cl-speed" hidden>
+        <span class="cs-row" data-side="p1"><b class="cs-lbl">SPEED</b><button type="button" class="cs-dn" aria-label="Slower">&#9664;</button><em>AUTO</em><button type="button" class="cs-up" aria-label="Faster">&#9654;</button></span>
+        <span class="cs-row" data-side="p2" hidden><b class="cs-lbl">P2 SPEED</b><button type="button" class="cs-dn" aria-label="P2 slower">&#9664;</button><em>AUTO</em><button type="button" class="cs-up" aria-label="P2 faster">&#9654;</button></span>
+      </div>
       <button class="btn studs peek-aqua" type="button" id="btn-diff-next">NEXT</button>
       <button class="btn secondary small back" type="button" id="btn-diff-back">BACK</button>
     </div>
@@ -5849,6 +5866,30 @@
   var CLASSIC_KEY = 'mgm_classic', CLASSIC_LOW = 3, CLASSIC_TOP_MS = 3000;
   var classicPick = false;
   try { classicPick = localStorage.getItem(CLASSIC_KEY) === '1'; } catch (e) {}
+  /* Speed level: AUTO keeps the difficulty's own rise; 1 to 10 sets how fast the stack rises
+     (level 1 is slower than Easy, level 10 faster than MAYHEM). In VS CPU one level sets both
+     stacks; in 2 Players each player has their own, so a stronger player can give a head start.
+     The rise still speeds up as the match goes on. Saved under mgm_classic_speed. */
+  var CLASSIC_SPEED_KEY = 'mgm_classic_speed', CLASSIC_SPEED_MAX = 10;
+  var classicSpeed = { p1: 0, p2: 0 };
+  try { const v = JSON.parse(localStorage.getItem(CLASSIC_SPEED_KEY) || 'null'); if (v) ['p1', 'p2'].forEach(function (k) { const n = v[k] | 0; classicSpeed[k] = n >= 0 && n <= CLASSIC_SPEED_MAX ? n : 0; }); } catch (e) {}
+  function classicSpeedOf(side) {
+    /* the level that sets this side's rise in this match: 0 is AUTO */
+    if (!classicOn()) return 0;
+    return S.mode === 'vs2p' && side === 'p2' ? classicSpeed.p2 : classicSpeed.p1;
+  }
+  function classicSpeedRise(cpuSide) {
+    const lvl = classicSpeedOf(cpuSide ? 'p2' : 'p1');
+    if (!lvl) return 0;
+    const base = 0.001 * Math.pow(4.5, (lvl - 1) / (CLASSIC_SPEED_MAX - 1));
+    return base * [1, 1.28, 1.61, 2][battlePhase()];
+  }
+  function setClassicSpeed(side, lvl) {
+    classicSpeed[side] = Math.max(0, Math.min(CLASSIC_SPEED_MAX, lvl | 0));
+    try { localStorage.setItem(CLASSIC_SPEED_KEY, JSON.stringify(classicSpeed)); } catch (e) {}
+    classicUi();
+  }
+  function classicSpeedTxt(n) { return n ? String(n) : 'AUTO'; }
   function classicMode() { return (S.mode === 'vscpu' && !S.tagOn) || S.mode === 'vs2p'; }
   function classicOn() { return classicPick && classicMode(); }
   function setClassic(on) {
@@ -5863,8 +5904,27 @@
     b.setAttribute('aria-pressed', classicPick ? 'true' : 'false');
     const l = document.getElementById('cl-lbl');
     if (l) l.textContent = 'CLASSIC RULES: ' + (classicPick ? 'ON' : 'OFF');
+    const sp = document.getElementById('cl-speed');
+    if (sp) {
+      sp.hidden = !(classicMode() && classicPick);
+      const duo = S.mode === 'vs2p';
+      sp.querySelectorAll('.cs-row').forEach(function (row) {
+        const side = row.getAttribute('data-side'), n = classicSpeed[side];
+        row.hidden = side === 'p2' && !duo;
+        row.querySelector('.cs-lbl').textContent = duo ? side.toUpperCase() + ' SPEED' : 'SPEED';
+        row.querySelector('em').textContent = classicSpeedTxt(n);
+        row.querySelector('.cs-dn').disabled = n <= 0;
+        row.querySelector('.cs-up').disabled = n >= CLASSIC_SPEED_MAX;
+      });
+    }
     const dm = document.getElementById('dd-mode');
     if (dm && classicMode()) dm.textContent = (S.mode === 'vs2p' ? '2 PLAYERS' : 'VS CPU') + (classicPick ? ' \u00B7 CLASSIC' : '');
+  }
+  function classicSpeedVs() {
+    /* the VS screen names the speed levels when one is set */
+    const a = classicSpeed.p1, b = classicSpeed.p2;
+    if (S.mode === 'vs2p') return (a || b) ? '<em>P1 SPEED ' + classicSpeedTxt(a) + ' \u00B7 P2 SPEED ' + classicSpeedTxt(b) + '</em>' : '';
+    return a ? '<em>SPEED ' + a + '</em>' : '';
   }
   function classicRoom(b) {
     /* how many rows are still free above the tallest column */
@@ -7716,6 +7776,8 @@
     if (S.mode === 'training') return trainRiseOn() ? TRAIN_RISE : 0;
     if (S.mode === 'tutorial') return 0;
     if (soloOn()) return soloRise();
+    const csr = classicSpeedRise(cpuSide);
+    if (csr) return csr * classicRise();   // Classic speed level
     const p = battlePhase();
     const table = S.diff === 'easy'
       ? [0.0016, 0.0020, 0.0025, 0.0030]
@@ -14446,7 +14508,7 @@ function flashCpuAct(label) {
     if (vm) {
       const r = solo ? 'none' : classicOn() ? 'classic' : elRel(S.playerChar, S.cpuChar);
       if (r === 'none') vm.innerHTML = '';
-      else if (r === 'classic') vm.innerHTML = '<b>CLASSIC RULES</b><em>NO HP \u00B7 NO SUPERS \u00B7 FILL UP AND YOU LOSE</em>';
+      else if (r === 'classic') vm.innerHTML = '<b>CLASSIC RULES</b><em>NO HP \u00B7 NO SUPERS \u00B7 FILL UP AND YOU LOSE</em>' + classicSpeedVs();
       else if (r === 'super') vm.innerHTML = elTag(a.el) + '<b>BEATS</b>' + elTag(b.el) + '<em>' + a.name.toUpperCase() + ' HAS THE EDGE</em>';
       else if (r === 'resist') vm.innerHTML = elTag(b.el) + '<b>BEATS</b>' + elTag(a.el) + '<em>' + b.name.toUpperCase() + ' HAS THE EDGE</em>';
       else vm.innerHTML = elTag(a.el) + '<b>VS</b>' + elTag(b.el) + '<em>EVEN MATCH</em>';
@@ -15218,6 +15280,13 @@ function flashCpuAct(label) {
     };
   });
   document.getElementById('btn-classic').onclick = function () { sfx('select'); setClassic(!classicPick); };
+  document.querySelectorAll('#cl-speed .cs-row').forEach(function (row) {
+    const side = row.getAttribute('data-side');
+    const dn = row.querySelector('.cs-dn'), up = row.querySelector('.cs-up');
+    /* at AUTO or 10 the pressed arrow turns off, so the focus moves to the other one */
+    dn.onclick = function () { sfx('move'); setClassicSpeed(side, classicSpeed[side] - 1); if (dn.disabled) up.focus(); };
+    up.onclick = function () { sfx('move'); setClassicSpeed(side, classicSpeed[side] + 1); if (up.disabled) dn.focus(); };
+  });
   document.getElementById('btn-diff-next').onclick = () => {
     S.pickPhase = 'player';
     if (S.mode === 'story') lockStoryOpponent();
