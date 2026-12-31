@@ -9646,7 +9646,7 @@
      who already have that scene get it marked NEW.
      A tall picture can set pos (a background position) to choose which part shows on its BONDS tile.
      A wide picture for an earlier scene can also fill the screen while that scene plays: list it in
-     STORY_ART under 'b0', 'b1' or 'b2' (Ember's scene pictures do both).
+     STORY_ART under 'b0', 'b1' or 'b2' (the scene pictures do both).
      Her first pin-up is saved under pin[g] and fresh 'g:p', later ones under pin['g_j'] and 'g:pj'. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
   const BOND_PINUP = {
@@ -9658,14 +9658,41 @@
     ],
     luna: [
       { src: 'assets/bonds/luna_pinup.webp', title: 'Moonlit Lake' },
-      { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2 }
+      { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2 },
+      { src: 'assets/bonds/luna_scene1.webp', title: 'Arcade Nap', at: 0 },
+      { src: 'assets/bonds/luna_scene2.webp', title: 'Rooftop Moon', at: 1 }
     ],
-    frost: { src: 'assets/bonds/frost_pinup.webp', title: 'Cabin Porch' },
-    ivy: { src: 'assets/bonds/ivy_pinup.webp', title: 'Greenhouse Garden' },
-    volt: { src: 'assets/bonds/volt_pinup.webp', title: 'Arcade After Hours' },
-    aqua: { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon' },
-    shade: { src: 'assets/bonds/shade_pinup.webp', title: 'Midnight Graveyard', pos: 'center 9%' }
+    frost: [
+      { src: 'assets/bonds/frost_pinup.webp', title: 'Cabin Porch' },
+      { src: 'assets/bonds/frost_scene1.webp', title: 'Ice Pop Break', at: 0 },
+      { src: 'assets/bonds/frost_scene3.webp', title: 'Starlit Snowmen', at: 2 }
+    ],
+    ivy: [
+      { src: 'assets/bonds/ivy_pinup.webp', title: 'Greenhouse Garden' },
+      { src: 'assets/bonds/ivy_scene1.webp', title: 'Little Sprout', at: 0 },
+      { src: 'assets/bonds/ivy_scene2.webp', title: 'Flower Gloves', at: 1 },
+      { src: 'assets/bonds/ivy_scene3.webp', title: 'Flower Roof Dinner', at: 2 }
+    ],
+    volt: [
+      { src: 'assets/bonds/volt_pinup.webp', title: 'Arcade After Hours' },
+      { src: 'assets/bonds/volt_scene1.webp', title: 'Score Showdown', at: 0 },
+      { src: 'assets/bonds/volt_scene2.webp', title: 'Three Tokens', at: 1 },
+      { src: 'assets/bonds/volt_scene3.webp', title: 'Umbrella Walk', at: 2 }
+    ],
+    aqua: [
+      { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon' },
+      { src: 'assets/bonds/aqua_scene1.webp', title: 'Neon Pier', at: 0 },
+      { src: 'assets/bonds/aqua_scene2.webp', title: 'Splash Lesson', at: 1 },
+      { src: 'assets/bonds/aqua_scene3.webp', title: 'Sandcastle Sunset', at: 2 }
+    ],
+    shade: [
+      { src: 'assets/bonds/shade_pinup.webp', title: 'Midnight Graveyard', pos: 'center 9%' },
+      { src: 'assets/bonds/shade_scene1.webp', title: 'Dark Corner', at: 0 },
+      { src: 'assets/bonds/shade_scene2.webp', title: 'Glowing Geralds', at: 1 },
+      { src: 'assets/bonds/shade_scene3.webp', title: 'Candlelit Dinner', at: 2 }
+    ]
   };
+
   function pinList(key) { const v = BOND_PINUP[key]; return !v ? [] : Array.isArray(v) ? v : [v]; }
   function pinSaveKey(g, j) { return j ? g + '_' + j : g; }
   function pinFreshKey(g, j) { return g + ':p' + (j ? j : ''); }
@@ -13762,9 +13789,21 @@ function flashCpuAct(label) {
       frost: 'assets/story/intro_frost.webp'
     },
     // bond scenes ('b0' = scene 1): the same pictures her BOND_PINUP list opens with those scenes
-    b0: { ember: 'assets/bonds/ember_scene1.webp' },
-    b1: { ember: 'assets/bonds/ember_scene2.webp' },
-    b2: { ember: 'assets/bonds/ember_scene3.webp' }
+    b0: {
+      ember: 'assets/bonds/ember_scene1.webp', volt: 'assets/bonds/volt_scene1.webp',
+      luna: ['assets/bonds/luna_scene1.webp', '30%'],   // keeps her head on your shoulder in view
+      ivy: 'assets/bonds/ivy_scene1.webp', aqua: 'assets/bonds/aqua_scene1.webp',
+      shade: 'assets/bonds/shade_scene1.webp', frost: 'assets/bonds/frost_scene1.webp'
+    },
+    b1: {
+      ember: 'assets/bonds/ember_scene2.webp', volt: 'assets/bonds/volt_scene2.webp', luna: 'assets/bonds/luna_scene2.webp',
+      ivy: 'assets/bonds/ivy_scene2.webp', aqua: 'assets/bonds/aqua_scene2.webp', shade: 'assets/bonds/shade_scene2.webp'
+    },
+    b2: {
+      ember: 'assets/bonds/ember_scene3.webp', volt: 'assets/bonds/volt_scene3.webp', ivy: 'assets/bonds/ivy_scene3.webp',
+      aqua: ['assets/bonds/aqua_scene3.webp', '25%'],   // she sits left of the sandcastle
+      shade: 'assets/bonds/shade_scene3.webp', frost: 'assets/bonds/frost_scene3.webp'
+    }
   };
   function storyArt(p, part) {
     const a = STORY_ART[part], e = a && a[VOICE_GIRLS[p]];
