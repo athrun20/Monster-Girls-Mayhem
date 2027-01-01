@@ -1529,5 +1529,18 @@ window.MGM_LANG.ja = {
 "Saved: phone wallpaper and full picture": "保存しました：スマホ用壁紙と元の画像",
 "Downloading: phone wallpaper and full picture": "ダウンロード中：スマホ用壁紙と元の画像",
 "Downloading the picture": "画像をダウンロード中",
-"Couldn’t save the picture": "画像を保存できませんでした"
+"Couldn’t save the picture": "画像を保存できませんでした",
+"MAIN SONGS": "メイン曲",
+"Tap a song to play it, and tap it again to stop. Clear Story as a girl to open her songs.": "曲をタップすると再生、もう一度タップで停止。ストーリーをクリアしたガールの曲が解放されます。",
+"Jingle": "ジングル",
+"Story ending": "ストーリーエンディング",
+"Ending song": "エンディング曲",
+"@'s theme": "@のテーマ",
+"@'s festival": "@のフェスティバル",
+"Festival rock": "フェスティバルロック",
+"Clear Story with any girl": "いずれかのガールでストーリーをクリア",
+"@'s music": "@の曲",
+"Play her songs and the ending song in Collection, under MUSIC.": "コレクションのBGMで、彼女の曲とエンディング曲が聴けます。",
+"Play her songs in Collection, under MUSIC.": "コレクションのBGMで、彼女の曲が聴けます。",
+"Play it in Collection, under MUSIC.": "コレクションのBGMで聴けます。"
 };
