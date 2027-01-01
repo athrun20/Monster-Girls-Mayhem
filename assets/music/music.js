@@ -22,7 +22,8 @@ window.MGM_MUSIC_FILES = {
   victory: 'victory.mp3', // Victory Chime
   defeat: 'defeat.mp3',   // Defeat jingle, short descending sting (ElevenLabs, Dec 27)
   ending: 'ending.mp3',   // Ending song: sung city pop ballad reprise of the main theme, "Tokimeki, step by step" hook (ElevenLabs, Dec 31)
-  stage_ember: 'stage_ember.mp3',  // Ember's Kyoto night stage: festival taiko, shamisen and rock, 150 BPM (ElevenLabs, Dec 30)
+  stage_ember: 'stage_ember.mp3',  // Ember: fiery city pop with slap bass, synth brass, shamisen and taiko, 138 BPM (ElevenLabs, Jan 1)
+                                   // For her festival rock track (150 BPM) instead, write 'stage_ember_festival.mp3' here.
   stage_volt: 'stage_volt.mp3',    // Volt: catchy city pop with a hooky synth lead, slap bass, brass stabs and arcade blips, 140 BPM (ElevenLabs, Dec 31)
   stage_luna: 'stage_luna.mp3',    // Luna: dreamy night city pop with soft bells, 120 BPM (ElevenLabs, Dec 30)
   stage_ivy: 'stage_ivy.mp3',      // Ivy: tropical house with plucked marimba synths, pan flute and kalimba, 118 BPM (ElevenLabs, Dec 31)
