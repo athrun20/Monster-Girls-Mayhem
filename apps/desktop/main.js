@@ -1,7 +1,7 @@
 // Monster Girls Mayhem: desktop app (Windows, Mac, Linux) for Steam.
 // It shows the web game from apps/build/www in its own window, and fills in the two hooks
-// described in docs/STEAM.md: window.mgmSteam (achievements) and window.mgmDesktop (fullscreen
-// and window size). The game page itself never gets Node access; it talks to this file only
+// described in docs/STEAM.md: window.mgmSteam (achievements) and window.mgmDesktop (fullscreen,
+// window size, and saving a wallpaper to the Pictures folder). The game page itself never gets Node access; it talks to this file only
 // through the small bridge in preload.js.
 'use strict';
 
@@ -204,6 +204,41 @@ ipcMain.on('mgm:set-window-size', (event, w, h) => {
   w = Math.round(Number(w)); h = Math.round(Number(h));
   if (!(w >= 320 && w <= 7680 && h >= 240 && h <= 4320)) return;
   applySize(w, h);
+});
+
+// ---------- saving pictures ----------
+// SAVE WALLPAPER in the game's bond picture viewer sends each JPEG it made here, and it goes in
+// the player's Pictures folder, under "Monster Girls Mayhem". Only a plain file name from the game
+// is used (letters, digits, - and _ ending in .jpg), and a file that is already there is kept:
+// the new one gets " (2)", " (3)" and so on.
+const PICTURE_DIR = 'Monster Girls Mayhem';
+const PICTURE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,120}\.jpg$/;
+const PICTURE_MAX = 20 * 1024 * 1024;
+
+ipcMain.handle('mgm:save-picture', async (event, name, bytes) => {
+  if (!fromGame(event)) return { ok: false, error: 'not from the game' };
+  name = String(name || '');
+  if (!PICTURE_NAME.test(name)) return { ok: false, error: 'bad file name' };
+  if (!(bytes instanceof Uint8Array) || bytes.length < 4 || bytes.length > PICTURE_MAX) return { ok: false, error: 'bad picture' };
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return { ok: false, error: 'not a JPEG' };
+  try {
+    const dir = path.join(app.getPath('pictures'), PICTURE_DIR);
+    await fs.promises.mkdir(dir, { recursive: true });
+    const stem = name.slice(0, -4);
+    for (let n = 1; n < 1000; n++) {
+      const file = path.join(dir, n === 1 ? name : stem + ' (' + n + ').jpg');
+      try {
+        await fs.promises.writeFile(file, bytes, { flag: 'wx' });   // wx: never overwrite
+        return { ok: true, file };
+      } catch (e) {
+        if (e.code !== 'EEXIST') throw e;
+      }
+    }
+    return { ok: false, error: 'too many copies' };
+  } catch (e) {
+    console.log('Could not save a picture (' + e.message + ')');
+    return { ok: false, error: e.message };
+  }
 });
 
 // ---------- menu ----------

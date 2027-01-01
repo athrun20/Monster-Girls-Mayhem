@@ -1523,5 +1523,11 @@ window.MGM_LANG.zh = {
 "I love you. That's what I'm trying to say. Bears aren't good with words.": "我爱你。这就是我想说的。熊不太会说话。",
 "She gives you a big, gentle bear hug and a kiss on the nose.": "她给了你一个大大的、温柔的熊抱，还亲了亲你的鼻子。",
 "That was a lot of feelings. I need a nap. And a snack. ...Will you stay?": "好多感情啊。我需要睡一觉。还要吃点零食。……你会留下来吗？",
-"STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆": "剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆"
+"STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆ STORY ◆ VS CPU ◆ TAG TEAM ◆ PUZZLES ◆ # PLAYERS ◆ SCORE ATTACK ◆ LADDER ◆": "剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆ 剧情 ◆ VS CPU ◆ 组队 ◆ 谜题 ◆ #人对战 ◆ 分数挑战 ◆ 天梯 ◆",
+"SAVE WALLPAPER": "保存壁纸",
+"Saved to Pictures > Monster Girls Mayhem": "已保存到 图片 > Monster Girls Mayhem",
+"Saved: phone wallpaper and full picture": "已保存：手机壁纸和完整图片",
+"Downloading: phone wallpaper and full picture": "正在下载：手机壁纸和完整图片",
+"Downloading the picture": "正在下载图片",
+"Couldn’t save the picture": "无法保存图片"
 };

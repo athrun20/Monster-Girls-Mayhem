@@ -79,8 +79,11 @@ Steam needs each achievement set up in the Steamworks partner site with the same
 window.mgmDesktop = {
   setFullscreen: function (on) {},     // e.g. Electron: win.setFullScreen(on)
   isFullscreen: function () { return false; },
-  setWindowSize: function (w, h) {}    // e.g. win.setContentSize(w, h)
+  setWindowSize: function (w, h) {},   // e.g. win.setContentSize(w, h)
+  savePicture: function (name, bytes) { return Promise.resolve({ ok: true }); }   // optional
 };
 ```
+
+`savePicture` is optional: SAVE WALLPAPER in the bond picture viewer hands it each JPEG it made (a file name and a `Uint8Array`), and the Electron app writes it to the player's Pictures folder under *Monster Girls Mayhem*. Without it the game downloads the files instead.
 
 The game calls `setWindowSize` and `setFullscreen` with the saved choices when it starts, and again when the player changes them. With the wrapper in place, F11 switches fullscreen as well.
