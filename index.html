@@ -6647,7 +6647,7 @@
     if (name === 'vs' || name === 'battle') musicResetDanger();
     if (name !== 'options') { Mus.test = null; stEl.classList.remove('on'); confirmEl.classList.remove('on'); }
     if (name !== 'mode') { const so = document.getElementById('story-ov'); if (so) so.classList.remove('on'); }
-    if (name === 'mode') { updateRecDot(); renderMode(); S.storyReplay = null; }
+    if (name === 'mode') { updateRecDot(); renderMode(); }
     if (name === 'diff') renderDiff();
     if (name === 'puzzle') buildPuzzles();
     if (name === 'solo') buildSolo();
@@ -12924,10 +12924,11 @@ function flashCpuAct(label) {
       const cont = document.getElementById('btn-continue');
       const retry = document.getElementById('btn-retry');
       if (cont) cont.textContent = 'CONTINUE';
+      /* a Story win offers no rematch: she's beaten, so the story moves on */
+      if (retry) retry.style.display = (S.mode === 'story' && won) ? 'none' : '';
       if (S.mode === 'story' && won && S.frost) {
         note.textContent = 'You beat Frost, the secret boss!';
         if (cont) cont.style.display = 'none';
-        if (retry) retry.textContent = 'FIGHT FROST AGAIN';
       } else if (S.mode === 'story' && won) {
         saveProg(S.storyStage + 1);
         setStoryGirl(S.playerChar, false);
@@ -12938,7 +12939,6 @@ function flashCpuAct(label) {
           : ('Stage ' + (S.storyStage + 1) + ' cleared · next: ' + CHARS[storyBoss(Math.min(S.storyStage + 1, 5))].name);
         if (cont) cont.style.display = (S.storyStage < 5 || S.frostEarned) ? 'block' : 'none';
         if (cont && S.storyStage >= 5 && S.frostEarned) cont.textContent = 'CONTINUE ❄';
-        if (retry) retry.textContent = 'RETRY STAGE';
       } else if (S.mode === 'story' && S.frost) {
         note.textContent = 'Frost wins this round. Try again!';
         if (cont) cont.style.display = 'none';
@@ -14553,8 +14553,7 @@ function flashCpuAct(label) {
   }
   function lockStoryOpponent() {
     if (S.frost) { S.storyStage = 6; S.cpuChar = FROST_ID; S.p2 = FROST_ID; return FROST_ID; }
-    /* RETRY STAGE after a win replays that stage (the saved progress has already moved on) */
-    S.storyStage = S.storyReplay != null ? S.storyReplay : Math.min(loadProg(), 5);
+    S.storyStage = Math.min(loadProg(), 5);
     S.cpuChar = storyBoss(S.storyStage);
     S.p2 = S.cpuChar;
     return S.cpuChar;
@@ -14943,7 +14942,7 @@ function flashCpuAct(label) {
   /* Story is over: the menu, with any LEVEL UP card that the results screen would have shown
      (unlock cards show there by themselves) */
   function storyOver() {
-    S.frost = false; S.frostEarned = false; S.storyReplay = null;
+    S.frost = false; S.frostEarned = false;
     storyLvKeep();
     show('mode');
   }
@@ -14956,7 +14955,6 @@ function flashCpuAct(label) {
     storyLvKeep();   // shows once the Frost fight is over
     S.frostEarned = false;
     S.frost = true;
-    S.storyReplay = null;
     storyFrostIntro(goVs);
   }
   // Records > STORY: watch seen scenes again
@@ -15901,14 +15899,10 @@ function flashCpuAct(label) {
     }
     if (S.mode === 'training') show('mode'); else if (soloOn()) show('solo'); else if (ladOn()) show('ladder'); else show('diff');
   };
-  document.getElementById('btn-retry').onclick = () => {
-    if (S.mode === 'story' && !S.frost && S.won) S.storyReplay = S.storyStage | 0;
-    goVs();
-  };
+  document.getElementById('btn-retry').onclick = () => goVs();
   document.getElementById('tag-btn').addEventListener('pointerdown', function (e) { e.preventDefault(); tagSwap(); });
   document.getElementById('tag-btn').addEventListener('click', function (e) { if (e.detail === 0) tagSwap(); });   // keyboard Enter/Space
   document.getElementById('btn-continue').onclick = () => {
-    S.storyReplay = null;
     if (ladOn()) {
       /* ladder: the same girl goes on to the next rung */
       const nx = S.lad.i + 1, girl = S.playerChar;
