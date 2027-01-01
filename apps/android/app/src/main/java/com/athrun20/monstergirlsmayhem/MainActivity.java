@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // SAVE WALLPAPER: puts the game's bond wallpapers in Pictures (see GalleryPlugin).
+        registerPlugin(GalleryPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

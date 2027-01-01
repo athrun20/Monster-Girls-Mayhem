@@ -46,6 +46,7 @@ Steam installs a plain folder, so these are folders rather than installers.
 
 - `window.mgmSteam.unlock(apiName)` unlocks that achievement on Steam. The game calls it for each achievement as it's earned and for every earned one at start, so Steam catches up.
 - `window.mgmDesktop` runs fullscreen and the window size. Options > DISPLAY, Alt+Enter and F11 all work. A window size picked in fullscreen is used on leaving fullscreen, and a size bigger than the screen is scaled down to fit.
+- `window.mgmDesktop.savePicture` puts the pictures from SAVE WALLPAPER (in Collection > BONDS) in the player's Pictures folder, under *Monster Girls Mayhem*. A file that's already there is kept and the new one gets a number.
 
 Without Steam running, the game plays normally and keeps achievements on the device, as in a browser. The Steam overlay (Shift+Tab) is switched on.
 
@@ -79,6 +80,7 @@ What the app does:
 
 - Fullscreen, with Android's bars hidden (a swipe from the edge shows them for a moment). It turns with the phone, as the web game supports both ways up.
 - Android's Back acts like Esc: it pauses a fight or goes back a menu. On the title screen it puts the game in the background.
+- SAVE WALLPAPER (in Collection > BONDS) puts the phone wallpaper and the full picture in the phone's Pictures folder, under *Monster Girls Mayhem*, where the gallery app shows them as an album. This is the small `MgmGallery` plugin in `apps/android/app/src/main/java/.../GalleryPlugin.java`. Android 10 and later need no permission for it; Android 8 and 9 ask once for permission to save files.
 - It runs offline; nothing is downloaded at play time.
 
 ### The upload key

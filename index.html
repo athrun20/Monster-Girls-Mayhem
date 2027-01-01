@@ -2983,7 +2983,14 @@
   .bd-pin[style] { background: linear-gradient(90deg, rgba(10,4,24,0.88) 30%, rgba(10,4,24,0.2)), var(--pin) var(--pin-pos, center 30%) / cover; }
   .bd-pin small { color: #ff9cc4; }
   #gal-view.solo .gv-btn { display: none; }
-  #gal-view.solo #gv-img { max-height: min(84%, calc(100% - 100px)); }
+  #gal-view.solo #gv-img { max-height: min(84%, calc(100% - 150px)); }
+  #gv-save { display: none; position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); padding: 10px 20px;
+    border-radius: 999px; border: 2px solid #f0c35a; background: rgba(40,12,70,0.9); color: #ffe08a; font: inherit; font-size: 0.85rem; font-weight: 900; letter-spacing: 1px; white-space: nowrap; cursor: pointer; }
+  #gal-view.solo #gv-save { display: block; }
+  #gal-view.solo.nosave #gv-save { display: none; }
+  #gv-save:disabled { opacity: 0.6; cursor: progress; }
+  #gal-view.solo:not(.nosave) .gv-cap { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 52px); }
+  body:has(#gal-view.on.solo) #pad-toast { bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 62px); }   /* keep the saved note off the button */
   .ua-heart { position: absolute; right: -4px; bottom: -4px; font-size: 1.4rem; color: #ff6fa8; text-shadow: 0 0 8px #ff6fa8; font-style: normal; }
   .ua-wrap { position: relative; display: inline-block; }
   @keyframes voPlay { 0% { box-shadow: 0 0 0 0 var(--acc); } 100% { box-shadow: 0 0 0 10px transparent; } }
@@ -3661,6 +3668,7 @@
   /* the gallery viewer arrows and close */
   #app #gal-view :is(.gv-btn, #gv-close) { border-radius: 0; border: 3px solid #12001f; background: #ffd23f; color: #12001f; box-shadow: 4px 4px 0 #ff2bd6; transform: skewX(-10deg); font-family: var(--pk-f); font-weight: 400; }
   #app #gal-view .gv-cap b { font-family: var(--pk-f); font-weight: 400; text-shadow: 3px 3px 0 #12001f; }
+  #app #gal-view #gv-save { border-radius: 0; border: 3px solid #12001f; background: #ffd23f; color: #12001f; box-shadow: 4px 4px 0 #ff2bd6; transform: translateX(-50%) skewX(-10deg); font-family: var(--pk-f); font-weight: 400; letter-spacing: 0.5px; }
 
   /* ---- results: big chunky VICTORY, slab stats and buttons ---- */
   #app #s-results .wp-stamp { font: 400 clamp(2.4rem, 5.6vw, 4.4rem)/1 var(--pk-f); letter-spacing: 0; color: #ffd23f; -webkit-text-stroke: 3px #12001f; paint-order: stroke fill;
@@ -4679,6 +4687,7 @@
     <button type="button" class="gv-btn" id="gv-prev" aria-label="Previous">&#8249;</button>
     <button type="button" class="gv-btn" id="gv-next" aria-label="Next">&#8250;</button>
     <button type="button" id="gv-close" aria-label="Close">&#10005;</button>
+    <button type="button" id="gv-save">SAVE WALLPAPER</button>
     <div class="gv-cap"><b id="gv-name"></b><small id="gv-n"></small></div>
   </div>
 
@@ -10357,52 +10366,54 @@
      picture in assets/bonds/ (a list gives her several); nothing else needs to change, and players
      who already have that scene get it marked NEW.
      A tall picture can set pos (a background position) to choose which part shows on its BONDS tile.
+     wx (0 to 1) is where her face is across the picture: the phone wallpaper that SAVE WALLPAPER
+     makes is a tall strip centred there (the middle without it).
      A wide picture for an earlier scene can also fill the screen while that scene plays: list it in
      STORY_ART under 'b0', 'b1' or 'b2' (the scene pictures do both).
      Her first pin-up is saved under pin[g] and fresh 'g:p', later ones under pin['g_j'] and 'g:pj'. */
   const BOND_KEY = 'mgm_bond', BOND_AT = [6, 18, 36, 60];
   const BOND_PINUP = {
     ember: [
-      { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks' },
-      { src: 'assets/bonds/ember_scene1.webp', title: 'Takoyaki Stand', at: 0 },
-      { src: 'assets/bonds/ember_scene2.webp', title: 'Practice Cabinet', at: 1 },
-      { src: 'assets/bonds/ember_scene3.webp', title: 'Festival Hill', at: 2 }
+      { src: 'assets/bonds/ember_pinup.webp', title: 'Rooftop Fireworks', wx: 0.55 },
+      { src: 'assets/bonds/ember_scene1.webp', title: 'Takoyaki Stand', at: 0, wx: 0.5 },
+      { src: 'assets/bonds/ember_scene2.webp', title: 'Practice Cabinet', at: 1, wx: 0.47 },
+      { src: 'assets/bonds/ember_scene3.webp', title: 'Festival Hill', at: 2, wx: 0.43 }
     ],
     luna: [
-      { src: 'assets/bonds/luna_pinup.webp', title: 'Moonlit Lake' },
-      { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2 },
-      { src: 'assets/bonds/luna_scene1.webp', title: 'Arcade Nap', at: 0 },
-      { src: 'assets/bonds/luna_scene2.webp', title: 'Rooftop Moon', at: 1 }
+      { src: 'assets/bonds/luna_pinup.webp', title: 'Moonlit Lake', wx: 0.44 },
+      { src: 'assets/bonds/luna_pinup2.webp', title: 'Observatory Night', at: 2, wx: 0.36 },
+      { src: 'assets/bonds/luna_scene1.webp', title: 'Arcade Nap', at: 0, wx: 0.33 },
+      { src: 'assets/bonds/luna_scene2.webp', title: 'Rooftop Moon', at: 1, wx: 0.3 }
     ],
     frost: [
-      { src: 'assets/bonds/frost_pinup.webp', title: 'Cabin Porch' },
-      { src: 'assets/bonds/frost_scene1.webp', title: 'Ice Pop Break', at: 0 },
-      { src: 'assets/bonds/frost_scene3.webp', title: 'Starlit Snowmen', at: 2 },
-      { src: 'assets/bonds/frost_scene2.webp', title: 'Snow Day', at: 1 }   // added last so saved pin-up keys keep their place
+      { src: 'assets/bonds/frost_pinup.webp', title: 'Cabin Porch', wx: 0.27 },
+      { src: 'assets/bonds/frost_scene1.webp', title: 'Ice Pop Break', at: 0, wx: 0.47 },
+      { src: 'assets/bonds/frost_scene3.webp', title: 'Starlit Snowmen', at: 2, wx: 0.47 },
+      { src: 'assets/bonds/frost_scene2.webp', title: 'Snow Day', at: 1, wx: 0.43 }   // added last so saved pin-up keys keep their place
     ],
     ivy: [
-      { src: 'assets/bonds/ivy_pinup.webp', title: 'Greenhouse Garden' },
-      { src: 'assets/bonds/ivy_scene1.webp', title: 'Little Sprout', at: 0 },
-      { src: 'assets/bonds/ivy_scene2.webp', title: 'Flower Gloves', at: 1 },
-      { src: 'assets/bonds/ivy_scene3.webp', title: 'Flower Roof Dinner', at: 2 }
+      { src: 'assets/bonds/ivy_pinup.webp', title: 'Greenhouse Garden', wx: 0.36 },
+      { src: 'assets/bonds/ivy_scene1.webp', title: 'Little Sprout', at: 0, wx: 0.43 },
+      { src: 'assets/bonds/ivy_scene2.webp', title: 'Flower Gloves', at: 1, wx: 0.39 },
+      { src: 'assets/bonds/ivy_scene3.webp', title: 'Flower Roof Dinner', at: 2, wx: 0.45 }
     ],
     volt: [
-      { src: 'assets/bonds/volt_pinup.webp', title: 'Arcade After Hours' },
-      { src: 'assets/bonds/volt_scene1.webp', title: 'Score Showdown', at: 0 },
-      { src: 'assets/bonds/volt_scene2.webp', title: 'Three Tokens', at: 1 },
-      { src: 'assets/bonds/volt_scene3.webp', title: 'Umbrella Walk', at: 2 }
+      { src: 'assets/bonds/volt_pinup.webp', title: 'Arcade After Hours', wx: 0.44 },
+      { src: 'assets/bonds/volt_scene1.webp', title: 'Score Showdown', at: 0, wx: 0.47 },
+      { src: 'assets/bonds/volt_scene2.webp', title: 'Three Tokens', at: 1, wx: 0.47 },
+      { src: 'assets/bonds/volt_scene3.webp', title: 'Umbrella Walk', at: 2, wx: 0.43 }
     ],
     aqua: [
-      { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon' },
-      { src: 'assets/bonds/aqua_scene1.webp', title: 'Neon Pier', at: 0 },
-      { src: 'assets/bonds/aqua_scene2.webp', title: 'Splash Lesson', at: 1 },
-      { src: 'assets/bonds/aqua_scene3.webp', title: 'Sandcastle Sunset', at: 2 }
+      { src: 'assets/bonds/aqua_pinup.webp', title: 'Night Lagoon', wx: 0.42 },
+      { src: 'assets/bonds/aqua_scene1.webp', title: 'Neon Pier', at: 0, wx: 0.47 },
+      { src: 'assets/bonds/aqua_scene2.webp', title: 'Splash Lesson', at: 1, wx: 0.43 },
+      { src: 'assets/bonds/aqua_scene3.webp', title: 'Sandcastle Sunset', at: 2, wx: 0.29 }
     ],
     shade: [
-      { src: 'assets/bonds/shade_pinup.webp', title: 'Midnight Graveyard', pos: 'center 9%' },
-      { src: 'assets/bonds/shade_scene1.webp', title: 'Dark Corner', at: 0 },
-      { src: 'assets/bonds/shade_scene2.webp', title: 'Glowing Geralds', at: 1 },
-      { src: 'assets/bonds/shade_scene3.webp', title: 'Candlelit Dinner', at: 2 }
+      { src: 'assets/bonds/shade_pinup.webp', title: 'Midnight Graveyard', pos: 'center 9%', wx: 0.5 },
+      { src: 'assets/bonds/shade_scene1.webp', title: 'Dark Corner', at: 0, wx: 0.48 },
+      { src: 'assets/bonds/shade_scene2.webp', title: 'Glowing Geralds', at: 1, wx: 0.47 },
+      { src: 'assets/bonds/shade_scene3.webp', title: 'Candlelit Dinner', at: 2, wx: 0.48 }
     ]
   };
 
@@ -10523,7 +10534,189 @@
     document.getElementById('gv-name').textContent = CHARS[g].name + ' · ' + pu.title;
     document.getElementById('gv-n').textContent = 'Bond pin-up';
     galEl.classList.add('on', 'solo');
+    wallShow(g, j);
   }
+  /* ---- Save a bond picture as a wallpaper ----
+     The viewer's SAVE WALLPAPER button shows only with a bond picture (pinView, which opens
+     unlocked ones only). It makes two JPEGs: a tall phone wallpaper (9:19.5, 720 x 1560, a strip
+     centred across the picture at the entry's wx, where her face is) and the full picture, each
+     with the title logo small in the bottom right corner. Where they go:
+       desktop app    window.mgmDesktop.savePicture(name, bytes): Pictures/Monster Girls Mayhem
+       Android app    the MgmGallery plugin in apps/android: Pictures/Monster Girls Mayhem
+       claude.ai page the page's downloads capability (the player confirms each file)
+       phone browser  the share sheet, where Save Image puts them with the phone's photos
+       other browsers two downloads
+     A page opened straight from the disk (file://) can't turn pictures into files, so there the
+     original picture downloads as it is. */
+  const WALL_AR = 9 / 19.5, WALL_H = 1560;
+  const WALL_MSG = {
+    dir: 'Saved to Pictures > Monster Girls Mayhem',
+    saved: 'Saved: phone wallpaper and full picture',
+    dl: 'Downloading: phone wallpaper and full picture',
+    orig: 'Downloading the picture',
+    fail: 'Couldn\u2019t save the picture'
+  };
+  const wallBtn = document.getElementById('gv-save');
+  let wallCur = null;        // the picture in the viewer: { g, j, pu, base, job }
+  let wallDl = null;         // claude.ai: a promise of the downloads namespace (or null)
+  let wallDlNone = false;    // claude.ai said this view can't save files
+  function wallDownloads() {
+    if (wallDl === null) {
+      wallDl = false;
+      try {
+        if (window.claude && typeof window.claude.use === 'function') {
+          wallDl = Promise.resolve(window.claude.use('downloads')).catch(function () { return null; });
+          wallDl.then(function (ns) { if (!ns) { wallDlNone = true; wallBtnState(); } });
+        }
+      } catch (e) { wallDl = false; }
+    }
+    return wallDl;
+  }
+  function wallDesk() { const d = window.mgmDesktop; return d && typeof d.savePicture === 'function' ? d : null; }
+  function wallAndroid() {
+    const c = window.Capacitor;
+    return !!(c && typeof c.nativePromise === 'function' && (c.PluginHeaders || []).some(function (h) { return h && h.name === 'MgmGallery'; }));
+  }
+  function wallBtnState() {
+    if (!galEl) return;
+    galEl.classList.toggle('nosave', !wallCur || (wallDlNone && !wallDesk() && !wallAndroid()));
+  }
+  function wallSlug(t) { return String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function wallImg(src) {
+    return new Promise(function (ok, no) { const im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
+  }
+  function wallDraw(im, logo, w, h, sx, sy, sw, sh) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h);
+    if (logo && logo.naturalWidth) {
+      const tall = h > w;
+      const lw = Math.round(tall ? w * 0.26 : Math.max(w, h) * 0.15), lh = Math.round(lw * logo.naturalHeight / logo.naturalWidth);
+      const m = Math.round(Math.min(w, h) * 0.035);
+      x.save();
+      x.globalAlpha = 0.92;
+      x.shadowColor = 'rgba(0,0,0,0.55)'; x.shadowBlur = Math.max(2, Math.round(lw * 0.04));
+      // a phone's home bar and dock sit at the very bottom, so the logo stays a little higher there
+      x.drawImage(logo, w - lw - m, h - lh - (tall ? Math.round(h * 0.05) : m), lw, lh);
+      x.restore();
+    }
+    return new Promise(function (ok, no) {
+      try { c.toBlob(function (b) { if (b) ok(b); else no(new Error('no picture')); }, 'image/jpeg', 0.92); } catch (e) { no(e); }
+    });
+  }
+  function wallMake(pu, base) {
+    return Promise.all([wallImg(pu.src), wallImg('assets/title.png').catch(function () { return null; })]).then(function (r) {
+      const im = r[0], logo = r[1], iw = im.naturalWidth, ih = im.naturalHeight;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (iw / ih > WALL_AR) { sw = ih * WALL_AR; sx = Math.min(Math.max((pu.wx != null ? pu.wx : 0.5) * iw - sw / 2, 0), iw - sw); }
+      else { sh = iw / WALL_AR; sy = (ih - sh) / 2; }
+      return Promise.all([wallDraw(im, logo, Math.round(WALL_H * WALL_AR), WALL_H, sx, sy, sw, sh), wallDraw(im, logo, iw, ih, 0, 0, iw, ih)]);
+    }).then(function (b) {
+      return [{ name: base + '_phone.jpg', blob: b[0] }, { name: base + '_full.jpg', blob: b[1] }];
+    });
+  }
+  // called by pinView: get the two files ready now, so the button works at once
+  function wallShow(g, j) {
+    const pu = bondPinups(g)[j];
+    if (!pu || !bondPinOpen(g, j)) { wallCur = null; wallBtnState(); return; }
+    wallDownloads();
+    const base = 'MonsterGirlsMayhem_' + wallSlug(CHARS[g].name) + '_' + wallSlug(pu.title);
+    wallCur = { g: g, j: j, pu: pu, base: base, job: wallMake(pu, base) };
+    wallCur.job.catch(function () {});
+    wallBtn.disabled = false;
+    wallBtnState();
+  }
+  function wallB64(blob) {
+    return new Promise(function (ok, no) {
+      const r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = function () { no(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function wallEach(files, fn) {
+    return files.reduce(function (p, f) { return p.then(function () { return fn(f); }); }, Promise.resolve());
+  }
+  function wallLink(href, name) {
+    const a = document.createElement('a');
+    a.href = href; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function wallDownload(files) {
+    files.forEach(function (f, i) {
+      setTimeout(function () {
+        const u = URL.createObjectURL(f.blob);
+        wallLink(u, f.name);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      }, i * 400);
+    });
+    return WALL_MSG.dl;
+  }
+  function wallTimeout(p, ms) {
+    return Promise.race([p, new Promise(function (ok) { setTimeout(function () { ok(null); }, ms); })]);
+  }
+  function wallSend(files) {
+    const desk = wallDesk();
+    if (desk) {
+      return wallEach(files, function (f) {
+        return f.blob.arrayBuffer().then(function (buf) { return desk.savePicture(f.name, new Uint8Array(buf)); })
+          .then(function (r) { if (!r || !r.ok) throw new Error((r && r.error) || 'not saved'); });
+      }).then(function () { return WALL_MSG.dir; });
+    }
+    if (wallAndroid()) {
+      return wallEach(files, function (f) {
+        return wallB64(f.blob).then(function (d) { return window.Capacitor.nativePromise('MgmGallery', 'save', { name: f.name, data: d }); });
+      }).then(function () { return WALL_MSG.dir; });
+    }
+    const dl = wallDownloads();
+    if (dl) {
+      return wallTimeout(dl, 4000).then(function (ns) {
+        if (!ns) return wallDownload(files);
+        let saved = 0, stop = false;
+        return wallEach(files, function (f) {
+          if (stop) return null;
+          return ns.save({ filename: f.name, data: f.blob }).then(function () { saved++; }, function (e) {
+            const c = e && e.code;
+            if (c === 'declined') { stop = true; return; }
+            if (c === 'unavailable' || c === 'host_unavailable' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') { wallDlNone = true; stop = true; wallBtnState(); }
+            throw e;
+          });
+        }).then(function () { return saved ? WALL_MSG.saved : null; });
+      });
+    }
+    const phone = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    if (phone && navigator.canShare && typeof File === 'function') {
+      let list = null;
+      try { list = files.map(function (f) { return new File([f.blob], f.name, { type: 'image/jpeg' }); }); } catch (e) { list = null; }
+      if (list && navigator.canShare({ files: list })) {
+        return navigator.share({ files: list }).then(function () { return null; }, function (e) {
+          if (e && e.name === 'AbortError') return null;   // the player closed the share sheet
+          return wallDownload(files);
+        });
+      }
+    }
+    return Promise.resolve(wallDownload(files));
+  }
+  function wallSave() {
+    const cur = wallCur;
+    if (!cur || wallBtn.disabled) return;
+    sndUnlock(); sfx('select');
+    wallBtn.disabled = true;
+    cur.job.then(wallSend, function (e) {
+      // a page opened from the disk can't make files from its pictures: hand over the original
+      if (e && e.name === 'SecurityError') { wallLink(cur.pu.src, cur.base + cur.pu.src.replace(/^.*(\.[a-z0-9]+)$/i, '$1')); return WALL_MSG.orig; }
+      throw e;
+    }).then(function (msg) {
+      if (msg) padToast(msg);
+    }, function (e) {
+      console.warn('SAVE WALLPAPER:', e);
+      padToast(WALL_MSG.fail);
+    }).then(function () { if (wallCur === cur) wallBtn.disabled = false; });
+  }
+  wallBtn.onclick = function (e) { e.stopPropagation(); wallSave(); };
+  wallDownloads();
   window.__mgmBond = { get: function () { return BOND; }, give: bondGive, match: bondMatch, play: bondPlay, at: BOND_AT, pinups: BOND_PINUP, pin: function (g, j) { pinView(g, j); } };
   function awardMatch(result) {
     if (S.xpDone) return S.xpGain;
@@ -16447,7 +16640,8 @@ function flashCpuAct(label) {
      A desktop wrapper (Electron, Tauri, NW.js...) can plug in by defining, before this page loads:
        window.mgmSteam   = { unlock(apiName) }                 called for each achievement earned
                                                                (and once for every earned one at start)
-       window.mgmDesktop = { setFullscreen(on), isFullscreen(), setWindowSize(w, h) }
+       window.mgmDesktop = { setFullscreen(on), isFullscreen(), setWindowSize(w, h),
+                             savePicture(name, bytes) }   (optional: SAVE WALLPAPER, see bonds)
      The game also fires a 'mgm-achievement' event on window ({ detail: { id, api, name } }).
      See docs/STEAM.md for the list of achievement API names. */
 
