@@ -589,10 +589,10 @@
   #incoming.big { font-size: 0.95rem; padding: 4px 14px; top: 30%; border-width: 2px; box-shadow: 0 0 18px currentColor; animation: incBig 0.45s cubic-bezier(.2,1.6,.3,1); }
   #incoming.big img { width: 26px; height: 26px; }
   @keyframes incBig { 0% { transform: translateX(-50%) scale(1.8); } 100% { transform: translateX(-50%) scale(1); } }
-  /* waiting garbage trays over the top of the board */
+  /* waiting garbage trays: placed outside the board frame by layoutTrays(), never over the gems */
   .gq {
-    position: absolute; top: 26px; z-index: 5; display: flex; align-items: flex-start; gap: 3px;
-    max-width: 48%; flex-wrap: wrap; pointer-events: none; opacity: 0; transition: opacity .15s;
+    position: absolute; top: 26px; z-index: 7; display: flex; align-items: flex-start; gap: 3px;
+    width: max-content; max-width: 48%; flex-wrap: wrap; pointer-events: none; opacity: 0; transition: opacity .15s;
     --u: clamp(5px, calc(var(--pn, 40px) * 0.19), 10px);
   }
   .gq.on { opacity: 1; }
@@ -603,9 +603,12 @@
     text-shadow: 0 1px 0 #000, 0 0 6px currentColor;
   }
   .gq.in .gqh { color: #ff6b8a; }
-  /* the INCOMING flash says it already: its tray label steps aside so the two don't overlap on narrow phones */
-  #incoming.show:not(.big) ~ .gq.in .gqh { opacity: 0; }
   .gq.out .gqh { color: #8dffb0; text-align: right; }
+  /* the side of the tray that faces the board */
+  .gq.al-r { justify-content: flex-end; }
+  .gq.al-r .gqh { text-align: right; }
+  .gq.al-l { justify-content: flex-start; }
+  .gq.al-l .gqh { text-align: left; }
   .gq.in.hit { animation: gqHit 0.4s ease-out; }
   @keyframes gqHit { 0% { filter: brightness(2.4); transform: scale(1.12); } 100% { filter: none; transform: none; } }
   .gqi {
@@ -6800,6 +6803,7 @@
       const f2 = c2.parentNode; if (f2) f2.style.setProperty('--pn', panel + 'px');
     }
     layoutMini();
+    layoutTrays();
   }
 
   /* ---- Two players on one screen ----
@@ -11906,8 +11910,9 @@ function flashCpuAct(label) {
     }
   }
   /* ---- Waiting garbage trays ----
-     Two small trays sit on top of the board: garbage heading for you on the left with a timer bar,
-     and garbage you have sent on the right, plus the block your current chain is building. */
+     Two small trays: garbage heading for you (INCOMING) with a timer bar, and garbage you have
+     sent (SENT), plus the block your current chain is building. They sit outside the board frame
+     (see layoutTrays) so they never hide your gems. */
   let garbTrayDirty = true;
   let garbTraySig = '';
   function garbTrayHtml(list, extra) {
@@ -11940,6 +11945,7 @@ function flashCpuAct(label) {
       tout.innerHTML = outL.length ? '<span class="gqh">SENT</span>' + garbTrayHtml(outL) : '';
       tin.classList.toggle('on', inL.length > 0);
       tout.classList.toggle('on', outL.length > 0);
+      layoutTrays();
     }
     const fill = function (host, list) {
       const items = host.querySelectorAll('.gqi');
@@ -11954,6 +11960,95 @@ function flashCpuAct(label) {
     };
     fill(tin, inL);
     fill(tout, outL);
+  }
+  /* Where the trays go, so they never cover your gems:
+     - a wide screen or a phone on its side: INCOMING just left of the board frame, SENT just right
+       of it, level with the top rows (over the girls' art, below their name plates);
+     - 2 PLAYERS: P2's board is to the right, so both stack left of P1's frame, INCOMING on top;
+     - an upright phone: no room beside the board, so they sit in the strip between the name
+       plates and the frame, INCOMING on the left, SENT on the right, shrunk to fit if they must
+       (at worst onto the frame's rim, never the gems). */
+  function layoutTrays() {
+    const tin = document.getElementById('gq-in'), tout = document.getElementById('gq-out');
+    const fe = canvas.parentNode;
+    if (!tin || !tout || !fe || S.screen !== 'battle') return;
+    const fr = fe.getBoundingClientRect(), cv = canvas.getBoundingClientRect();
+    if (!fr.width || !cv.width) return;
+    const scr = document.getElementById('s-battle').getBoundingClientRect();
+    const ox = fr.left + fe.clientLeft, oy = fr.top + fe.clientTop;   // the trays' origin: the frame's padding box
+    const cbR = ox + fe.clientWidth, cbB = oy + fe.clientHeight;
+    const box = function (id) { const e = document.getElementById(id); if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width && b.height ? b : null; };
+    const h1 = box('h1chip'), h2 = box('h2chip');
+    const land = matchMedia('(orientation: landscape) and (min-width: 560px)').matches;
+    const mode = duoOn() ? 'duo' : land ? 'side' : 'top';
+    /* beside the board there is room, so the blocks are drawn a little bigger there */
+    const base = mode === 'top' ? Math.max(5, Math.min(10, panel * 0.19)) : Math.max(6, Math.min(12, panel * 0.28));
+    /* shrink a tray's blocks until it fits maxW x maxH (the labels stay readable at 8px) */
+    const fit = function (t, maxW, maxH) {
+      t.style.maxWidth = Math.max(40, Math.floor(maxW)) + 'px';
+      let u = base;
+      for (let i = 0; i < 8; i++) {
+        t.style.setProperty('--u', u.toFixed(2) + 'px');
+        if (t.offsetHeight <= maxH && t.offsetWidth <= maxW + 1) break;
+        if (u <= 3) break;
+        u = Math.max(3, u * 0.85);
+      }
+      return u;
+    };
+    const place = function (t, css, al) {
+      t.style.left = css.left != null ? Math.round(css.left) + 'px' : 'auto';
+      t.style.right = css.right != null ? Math.round(css.right) + 'px' : 'auto';
+      t.style.top = css.top != null ? Math.round(css.top) + 'px' : 'auto';
+      t.style.bottom = css.bottom != null ? Math.round(css.bottom) + 'px' : 'auto';
+      t.classList.toggle('al-r', al === 'r');
+      t.classList.toggle('al-l', al === 'l');
+    };
+    /* the highest a tray may start beside the frame: under the name plate and SP ring on that side */
+    const below = function (x0, x1, y, list) {
+      for (let k = 0; k < 2; k++) list.forEach(function (b) { if (b && x0 < b.right && x1 > b.left && y < b.bottom + 6) y = b.bottom + 6; });
+      return y;
+    };
+    if (mode === 'top') {
+      const topLim = Math.max(h1 ? h1.bottom : scr.top, h2 ? h2.bottom : scr.top) + 4;
+      /* keep clear of the crest jewel in the middle; under the PAUSE button if the strip is deep
+         enough, otherwise beside it */
+      const pz = box('pause-fab');
+      const midL = fr.left + fr.width / 2 - 24, midR = fr.left + fr.width / 2 + 24;
+      [[tin, 'l'], [tout, 'r']].forEach(function (a) {
+        const t = a[0], lft = a[1] === 'l';
+        const wide = lft ? midL - (fr.left + 6) : (fr.right - 6) - midR;
+        let bot = fr.top - 2, top = topLim, u;
+        if (pz && pz.bottom > topLim) {
+          const narrow = lft ? Math.min(midL, pz.left - 4) - (fr.left + 6) : (fr.right - 6) - Math.max(midR, pz.right + 4);
+          top = pz.bottom + 4;
+          u = fit(t, wide, bot - top);
+          if (t.offsetHeight > bot - top || u < base * 0.8) { top = topLim; u = fit(t, narrow, bot - top); }
+        } else u = fit(t, wide, bot - top);
+        /* if that squeezes it too small, let it use the frame's rim (never the gems) */
+        if (u < base * 0.6 && t.offsetHeight > bot - top) { bot = cv.top - 3; u = fit(t, parseFloat(t.style.maxWidth), bot - top); }
+        if (lft) place(t, { left: fr.left + 6 - ox, bottom: cbB - bot }, 'l');
+        else place(t, { right: cbR - (fr.right - 6), bottom: cbB - bot }, 'r');
+      });
+    } else if (mode === 'side') {
+      const lRoom = fr.left - scr.left - 14, rRoom = scr.right - fr.right - 14;
+      const mini = box('opp-mini');
+      const w0 = Math.min(lRoom, Math.max(110, fr.width * 0.8)), w1 = Math.min(rRoom, Math.max(110, fr.width * 0.8));
+      fit(tin, w0, cv.height * 0.45);
+      fit(tout, mini && mini.left > fr.right ? Math.min(w1, mini.left - fr.right - 20) : w1, cv.height * 0.45);
+      const yi = below(fr.left - 6 - tin.offsetWidth, fr.left - 6, cv.top, [h1, box('sp1')]);
+      const yo = below(fr.right + 6, fr.right + 6 + tout.offsetWidth, cv.top, [h2, box('sp2'), mini]);
+      place(tin, { right: cbR - (fr.left - 6), top: yi - oy }, 'r');
+      place(tout, { left: fr.right + 6 - ox, top: yo - oy }, 'l');
+    } else {
+      const room = fr.left - scr.left - 14;
+      const w = Math.min(room, Math.max(110, fr.width * 0.8));
+      const gap = Math.round(cv.height * 0.3);
+      fit(tin, w, gap - 10);
+      fit(tout, w, cv.height * 0.4);
+      const y = below(fr.left - 6 - w, fr.left - 6, cv.top, [h1]);
+      place(tin, { right: cbR - (fr.left - 6), top: y - oy }, 'r');
+      place(tout, { right: cbR - (fr.left - 6), top: y + gap - oy }, 'r');
+    }
   }
   /* ---- Landing ----
      A block that drops onto the stack lands with a thud: it squashes flat and springs back,
