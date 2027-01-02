@@ -1542,5 +1542,14 @@ window.MGM_LANG.fr = {
 "@'s music": "Musique de @",
 "Play her songs and the ending song in Collection, under MUSIC.": "Écoute ses morceaux et la chanson de fin dans Collection, onglet MUSIQUE.",
 "Play her songs in Collection, under MUSIC.": "Écoute ses morceaux dans Collection, onglet MUSIQUE.",
-"Play it in Collection, under MUSIC.": "Écoute-la dans Collection, onglet MUSIQUE."
+"Play it in Collection, under MUSIC.": "Écoute-la dans Collection, onglet MUSIQUE.",
+"NEW REWARD!": "NOUVELLE RÉCOMPENSE !",
+"Next reward @ LV #": "Prochaine récompense : @ NIV #",
+"Next reward at @ LV #.": "Prochaine récompense avec @ au NIV #.",
+"🔒 @ LV #": "🔒 @ NIV #",
+"Unlocks at @ LV #": "Débloquée avec @ au NIV #",
+"@ LV #": "@ NIV #",
+"FOR EVERYONE": "POUR TOUTES",
+"Every match earns XP for your player level and for the girl you play: her outfits, art and voice lines open on her own level. Wins, chains, combos, Specials and harder difficulties earn more, and so does your first win each day. Losses still count.": "Chaque partie rapporte de l'XP à ton niveau de joueur et à la fille que tu joues : ses tenues, ses images et ses répliques s'ouvrent avec son propre niveau. Les victoires, chaînes, combos, spéciaux et difficultés élevées rapportent plus, tout comme ta première victoire du jour. Les défaites comptent aussi.",
+"@ LEVEL UP!": "@ MONTE DE NIVEAU !"
 };

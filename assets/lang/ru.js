@@ -1542,5 +1542,14 @@ window.MGM_LANG.ru = {
 "@'s music": "Музыка: @",
 "Play her songs and the ending song in Collection, under MUSIC.": "Её песни и финальная песня: «Коллекция» > МУЗЫКА.",
 "Play her songs in Collection, under MUSIC.": "Её песни: «Коллекция» > МУЗЫКА.",
-"Play it in Collection, under MUSIC.": "Слушай её в «Коллекции» > МУЗЫКА."
+"Play it in Collection, under MUSIC.": "Слушай её в «Коллекции» > МУЗЫКА.",
+"NEW REWARD!": "НОВАЯ НАГРАДА!",
+"Next reward @ LV #": "Следующая награда: @ УР #",
+"Next reward at @ LV #.": "Следующая награда: @ на УР #.",
+"🔒 @ LV #": "🔒 @ УР #",
+"Unlocks at @ LV #": "Откроется: @ на УР #",
+"@ LV #": "@ УР #",
+"FOR EVERYONE": "ДЛЯ ВСЕХ",
+"Every match earns XP for your player level and for the girl you play: her outfits, art and voice lines open on her own level. Wins, chains, combos, Specials and harder difficulties earn more, and so does your first win each day. Losses still count.": "Каждый матч даёт ОП твоему уровню игрока и девушке, за которую ты играешь: её наряды, арты и фразы открываются на её собственном уровне. Победы, цепи, комбо, спецприёмы и высокая сложность дают больше, как и первая победа за день. Поражения тоже считаются.",
+"@ LEVEL UP!": "@: НОВЫЙ УРОВЕНЬ!"
 };
