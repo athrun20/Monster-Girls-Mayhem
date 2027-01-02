@@ -1542,5 +1542,14 @@ window.MGM_LANG.zh = {
 "@'s music": "@的音乐",
 "Play her songs and the ending song in Collection, under MUSIC.": "在收藏的音乐里听她的歌和片尾曲。",
 "Play her songs in Collection, under MUSIC.": "在收藏的音乐里听她的歌。",
-"Play it in Collection, under MUSIC.": "在收藏的音乐里收听。"
+"Play it in Collection, under MUSIC.": "在收藏的音乐里收听。",
+"NEW REWARD!": "新奖励！",
+"Next reward @ LV #": "下一个奖励 @ LV #",
+"Next reward at @ LV #.": "下一个奖励在@ LV #。",
+"🔒 @ LV #": "🔒 @ LV #",
+"Unlocks at @ LV #": "@ LV #解锁",
+"@ LV #": "@ LV #",
+"FOR EVERYONE": "所有人",
+"Every match earns XP for your player level and for the girl you play: her outfits, art and voice lines open on her own level. Wins, chains, combos, Specials and harder difficulties earn more, and so does your first win each day. Losses still count.": "每场对战都会给你的玩家等级和你使用的女孩增加XP：她的服装、图片和语音按她自己的等级解锁。获胜、连锁、连击、必杀技和更高难度会给更多，每天首胜也一样。输了也算。",
+"@ LEVEL UP!": "@ 升级了！"
 };

@@ -1542,5 +1542,14 @@ window.MGM_LANG.ja = {
 "@'s music": "@の曲",
 "Play her songs and the ending song in Collection, under MUSIC.": "コレクションのBGMで、彼女の曲とエンディング曲が聴けます。",
 "Play her songs in Collection, under MUSIC.": "コレクションのBGMで、彼女の曲が聴けます。",
-"Play it in Collection, under MUSIC.": "コレクションのBGMで聴けます。"
+"Play it in Collection, under MUSIC.": "コレクションのBGMで聴けます。",
+"NEW REWARD!": "新しい報酬！",
+"Next reward @ LV #": "次の報酬 @ LV #",
+"Next reward at @ LV #.": "次の報酬は@のLV #。",
+"🔒 @ LV #": "🔒 @ LV #",
+"Unlocks at @ LV #": "@のLV #で解放",
+"@ LV #": "@ LV #",
+"FOR EVERYONE": "全員共通",
+"Every match earns XP for your player level and for the girl you play: her outfits, art and voice lines open on her own level. Wins, chains, combos, Specials and harder difficulties earn more, and so does your first win each day. Losses still count.": "試合ごとにプレイヤーレベルと使っている子にXPが入ります。その子の衣装、イラスト、ボイスはその子自身のレベルで解放されます。勝利、連鎖、コンボ、必殺技、高い難易度、その日の初勝利でさらに多く獲得。負けてもXPは入ります。",
+"@ LEVEL UP!": "@ レベルアップ！"
 };

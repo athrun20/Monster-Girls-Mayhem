@@ -2903,6 +2903,9 @@
   .of-girl.on { border-color: var(--acc); box-shadow: 0 0 12px var(--acc); }
   .of-girl img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; display: block; }
   .of-girl small { display: block; font-size: 0.56rem; font-weight: 900; letter-spacing: 1px; margin-top: 2px; }
+  .of-girls.seven { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .sec-h small.tr-xp::before { content: '· '; }
+  .of-girl small.tr-glv { margin-top: 0; color: #ffe08a; letter-spacing: 0.5px; }
   .of-stage { position: relative; height: min(46vh, 420px); border-radius: 16px; overflow: hidden; background: #120624 center / cover no-repeat; border: 2px solid var(--acc); }
   .of-stage::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,4,20,0.15), rgba(10,4,20,0.55)); }
   .of-big { position: absolute; left: 50%; top: 4%; height: 120%; transform: translateX(-50%); max-width: none; }
@@ -4745,6 +4748,7 @@
   ];
   const ROSTER = 6;          // CHARS[0..5] are the playable girls; Frost (6) joins them once a Story clear on Hard or MAYHEM unlocks her (frostOpen)
   const FROST_ID = 6;        // the secret boss
+  const SHADE_ID = 5;        // the host: always Stage 6, and her ending comes after the Frost fight
   /* STORY[girl id]: each rival's line on the VS screen. Which rival a stage brings is in the run's
      order (storyBoss below); STORY[6] is the secret Frost fight. */
   const STORY = [
@@ -5819,8 +5823,8 @@
     }
     // player level XP for the puzzle
     const pg = giveXp(puzzleXp(won, st, P.idx === 'daily' ? 'd' + P.p.day : 'p' + P.idx));
-    document.getElementById('pz-xp').textContent = pg ? '+' + pg.total + ' XP' + (pg.lvTo > pg.lvFrom ? ' · LEVEL UP!' : '') : '';
-    if (pg && pg.lvTo > pg.lvFrom) setTimeout(function () { if (document.getElementById('pz-ov').classList.contains('on')) openLvPop(pg); }, 900);
+    document.getElementById('pz-xp').textContent = pg ? '+' + pg.total + ' XP' + (lvUp(pg) ? ' · LEVEL UP!' : '') : '';
+    if (lvUp(pg)) setTimeout(function () { if (document.getElementById('pz-ov').classList.contains('on')) openLvPop(pg); }, 900);
     document.getElementById('pz-ov-h').textContent = won ? 'CLEARED!' : 'OUT OF SWAPS';
     document.getElementById('pz-ov-stars').textContent = won ? pzStarTxt(st) : '';
     document.getElementById('pz-ov-p').textContent = won
@@ -10201,7 +10205,13 @@
     r.secret = r.g === FROST_ID;
     if (r.kind === 'gallery') r.d = r.d.filter(function (id) { return GAL_BY[id]; });
   });
-  const REWARD_MAX_LV = REWARDS.reduce(function (m, r) { return Math.max(m, r.lv); }, 1);
+  /* A girl's rewards come on her own level (glv), which only rises while you play her, so a match
+     never opens another girl's outfit, art or voice lines. Her level counts XP like the player level,
+     and her rewards keep the order and spacing of the list above at about half the level
+     (LV 40 on the list is her LV 21), so one girl's set takes a few Story runs with her.
+     Rewards for no girl in particular (g -1: key art, classic portraits) stay on the player level. */
+  REWARDS.forEach(function (r) { if (r.g >= 0) r.glv = Math.ceil(r.lv / 2) + 1; });
+  function rewardLv(r) { return r.g >= 0 ? r.glv : r.lv; }
   function rewardName(r) {
     const ch = CHARS[r.g];
     if (r.kind === 'outfit') return ch.name + ' · ' + OUTFITS[r.g][r.d - 1][0] + ' outfit';
@@ -10218,7 +10228,9 @@
   function lvLoad() {
     let o = null;
     try { o = JSON.parse(localStorage.getItem(LV_KEY) || 'null'); } catch (e) { o = null; }
-    if (o && typeof o === 'object') return { xp: numOr(o.xp, 0), seen: numOr(o.seen, 1), day: typeof o.day === 'string' ? o.day : '', tut: o.tut ? 1 : 0, pz: (o.pz && typeof o.pz === 'object') ? o.pz : {}, welcome: o.welcome ? 1 : 0, gift: numOr(o.gift, 0) };
+    if (o && typeof o === 'object') return { xp: numOr(o.xp, 0), seen: numOr(o.seen, 1), day: typeof o.day === 'string' ? o.day : '', tut: o.tut ? 1 : 0, pz: (o.pz && typeof o.pz === 'object') ? o.pz : {}, welcome: o.welcome ? 1 : 0, gift: numOr(o.gift, 0),
+      gx: Array.isArray(o.gx) ? CHARS.map(function (_, g) { return Math.max(0, numOr(o.gx[g], 0)); }) : null,
+      nw: (o.nw && typeof o.nw === 'object') ? o.nw : null, last: Number.isInteger(o.last) ? o.last : -1 };
     return null;
   }
   // first run with levels: past play counts, so players who already played start ahead
@@ -10245,6 +10257,37 @@
     lvSave();
   }
   function lvSave() { try { localStorage.setItem(LV_KEY, JSON.stringify(LV)); } catch (e) {} }
+  /* girls' own levels (LV.gx = XP per girl) and the NEW marks on rewards (LV.nw, by reward index).
+     A save from before girl levels keeps every reward it had: each girl starts at the level that
+     opens what the player level had already opened for her (nothing is taken away), and from then
+     on only playing her moves her on. Rewards opened but not looked at yet stay NEW. */
+  function xpAtLevel(l) { let x = 0; for (let k = 1; k < l; k++) x += xpNeed(k); return x; }
+  (function girlLevelsFrom() {
+    if (LV.gx && LV.nw) return;
+    const plv = levelInfo(LV.xp).lv, met = frostKnown();
+    const old = function (r) { return plv >= r.lv && (!r.secret || met); };
+    LV.gx = CHARS.map(function (_, g) {
+      let top = 1;
+      REWARDS.forEach(function (r) { if (r.g === g && old(r)) top = Math.max(top, r.glv); });
+      return xpAtLevel(top);
+    });
+    LV.nw = {};
+    REWARDS.forEach(function (r) { if (old(r) && r.lv > (LV.seen | 0)) LV.nw[r.i] = 1; });
+    if (!Number.isInteger(LV.last)) LV.last = -1;
+    lvSave();
+  })();
+  function girlLevel(g) { return levelInfo((LV.gx && LV.gx[g]) | 0).lv; }
+  function girlInfo(g) { return levelInfo((LV.gx && LV.gx[g]) | 0); }
+  // the girls a match's XP goes to: the one you played (both in 2 Players and Tag Team)
+  function xpGirls() {
+    const ok = function (g) { return Number.isInteger(g) && g >= 0 && g < CHARS.length; };
+    let a;
+    if (S.mode === 'vs2p') a = [S.p1, S.p2];
+    else if (S.mode === 'vscpu' && S.tag && S.tag.ids) a = S.tag.ids.slice();
+    else if (S.mode === 'puzzle' || S.mode === 'tutorial') a = [S.p1];
+    else a = [S.playerChar != null ? S.playerChar : S.p1];
+    return a.map(function (g) { return g | 0; }).filter(function (g, k, l) { return ok(g) && l.indexOf(g) === k; });
+  }
   function xpNeed(l) { return 100 + 25 * (l - 1); }
   function levelInfo(xp) {
     let l = 1, left = Math.max(0, xp | 0);
@@ -10253,36 +10296,29 @@
   }
   function playerLevel() { return levelInfo(LV.xp).lv; }
   function frostKnown() { try { return csMet(); } catch (e) { return !!(REC.frostWins); } }
-  function rewardOpen(r, lv) {
-    if ((lv || playerLevel()) < r.lv) return false;
+  // a girl's reward opens at her own level; a reward for no girl at the player level
+  function rewardOpen(r) {
+    if (r.g >= 0 ? girlLevel(r.g) < r.glv : playerLevel() < r.lv) return false;
     return !r.secret || frostKnown();
   }
+  // where a locked reward opens, as shown on it: "Ivy LV 3", or "LV 35" for the player level
+  function rewardLock(r) { return r ? (r.g >= 0 ? CHARS[r.g].name + ' LV ' + r.glv : 'LV ' + r.lv) : ''; }
+  function galleryReward(id) { return REWARDS.find(function (x) { return x.kind === 'gallery' && x.d.indexOf(id) >= 0; }); }
   function galleryOpen(id) {
     const it = GAL_BY[id];
     if (!it) return false;
-    if (/^art_/.test(id)) return it.g !== FROST_ID || (playerLevel() >= 20 && frostKnown());
+    if (/^art_/.test(id) && it.g !== FROST_ID) return true;
     return REWARDS.some(function (r) { return r.kind === 'gallery' && r.d.indexOf(id) >= 0 && rewardOpen(r); });
   }
-  function galleryLevel(id) {
-    const r = REWARDS.find(function (x) { return x.kind === 'gallery' && x.d.indexOf(id) >= 0; });
-    return r ? r.lv : 1;
-  }
+  function voiceReward(g, k) { return REWARDS.find(function (x) { return x.kind === 'voice' && x.g === g && x.d.indexOf(k) >= 0; }); }
   function voiceOpen(g, k) {
     if (g !== FROST_ID && k === 0) return true;
     return REWARDS.some(function (r) { return r.kind === 'voice' && r.g === g && r.d.indexOf(k) >= 0 && rewardOpen(r); });
   }
-  function voiceLevel(g, k) {
-    const r = REWARDS.find(function (x) { return x.kind === 'voice' && x.g === g && x.d.indexOf(k) >= 0; });
-    return r ? r.lv : 1;
-  }
-  function outfitLevel(g, v) {
-    const r = REWARDS.find(function (x) { return x.kind === 'outfit' && x.g === g && x.d === v; });
-    return r ? r.lv : 1;
-  }
-  function outfitOpen(g, v) { return v === 0 || playerLevel() >= outfitLevel(g, v); }
+  function outfitReward(g, v) { return REWARDS.find(function (x) { return x.kind === 'outfit' && x.g === g && x.d === v; }); }
+  function outfitOpen(g, v) { const r = outfitReward(g, v); return v === 0 || !r || rewardOpen(r); }
   function newRewardCount() {
-    const lv = playerLevel();
-    return REWARDS.filter(function (r) { return r.lv > (LV.seen | 0) && rewardOpen(r, lv); }).length;
+    return REWARDS.filter(function (r) { return LV.nw && LV.nw[r.i] && rewardOpen(r); }).length;
   }
 
   /* -- outfits: one choice per girl, painted on the player's side -- */
@@ -10384,10 +10420,20 @@
   function giveXp(gain) {
     if (!gain) { S.xpGain = null; return null; }
     const from = LV.xp, a = levelInfo(from), b = levelInfo(from + gain.total);
+    const was = REWARDS.map(rewardOpen);
     LV.xp = from + gain.total;
-    lvSave();
+    // her own level: only the girls played in this match move on
+    const girls = xpGirls();
+    gain.girls = girls.map(function (g) {
+      const f = girlLevel(g);
+      LV.gx[g] = (LV.gx[g] | 0) + gain.total;
+      return { g: g, lvFrom: f, lvTo: girlLevel(g) };
+    });
+    if (girls.length) LV.last = girls[0];
     gain.from = from; gain.to = LV.xp; gain.lvFrom = a.lv; gain.lvTo = b.lv;
-    gain.rewards = REWARDS.filter(function (r) { return r.lv > a.lv && r.lv <= b.lv && (!r.secret || frostKnown()); });
+    gain.rewards = REWARDS.filter(function (r) { return !was[r.i] && rewardOpen(r); });
+    gain.rewards.forEach(function (r) { LV.nw[r.i] = 1; });
+    lvSave();
     S.xpGain = gain;
     updateLvUi();
     return gain;
@@ -10781,7 +10827,8 @@
     document.getElementById('rx-next').textContent = fmtNum(a.need - a.into) + ' to LV ' + (a.lv + 1);
     document.getElementById('rx-lines').innerHTML = g.lines.map(function (l) {
       return '<span>' + l[0] + ' <b>+' + l[1] + '</b></span>';
-    }).join('') + (g.mult ? '<span class="mult">' + g.mult + '</span>' : '');
+    }).join('') + (g.mult ? '<span class="mult">' + g.mult + '</span>' : '') +
+      (g.girls || []).map(function (x) { return '<span class="mult">' + CHARS[x.g].name + ' LV ' + x.lvTo + (x.lvTo > x.lvFrom ? '<i> ▲</i>' : '') + '</span>'; }).join('');
     box.classList.remove('up');
   }
   let xpAnim = null;
@@ -10815,7 +10862,7 @@
       fill.style.width = (100 * li.into / li.need).toFixed(1) + '%';
       lvEl.textContent = li.lv;
       next.textContent = fmtNum(li.need - li.into) + ' to LV ' + (li.lv + 1);
-      if (g.lvTo > g.lvFrom && !g.popped) { g.popped = true; setTimeout(function () { lvPopWhenFree(g); }, 450); }
+      if (lvUp(g) && !g.popped) { g.popped = true; setTimeout(function () { lvPopWhenFree(g); }, 450); }
     }
     xpAnim = requestAnimationFrame(frame);
   }
@@ -10838,11 +10885,16 @@
   const lvPop = document.getElementById('lvl-pop');
   function openLvPop(g) {
     if (!lvPop) return;
-    document.getElementById('lp-lv').textContent = 'LV ' + g.lvTo;
-    document.getElementById('lp-kicker').textContent = g.welcome ? 'WELCOME BACK!' : 'LEVEL UP!';
+    const gu = (g.girls || []).find(function (x) { return x.lvTo > x.lvFrom; }), gf = (g.girls || [])[0];
+    // her new level when she earned one and the player level didn't move; the player level otherwise
+    const her = !g.welcome && gu && !(g.lvTo > g.lvFrom);
+    document.getElementById('lp-lv').textContent = 'LV ' + (her ? gu.lvTo : g.lvTo);
+    document.getElementById('lp-kicker').textContent = g.welcome ? 'WELCOME BACK!' : her ? CHARS[gu.g].name.toUpperCase() + ' LEVEL UP!'
+      : (g.lvTo > g.lvFrom) ? 'LEVEL UP!' : 'NEW REWARD!';
+    const nx = nextReward(gf ? gf.g : LV.last >= 0 ? LV.last : 0);
     document.getElementById('lp-sub').textContent = g.welcome ? 'Your past matches count toward your new player level.'
       : g.rewards.length ? (g.rewards.length === 1 ? 'You unlocked something new:' : 'You unlocked ' + g.rewards.length + ' new things:')
-      : (g.lvTo >= REWARD_MAX_LV ? 'Every reward is yours. Keep climbing!' : 'Next reward at LV ' + nextRewardLv(g.lvTo) + '.');
+      : (!nx ? 'Every reward is yours. Keep climbing!' : 'Next reward at ' + rewardLock(nx) + '.');
     const list = document.getElementById('lp-list');
     const shown = g.rewards.slice(0, g.welcome ? 6 : 8);
     list.innerHTML = shown.map(function (r) {
@@ -10869,10 +10921,16 @@
     lvPending = null;
     openLvPop(g);
   }
-  function nextRewardLv(lv) {
-    const r = REWARDS.find(function (x) { return x.lv > lv; });
-    return r ? r.lv : lv + 1;
+  // the next reward still locked: girl g's own first (by her level), else the next player-level one
+  function nextReward(g) {
+    const hid = function (r) { return r.secret && !frostKnown(); };
+    let best = null;
+    if (Number.isInteger(g) && g >= 0) REWARDS.forEach(function (r) { if (r.g === g && !hid(r) && !rewardOpen(r) && (!best || r.glv < best.glv)) best = r; });
+    if (!best) REWARDS.forEach(function (r) { if (r.g < 0 && !rewardOpen(r) && (!best || r.lv < best.lv)) best = r; });
+    return best;
   }
+  // a gain that earned a level or a reward brings up the card
+  function lvUp(g) { return !!g && (g.lvTo > g.lvFrom || !!(g.rewards && g.rewards.length)); }
   function closeLvPop() {
     lvPop.classList.remove('on');
     setTimeout(flushUnlocks, 260);
@@ -10890,7 +10948,7 @@
     LV.welcome = 1; lvSave();
     const lv = playerLevel();
     if (lv < 2) return;
-    openLvPop({ welcome: true, lvTo: lv, rewards: REWARDS.filter(function (r) { return rewardOpen(r, lv); }) });
+    openLvPop({ welcome: true, lvTo: lv, rewards: REWARDS.filter(rewardOpen) });
   }
 
   /* -- level chip on the mode screen + collection button dot -- */
@@ -10899,7 +10957,8 @@
     const n = document.getElementById('mm-lv-n'), f = document.getElementById('mm-lv-fill'), t = document.getElementById('mm-lv-t');
     if (n) n.textContent = li.lv;
     if (f) f.style.width = Math.round(100 * li.into / li.need) + '%';
-    if (t) t.textContent = li.lv >= REWARD_MAX_LV ? fmtNum(li.need - li.into) + ' XP to LV ' + (li.lv + 1) : 'Next reward LV ' + nextRewardLv(li.lv);
+    const nx = nextReward(LV.last >= 0 ? LV.last : 0);
+    if (t) t.textContent = !nx ? fmtNum(li.need - li.into) + ' XP to LV ' + (li.lv + 1) : 'Next reward ' + rewardLock(nx);
     const d = document.getElementById('col-dot');
     const nn = newRewardCount() + bondFreshCount() + musicFreshCount();
     if (d) d.hidden = !nn;
@@ -10911,6 +10970,10 @@
   let colTab = 'track', colGirl = 0, galIdx = -1, galList = [];
   function openCollection(tab) {
     show('collect');
+    // the TRACK opens on a girl with NEW rewards, else on the girl played last
+    const nw = REWARDS.find(function (r) { return LV.nw[r.i] && r.g >= 0 && rewardOpen(r); });
+    if (nw && (!tab || tab === 'track')) colGirl = nw.g;
+    else if (Number.isInteger(LV.last) && LV.last >= 0 && (LV.last < ROSTER || frostKnown())) colGirl = LV.last;
     colShow(tab || (newRewardCount() ? 'track' : bondFreshCount() ? 'bonds' : musicFreshCount() ? 'music' : 'outfits'));
   }
   function colShow(tab) {
@@ -10922,10 +10985,10 @@
     document.getElementById('col-lv').textContent = li.lv;
     document.getElementById('col-fill').style.width = Math.round(100 * li.into / li.need) + '%';
     document.getElementById('col-xp').textContent = fmtNum(li.into) + ' / ' + fmtNum(li.need) + ' XP';
-    const got = REWARDS.filter(function (r) { return rewardOpen(r, li.lv); }).length;
+    const got = REWARDS.filter(rewardOpen).length;
     document.getElementById('col-got').textContent = got + ' / ' + REWARDS.length + ' rewards';
     const body = document.getElementById('col-body');
-    if (tab === 'track') body.innerHTML = trackHtml(li.lv);
+    if (tab === 'track') body.innerHTML = trackHtml();
     else if (tab === 'outfits') body.innerHTML = outfitsHtml();
     else if (tab === 'gallery') body.innerHTML = galleryHtml();
     else if (tab === 'voices') body.innerHTML = voicesHtml();
@@ -10934,36 +10997,56 @@
     body.scrollTop = 0;
     if (tab === 'music' && musicFreshCount()) { MOPEN.fresh = {}; musicOpenSave(); updateLvUi(); }   // NEW shows this once
     if (tab === 'track') {
-      const cur = body.querySelector('.tr-row.cur') || body.querySelector('.tr-row.next');
-      if (cur) body.scrollTop = Math.max(0, cur.offsetTop - body.clientHeight * 0.35);
-      if (LV.seen < li.lv) { LV.seen = li.lv; lvSave(); updateLvUi(); }
+      // a girl's track is short: it opens at the top, so the girl picker stays in view
+      // what the TRACK shows is no longer NEW: this girl's rewards and the player-level ones
+      let seen = false;
+      REWARDS.forEach(function (r) { if (LV.nw[r.i] && (r.g === colGirl || r.g < 0)) { delete LV.nw[r.i]; seen = true; } });
+      if (LV.seen < li.lv) { LV.seen = li.lv; seen = true; }
+      if (seen) { lvSave(); updateLvUi(); }
     }
   }
-  function trackHtml(lv) {
+  /* the reward TRACK: pick a girl to see her own level and the rewards it opens, then the few
+     rewards for everyone that the player level opens */
+  function trackRows(list, lv, xpNow) {
     const byLv = {};
-    REWARDS.forEach(function (r) { (byLv[r.lv] = byLv[r.lv] || []).push(r); });
-    let h = '<div class="wrapw"><p class="col-how">Every match earns XP: more for wins, chains, combos, Specials and harder difficulties, ' +
-      'and a bonus for your first win each day. Losses still count.</p><div class="tr-list">';
-    let nextMarked = false;
+    list.forEach(function (r) { const l = rewardLv(r); (byLv[l] = byLv[l] || []).push(r); });
+    let h = '<div class="tr-list">', nextMarked = false;
     Object.keys(byLv).map(Number).sort(function (a, b) { return a - b; }).forEach(function (l) {
       const open = l <= lv, isNext = !open && !nextMarked;
       if (isNext) nextMarked = true;
-      const fresh = open && l > (LV.seen | 0);
       h += '<div class="tr-row' + (open ? ' open' : '') + (l === lv ? ' cur' : '') + (isNext ? ' next' : '') + (l % 5 === 0 ? ' big' : '') + '">' +
         '<div class="tr-lv"><small>LV</small><b>' + l + '</b></div><div class="tr-its">';
       byLv[l].forEach(function (r) {
-        const hide = r.secret && !frostKnown();
+        const hide = r.secret && !frostKnown(), fresh = open && !!LV.nw[r.i];
         h += '<div class="tr-it' + (open && !hide ? '' : ' lock') + '">' + (hide ? '<span class="rw-th sec-th">❄</span>' : rewardThumb(r)) +
           '<span><small>' + rewardKind(r) + (fresh && !hide ? ' · <em>NEW</em>' : '') + '</small>' + (hide ? '??? · Meet the secret fighter' : rewardName(r)) + '</span></div>';
       });
-      h += '</div><div class="tr-st">' + (open ? '✓' : isNext ? fmtNum(xpToLevel(l)) + ' XP' : '🔒') + '</div></div>';
+      h += '</div><div class="tr-st">' + (open ? '✓' : isNext ? fmtNum(Math.max(0, xpAtLevel(l) - xpNow)) + ' XP' : '🔒') + '</div></div>';
     });
-    return h + '</div></div>';
+    return h + '</div>';
   }
-  function xpToLevel(l) {
-    let x = 0;
-    for (let k = 1; k < l; k++) x += xpNeed(k);
-    return Math.max(0, x - LV.xp);
+  function trackHtml() {
+    const girls = CHARS.map(function (_, i) { return i; }).filter(function (i) { return i < ROSTER || frostKnown(); });
+    if (girls.indexOf(colGirl) < 0) colGirl = 0;
+    const ch = CHARS[colGirl], gi = girlInfo(colGirl);
+    let h = '<div class="wrapw"><p class="col-how">Every match earns XP for your player level and for the girl you play: ' +
+      'her outfits, art and voice lines open on her own level. Wins, chains, combos, Specials and harder difficulties earn more, ' +
+      'and so does your first win each day. Losses still count.</p>';
+    h += '<div class="of-girls' + (girls.length > 6 ? ' seven' : '') + '">' + girls.map(function (i) {
+      const c = CHARS[i], v = i < ROSTER ? outfitOf(i) : 0;
+      const nw = REWARDS.some(function (r) { return r.g === i && LV.nw[r.i] && rewardOpen(r); });
+      return '<button type="button" class="of-girl' + (i === colGirl ? ' on' : '') + '" data-ofg="' + i + '" style="--acc:' + c.accent + '">' +
+        '<img src="' + c.face + '" alt="" style="' + (v ? '--of:url(#of-' + i + '-' + v + ')' : '') + '"><small>' + c.name.toUpperCase() + '</small>' +
+        '<small class="tr-glv">LV ' + girlLevel(i) + (nw ? '<i> ●</i>' : '') + '</small></button>';
+    }).join('') + '</div>';
+    h += '<div class="sec-h">' + ch.name.toUpperCase() + ' <small>LV ' + gi.lv + '</small><small class="tr-xp">' + fmtNum(gi.into) + ' / ' + fmtNum(gi.need) + ' XP</small></div>';
+    h += trackRows(REWARDS.filter(function (r) { return r.g === colGirl; }), gi.lv, (LV.gx[colGirl] | 0));
+    const all = REWARDS.filter(function (r) { return r.g < 0; });
+    if (all.length) {
+      h += '<div class="sec-h">FOR EVERYONE <small>LV ' + playerLevel() + '</small></div>';
+      h += trackRows(all, playerLevel(), LV.xp);
+    }
+    return h + '</div>';
   }
   function outfitsHtml() {
     const ch = CHARS[colGirl], cur = outfitOf(colGirl);
@@ -10976,8 +11059,8 @@
     for (let v = 0; v <= 3; v++) {
       const ok = outfitOpen(colGirl, v), o = v ? OUTFITS[colGirl][v - 1] : ['Original', 0, 1, 1, ch.accent];
       h += '<button type="button" class="of-opt' + (v === cur ? ' on' : '') + (ok ? '' : ' lock') + '" data-ofv="' + v + '" style="--sw:' + o[4] + '"' +
-        (ok ? '' : ' aria-label="' + o[0] + ', unlocks at level ' + outfitLevel(colGirl, v) + '"') + '>' +
-        '<i></i><span><b>' + o[0] + '</b><small>' + (v === cur ? 'WEARING' : ok ? 'TAP TO WEAR' : '🔒 LV ' + outfitLevel(colGirl, v)) + '</small></span></button>';
+        (ok ? '' : ' aria-label="' + o[0] + ', unlocks at level ' + rewardLv(outfitReward(colGirl, v)) + '"') + '>' +
+        '<i></i><span><b>' + o[0] + '</b><small>' + (v === cur ? 'WEARING' : ok ? 'TAP TO WEAR' : '🔒 ' + rewardLock(outfitReward(colGirl, v))) + '</small></span></button>';
     }
     return h + '</div><p class="col-how of-note">Your outfit shows on your side in every mode.</p></div>';
   }
@@ -10998,7 +11081,7 @@
         const ok = galleryOpen(it.id);
         if (ok) galList.push(it.id);
         h += '<button type="button" class="ga-card' + (ok ? '' : ' lock') + '" data-gal="' + it.id + '"' + (ok ? '' : ' disabled') + '>' +
-          '<img src="' + it.src + '" alt="" loading="lazy"><span>' + (ok ? it.name : '🔒 LV ' + galleryLevel(it.id)) + '</span></button>';
+          '<img src="' + it.src + '" alt="" loading="lazy"><span>' + (ok ? it.name : '🔒 ' + rewardLock(galleryReward(it.id))) + '</span></button>';
       });
       h += '</div>';
     });
@@ -11014,7 +11097,7 @@
       lines.forEach(function (t, k) {
         const ok = voiceOpen(g, k);
         h += '<button type="button" class="vo-line' + (ok ? '' : ' lock') + '" data-vo="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
-          '<i>' + (ok ? '▶' : '🔒') + '</i><span><small>' + EV_LABEL[k].toUpperCase() + '</small>' + (ok ? '\u201c' + t.replace(/^\(\w+\)\s*/, '') + '\u201d' : 'Unlocks at LV ' + voiceLevel(g, k)) + '</span></button>';
+          '<i>' + (ok ? '▶' : '🔒') + '</i><span><small>' + EV_LABEL[k].toUpperCase() + '</small>' + (ok ? '\u201c' + t.replace(/^\(\w+\)\s*/, '') + '\u201d' : 'Unlocks at ' + rewardLock(voiceReward(g, k))) + '</span></button>';
       });
       h += '</div></div>';
     });
@@ -11137,7 +11220,7 @@
   }
   document.getElementById('col-body').addEventListener('click', function (e) {
     const g = e.target.closest('[data-ofg]');
-    if (g) { colGirl = +g.getAttribute('data-ofg'); sfx('click'); colShow('outfits'); voiceGirl(colGirl, 'attack'); return; }
+    if (g) { colGirl = +g.getAttribute('data-ofg'); sfx('click'); colShow(colTab === 'track' ? 'track' : 'outfits'); voiceGirl(colGirl, 'attack'); return; }
     const o = e.target.closest('[data-ofv]');
     if (o) {
       const v = +o.getAttribute('data-ofv');
@@ -13118,6 +13201,7 @@ function flashCpuAct(label) {
       /* the last scene of a Story run ends the game: back to the menu. A Hard or MAYHEM clear
          goes from the ending straight into Frost's storm, and her fight's own scene ends that run. */
       if (S.mode === 'story' && won && S.frost) storyFrostOutro(storyOver);
+      else if (S.mode === 'story' && won && S.storyStage >= 5 && S.frostEarned && storyEndsAfterFrost()) storyFrostNext();
       else if (S.mode === 'story' && won && S.storyStage >= 5 && S.frostEarned) storyEnding(storyFrostNext);
       else if (S.mode === 'story' && won && S.storyStage >= 5) storyEnding(storyOver);
       else show('results');
@@ -15144,7 +15228,16 @@ function flashCpuAct(label) {
     playScene(p, st === 0 ? ['pro', 's' + b] : ['s' + b], go, st);
   }
   function storyFrostIntro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fi'], go); }
-  function storyFrostOutro(go) { playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['fo'], go); }
+  /* Shade is the host, so her ending (everyone back at her arcade) is the last word of her route:
+     on a Hard or MAYHEM clear it waits until Frost is beaten and plays right after Frost's last scene.
+     The other girls see their ending first, and then Frost storms in. */
+  function storyEndsAfterFrost() { return clampChar(S.playerChar != null ? S.playerChar : S.p1, 0) === SHADE_ID; }
+  function storyFrostOutro(go) {
+    const p = clampChar(S.playerChar != null ? S.playerChar : S.p1, 0);
+    // two scenes, so SKIP on Frost's scene still shows the ending
+    if (storyEndsAfterFrost()) playScene(p, ['fo'], function () { playScene(p, ['end'], go); });
+    else playScene(p, ['fo'], go);
+  }
   function storyEnding(go) {
     playScene(clampChar(S.playerChar != null ? S.playerChar : S.p1, 0), ['end'], go);
   }
@@ -15157,7 +15250,7 @@ function flashCpuAct(label) {
   }
   function storyLvKeep() {
     const g = S.xpGain;
-    if (g && g.lvTo > g.lvFrom && !g.popped) { g.popped = true; lvPending = g; }
+    if (lvUp(g) && !g.popped) { g.popped = true; lvPending = g; }
   }
   // a Hard or MAYHEM clear: the snowstorm rolls in right after the ending
   function storyFrostNext() {
@@ -15807,7 +15900,7 @@ function flashCpuAct(label) {
     if (!LV.tut) {   // player level XP, once
       LV.tut = 1;
       const tg = giveXp({ lines: [['Tutorial complete', 100]], mult: '', total: 100 });
-      if (tg && tg.lvTo > tg.lvFrom) setTimeout(function () { openLvPop(tg); }, 1200);
+      if (lvUp(tg)) setTimeout(function () { openLvPop(tg); }, 1200);
     }
     tutSay('All done!', 'You are ready! Chain big, break garbage fast, and save SPECIAL for a tight spot.', 'victory', '');
     tutButtons(['modes', 'play']);
