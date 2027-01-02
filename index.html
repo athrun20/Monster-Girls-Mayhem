@@ -1529,7 +1529,7 @@
   @media (prefers-reduced-motion: reduce) { .sc-girl.pop, .sc-girl.hop { animation: none; } .sc-box.ready .sc-next { animation: none; } }
   /* story picture (STORY_ART): the whole picture shows, as big as the window allows, over a blurred copy of itself that fills any
      room left at the sides or above and below (a wide browser window no longer cuts off its top and bottom);
-     on a tall phone it sits as a square full-width card (the middle of the picture) over the blurred copy */
+     on a tall phone it sits as a full-width card, the whole picture again, over the blurred copy */
   #s-scene .sc-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%;
     z-index: 1; pointer-events: none; animation: scArtIn .7s ease-out; }
   #s-scene .sc-art[hidden] { display: none; }
@@ -1538,7 +1538,7 @@
   #s-scene.has-art .sc-shade { background: linear-gradient(to bottom, rgba(7,3,15,0.5), rgba(7,3,15,0) 16%, rgba(7,3,15,0) 64%, rgba(7,3,15,0.75) 100%); }
   @keyframes scArtIn { from { opacity: 0; } to { opacity: 1; } }
   @media (orientation: portrait) and (max-aspect-ratio: 4/5) {
-    #s-scene .sc-art { top: 40%; height: auto; aspect-ratio: 1 / 1; max-height: 60%; object-fit: cover; object-position: var(--art-x, 50%) 40%; transform: translateY(-50%); box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px #12001f, 0 14px 34px rgba(0,0,0,0.6); }
+    #s-scene .sc-art { top: 40%; height: auto; aspect-ratio: 16 / 9; max-height: 60%; object-fit: contain; transform: translateY(-50%); box-shadow: 0 0 0 3px #ffd23f, 0 0 0 6px #12001f, 0 14px 34px rgba(0,0,0,0.6); }
     #s-scene.has-art .sc-shade { background: linear-gradient(to bottom, rgba(7,3,15,0.4), rgba(7,3,15,0) 20%, rgba(7,3,15,0) 70%, rgba(7,3,15,0.7) 100%); }
   }
   @media (prefers-reduced-motion: reduce) { #s-scene .sc-art { animation: none; } }
