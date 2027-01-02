@@ -1529,5 +1529,18 @@ window.MGM_LANG.ru = {
 "Saved: phone wallpaper and full picture": "Сохранено: обои для телефона и вся картинка",
 "Downloading: phone wallpaper and full picture": "Скачивание: обои для телефона и вся картинка",
 "Downloading the picture": "Скачивание картинки",
-"Couldn’t save the picture": "Не удалось сохранить картинку"
+"Couldn’t save the picture": "Не удалось сохранить картинку",
+"MAIN SONGS": "ГЛАВНЫЕ ПЕСНИ",
+"Tap a song to play it, and tap it again to stop. Clear Story as a girl to open her songs.": "Нажми на песню, чтобы включить её, и нажми ещё раз, чтобы остановить. Пройди сюжет за девушку, чтобы открыть её песни.",
+"Jingle": "Джингл",
+"Story ending": "Финал сюжета",
+"Ending song": "Финальная песня",
+"@'s theme": "Тема: @",
+"@'s festival": "Фестиваль: @",
+"Festival rock": "Фестивальный рок",
+"Clear Story with any girl": "Пройди сюжет за любую девушку",
+"@'s music": "Музыка: @",
+"Play her songs and the ending song in Collection, under MUSIC.": "Её песни и финальная песня: «Коллекция» > МУЗЫКА.",
+"Play her songs in Collection, under MUSIC.": "Её песни: «Коллекция» > МУЗЫКА.",
+"Play it in Collection, under MUSIC.": "Слушай её в «Коллекции» > МУЗЫКА."
 };

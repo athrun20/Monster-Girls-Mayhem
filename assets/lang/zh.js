@@ -1529,5 +1529,18 @@ window.MGM_LANG.zh = {
 "Saved: phone wallpaper and full picture": "已保存：手机壁纸和完整图片",
 "Downloading: phone wallpaper and full picture": "正在下载：手机壁纸和完整图片",
 "Downloading the picture": "正在下载图片",
-"Couldn’t save the picture": "无法保存图片"
+"Couldn’t save the picture": "无法保存图片",
+"MAIN SONGS": "主要曲目",
+"Tap a song to play it, and tap it again to stop. Clear Story as a girl to open her songs.": "点一首歌播放，再点一次停止。用一位女孩通关剧情，就能解锁她的歌。",
+"Jingle": "短曲",
+"Story ending": "剧情结局",
+"Ending song": "片尾曲",
+"@'s theme": "@的主题曲",
+"@'s festival": "@的祭典",
+"Festival rock": "祭典摇滚",
+"Clear Story with any girl": "用任意女孩通关剧情",
+"@'s music": "@的音乐",
+"Play her songs and the ending song in Collection, under MUSIC.": "在收藏的音乐里听她的歌和片尾曲。",
+"Play her songs in Collection, under MUSIC.": "在收藏的音乐里听她的歌。",
+"Play it in Collection, under MUSIC.": "在收藏的音乐里收听。"
 };

@@ -1529,5 +1529,18 @@ window.MGM_LANG.fr = {
 "Saved: phone wallpaper and full picture": "Enregistré : fond d’écran pour téléphone et image complète",
 "Downloading: phone wallpaper and full picture": "Téléchargement : fond d’écran pour téléphone et image complète",
 "Downloading the picture": "Téléchargement de l’image",
-"Couldn’t save the picture": "Impossible d’enregistrer l’image"
+"Couldn’t save the picture": "Impossible d’enregistrer l’image",
+"MAIN SONGS": "MORCEAUX PRINCIPAUX",
+"Tap a song to play it, and tap it again to stop. Clear Story as a girl to open her songs.": "Touche un morceau pour le lancer, et touche-le encore pour l’arrêter. Termine l’Histoire avec une fille pour ouvrir ses morceaux.",
+"Jingle": "Jingle",
+"Story ending": "Fin de l’Histoire",
+"Ending song": "Chanson de fin",
+"@'s theme": "Thème de @",
+"@'s festival": "Festival de @",
+"Festival rock": "Rock de festival",
+"Clear Story with any girl": "Termine l’Histoire avec n’importe quelle fille",
+"@'s music": "Musique de @",
+"Play her songs and the ending song in Collection, under MUSIC.": "Écoute ses morceaux et la chanson de fin dans Collection, onglet MUSIQUE.",
+"Play her songs in Collection, under MUSIC.": "Écoute ses morceaux dans Collection, onglet MUSIQUE.",
+"Play it in Collection, under MUSIC.": "Écoute-la dans Collection, onglet MUSIQUE."
 };

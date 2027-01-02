@@ -2961,6 +2961,12 @@
   .vo-line.lock { cursor: default; opacity: 0.55; }
   .vo-line.lock i { background: rgba(255,255,255,0.2); }
   .vo-line.play { animation: voPlay 0.6s ease-out; }
+  .mu-disc { flex: none; width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; font-size: 1.9rem; color: #fff; background: radial-gradient(circle at 50% 50%, #12001f 0 18%, var(--acc) 19% 100%); border: 2px solid var(--acc); }
+  .vo-line.mu-line.on i { background: #ffd23f; }
+  .vo-line.mu-line em { font-style: normal; color: #ffd23f; }
+  .vo-line.mu-line small { text-transform: uppercase; }
+  .mu-note { color: #ffd23f; }
+  .ua-heart.ua-mu { color: #ffd23f; text-shadow: 0 0 8px #ffd23f; }
   /* bonds tab */
   .bd-girl { display: flex; gap: 10px; align-items: flex-start; padding: 8px; margin-bottom: 8px; border-radius: 14px; background: rgba(20,8,40,0.6); border: 1px solid rgba(255,255,255,0.12); border-left: 4px solid var(--acc); }
   .bd-girl > img { flex: none; width: 54px; height: 54px; border-radius: 12px; object-fit: cover; border: 2px solid var(--acc); }
@@ -3623,6 +3629,15 @@
   #app #s-collect .vo-line { border-radius: 0; border: 2px solid #12001f; background: #2b0a4d; transform: skewX(-6deg); box-shadow: 3px 3px 0 #12001f; }
   #app #s-collect .vo-line i { border-radius: 0; border: 2px solid #12001f; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 28px; height: 28px; }
   #app #s-collect .vo-line:not(.lock):active { translate: 0 2px; box-shadow: 1px 1px 0 #12001f; }
+  #app #s-collect .vo-line.mu-line.on { background: #ffd23f; color: #12001f; }
+  #app #s-collect .vo-line.mu-line.on i { background: #ff2bd6; color: #fff; }
+  #app #s-collect .vo-line.mu-line.on em { color: #12001f; }
+  #app #s-collect .mu-disc { border-radius: 0; border: 3px solid #12001f; box-shadow: 3px 3px 0 #12001f; }
+  /* six tabs (MUSIC joined) don't fit in one row on a phone held upright: two rows of three */
+  @media (max-width: 560px) {
+    #app #s-collect .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+    #app #s-collect .tab { min-width: 0; }
+  }
 
   /* ---- options and the sound test ---- */
   #app #s-options .rec-list .opt-row > span { font-family: var(--pk-f); font-weight: 400; font-size: 0.86rem; letter-spacing: 0.3px; }
@@ -4600,6 +4615,7 @@
       <button type="button" class="tab" id="ctab-outfits" role="tab">OUTFITS</button>
       <button type="button" class="tab" id="ctab-gallery" role="tab">GALLERY</button>
       <button type="button" class="tab" id="ctab-voices" role="tab">VOICES</button>
+      <button type="button" class="tab" id="ctab-music" role="tab">MUSIC</button>
       <button type="button" class="tab" id="ctab-bonds" role="tab">BONDS</button>
     </div>
     <div class="sub-body" id="col-body"></div>
@@ -8942,7 +8958,7 @@
     return Mus.on && !Snd.muted && !Mus.hidden && !(S.screen === 'battle' && S.paused);
   }
   function musicWanted() {
-    if (Mus.test && S.screen === 'options') return Mus.test !== '@none' && musicEntry(Mus.test) ? Mus.test : null;
+    if (Mus.test && (S.screen === 'options' || S.screen === 'collect')) return Mus.test !== '@none' && musicEntry(Mus.test) ? Mus.test : null;   // sound test or the COLLECTION jukebox
     let slot = MUSIC_FOR_SCREEN[S.screen];
     if (slot === '@result') slot = (S.won || S.mode === 'vs2p') ? 'victory' : 'defeat';   // 2 players: someone always wins
     if (S.screen === 'scene' && musicScene) slot = musicScene;
@@ -8968,7 +8984,7 @@
     el.src = 'assets/music/' + String(ent.file).replace(/^[\/.]+/, '');
     t = Mus.tracks[slot] = { slot: slot, el: el, node: null, level: 0, target: 0, rate: 1, failed: false, done: false };
     el.addEventListener('error', function () { t.failed = true; });
-    el.addEventListener('ended', function () { t.done = true; t.level = 0; t.target = 0; musicApply(t); });
+    el.addEventListener('ended', function () { t.done = true; t.level = 0; t.target = 0; musicApply(t); musicTestEnded(slot); });
     // Route through Web Audio where allowed, so the volume works on iPhones too.
     // Pages opened straight from disk, or files on another site, fall back to the element's own volume.
     try {
@@ -9509,6 +9525,7 @@
     else if (u.kind === 'diff') el.innerHTML = '<span class="ua-word">MAYHEM</span>';
     else if (u.kind === 'bond') el.innerHTML = '<span class="ua-wrap"><img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:#ff6fa8"><i class="ua-heart">♥</i></span>';
     else if (u.kind === 'girl') el.innerHTML = '<img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + CHARS[u.ci].accent + '">';
+    else if (u.kind === 'music' && u.ci != null) el.innerHTML = '<span class="ua-wrap"><img class="ua-face" src="' + CHARS[u.ci].face + '" alt="" style="--acc:' + CHARS[u.ci].accent + '"><i class="ua-heart ua-mu">♪</i></span>';
     else el.innerHTML = '<span class="ua-note">🎵</span>';
   }
 
@@ -9811,7 +9828,8 @@
   }
   function renderSoundTest() {
     const names = Object.assign({}, MUSIC_NAMES);
-    BOARD_THEMES.forEach(function (n, i) { if (CHARS[i] && (i < ROSTER || csMet())) names['stage_' + n] = CHARS[i].name + ' stage'; });
+    if (!musicEndingOpen()) delete names.ending;   // the same songs COLLECTION > MUSIC has opened
+    BOARD_THEMES.forEach(function (n, i) { if (CHARS[i] && musicGirlOpen(i) && (i < ROSTER || csMet())) names['stage_' + n] = CHARS[i].name + ' stage'; });
     const slots = Object.keys(names).filter(function (k) { return musicEntry(k); });
     let h = '<div class="wrapw">';
     if (Snd.muted) h += '<div class="st-note">Sound is off. Turn it on in Options to hear anything.</div>';
@@ -10860,7 +10878,7 @@
     if (f) f.style.width = Math.round(100 * li.into / li.need) + '%';
     if (t) t.textContent = li.lv >= REWARD_MAX_LV ? fmtNum(li.need - li.into) + ' XP to LV ' + (li.lv + 1) : 'Next reward LV ' + nextRewardLv(li.lv);
     const d = document.getElementById('col-dot');
-    const nn = newRewardCount() + bondFreshCount();
+    const nn = newRewardCount() + bondFreshCount() + musicFreshCount();
     if (d) d.hidden = !nn;
     const d2 = document.getElementById('mm-lv-dot');
     if (d2) d2.hidden = !nn;
@@ -10870,11 +10888,11 @@
   let colTab = 'track', colGirl = 0, galIdx = -1, galList = [];
   function openCollection(tab) {
     show('collect');
-    colShow(tab || (newRewardCount() ? 'track' : bondFreshCount() ? 'bonds' : 'outfits'));
+    colShow(tab || (newRewardCount() ? 'track' : bondFreshCount() ? 'bonds' : musicFreshCount() ? 'music' : 'outfits'));
   }
   function colShow(tab) {
     colTab = tab;
-    ['track', 'outfits', 'gallery', 'voices', 'bonds'].forEach(function (t) {
+    ['track', 'outfits', 'gallery', 'voices', 'music', 'bonds'].forEach(function (t) {
       document.getElementById('ctab-' + t).classList.toggle('on', t === tab);
     });
     const li = levelInfo(LV.xp);
@@ -10888,8 +10906,10 @@
     else if (tab === 'outfits') body.innerHTML = outfitsHtml();
     else if (tab === 'gallery') body.innerHTML = galleryHtml();
     else if (tab === 'voices') body.innerHTML = voicesHtml();
+    else if (tab === 'music') body.innerHTML = musicHtml();
     else body.innerHTML = bondsHtml();
     body.scrollTop = 0;
+    if (tab === 'music' && musicFreshCount()) { MOPEN.fresh = {}; musicOpenSave(); updateLvUi(); }   // NEW shows this once
     if (tab === 'track') {
       const cur = body.querySelector('.tr-row.cur') || body.querySelector('.tr-row.next');
       if (cur) body.scrollTop = Math.max(0, cur.offsetTop - body.clientHeight * 0.35);
@@ -10977,6 +10997,121 @@
     });
     return h + '</div>';
   }
+  /* -- MUSIC tab: a jukebox of the soundtrack. Each girl's songs open once you clear Story as her --
+     Open from the start: the songs every player hears anyway (the main theme, battle, danger,
+     victory and defeat). The ending song opens with the first Story clear. A girl's stage song, and
+     Ember's festival rock track, open when you clear Story playing as her (Frost too, once she is
+     playable and you clear her own route); Frost's row stays hidden until you have met her.
+     Opened songs are saved in localStorage (mgm_music_open: got and fresh, keyed 'ending' and
+     'g0' to 'g6'), apart from the records, so RESET RECORDS keeps them. Saves from before this
+     tab open the songs of every route whose ending scene was seen (musicBackfill).
+     A tapped song plays through Mus.test while COLLECTION is open; tap it again to stop and the
+     main theme comes back. The Options sound test lists stage songs only once they are open. */
+  const MUSIC_OPEN_KEY = 'mgm_music_open';
+  var MOPEN = (function () {   // var: the level dot can ask for musicFreshCount before this line runs
+    const d = { got: {}, fresh: {} };
+    try {
+      const o = JSON.parse(localStorage.getItem(MUSIC_OPEN_KEY) || 'null');
+      if (o && typeof o === 'object') ['got', 'fresh'].forEach(function (k) {
+        if (o[k] && typeof o[k] === 'object') Object.keys(o[k]).forEach(function (id) { if (o[k][id]) d[k][id] = 1; });
+      });
+    } catch (e) {}
+    return d;
+  })();
+  function musicOpenSave() { try { localStorage.setItem(MUSIC_OPEN_KEY, JSON.stringify(MOPEN)); } catch (e) {} }
+  function musicGirlOpen(g) { return !!MOPEN.got['g' + g]; }
+  function musicEndingOpen() { return !!MOPEN.got.ending; }
+  function musicFreshCount() {
+    if (!MOPEN) return 0;
+    return Object.keys(MOPEN.fresh).filter(function (k) { return k !== 'g' + FROST_ID || frostKnown(); }).length;
+  }
+  // songs for the tab: slot, small label, title. Girls' rows come from MUSIC_GIRL_SONGS.
+  const MUSIC_MAIN = [
+    ['menu', 'Main theme', 'Tokimeki Step'],
+    ['battle', 'Battle', 'Tokyo Battle Rush'],
+    ['danger', 'Battle', 'Danger'],
+    ['victory', 'Jingle', 'Victory'],
+    ['defeat', 'Jingle', 'Defeat'],
+    ['ending', 'Story ending', 'Ending song']
+  ];
+  function musicGirlSongs(g) {
+    const ch = CHARS[g], list = [['stage_' + GIRL_KEY[g], titleCase(ch.world) + ' stage', ch.name + "'s theme"]];
+    if (g === 0) list.push(['extra_ember_festival', 'Festival rock', ch.name + "'s festival"]);
+    return list.filter(function (it) { return musicEntry(it[0]); });
+  }
+  // a Story clear as girl g (called once the final stage is won); the popup waits for the ending to finish
+  function musicStoryClear(g) {
+    if (!Number.isInteger(g) || g < 0 || g >= CHARS.length) return;
+    const newGirl = !MOPEN.got['g' + g], newEnd = !MOPEN.got.ending;
+    if (!newGirl && !newEnd) return;
+    if (newGirl) { MOPEN.got['g' + g] = 1; MOPEN.fresh['g' + g] = 1; }
+    if (newEnd) { MOPEN.got.ending = 1; MOPEN.fresh.ending = 1; }
+    musicOpenSave();
+    if (newGirl) unlockQueue.push({ kind: 'music', ci: g, name: CHARS[g].name + "'s music",
+      use: newEnd ? 'Play her songs and the ending song in Collection, under MUSIC.' : 'Play her songs in Collection, under MUSIC.' });
+    else unlockQueue.push({ kind: 'music', name: 'Ending song', use: 'Play it in Collection, under MUSIC.' });
+    updateLvUi();
+  }
+  // saves from before the tab: every route whose ending was seen counts as cleared, quietly
+  function musicBackfill() {
+    let any = false;
+    CHARS.forEach(function (_, g) {
+      let done = false;
+      try { done = sceneSeen(g, 'end') || (g < ROSTER && !!(ACH && ACH.route[g])); } catch (e) {}
+      if (done && !MOPEN.got['g' + g]) { MOPEN.got['g' + g] = 1; any = true; }
+      if (done && !MOPEN.got.ending) { MOPEN.got.ending = 1; any = true; }
+    });
+    if (!MOPEN.got.ending && REC && (REC.storyClears | 0) > 0) { MOPEN.got.ending = 1; any = true; }
+    if (any) musicOpenSave();
+  }
+  function musicPlaying(slot) {
+    const t = Mus.tracks[slot];
+    return Mus.test === slot && !(t && (t.done || t.failed));
+  }
+  function musicRow(it, ok, lockText, fresh) {
+    const on = ok && musicPlaying(it[0]);
+    return '<button type="button" class="vo-line mu-line' + (ok ? '' : ' lock') + (on ? ' on' : '') + '" data-mu="' + it[0] + '"' + (ok ? '' : ' disabled') + '>' +
+      '<i>' + (ok ? (on ? '■' : '▶') : '🔒') + '</i><span><small>' + it[1] + (fresh ? ' · <em>NEW</em>' : '') + '</small>' + (ok ? it[2] : lockText) + '</span></button>';
+  }
+  function musicHtml() {
+    let h = '<div class="wrapw"><p class="col-how">Tap a song to play it, and tap it again to stop. Clear Story as a girl to open her songs.</p>';
+    if (Snd.muted) h += '<p class="col-how mu-note">Sound is off. Turn it on in Options to hear anything.</p>';
+    else if (!Mus.on) h += '<p class="col-how mu-note">Music is off in Options, so only voices and effects play.</p>';
+    h += '<div class="vo-girl mu-main" style="--acc:#ff2bd6"><span class="mu-disc" aria-hidden="true">♪</span><div class="vo-lines"><b>MAIN SONGS</b>';
+    MUSIC_MAIN.forEach(function (it) {
+      if (!musicEntry(it[0])) return;
+      const ok = it[0] !== 'ending' || musicEndingOpen();
+      h += musicRow(it, ok, 'Clear Story with any girl', it[0] === 'ending' && !!MOPEN.fresh.ending);
+    });
+    h += '</div></div>';
+    CHARS.forEach(function (ch, g) {
+      if (g === FROST_ID && !frostKnown()) return;
+      const songs = musicGirlSongs(g);
+      if (!songs.length) return;
+      const ok = musicGirlOpen(g);
+      h += '<div class="vo-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="vo-lines"><b>' + ch.name.toUpperCase() + '</b>';
+      songs.forEach(function (it) { h += musicRow(it, ok, 'Clear Story as ' + ch.name, ok && !!MOPEN.fresh['g' + g]); });
+      h += '</div></div>';
+    });
+    return h + '</div>';
+  }
+  function musicRedraw() {
+    if (colTab !== 'music' || S.screen !== 'collect') return;
+    const b = document.getElementById('col-body'), keep = b.scrollTop;
+    b.innerHTML = musicHtml();
+    b.scrollTop = keep;
+  }
+  function musicPick(slot) {
+    sndUnlock();
+    if (musicPlaying(slot)) { Mus.test = null; musicUpdate(); sfx('back'); }
+    else { musicTest(slot); }
+    musicRedraw();
+  }
+  // a one-shot song (victory, defeat) ended while the jukebox played it: back to the main theme
+  function musicTestEnded(slot) {
+    if (S.screen !== 'collect' || Mus.test !== slot) return;
+    Mus.test = null; musicUpdate(); musicRedraw();
+  }
   document.getElementById('col-body').addEventListener('click', function (e) {
     const g = e.target.closest('[data-ofg]');
     if (g) { colGirl = +g.getAttribute('data-ofg'); sfx('click'); colShow('outfits'); voiceGirl(colGirl, 'attack'); return; }
@@ -10998,6 +11133,8 @@
     if (bd && !bd.disabled) { const q = bd.getAttribute('data-bond').split(':'); bondPlay(+q[0], +q[1]); return; }
     const pn = e.target.closest('[data-pin]');
     if (pn && !pn.disabled) { const q = pn.getAttribute('data-pin').split(':'); sndUnlock(); sfx('select'); pinView(+q[0], +(q[1] || 0)); return; }
+    const mu = e.target.closest('[data-mu]');
+    if (mu && !mu.disabled) { musicPick(mu.getAttribute('data-mu')); return; }
     const vo = e.target.closest('[data-vo]');
     if (vo && !vo.disabled) {
       const p = vo.getAttribute('data-vo').split(':');
@@ -11006,7 +11143,7 @@
       vo.classList.remove('play'); void vo.offsetWidth; vo.classList.add('play');
     }
   });
-  ['track', 'outfits', 'gallery', 'voices', 'bonds'].forEach(function (t) {
+  ['track', 'outfits', 'gallery', 'voices', 'music', 'bonds'].forEach(function (t) {
     document.getElementById('ctab-' + t).onclick = function () { sfx('click'); colShow(t); };
   });
   document.getElementById('btn-col-back').onclick = function () { show('mode'); };
@@ -16663,6 +16800,7 @@ function flashCpuAct(label) {
   }
   function achCount(x, need) { return [Math.min(need, Math.max(0, Math.floor(Number(x) || 0))), need]; }
   function achFlag(b) { return [b ? 1 : 0, 1]; }
+  musicBackfill();   // older saves: routes whose ending was seen open their songs
   // girl i has cleared Story: counted from now on, or her ending scene is in an older save
   function achRouteDone(i) {
     if (ACH.route[i]) return true;
@@ -16769,6 +16907,7 @@ function flashCpuAct(label) {
       if (S.mode === 'story' && (S.storyStage | 0) === 5) {
         const g = S.playerChar | 0;
         if (g >= 0 && g < ROSTER) ACH.route[g] = 1;
+        musicStoryClear(g);   // her songs (and the ending song) open in COLLECTION > MUSIC
         if (S.diff === 'mayhem') ACH.n.mayhem++;
       }
     }
