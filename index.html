@@ -6887,10 +6887,15 @@
     for (let c = 1; c < COLS; c += 2) m.fillRect(c * k, 0, k, h);
     const off = Math.max(0, Math.min(1, S.cpuRising || 0)) * k;
     const b = S.cpu;
+    const hiCols = nearTopShake(b, S.cpuRising, topClockFrac(true));
+    if (hiCols && lowFx()) drawNearTopGlow(m, hiCols, k, off);
+    const jig = hiCols && !lowFx() ? hiCols.map(function (a, c) { return shakeAt(a, c, k * 1.4); }) : null;
+    S.miniHot = !!jig;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const v = b[r][c];
       if (v == null) continue;
-      const x = c * k, y = r * k - off;
+      let x = c * k, y = r * k - off;
+      if (jig && jig[c] && !isGarb(v)) { x += jig[c].x; y += jig[c].y; }
       if (isGarb(v)) {
         const g = unpackG(v);
         m.fillStyle = (CHARS[g.charId] || CHARS[0]).accent;
@@ -12965,6 +12970,50 @@ function flashCpuAct(label) {
   }
   function varPink() { return '#ff2d95'; }
 
+  /* ---- Near-top warning ----
+     A column whose stack reaches the top two rows jiggles, so you can feel that you're about to lose:
+     gently one row from the top (a little more as the rise pushes it up), harder in the top row, and
+     harder still as the top-out clock runs down. Every board gets it (yours, P2's, the CPU's small
+     board). Puzzles don't rise, so they never jiggle. With reduced motion the columns glow red instead. */
+  const SHAKE_AMP = 0.07;    // of a cell, at full strength
+  function nearTopShake(b, rising, clockFrac) {
+    if (!b || !b[0] || S.mode === 'puzzle' || S.over || S.paused) return null;
+    let out = null;
+    for (let c = 0; c < COLS; c++) {
+      let amt = 0;
+      if (b[0][c] != null) amt = 1 + 0.7 * Math.max(0, Math.min(1, clockFrac || 0));
+      else if (b[1] && b[1][c] != null) amt = 0.35 + 0.3 * Math.max(0, Math.min(1, rising || 0));
+      if (amt > 0) { if (!out) out = Array(COLS).fill(0); out[c] = amt; }
+    }
+    return out;
+  }
+  function topClockFrac(p2) {
+    /* how far the top-out clock has run for this board, 0..1 */
+    if (S.solo && !p2) return (S.solo.grace || 0) / SOLO_GRACE_MS;
+    return ((p2 ? S.clTopC : S.clTopP) || 0) / TOP_OUT_MS;
+  }
+  function shakeAt(amt, c, cell) {
+    /* a quick side-to-side wobble with a small hop; each column keeps its own beat */
+    if (!amt) return null;
+    const t = performance.now();
+    const w = amt >= 1 ? 0.046 : 0.03;
+    const a = cell * SHAKE_AMP * amt;
+    const ph = c * 1.7;
+    return { x: Math.sin(t * w + ph) * a, y: -Math.abs(Math.sin(t * w * 0.5 + ph)) * a * 0.6 };
+  }
+  function drawNearTopGlow(g, amts, cell, off) {
+    /* reduced motion: a still red glow down from the top of each high column, in place of the jiggle */
+    if (!amts) return;
+    for (let c = 0; c < COLS; c++) {
+      if (!amts[c]) continue;
+      const h = cell * 3;
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(255,40,60,' + (amts[c] >= 1 ? 0.5 : 0.3) + ')');
+      gr.addColorStop(1, 'rgba(255,40,60,0)');
+      g.fillStyle = gr;
+      g.fillRect(c * cell, 0, cell, h);
+    }
+  }
   function drawPanel(x, y, id, land) {
     const pad = 1;
     ctx.save();
@@ -14130,6 +14179,9 @@ function flashCpuAct(label) {
     const seenP = {};
     const sa = S.swapAnim;
     const se = sa ? 1 - Math.pow(1 - Math.min(1, sa.t / SWAP_MS), 3) : 1;
+    const hiCols = nearTopShake(S.board, S.rising, topClockFrac(!!S.thP2));
+    if (hiCols && lowFx()) drawNearTopGlow(ctx, hiCols, panel, off);
+    const jig = hiCols && !lowFx() ? hiCols.map(function (a, c) { return shakeAt(a, c, panel); }) : null;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const v = S.board[r][c];
       if (v === null) continue;
@@ -14140,8 +14192,10 @@ function flashCpuAct(label) {
           if (c === sa.c) sx = panel * (1 - se);
           else if (c === sa.c + 1) sx = -panel * (1 - se);
         }
-        drawPanel(c * panel + sx, r * panel - off + fy, v, S.land ? S.land[r][c] : 0);
-        if (S.board.qk && S.board.qk.r === r && S.board.qk.c === c) qkDraw(c * panel + sx, r * panel - off + fy, true, S.board.qk);
+        let jy = 0;
+        if (jig && jig[c]) { sx += jig[c].x; jy = jig[c].y; }
+        drawPanel(c * panel + sx, r * panel - off + fy + jy, v, S.land ? S.land[r][c] : 0);
+        if (S.board.qk && S.board.qk.r === r && S.board.qk.c === c) qkDraw(c * panel + sx, r * panel - off + fy + jy, true, S.board.qk);
         continue;
       }
       if (isXformingAt(r, c, S.board)) continue;
@@ -14367,7 +14421,7 @@ function flashCpuAct(label) {
         if (!duoOn()) runAI(dt);
         if (!topOccupied(S.cpu)) S.cpuTopGrace = 0;
         miniT += dt;
-        if (miniT >= 50) { miniT = 0; drawMini(); }
+        if (miniT >= (S.miniHot ? 16 : 50)) { miniT = 0; drawMini(); }   // every frame while its gems jiggle
       }
       applyPending(dt);
       let topFill = 0;
