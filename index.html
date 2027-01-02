@@ -2979,7 +2979,12 @@
   .bd-top small { margin-left: auto; font-size: 0.62rem; font-weight: 800; opacity: 0.75; }
   .bd-bar { display: block; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
   .bd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ff6fa8, var(--acc)); }
-  .bd-scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 5px; }
+  /* her scenes on one row and her pin-ups on their own row under them, each pin-up below the scene it opens with;
+     two across when her section is narrow (phones), so the rows become two by two but never mix */
+  .bd-scenes { display: flex; flex-direction: column; gap: 9px; margin-top: 3px; container-type: inline-size; }
+  .bd-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .bd-row.bd-pins { padding-top: 9px; border-top: 1px dashed rgba(255,111,168,0.35); }
+  @container (max-width: 480px) { .bd-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .bd-sc { display: flex; flex-direction: column; text-align: left; padding: 6px 8px; border-radius: 10px; cursor: pointer; color: #fff; font: inherit;
     background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.14); }
   .bd-sc span { font-size: 0.8rem; font-weight: 700; line-height: 1.2; }
@@ -10519,19 +10524,22 @@
       h += '<div class="bd-girl" style="--acc:' + ch.accent + '"><img src="' + ch.face + '" alt=""><div class="bd-main">' +
         '<div class="bd-top"><b>' + ch.name.toUpperCase() + '</b><span class="bd-hearts" aria-label="' + BOND_AT.filter(function (at) { return hv >= at; }).length + ' of 4 hearts">' +
         BOND_AT.map(function (at) { return hv >= at ? '♥' : '♡'; }).join('') + '</span><small>' + Math.min(hv, max) + ' / ' + max + '</small></div>' +
-        '<span class="bd-bar"><i style="width:' + Math.round(100 * Math.min(1, hv / max)) + '%"></i></span><div class="bd-scenes">';
+        '<span class="bd-bar"><i style="width:' + Math.round(100 * Math.min(1, hv / max)) + '%"></i></span><div class="bd-scenes"><div class="bd-row">';
       sc.forEach(function (s, k) {
         const ok = bondOpen(g, k), fresh = ok && BOND.fresh[g + ':' + k];
         h += '<button type="button" class="bd-sc' + (ok ? '' : ' lock') + '" data-bond="' + g + ':' + k + '"' + (ok ? '' : ' disabled') + '>' +
           '<small>SCENE ' + (k + 1) + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? s.title : '🔒 ' + (BOND_AT[k] - hv) + ' more ♥') + '</span></button>';
       });
+      h += '</div>';
       const pins = bondPinups(g);
+      if (pins.length) h += '<div class="bd-row bd-pins">';
       pins.map(function (pu, j) { return j; }).sort(function (a, b) { return pinAt(pins[a]) - pinAt(pins[b]) || a - b; }).forEach(function (j, n) {
         const pu = pins[j], ok = bondPinOpen(g, j), fresh = ok && BOND.fresh[pinFreshKey(g, j)];
         h += '<button type="button" class="bd-sc bd-pin' + (ok ? '' : ' lock') + '" data-pin="' + g + ':' + j + '"' + (ok ? '' : ' disabled') +
           (ok ? ' style="--pin:url(\'' + pu.src + '\')' + (pu.pos ? ';--pin-pos:' + pu.pos : '') + '"' : '') + '>' +
           '<small>PIN-UP' + (pins.length > 1 ? ' ' + (n + 1) : '') + (fresh ? ' · <em>NEW</em>' : '') + '</small><span>' + (ok ? pu.title : '🔒 With scene ' + (pinAt(pu) + 1)) + '</span></button>';
       });
+      if (pins.length) h += '</div>';
       h += '</div></div></div>';
     });
     return h + '</div>';
