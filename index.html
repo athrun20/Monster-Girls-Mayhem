@@ -2227,14 +2227,16 @@
     filter: drop-shadow(0 6px 12px rgba(0,0,0,0.55));
     transition: transform 0.35s cubic-bezier(.3,1.4,.5,1);
   }
-  .mcard[data-mode="story"] .mc-art img { --h: 150%; --x: 4%; }
-  .mcard[data-mode="training"] .mc-art img { --h: 152%; --x: 2%; }
+  .mcard[data-mode="story"] .mc-art img:not(.c2, .c3, .c4) { --h: 150%; --x: 4%; }
+  .mcard[data-mode="training"] .mc-art img:not(.c2, .c3, .c4) { --h: 152%; --x: 2%; }
   .mc-cycle .mc-art img { --h: 150%; }
   @media (hover: hover) { .mcard:hover .mc-art img { transform: translateX(-50%) translateX(var(--x, 0%)) scale(1.05); } }
   .mcard:focus-visible .mc-art img { transform: translateX(-50%) translateX(var(--x, 0%)) scale(1.05); }
   .mc-cycle .mc-bg, .mc-cycle .mc-art img { opacity: 0; animation: mcCycle 10s ease-in-out infinite; }
-  .mc-cycle .mc-bg.c2, .mc-cycle .mc-art img.c2 { animation-delay: 2.5s; } .mc-cycle .mc-bg.c3, .mc-cycle .mc-art img.c3 { animation-delay: 5s; }
-  .mc-cycle .mc-bg.c4, .mc-cycle .mc-art img.c4 { animation-delay: 7.5s; }
+  /* each girl holds 2.5s; the panels change one after another, left to right, about 0.8s apart */
+  .mc-cycle .mc-bg, .mc-cycle .mc-art img { animation-delay: calc(var(--mc-slot, 0) * 2.5s - var(--mc-lead, 0s)); }
+  .mc-cycle .c2 { --mc-slot: 1; } .mc-cycle .c3 { --mc-slot: 2; } .mc-cycle .c4 { --mc-slot: 3; }
+  .mc-cycle[data-mode="story"] { --mc-lead: 1.67s; } .mc-cycle[data-mode="vscpu"] { --mc-lead: 0.83s; }
   @keyframes mcCycle { 0% { opacity: 0; translate: 6% 0; } 5% { opacity: 1; translate: 0 0; } 25% { opacity: 1; translate: 0 0; } 30% { opacity: 0; translate: -4% 0; } 100% { opacity: 0; } }
   .mc-ico { position: absolute; top: 9px; left: 9px; z-index: 3; width: clamp(28px, 17cqw, 44px); aspect-ratio: 1; background: var(--icon) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6)); }
   .mc-tag {
@@ -4145,9 +4147,12 @@
       <h2 class="mm-ribbon">SELECT MODE</h2>
     </header>
     <div class="mm-cards">
-      <button class="mcard el-moon" type="button" data-mode="story">
-        <span class="mc-bg" style="--img:url(assets/bg_luna.jpg)"></span>
-        <span class="mc-art"><img src="assets/fighters/luna.webp" alt="" /><img class="pk-act" src="assets/poses/luna/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
+      <button class="mcard el-moon mc-cycle" type="button" data-mode="story">
+        <span class="mc-bg c1" style="--img:url(assets/bg_luna.jpg)"></span>
+        <span class="mc-bg c2" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="mc-bg c3" style="--img:url(assets/bg_shade.jpg)"></span>
+        <span class="mc-bg c4" style="--img:url(assets/bg_ivy.jpg)"></span>
+        <span class="mc-art"><img class="c1" src="assets/fighters/luna.webp" alt="" /><img class="c2" src="assets/fighters/aqua.webp" alt="" /><img class="c3" src="assets/fighters/shade.webp" alt="" /><img class="c4" src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/luna/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-plate"><span class="mc-tag" id="mc-story-tag">6 STAGES</span><b>STORY</b><small>Fight your way through six rivals</small></span>
       </button>
@@ -4160,9 +4165,12 @@
         <span class="mc-ico"></span>
         <span class="mc-plate"><span class="mc-tag">ANY RIVAL</span><b>VS CPU</b><small>Challenge a Monster Girl</small></span>
       </button>
-      <button class="mcard el-nature" type="button" data-mode="training">
-        <span class="mc-bg" style="--img:url(assets/bg_ivy.jpg)"></span>
-        <span class="mc-art"><img src="assets/fighters/ivy.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
+      <button class="mcard el-nature mc-cycle" type="button" data-mode="training">
+        <span class="mc-bg c1" style="--img:url(assets/bg_ivy.jpg)"></span>
+        <span class="mc-bg c2" style="--img:url(assets/bg_volt.jpg)"></span>
+        <span class="mc-bg c3" style="--img:url(assets/bg_luna.jpg)"></span>
+        <span class="mc-bg c4" style="--img:url(assets/bg_aqua.jpg)"></span>
+        <span class="mc-art"><img class="c1" src="assets/fighters/ivy.webp" alt="" /><img class="c2" src="assets/fighters/volt.webp" alt="" /><img class="c3" src="assets/fighters/luna.webp" alt="" /><img class="c4" src="assets/fighters/aqua.webp" alt="" /><img class="pk-act" src="assets/poses/ivy/attacking.webp" alt="" /></span><span class="pk-stamp" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50.0,0.0 60.4,11.4 75.0,6.7 78.3,21.7 93.3,25.0 88.6,39.6 100.0,50.0 88.6,60.4 93.3,75.0 78.3,78.3 75.0,93.3 60.4,88.6 50.0,100.0 39.6,88.6 25.0,93.3 21.7,78.3 6.7,75.0 11.4,60.4 0.0,50.0 11.4,39.6 6.7,25.0 21.7,21.7 25.0,6.7 39.6,11.4" fill="#ffd23f" stroke="#12001f" stroke-width="2.5" stroke-linejoin="round"/></svg>GO!</span>
         <span class="mc-ico"></span>
         <span class="mc-plate"><span class="mc-tag">NO RIVAL</span><b>TRAINING</b><small>Learn chains and quirks</small></span>
       </button>
